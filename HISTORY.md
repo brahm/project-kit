@@ -5,6 +5,16 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.9.0 (2026-12-01)
+
+* Added: The dashboard has a "Code review" section, read from
+  `docs/dashboard/reviews.tsv`: reviews, coverage, critical or high
+  findings open, findings acted on, behaviour changes, findings by
+  severity, outcome, week and category, and the latest reviews. The
+  footer gives the credit.
+* Fixed: The bars of the "Security" section had no colours for the
+  severities.
+
 ## Changes in 1.8.0 (2026-12-01)
 
 * Added: The security method of

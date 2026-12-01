@@ -37,6 +37,8 @@ Every number on the page is read from a file of the repository:
   `shortcut:` comments          the deliberate shortcuts in the code
   docs/security/*.tsv           the security audits and the open findings
                                 (scripts/security.py)
+  docs/dashboard/reviews.tsv    the code reviews, local and of the pull
+                                requests (scripts/review.py record)
 
 The recent pull requests come from GitHub (`gh api search/issues`), or
 from the merged pull requests of the git history when `gh` cannot answer. How the numbers
@@ -118,6 +120,26 @@ LABELS = {
         'd-when': 'When to revisit', 'd-no-trigger': 'no trigger',
         'theme': 'Theme', 'theme-auto': 'automatic', 'theme-light': 'light', 'theme-dark': 'dark',
         'credits': 'Session metrics, code reuse and the ledger of shortcuts adapt <a href="https://github.com/DietrichGebert/ponytail">ponytail</a> by Dietrich Gebert (MIT licence).',
+        'r-title': 'Code review', 'r-sub': 'last {n} days',
+        'r-lead': 'Each pull request is reviewed twice: by the agent before it opens it, and by the CI before the merge. Every review counts the files it should read and the ones it read.',
+        'r-count': 'Reviews', 'r-count-n': '{ci} in the CI, {local} by the agent',
+        'r-cov': 'Average coverage', 'r-cov-n': 'files reviewed of those planned',
+        'r-open': 'Critical or high open', 'r-open-n': 'in the last review; they block the merge',
+        'r-use': 'Findings acted on', 'r-use-n': 'fixed or deferred, of those settled by the agent',
+        'r-beh': 'Behaviour changes', 'r-beh-n': 'workflows that work differently, even when intended',
+        'r-by-sev': 'Findings by severity', 'r-outcome': 'What became of them', 'r-per-week': 'Findings per week',
+        'r-by-cat': 'By category', 'r-cat': 'Category', 'r-total': 'Total', 'r-share': 'Share',
+        'r-latest': 'Latest reviews', 'r-pr': 'Pull request', 'r-where': 'Where', 'r-files': 'Files',
+        'r-cov-c': 'Coverage', 'r-beh-c': 'Behaviour', 'r-verdict': 'Verdict',
+        'r-ci': 'CI', 'r-local': 'Agent', 'r-blocked': 'blocked', 'r-notes': 'passed, with points',
+        'r-pass': 'passed', 'r-fixed-all': 'fixed',
+        'o-fixed': 'Fixed', 'o-deferred': 'Deferred to the backlog', 'o-dismissed': 'Dismissed (false positive)',
+        'o-open': 'Open',
+        'c-bug': 'Bug', 'c-security': 'Security', 'c-performance': 'Performance', 'c-maintainability': 'Maintainability',
+        'c-test': 'Test', 'c-style': 'Style', 'c-documentation': 'Documentation', 'c-other': 'Other',
+        'r-none': 'No review recorded yet. The agent records one before each pull request (scripts/review.py record).',
+        'r-note': 'C·H·M·L = critical, high, medium and low findings. Source: docs/dashboard/reviews.tsv.',
+        'credits-review': 'The code review and its metrics adapt <a href="https://github.com/alibaba/open-code-review">open-code-review</a> by Alibaba (Apache License 2.0).',
         's-title': 'Security', 's-sub': 'the audit of each phase and the review of each change',
         's-kpi': 'Security', 's-kpi-open': '{n} {sev} open', 's-kpi-none': 'nothing open',
         's-kpi-note': '{nv} to validate · audited {d} days ago', 's-kpi-never': 'no audit yet',
@@ -193,6 +215,26 @@ LABELS = {
         'd-when': 'Quando revisar', 'd-no-trigger': 'sem gatilho',
         'theme': 'Tema', 'theme-auto': 'automático', 'theme-light': 'claro', 'theme-dark': 'escuro',
         'credits': 'As métricas de sessão, o reuso de código e a lista de atalhos adaptam o <a href="https://github.com/DietrichGebert/ponytail">ponytail</a>, de Dietrich Gebert (licença MIT).',
+        'r-title': 'Revisão de código', 'r-sub': 'últimos {n} dias',
+        'r-lead': 'Cada pull request é revisado duas vezes: pelo agente antes de abri-lo e pelo CI antes do merge. Toda revisão conta os arquivos que deveria ler e os que leu de fato.',
+        'r-count': 'Revisões', 'r-count-n': '{ci} no CI, {local} pelo agente',
+        'r-cov': 'Cobertura média', 'r-cov-n': 'arquivos revisados sobre os previstos',
+        'r-open': 'Críticos ou altos em aberto', 'r-open-n': 'na última revisão; bloqueiam o merge',
+        'r-use': 'Aproveitamento dos achados', 'r-use-n': 'corrigidos ou adiados, sobre os resolvidos pelo agente',
+        'r-beh': 'Mudanças de comportamento', 'r-beh-n': 'fluxos que mudaram, mesmo os intencionais',
+        'r-by-sev': 'Achados por severidade', 'r-outcome': 'O que aconteceu com eles', 'r-per-week': 'Achados por semana',
+        'r-by-cat': 'Por categoria', 'r-cat': 'Categoria', 'r-total': 'Total', 'r-share': 'Parcela',
+        'r-latest': 'Últimas revisões', 'r-pr': 'Pull request', 'r-where': 'Onde', 'r-files': 'Arquivos',
+        'r-cov-c': 'Cobertura', 'r-beh-c': 'Comport.', 'r-verdict': 'Veredito',
+        'r-ci': 'CI', 'r-local': 'Agente', 'r-blocked': 'bloqueado', 'r-notes': 'aprovado, com pontos',
+        'r-pass': 'aprovado', 'r-fixed-all': 'corrigido',
+        'o-fixed': 'Corrigidos', 'o-deferred': 'Adiados ao backlog', 'o-dismissed': 'Descartados (falso positivo)',
+        'o-open': 'Abertos',
+        'c-bug': 'Bug', 'c-security': 'Segurança', 'c-performance': 'Desempenho', 'c-maintainability': 'Manutenção',
+        'c-test': 'Teste', 'c-style': 'Estilo', 'c-documentation': 'Documentação', 'c-other': 'Outro',
+        'r-none': 'Nenhuma revisão registrada ainda. O agente registra uma antes de cada pull request (scripts/review.py record).',
+        'r-note': 'C·A·M·B = achados críticos, altos, médios e baixos. Fonte: docs/dashboard/reviews.tsv.',
+        'credits-review': 'A revisão de código e suas métricas adaptam o <a href="https://github.com/alibaba/open-code-review">open-code-review</a>, da Alibaba (licença Apache 2.0).',
         's-title': 'Segurança', 's-sub': 'auditoria de cada fase e revisão de cada mudança',
         's-kpi': 'Segurança', 's-kpi-open': '{n} {sev} aberto', 's-kpi-none': 'nada aberto',
         's-kpi-note': '{nv} a confirmar · auditado há {d} dias', 's-kpi-never': 'nenhuma auditoria ainda',
@@ -761,8 +803,125 @@ def security_section(t, s):
     return '\n'.join(o)
 
 
+REVIEW_SEVERITIES = ['critical', 'high', 'medium', 'low']
+OUTCOMES = ['fixed', 'deferred', 'dismissed', 'open']
+
+
+def review_section(t, rows_in, today, days=30, weeks=8):
+    """Code review (docs/dashboard/reviews.tsv, written by scripts/review.py record)."""
+    def num(row, key):
+        try:
+            return max(0, int(row.get(key) or 0))
+        except ValueError:
+            return 0
+    def day(row):
+        try:
+            return datetime.date.fromisoformat(row.get('date', ''))
+        except ValueError:
+            return None
+    first = today - datetime.timedelta(days=days - 1)
+    rows = [r for r in rows_in if day(r) and first <= day(r) <= today]
+    o = [f'<section class="card"><h2>{t["r-title"]} <span class="dim small">{t["r-sub"].format(n=days)}</span></h2>',
+         f'<p class="dim small">{t["r-lead"]}</p>']
+    if not rows:
+        o.append(f'<p class="dim">{t["r-none"]}</p></section>')
+        return '\n'.join(o)
+    kpi = lambda label, value, note, cls='': (f'<div class="kpi"><div class="label">{label}</div>'
+                                              f'<div class="value{cls}">{value}</div><div class="note">{note}</div></div>')
+    files, reviewed = sum(num(r, 'files') for r in rows), sum(num(r, 'reviewed') for r in rows)
+    local = [r for r in rows if r.get('source') == 'local']
+    sev = {v: sum(num(r, v) for r in rows) for v in REVIEW_SEVERITIES}
+    out = {v: sum(num(r, v) for r in local) for v in OUTCOMES}
+    settled = out['fixed'] + out['deferred'] + out['dismissed']
+    blocking = num(rows[-1], 'open_blocking')
+    cov = round(100 * reviewed / files) if files else None
+    o.append('<div class="kpis inner">')
+    o.append(kpi(t['r-count'], len(rows), t['r-count-n'].format(ci=len(rows) - len(local), local=len(local))))
+    o.append(kpi(t['r-cov'], '–' if cov is None else f'{cov}<small>%</small>', t['r-cov-n'],
+                 '' if cov is None else ' ok' if cov == 100 else ' bad' if cov < 90 else ''))
+    o.append(kpi(t['r-open'], blocking, t['r-open-n'], ' bad' if blocking else ' ok'))
+    o.append(kpi(t['r-use'], f'{round(100 * (out["fixed"] + out["deferred"]) / settled)}<small>%</small>' if settled else '–',
+                 t['r-use-n']))
+    o.append(kpi(t['r-beh'], sum(num(r, 'behavior_changes') for r in rows), t['r-beh-n']))
+    o.append('</div>')
+
+    def stacked(counts, labels, prefix):
+        total = sum(counts.values()) or 1
+        segs = ''.join(f'<span class="seg {prefix}{k}" style="width:{100 * n / total:.2f}%" title="{esc(labels[k])}: {n}">'
+                       '</span>' for k, n in counts.items() if n)
+        aria = ', '.join(f'{labels[k]}: {n}' for k, n in counts.items())
+        return (f'<div class="bar" role="img" aria-label="{esc(aria)}">{segs}</div><ul class="legend">'
+                + ''.join(f'<li><span class="key {prefix}{k}"></span>{esc(labels[k])} <b>{n}</b></li>'
+                          for k, n in counts.items()) + '</ul>')
+    o.append('<div class="grid2">')
+    o.append(f'<div><h3>{t["r-by-sev"]}</h3>{stacked(sev, {v: t["sev-" + v] for v in sev}, "s-")}</div>')
+    o.append(f'<div><h3>{t["r-outcome"]}</h3>{stacked(out, {v: t["o-" + v] for v in out}, "o-")}</div>')
+    o.append('</div><div class="grid2">')
+
+    # Findings per week, stacked by severity; the last week ends today.
+    start = today - datetime.timedelta(days=7 * weeks - 1)
+    per_week = [dict.fromkeys(REVIEW_SEVERITIES, 0) for _ in range(weeks)]
+    for r in rows_in:
+        d = day(r)
+        if d and start <= d <= today:
+            for v in REVIEW_SEVERITIES:
+                per_week[(d - start).days // 7][v] += num(r, v)
+    top = max(sum(w.values()) for w in per_week) or 1
+    cols = ''
+    for n, w in enumerate(per_week):
+        spans = ''.join(f'<span class="s-{v}" style="height:{100 * w[v] / top:.0f}%"></span>'
+                        for v in reversed(REVIEW_SEVERITIES) if w[v])
+        label = (start + datetime.timedelta(days=7 * n)).isoformat()
+        cols += f'<div class="col stack" title="{esc(label)}: {sum(w.values())}">{spans}</div>'
+    o.append(f'<div><h3>{t["r-per-week"]}</h3><div class="cols" role="img" aria-label="{t["r-per-week"]}">{cols}</div>'
+             f'<div class="spark-ends"><span>{esc(start.isoformat())}</span><span>{esc(today.isoformat())}</span></div></div>')
+
+    cats = collections.Counter()
+    for r in rows:
+        for part in (r.get('categories') or '').split(','):
+            name, _, n = part.partition(':')
+            if name and n.isdigit():
+                cats[name] += int(n)
+    total = sum(cats.values())
+    o.append(f'<div><h3>{t["r-by-cat"]}</h3>')
+    if total:
+        o.append(f'<div class="scroll"><table><thead><tr><th>{t["r-cat"]}</th><th class="n">{t["r-total"]}</th>'
+                 f'<th class="n">{t["r-share"]}</th></tr></thead><tbody>')
+        for name, n in cats.most_common():
+            o.append(f'<tr><td>{esc(t.t.get("c-" + name, name))}</td><td class="n">{n}</td>'
+                     f'<td class="n">{round(100 * n / total)}%</td></tr>')
+        o.append('</tbody></table></div>')
+    else:
+        o.append('<p class="dim">–</p>')
+    o.append('</div></div>')
+
+    o.append(f'<h3>{t["r-latest"]}</h3><div class="scroll"><table><thead><tr><th>{t["r-pr"]}</th><th>{t["date"]}</th>'
+             f'<th>{t["r-where"]}</th><th class="n">{t["r-files"]}</th><th class="n">{t["r-cov-c"]}</th>'
+             f'<th class="n">{t["r-note"].split(" = ")[0]}</th><th class="n">{t["r-beh-c"]}</th><th>{t["r-verdict"]}</th>'
+             '</tr></thead><tbody>')
+    for r in reversed(rows[-8:]):
+        f, rv = num(r, 'files'), num(r, 'reviewed')
+        counts = '·'.join(str(num(r, v)) for v in REVIEW_SEVERITIES)
+        if num(r, 'open_blocking'):
+            verdict, pill = t['r-blocked'], 'closed'
+        elif r.get('source') == 'local' and num(r, 'fixed'):
+            verdict, pill = t['r-fixed-all'], 'done'
+        elif sum(num(r, v) for v in REVIEW_SEVERITIES):
+            verdict, pill = t['r-notes'], 'open'
+        else:
+            verdict, pill = t['r-pass'], 'done'
+        pr = f'#{esc(r["pr"])}' if (r.get('pr') or '').isdigit() else f'<span class="dim">{esc((r.get("head") or "-")[:7])}</span>'
+        o.append(f'<tr><td class="id">{pr}</td><td class="dim">{esc(r.get("date", ""))}</td>'
+                 f'<td>{t["r-ci"] if r.get("source") == "ci" else t["r-local"]}</td><td class="n">{rv} / {f}</td>'
+                 f'<td class="n">{round(100 * rv / f) if f else 100}%</td><td class="n">{counts}</td>'
+                 f'<td class="n">{num(r, "behavior_changes")}</td><td><span class="pill {pill}">{esc(verdict)}</span></td></tr>')
+    o.append('</tbody></table></div>')
+    o.append(f'<p class="dim small">{t["r-note"]}</p></section>')
+    return '\n'.join(o)
+
+
 def render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc, today, commit,
-           assumed=(), work='', security=None):
+           assumed=(), work='', security=None, review=''):
     """The content of the page, shared by the website and the hosted fragment."""
     tracks = cfg['tracks']
     scope = [i for i in items if i['state'] in STATES]
@@ -849,6 +1008,8 @@ def render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc
     # What comes next: phases in progress, then the next of each track.
     if work:
         w(work)
+    if review:
+        w(review)
     if security:
         w(security_section(t, security))
     w(f'<section class="card"><h2>{t["next"]}</h2>')
@@ -936,6 +1097,8 @@ def render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc
       + (f' <a href="{esc(cfg["site"])}">{esc(cfg["site"])}</a>' if cfg.get('site') else '') + '</p>')
     if work:
         w(f'<p class="foot">{t["credits"]}</p>')
+    if review:
+        w(f'<p class="foot">{t["credits-review"]}</p>')
     if security:
         w(f'<p class="foot">{t["credits-security"]}</p>')
     w('</div>')
@@ -1016,6 +1179,15 @@ body { background: var(--window); color: var(--fg); font: 15px/1.5 var(--sans); 
 .cols .col span { display: block; width: 100%; background: var(--s-started); border-radius: 4px 4px 0 0; }
 .cols .col:hover span { background: var(--accent); }
 .spark-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); }
+.s-critical { background: #a51d2d; } .s-high { background: var(--bad); } .s-medium { background: var(--s-partial); }
+.s-low, .s-info { background: var(--s-missing); } .s-nv { background: var(--s-started); }
+.o-fixed { background: var(--s-done); } .o-deferred { background: var(--s-started); }
+.o-dismissed { background: var(--s-missing); } .o-open { background: var(--bad); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px 24px; }
+.cols .col.stack { flex-direction: column-reverse; justify-content: flex-start; }
+.cols .col.stack span { border-radius: 0; }
+.cols .col.stack span.s-critical { background: #a51d2d; } .cols .col.stack span.s-high { background: var(--bad); }
+.cols .col.stack span.s-medium { background: var(--s-partial); } .cols .col.stack span.s-low { background: var(--s-missing); }
 """
 
 JS = """
@@ -1124,7 +1296,8 @@ def main():
     import sessions
     work = work_section(cfg, t, sessions.read_rows(HERE / 'sessions.tsv'), ponytail.shortcuts(ROOT), today, tz)
     content = render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc, today, commit,
-                     assumed_decisions(), work, security_data(today))
+                     assumed_decisions(), work, security_data(today),
+                     review_section(t, read_tsv(HERE / 'reviews.tsv') if (HERE / 'reviews.tsv').exists() else [], today))
     head = f'<title>{esc(cfg["title"])}</title>\n<style>{CSS}</style>'
     if args.out:
         path = pathlib.Path(args.out)

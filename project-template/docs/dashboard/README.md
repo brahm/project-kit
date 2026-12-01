@@ -70,6 +70,19 @@ every phase without a track before it is done, so a common base comes
 first. Each phase shows its items still to do and the backlog items that
 come back in it.
 
+## Code review
+
+The section reads `reviews.tsv` for the last 30 days: the number of
+reviews (by the agent before the pull request, and by the CI), the
+average coverage (files reviewed of the files planned), the critical or
+high findings left open in the last review, the share of the findings
+the agent settled that were fixed or deferred rather than dismissed as
+false positives, and the behaviour changes reported. Then the findings by
+severity and what became of them, the findings per week for eight weeks,
+the findings by category, and the latest reviews with their verdict. The
+CI's reviews reach the file through `scripts/review.py record --ci PR`,
+which `close-task-set` runs.
+
 ## How the agent worked
 
 The section reads `sessions.tsv` for the last 30 days: sessions, active

@@ -478,6 +478,17 @@ gate 'git push && gh pr create --fill' || fail 'the gate blocked a reviewed chan
 echo 'y = 1' >>src_review.py && git commit -qam 'A fix after the review'
 must_fail 'a change made after its review' 'no code review recorded' gate 'gh pr create'
 has "$(python3 scripts/review.py check 2>&1)" 'warning'
+python3 scripts/dashboard.py --no-prs --out "$WORK/site/review.html" >/dev/null
+python3 - "$WORK/site/review.html" <<'PYR'
+import re, sys
+page = open(sys.argv[1], encoding='utf-8').read()
+section = re.search(r'<h2>(Code review|Revisão de código).*?</section>', page, re.S)
+assert section, 'the dashboard has no code review section'
+assert '1 / 1' in section[0] and '0·1·0·0' in section[0], 'the review recorded is not in the section'
+# The outside project is named only in the footer.
+assert 'open-code-review' not in page.replace(re.search(r'<p class="foot">[^\n]*alibaba[^\n]*</p>', page)[0], ''), \
+    'open-code-review is named outside the footer'
+PYR
 git checkout -q main && git branch -qD review-test && rm -rf .review
 
 step 'A source that disagrees is reported, and the session still starts'
