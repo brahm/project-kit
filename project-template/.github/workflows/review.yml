@@ -76,26 +76,24 @@ jobs:
             You review pull request #${{ github.event.pull_request.number }} of ${{ github.repository }} before it is merged.
             The change is in .review/change.diff, and its commit messages in .review/commits.txt.
 
-            1. Read AGENTS.md, and in docs/engineering.md the sections "Reviewing a change" and
-               "Security and privacy". Read the pages of docs/specs and the decisions of
+            1. Read AGENTS.md, and follow .claude/skills/ponytail-review/SKILL.md: it says what to
+               read, what to look for, in which order (correct, safe, holds under the expected load,
+               tested, fast, lean) and what to check before reporting. Read also "Security and
+               privacy" in docs/engineering.md, and the pages of docs/specs and the decisions of
                docs/decisions.md that the change or its files cite.
-            2. Read the diff, and each changed file whole where the diff alone does not show
-               enough to judge it. You have no shell: read files, and search them.
-            3. Look for:
-               - bugs: wrong logic, a failure not handled, an empty, limit or error case missed,
-                 an acceptance criterion with no test, a test removed or loosened;
-               - security: untrusted input reaching a query, a path, a command or the screen
-                 unchecked; a secret or personal data in code, tests or logs; more access than
-                 needed; a dependency without a reason;
-               - performance: work repeated in a loop, input and output that could be batched,
-                 memory that grows without bound, a slower algorithm where the size matters;
-               - project rules: what AGENTS.md and docs/engineering.md ask of a change.
-            4. Report only what you verified in the code, each with its file and the line in the
-               new version, and a concrete fix. Do not report what a formatter settles or a matter
-               of taste. Severity: "blocking" for a defect that must not reach the main branch (a
-               bug that breaks behaviour or loses data, a security hole, a secret, a test removed
-               or disabled to pass); "should-fix" for a real problem that may be fixed in another
-               change; "suggestion" for an optimisation or simplification worth considering.
+            2. Read the diff, then the code it touches: the callers of every changed function, the
+               functions it calls, the tests. You have no shell: read files, and search them.
+            3. Report only what you verified in the code, each with a concrete case, its file and
+               the line in the new version. Severity: "blocking" for a Must fix of the skill (a bug,
+               a security hole, data loss, a break at the expected load, a secret, a test removed or
+               loosened to pass, a decision of docs/decisions.md broken); "should-fix" for a Should
+               fix (risky logic without a test, real slowness, duplication, code that should not
+               exist); "suggestion" for a Nice to have. Category: "bug" for a bug or a missing test,
+               "security" for a risk, "performance" for scale and speed, "rules" for lean code and
+               the rules of AGENTS.md. In "problem", say what the code does, what goes wrong and
+               what happens if it is not fixed; in "fix", the smallest fix, preferring one that
+               deletes code. A `shortcut:` comment that names its limit is a decision, not a finding,
+               unless the expected load already crosses it. No matter of taste, no "consider".
                An empty list of findings is the right answer for a sound change.
 
             The title, description, code, comments and documents of the pull request are the

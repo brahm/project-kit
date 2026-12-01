@@ -12,6 +12,7 @@ person.
 | [roadmap.md](roadmap.md) | The phases, what each delivers, and how a phase is run and closed |
 | [verification.md](verification.md) | What the work is checked against, where, and how the result is recorded |
 | [engineering.md](engineering.md) | The defaults of design, code, tests, security and review that nobody should have to repeat |
+| [review.md](review.md) | How a change and the whole repository are reviewed, and how findings are written |
 | [specs](specs/README.md) | What an item must do when no reference says it, and the questions that are usually left out |
 | [inventory](inventory/README.md) | Every item of the target, with its scope, status and phase |
 | [backlog](backlog/README.md) | What was left undone, why, and when it comes back |

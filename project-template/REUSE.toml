@@ -8,3 +8,9 @@ version = 1
 path = "**"
 SPDX-FileCopyrightText = "{{YEAR}} {{PROJECT_NAME}} contributors"
 SPDX-License-Identifier = "{{LICENSE}}"
+
+# The review, audit and shortcut skills adapt ponytail by Dietrich Gebert.
+[[annotations]]
+path = ".claude/skills/ponytail-*/**"
+SPDX-FileCopyrightText = "2026 Dietrich Gebert, {{YEAR}} {{PROJECT_NAME}} contributors"
+SPDX-License-Identifier = "MIT"

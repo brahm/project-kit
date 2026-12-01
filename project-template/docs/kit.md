@@ -8,15 +8,18 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-template>, folder `project-template` |
-| Kit version | 1.5.2 |
+| Kit version | 1.6.0 |
 
 ## How the pieces fit
 
 | Piece | What it does | When it runs |
 | --- | --- | --- |
-| `AGENTS.md` | The rules, and the moments at which each skill applies | Read by every agent at the start of a session |
-| `.claude/skills/` | One short procedure per moment: starting, planning, specifying, deferring, deciding, validating, closing, reporting, learning, keeping the Second Brain | Opened by the agent when the moment comes; the owner does not invoke them |
-| `.claude/settings.json` | Runs `scripts/status.py` when a Claude Code session starts, reminds the agent of the Second Brain when a piece of work changed files and no note (`scripts/brain.py nudge`), and lets the project's own check scripts run without asking | By Claude Code, at the start of a session and when the agent stops |
+| `AGENTS.md` | The rules, the way the code is written (the section between the `ponytail` markers), and the moments at which each skill applies | Read by every agent at the start of a session |
+| `.claude/skills/` | One short procedure per moment: starting, planning, specifying, deferring, deciding, validating, marking a shortcut, reviewing a change, auditing the repository, closing, reporting, learning, keeping the Second Brain | Opened by the agent when the moment comes; the owner does not invoke them |
+| `.claude/settings.json` | Runs `scripts/status.py` when a Claude Code session starts, gives every subagent the ponytail section of `AGENTS.md` (`scripts/ponytail.py context`), reminds the agent of the Second Brain when a piece of work changed files and no note (`scripts/brain.py nudge`), records the session for the dashboard (`scripts/sessions.py record`), and lets the project's own check scripts run without asking | By Claude Code, at the start of a session, when a subagent starts, and when the agent stops |
+| `.codex/hooks.json` | Records each Codex session for the dashboard, as the Stop hook of Claude Code does; Codex asks once to trust it (`/hooks`) | By Codex, when the agent stops |
+| `scripts/ponytail.py` and `docs/review.md` | The ledger of deliberate `shortcut:` comments (`debt`), the rules for subagents (`context`), and how a change or the repository is reviewed | `debt` in the state report, the checks and the dashboard; the review at the end of every set of tasks and in CI; the audit when a phase closes |
+| `scripts/sessions.py` | Reads the transcript of a Claude Code or Codex session and writes its row of `docs/dashboard/sessions.tsv`: agent time, turns, tokens, code reuse, the last test run; no prompt text | At the end of every turn, by a hook |
 | `scripts/status.py` | The state of the project in a few lines, so that an agent does not read five pages to learn it | At the start of a session |
 | `docs/brain/` and `scripts/brain.py` | The Second Brain: what the project knows, one note per subject; `find` searches the notes and the records at once, `index` lists the notes, `check` keeps them well formed ([brain/README.md](brain/README.md)) | `find` before a task; the notes are written by `update-brain` as the agent learns |
 | `scripts/check-all.sh` | Every check: the language's, the backlog, the dashboard sources, the docs, the records, the licences | Once before a set of tasks ends, and in CI |
@@ -45,8 +48,8 @@ template's.
 Every pull request is reviewed before it is merged, by a model that did
 not write it. `.github/workflows/review.yml` runs Claude Code
 ([anthropics/claude-code-action](https://github.com/anthropics/claude-code-action))
-on the diff with the list "Reviewing a change" of
-[engineering.md](engineering.md), and `scripts/review-report.py` turns
+on the diff by [review.md](review.md), the same way as the skill
+`ponytail-review`, and `scripts/review-report.py` turns
 its answer into one comment on the pull request:
 
 - **Passed**, when it found nothing; **passed, with points to read**,

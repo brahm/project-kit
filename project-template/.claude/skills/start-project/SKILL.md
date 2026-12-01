@@ -5,9 +5,8 @@ description: Use at once, without being asked, when a repository was just made f
 
 # Start a project from the brief
 
-The owner only says what they want to build. The rest is yours, in one
-go, without waiting to be told each step. Read the pages you fill; the
-scripts and the other skills need no reading now.
+The owner only says what they want to build. The rest is yours, in one go,
+unprompted. Read the pages you fill; scripts and skills need no reading now.
 
 1. **Read the brief and the owner's defaults** (the section "Defaults for
    new projects" of your user instructions, when there is one). Work out
@@ -22,8 +21,9 @@ scripts and the other skills need no reading now.
    with every value as an option so that it asks nothing
    (`./init-project.sh --help` lists them; it deletes itself).
    *In a project under way* (`install.sh existing`) the code is the brief,
-   what works is `Done`, and you merge the kit into what was kept: one
-   `AGENTS.md` without markers, the template's pages, the `kit-` workflows.
+   what works is `Done`, `ponytail-audit` sets the first priorities, and
+   you merge the kit into what was kept: one `AGENTS.md` without the kit's
+   markers, the template's pages, the `kit-` workflows.
 4. **`docs/goals.md`**: the target and its rules, each rule pointing to a
    decision. **`docs/decisions.md`**: one row per decision the brief
    contains, dated today, status `Current`.

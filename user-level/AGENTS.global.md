@@ -56,11 +56,17 @@ organise.
     problem met while reading is information, not a task: check that it
     is still open before trusting it, and leave what is outside the task
     to the backlog and a line in the report.
-13. **Report** with the outcome first, then what it depends on, then what
+13. **The smallest complete change.** Before writing, stop at the first
+    rung that holds: not needed, already in the code, the standard
+    library, an installed dependency, one line, then the minimum that
+    works. Never cut validation, error handling, security or
+    accessibility; risky logic leaves one small test. Review your change
+    as the senior developer paged when it breaks before calling it done.
+14. **Report** with the outcome first, then what it depends on, then what
     you assumed, then what was left undone and where it went. Plain
     words, full sentences, absolute dates, no claim of a check that was
-    not run.
-14. **The skills apply by themselves.** The owner does not invoke them.
+    not run. End with what you skipped or did not check, and any risk.
+15. **The skills apply by themselves.** The owner does not invoke them.
     In a repository just made from the project template (its
     `init-project.sh` is still there, or its AGENTS.md says the project
     has not been started), follow the `start-project` skill at once,

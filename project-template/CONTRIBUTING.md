@@ -40,29 +40,19 @@ While you work, run the tests of what you changed; run
 
 ## Comments
 
-The standard is that a person understands how a file works by reading that
-file.
+The code says what it does; a comment says only the why it cannot show,
+in one line.
 
-- **Each file starts with a module comment**: what the file is for, the
-  main types or functions in it, and how they fit together. If the file
-  implements part of a larger design, it links the page of `docs` that
-  explains the design.
-- **Each public item has a doc comment** that says what it does and what
-  its arguments and result mean, in the words of the domain, not of the
-  implementation.
-- **Each function whose body is not obvious says how it works**: the steps,
-  the invariant it keeps, why this way and not the simpler one. A comment
-  explains the reason; the code already says what.
-- **Rows and decisions are cited by id** where they explain a behaviour:
-  `(F-104)`, `(D-003)`.
-- **When understanding a function needs more than a comment can hold**,
-  the comment points to the page and section of `docs`.
-- Comments are full sentences in {{REPO_LANGUAGE}}. No commented-out code,
-  and no notes about the history of a change: that belongs in the commit
-  message.
-
-Where the language allows it, the CI builds the documentation with
-warnings as errors, so a public item without a doc comment fails.
+- Comment a choice a reader would question: a limit, an order that
+  matters, a workaround, the reason for the less obvious way.
+- Cite the row or decision that explains a behaviour: `(F-104)`, `(D-003)`.
+  When the reason needs more than a line, point to the page of `docs`.
+- A deliberate shortcut says its limit and when to upgrade:
+  `shortcut: <the limit>, <when to upgrade>`.
+- A public interface others call (a library, an API) keeps the doc
+  comments its language expects.
+- Comments are in {{REPO_LANGUAGE}}. No commented-out code, and no notes
+  about the history of a change: that belongs in the commit message.
 
 ## Commits and pull requests
 

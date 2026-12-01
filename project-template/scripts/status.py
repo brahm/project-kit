@@ -145,6 +145,12 @@ def digest():
     if lessons:
         out.append('Lessons without a guard yet: ' + ', '.join(lessons) + ' (docs/lessons.md).')
 
+    import ponytail
+    marks = ponytail.shortcuts()
+    if marks:
+        out.append(f'{len(marks)} deliberate shortcuts in the code (`python3 scripts/ponytail.py debt`); '
+                   'read them before raising a limit they name.')
+
     _, pending = dk.load_changes(dk.snapshot_now(items, phases, backlog), today)
     if pending:
         out.append(f'{len(pending)} changes of status are not recorded yet: run '

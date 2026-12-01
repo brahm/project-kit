@@ -52,7 +52,7 @@ como atualizar.
 
 | Pasta | O que é | Para quê |
 | --- | --- | --- |
-| `project-template/` | Um repositório para começar projetos novos: `AGENTS.md` (a fonte única das regras), `CLAUDE.md` apontando para ele, `docs/` (objetivos, decisões, arquitetura, roteiro, verificação, padrões de engenharia, especificações, inventário, pendências, log do projeto, lições, estilo de escrita, painel e o Second Brain), `HISTORY.md`, `CONTRIBUTING.md`, doze skills, hooks de sessão, scripts, modelos de PR e de issue, CI com revisão automática de cada pull request, `REUSE.toml` e `init-project.sh` | Cada repositório novo |
+| `project-template/` | Um repositório para começar projetos novos: `AGENTS.md` (a fonte única das regras), `CLAUDE.md` apontando para ele, `docs/` (objetivos, decisões, arquitetura, roteiro, verificação, padrões de engenharia, especificações, inventário, pendências, log do projeto, lições, estilo de escrita, painel e o Second Brain), `HISTORY.md`, `CONTRIBUTING.md`, quinze skills, hooks de sessão, scripts, modelos de PR e de issue, CI com revisão automática de cada pull request, `REUSE.toml` e `init-project.sh` | Cada repositório novo |
 | `user-level/` | As regras de trabalho para o seu usuário (todos os projetos), os seus padrões para projetos novos e `install-user.sh`, que os instala com as skills no Claude Code, no Codex e no Pi sem sobrescrever seus arquivos | Seu computador, uma vez |
 | `install.sh`, `INSTALL-AGENT.md` | O instalador, e o procedimento que um agente segue para rodá-lo a partir de um prompt: um projeto novo com o repositório no GitHub e a revisão automática, o kit num projeto em andamento, as atualizações ([INSTALACAO.md](INSTALACAO.md)) | O seu computador, cada projeto |
 | `desktop/` | Texto para colar nas instruções de um Projeto do Claude ou do ChatGPT, e cada skill em .zip para enviar ao Claude | Apps de conversa, sem repositório |
@@ -81,9 +81,15 @@ certo, e com uma regra só quando nada mais serve.
 - **O que vive sendo esquecido vira verificação.** Link quebrado, id que
   não existe, painel sem registro, mudança sem linha no HISTORY: o
   `scripts/check-all.sh` e o CI falham.
+- **Menos código, nunca menos cuidado.** O agente escreve a menor mudança
+  que resolve a tarefa inteira, revisa como o desenvolvedor sênior que é
+  chamado de madrugada quando quebra, e audita o repositório inteiro ao
+  fechar cada fase, do jeito do
+  [ponytail](https://github.com/DietrichGebert/ponytail), feito para rodar
+  sozinho dentro do processo do kit.
 - **Todo pull request é revisado antes do merge.** Um modelo que não
-  escreveu a mudança lê o código em busca de bugs, problemas de segurança
-  e otimizações, e comenta no pull request o que precisa ser corrigido,
+  escreveu a mudança lê o código em busca de bugs, problemas de segurança,
+  carga real, testes que faltam, lentidão e código a cortar, e comenta no pull request o que precisa ser corrigido,
   ou que tudo passou. Um apontamento bloqueante faz a verificação falhar,
   e o merge não acontece por engano. Roda no seu plano Claude Pro ou Max,
   e o instalador liga a revisão sozinho.
@@ -111,8 +117,14 @@ certo, e com uma regra só quando nada mais serve.
   um lado em silêncio.
 - **Especificar antes de construir**, na medida do trabalho: critérios de
   aceitação que um teste confere, e o que o dono costuma deixar de fora.
-- **Padrões de engenharia** (`docs/engineering.md`): o desenho mais
-  simples, lógica separada de entrada e saída, falhas tratadas, nenhum
+- **A menor mudança completa** (o jeito do
+  [ponytail](https://github.com/DietrichGebert/ponytail)): antes de
+  escrever, parar no primeiro degrau que resolve: não precisa existir, já
+  existe no código, a biblioteca padrão, uma dependência instalada, uma
+  linha, e só então o mínimo. Nunca cortar validação, tratamento de erro,
+  segurança ou acessibilidade. Todo relatório termina com o que ficou de
+  fora e os riscos.
+- **Padrões de engenharia** (`docs/engineering.md`): lógica separada de entrada e saída, falhas tratadas, nenhum
   segredo no repositório, um motivo para cada dependência.
 - **Validar contra uma referência** e registrar o resultado.
 - **Nada some em silêncio**: o que fica sem fazer ou muda de fase vai para
@@ -125,19 +137,19 @@ certo, e com uma regra só quando nada mais serve.
   mudança, no estilo do HISTORY do Textpattern).
 - **As decisões são do dono**, registradas com id, nunca apagadas.
 - **Testes**: os da mudança durante o trabalho, todos uma vez no fim; um
-  bug se corrige com um teste que falha primeiro; nunca afrouxados para
+  bom teste para a lógica arriscada, não cobertura; um bug se corrige com um teste que falha primeiro; nunca afrouxados para
   passar.
 - **Trabalhar enxuto, na tarefa**: ler só o que a tarefa toca; tokens e a
   atenção do dono fazem parte do custo. Um `TODO` encontrado no caminho é
   informação, não tarefa.
 - **Nenhuma nota velha**: todo `TODO`, `FIXME`, `XXX` ou `HACK` cita uma
-  pendência aberta, `TODO(B-012)`, e sai quando ela fecha
-  (`scripts/check-backlog.py`).
+  pendência aberta, `TODO(B-012)`, e sai quando ela fecha; um atalho
+  deliberado diz `shortcut: <limite>, <quando rever>`
+  (`scripts/check-backlog.py` confere os dois).
 - **Uma lição vira proteção**: uma verificação antes de uma regra, uma
   regra mais precisa antes de uma nova.
-- **Comentários e escrita**: um comentário de módulo por arquivo, um de
-  documentação por item público, o porquê do que não é óbvio; palavras
-  simples, resultado primeiro.
+- **Comentários e escrita**: só o porquê que o código não mostra, em uma
+  linha; palavras simples, resultado primeiro.
 
 ## As skills
 
@@ -151,6 +163,9 @@ O agente aplica cada uma no seu momento; você não precisa chamá-las.
 | `record-decision` | O dono decidiu, uma tarefa conflita com uma decisão, ou o agente resolveu o que ficou em aberto |
 | `defer-work` | Algo ficou sem fazer ou mudou de fase |
 | `validate-against-reference` | Antes de dar um comportamento por pronto |
+| `ponytail-debt` | Um atalho deliberado no código: o comentário `shortcut:` com seu gatilho, e a lista deles |
+| `ponytail-review` | Antes do último commit de cada conjunto de atividades, ou quando pedem uma revisão: bugs, segurança, carga, testes que faltam, lentidão, o que cortar |
+| `ponytail-audit` | Ao fechar uma fase, ao adotar o kit num projeto em andamento, ou quando pedem uma auditoria: o repositório inteiro, em ordem de importância, virando pendências |
 | `close-task-set` | Fim de um PR, fase ou conversa: revisão, registros, verificações e relatório |
 | `close-phase` | Fim de fase: pendências zeradas, verificações, previsão, decisões assumidas, lições |
 | `report-to-owner` | Qualquer relatório ou descrição de PR |
@@ -193,8 +208,8 @@ O `init-project.sh`, que o instalador roda, prepara cada agente
 
 | Agente | O que ele lê | O que o script faz |
 | --- | --- | --- |
-| Claude Code | `CLAUDE.md` (que importa o `AGENTS.md`), `.claude/skills/` e `.claude/settings.json` (os hooks que mostram o estado no início da sessão e lembram do Second Brain quando o agente para, e os scripts de verificação liberados) | Mantém |
-| Codex CLI (e o Codex no ChatGPT) | `AGENTS.md`; skills em `.agents/skills/` | Liga `.agents/skills` a `.claude/skills` |
+| Claude Code | `CLAUDE.md` (que importa o `AGENTS.md`), `.claude/skills/` e `.claude/settings.json` (os hooks que mostram o estado no início da sessão, passam as regras a cada subagente, lembram do Second Brain e registram a sessão para o painel quando o agente para, e os scripts de verificação liberados) | Mantém |
+| Codex CLI (e o Codex no ChatGPT) | `AGENTS.md`; skills em `.agents/skills/`; hooks em `.codex/hooks.json` | Liga `.agents/skills` a `.claude/skills`; escreve o hook que registra cada sessão para o painel (confie nele uma vez em `/hooks`) |
 | Pi | `AGENTS.md`; skills em `.pi/skills/` | Liga `.pi/skills` a `.claude/skills` |
 | Gemini CLI | `GEMINI.md` por padrão | Cria `.gemini/settings.json` para ele ler o `AGENTS.md` |
 | GitHub Copilot | `.github/copilot-instructions.md` e `AGENTS.md` | Cria um apontador |
@@ -236,8 +251,11 @@ O que você vai olhar, além dos relatórios:
 - **O painel**: `python3 scripts/dashboard.py --out painel.html` e abra o
   arquivo. Itens prontos por frente e por fase, o que acabou de ser feito,
   o que vem a seguir, as pendências, as decisões aguardando você, a
-  previsão, o histórico e uma lista com filtros, em inglês ou português
-  (`docs/dashboard/config.toml`). O `.github/workflows/dashboard.yml`
+  previsão, o histórico, como o agente trabalhou (sessões, tempo do
+  agente, tokens, reuso de código, o último teste, registrados por um
+  hook do Claude Code e do Codex), os atalhos deliberados no código e uma
+  lista com filtros, em inglês ou português (`docs/dashboard/config.toml`),
+  com um link que guarda a escolha de tema claro ou escuro. O `.github/workflows/dashboard.yml`
   publica no GitHub Pages; `--artifact` gera um fragmento para uma página
   hospedada, como um Artifact do claude.ai.
 - **O estado em poucas linhas**: `python3 scripts/status.py`, o mesmo
@@ -296,6 +314,13 @@ geral que seguiam ("padrões primeiro, toda extensão documentada";
 de voz separado: o `docs/writing-style.md` foi escrito a partir do estilo
 dos documentos dele e das suas regras de relatório. Também não tinha
 modelos de PR e de issue: os daqui seguem o CONTRIBUTING.md dele.
+
+## Créditos
+
+O jeito de escrever código, a revisão, a auditoria, a lista de atalhos e
+as métricas de sessão do painel adaptam o
+[ponytail](https://github.com/DietrichGebert/ponytail), de Dietrich
+Gebert, sob a licença MIT. O painel o cita no rodapé.
 
 ## Licença
 

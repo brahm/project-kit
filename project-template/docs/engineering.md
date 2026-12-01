@@ -13,10 +13,12 @@ added under [The technology of this project](#the-technology-of-this-project).
 
 ## Design
 
-1. **The simplest design that meets the acceptance criteria.** Build what
-   the item needs now. Do not add an option, a layer or a parameter for a
-   need nobody has stated; wait for the third similar case before you
-   make an abstraction.
+1. **The smallest complete change.** Climb the ladder of
+   [AGENTS.md](../AGENTS.md#how-the-code-is-written) and stop at the first
+   rung that holds: not needed, already in the code, the standard library
+   or the platform, an installed dependency, one line, and only then the
+   minimum that works. No option, layer or parameter for a need nobody
+   has stated; wait for the third similar case before an abstraction.
 2. **Logic apart from input and output.** The rules of the domain are
    plain functions and types that touch no file, network, clock or
    screen. A thin outer layer reads, calls them and writes. The logic is
@@ -31,19 +33,9 @@ added under [The technology of this project](#the-technology-of-this-project).
 5. **One source for each fact.** A value, a rule or a sentence of
    documentation lives in one place, and the rest is derived or links to
    it.
-6. **A named pattern only when it removes a problem you have.** When you
-   use one, name it in the module comment so the next reader recognises
-   it.
-
-   | The problem | The usual answer |
-   | --- | --- |
-   | An action the user must be able to undo or repeat | Command: each change is an object that can apply and revert itself |
-   | Several ways to do one thing, chosen at run time | Strategy: one interface, one implementation per way |
-   | A library or service whose shape should not spread | Adapter: one module translates, and the rest sees the project's own types |
-   | Behaviour that depends on a state with rules for changing it | An explicit state machine: the states and transitions as data |
-   | Parts that must react to a change without knowing each other | Events: the source announces, the listeners subscribe |
-   | Stored data read and written from many places | Repository: one module owns the storage and its format |
-   | Building a value that has many optional parts | Builder, or a plain record with defaults |
+6. **A named pattern only when it removes a problem you already have**,
+   never for one that might come. When you use one, name it in the module
+   comment so the next reader recognises it.
 
 ## Code
 
@@ -55,6 +47,10 @@ added under [The technology of this project](#the-technology-of-this-project).
   `HACK` cites its open backlog row, `TODO(B-012)`, and goes away in the
   change that closes the row. `scripts/check-backlog.py` checks both, so
   that no agent follows a note about work that is finished.
+- A deliberate shortcut, a limit the expected load does not reach, is
+  marked where it lives: `shortcut: <the limit>, <when to upgrade>`. It
+  needs no backlog row, but it needs its trigger
+  ([ponytail-debt](../.claude/skills/ponytail-debt/SKILL.md)).
 - A change does what its task says. A clean-up or a bug noticed on the
   way is a backlog row and a line in the report, not part of the change,
   unless the task needs it.
@@ -71,9 +67,12 @@ added under [The technology of this project](#the-technology-of-this-project).
 
 ## Tests
 
+- One good test, not coverage. New non-trivial logic (a branch, a loop,
+  a parser, money, security, data writes) leaves one small test; a
+  trivial change needs none. An acceptance criterion that such logic
+  implements has a test that cites it (`F-012 AC-3`).
 - A test states a behaviour, not how the code is written: it should
-  survive a rewrite that keeps the behaviour. Each acceptance criterion
-  has at least one test that cites it (`F-012 AC-3`).
+  survive a rewrite that keeps the behaviour.
 - Most tests exercise the logic directly and run in milliseconds. A few
   cross the edges (files, network, interface) to show the parts fit.
 - Tests do not depend on the time of day, the network, random values or
@@ -143,28 +142,14 @@ Delete this section if the project has none.
 
 ## Reviewing a change
 
-Before the records of a set of tasks, read the whole diff once as someone
-who did not write it:
-
-1. Does it do what the task and its acceptance criteria say, and nothing
-   else?
-2. Is each criterion tested, including the empty, the limit and the
-   failure cases?
-3. Is there a simpler way that you passed over?
-4. Are the boundaries of the architecture kept, and is each new
-   dependency justified?
-5. Could untrusted input reach a query, a path, a command or the screen
-   unchecked? Is any secret or personal data in the code, the tests or
-   the logs?
-6. Do the comments and the pages of `docs` still say what the code does?
-7. Is anything left that was only for debugging?
-
-Where the agent has a review command of its own (Claude Code:
-`/code-review`, and `/security-review` for a change that touches access,
-files or the network), run it on the diff as well.
+Before the records of a set of tasks, review the whole change with
+[ponytail-review](../.claude/skills/ponytail-review/SKILL.md): read the
+diff and the code it touches, as the senior developer who gets paged
+when it breaks, in this order: correct, safe, holds under the expected
+load, tested, fast, lean. Fix what must and should be fixed.
 
 Once the pull request is open, `.github/workflows/review.yml` reviews it
-again by this list, with a model that did not write it, and posts what
+again the same way, with a model that did not write it, and posts what
 it found; a blocking finding fails the check
 ([kit.md](kit.md#the-automatic-review)). That review comes after yours,
 not instead of it.

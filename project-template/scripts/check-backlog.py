@@ -9,7 +9,9 @@ Without arguments it checks the form of the file, and the markers left
 in the code: every TODO, FIXME, XXX or HACK in a file kept in git must
 cite an open row, as in TODO(B-012). With --phase it also fails while a
 row that moved to that phase (or to `end-of-phase`) is still open: run it
-before closing a phase. The rules are in docs/backlog/README.md.
+before closing a phase. It also fails on a deliberate shortcut, a
+`shortcut:` comment, that names no trigger to upgrade it (the skill
+ponytail-debt). The rules are in docs/backlog/README.md.
 """
 import csv
 import fnmatch
@@ -17,6 +19,8 @@ import pathlib
 import re
 import subprocess
 import sys
+
+import ponytail
 
 COLUMNS = ['id', 'date', 'item', 'rows', 'task_set', 'reason', 'from_phase', 'to_phase', 'status',
            'closed_by']
@@ -106,6 +110,9 @@ def main(argv):
         sys.exit(f'{PATH}: the columns must be {COLUMNS}')
     rows = list(reader)
     problems = check(rows, phase) + check_markers(rows, tracked_files())
+    problems += [f"{s['file']}:{s['line']}: shortcut names no trigger; write "
+                 f"'shortcut: <the limit>, <when to upgrade>'"
+                 for s in ponytail.shortcuts(ROOT) if not s['trigger']]
     for p in problems:
         print(p, file=sys.stderr)
     if problems:

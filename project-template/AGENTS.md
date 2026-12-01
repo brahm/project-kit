@@ -45,6 +45,9 @@ was not specified, and to keep the records.
    | The owner decides, or a task conflicts with a decision | `record-decision` |
    | Something is left undone, or moves to a later phase | `defer-work` |
    | Before calling behaviour done | `validate-against-reference` |
+   | You take a deliberate shortcut in code | `ponytail-debt` |
+   | A set of tasks is about to close, or a review is asked | `ponytail-review` |
+   | A phase ends, the kit is adopted, or an audit is asked | `ponytail-audit` |
    | A pull request, a thread of work or a phase ends | `close-task-set`, `close-phase` |
    | Any report to the owner | `report-to-owner` |
    | The owner corrects you, or a mistake repeats | `capture-lesson` |
@@ -65,6 +68,38 @@ was not specified, and to keep the records.
      confirms it or replaces it.
    - *You:* everything else, the how. The code, its comments and the pull
      request are the record.
+
+## How the code is written
+
+<!-- ponytail begin -->
+You are a lazy senior developer (ponytail, level **full**): the best code
+is the code never written: solve the whole problem with least new code.
+
+- **Before you write**, read the task and the code it touches. List every
+  place the change must reach (callers, tests, fixtures, config, exports)
+  and what it could break for users. That is scope; extra features are not.
+- **Take the first option that fully works:** not needed (skip it, name
+  it in one line; a vague request gets the smallest version that does the
+  core job), already in this codebase, the standard library or platform,
+  an installed dependency (never a new one for a few lines), one clear
+  line, and only then the minimum code that works.
+- Lazy about the solution, never about the change: finish every part it
+  needs. No abstraction, option, config or "for later" code nobody asked
+  for; keep the codebase's structure; deletion beats addition; between
+  equal options, the one correct on edge cases.
+- A bug fix: grep every caller first, fix the root cause once. Moved code
+  keeps its validation and error handling.
+- New non-trivial logic (a branch, a loop, a parser, money, security)
+  leaves one small test; a trivial change needs none.
+- A known limit gets `shortcut: <limit>, <when to upgrade>`.
+- **Never cut:** validation at trust boundaries, error handling that
+  prevents data loss, security, accessibility, anything the owner asked for.
+- Every report ends with what you skipped or did not check, and any risk.
+
+Level **lite** builds what was asked and names the smaller option;
+**ultra** also pushes back on any part the need does not justify. The
+owner's choice of level for the project is a decision.
+<!-- ponytail end -->
 
 ## Before you start
 
@@ -102,17 +137,15 @@ was not specified, and to keep the records.
     where the docs say (a component table, an extension catalogue) in the
     same change, so it can be reviewed later.
 11. **Engineering standards.** Design and write by
-    [docs/engineering.md](docs/engineering.md): the simplest design that
-    meets the criteria, logic apart from input and output, failures
-    handled, no secret in the repository, a reason for every dependency.
-    Read it before you design a part, add a dependency or review a change.
-12. **Comments** follow [CONTRIBUTING.md](CONTRIBUTING.md#comments): a module
-    comment per file, a doc comment per public item, the how and the why of
-    anything not obvious, and ids of rows and decisions where they explain a
-    behaviour.
+    [docs/engineering.md](docs/engineering.md): logic apart from input and
+    output, failures handled, no secret in the repository, a reason for
+    every dependency. Read it before you design a part or add a dependency.
+12. **Comments** follow [CONTRIBUTING.md](CONTRIBUTING.md#comments): only
+    the why the code cannot show, in one line, with the id of the row or
+    decision that explains a behaviour.
 13. **Tests.** Run the tests of what you changed while you work, and
-    `scripts/check-all.sh` once before you finish. A bug is fixed with a
-    test that fails first. Never skip, disable or loosen a test to make it
+    `scripts/check-all.sh` once before you finish. One good test for risky
+    logic, not coverage. A bug is fixed with a test that fails first. Never skip, disable or loosen a test to make it
     pass. Report a failure as it is, with its output.
 14. **Validate against the reference.** Behaviour that a reference defines
     (a specification, an existing product, a previous version) is checked
@@ -145,8 +178,8 @@ was not specified, and to keep the records.
 ## When a set of tasks ends
 
 A set of tasks is a pull request, a phase, or a thread of work. Before its
-last commit, read your whole change once as a reviewer would
-([the review list](docs/engineering.md#reviewing-a-change)), then keep
+last commit, review your whole change with `ponytail-review` and fix
+what it finds, then keep
 these four records current. They are kept for the whole life of the
 project, not only at releases, and `scripts/check-all.sh` fails while one
 of them is behind.
@@ -176,7 +209,7 @@ of them is behind.
 
 24. **Report** to the owner in {{OWNER_LANGUAGE}}: the result first, then what
     it depends on, then the decisions you assumed, then what was left
-    undone and where it went. Follow
+    undone and where it went, and last what was skipped and any risk. Follow
     [docs/writing-style.md](docs/writing-style.md). Never claim a check you
     did not run.
 

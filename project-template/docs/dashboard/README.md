@@ -45,6 +45,8 @@ three are kept up to date together.
 | [`forecast.tsv`](forecast.tsv) | The estimate of the plan: its day and the least, likely and most days | When the roadmap corrects its estimate |
 | [`../backlog/deferred.tsv`](../backlog/README.md) | What was left undone, and the phase it moved to | By the rules of the backlog |
 | [`../decisions.md`](../decisions.md) | The decisions an agent assumed and the owner has not confirmed, shown as "Decisions waiting for the owner" while there are any | When a decision is assumed, confirmed or replaced |
+| [`sessions.tsv`](sessions.tsv) | How the agent worked: one row per Claude Code or Codex session, with agent time, turns, tokens, code reuse and the last test run | Only by the hook that runs `scripts/sessions.py record`; commit it with the set of tasks |
+| `shortcut:` comments in the code | The deliberate shortcuts, their limit and when to revisit them (`python3 scripts/ponytail.py debt`) | When a shortcut is taken or removed |
 | [`history.tsv`](history.tsv), [`snapshot.tsv`](snapshot.tsv), [`changes.tsv`](changes.tsv) | One row per recorded day; the status of everything at the last record; what changed between records | Only through `--record` |
 
 The pull requests come from GitHub (`gh api search/issues`) when `repo` is
@@ -65,6 +67,22 @@ track, in the order of the roadmap. A track only offers its next phase when
 every phase without a track before it is done, so a common base comes
 first. Each phase shows its items still to do and the backlog items that
 come back in it.
+
+## How the agent worked
+
+The section reads `sessions.tsv` for the last 30 days: sessions, active
+days and the streak of days in a row, agent time (the time inside a turn
+while the agent works, without pauses over 30 minutes), tokens, code
+reuse (of the functions the new code calls or defines, the share that
+already existed; shown from three on) and the result of the last test
+run, or "no test since the change" when code changed after it. The cost
+the same tokens would have at API prices is hidden, because a Pro or Max
+plan does not bill it; `show_cost = true` in `config.toml` shows it.
+Sessions of other agents are not recorded; their shortcuts still count.
+
+The theme link under the title switches automatic, light and dark, and
+the browser remembers the choice. The footer credits the project the
+session measures and the ledger of shortcuts come from.
 
 ## How an item counts as done
 

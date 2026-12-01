@@ -15,17 +15,22 @@ A phase ends with its backlog at zero.
 3. **What still cannot be done** moves to a named later phase, with a new
    reason; never `end-of-phase` again. Tell the owner each item and its
    new phase.
-4. **Run** `python3 scripts/check-backlog.py --phase <PHASE>` (must pass)
+4. **Audit and read the ledger.** Run `ponytail-audit` on the whole
+   repository: what must be fixed in this phase is worked like step 2,
+   the rest becomes backlog rows of a named later phase. Read
+   `python3 scripts/ponytail.py debt` (`ponytail-debt`): a shortcut whose
+   trigger the project has reached becomes a backlog row.
+5. **Run** `python3 scripts/check-backlog.py --phase <PHASE>` (must pass)
    and `scripts/check-all.sh`.
-5. **Mark the phase done** in `docs/dashboard/phases.tsv` with `ended` =
+6. **Mark the phase done** in `docs/dashboard/phases.tsv` with `ended` =
    today, and set the next phase to `in-progress` if work on it starts.
-6. **Correct the estimate**: the real days of the phase against its
+7. **Correct the estimate**: the real days of the phase against its
    estimate. Update `docs/roadmap.md` and, if the total changes,
    `docs/dashboard/forecast.tsv`; say so in the project log.
-7. **Ask the owner about the assumed decisions** of the phase: list the
+8. **Ask the owner about the assumed decisions** of the phase: list the
    rows of `docs/decisions.md` still `Current (assumed, not contested)`,
    in one message, so that each is confirmed or replaced.
-8. **Look back.** Give every `open` row of `docs/lessons.md` its guard
+9. **Look back.** Give every `open` row of `docs/lessons.md` its guard
    (`capture-lesson`), and check the template for a newer version and
    for lessons to take to it (`update-from-template`).
-9. **Finish with `close-task-set`**.
+10. **Finish with `close-task-set`**.

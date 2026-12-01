@@ -32,6 +32,9 @@ Every number on the page is read from a file of the repository:
   docs/backlog/deferred.tsv     what was left undone
   docs/decisions.md             the decisions assumed by an agent that the
                                 owner has not confirmed yet
+  docs/dashboard/sessions.tsv   how the agent worked in each session
+                                (scripts/sessions.py, run by a hook)
+  `shortcut:` comments          the deliberate shortcuts in the code
 
 The recent pull requests come from GitHub (`gh api search/issues`), or
 from the merged pull requests of the git history when `gh` cannot answer. How the numbers
@@ -96,6 +99,23 @@ LABELS = {
         'new': 'new', 'kind-item': 'item', 'kind-phase': 'phase', 'kind-backlog': 'backlog',
         'months': ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
                    'September', 'October', 'November', 'December'],
+        'w-title': 'How the agent worked', 'w-sub': 'last {n} days',
+        'w-sessions': 'Sessions', 'w-active': '{n} active days, a streak of {s}',
+        'w-time': 'Agent time', 'w-avg': 'average {m} min a session', 'w-tokens': 'Tokens',
+        'w-out': 'output {o}, {t} turns', 'w-reuse': 'Code reuse', 'w-reuse-n': '{r} functions reused, {n} new',
+        'w-cost': 'API-equivalent value', 'w-cost-n': 'not billed on Pro and Max plans',
+        'w-tests': 'Tests after the last change', 'w-tests-none': 'no test run recorded',
+        'w-per-day': 'Agent time per day', 'w-peak': 'peak: {m} min', 'w-latest': 'Latest sessions',
+        'w-started': 'Started', 'w-task': 'Task', 'w-time-c': 'Time', 'w-reuse-c': 'Reuse',
+        'w-tests-c': 'Tests', 'w-none': 'No session recorded yet. Claude Code and Codex record one at the end of every turn.',
+        'w-note': 'Recorded at the end of each Claude Code and Codex session (docs/dashboard/sessions.tsv). Other agents do not appear here, but their shortcuts are in the ledger below.',
+        't-pass': '{n} passed', 't-fail': '{n} failed', 't-stale': 'no test since the change', 't-none': 'not run',
+        'd-title': 'Deliberate shortcuts', 'd-lead': '<b>{n} shortcuts</b> marked <code>shortcut:</code> in the code.',
+        'd-missing': ' <b class="bad">{n} without a trigger</b> to revisit them.',
+        'd-none': 'No shortcut in the code.', 'd-where': 'Where', 'd-what': 'What was simplified',
+        'd-when': 'When to revisit', 'd-no-trigger': 'no trigger',
+        'theme': 'Theme', 'theme-auto': 'automatic', 'theme-light': 'light', 'theme-dark': 'dark',
+        'credits': 'Session metrics, code reuse and the ledger of shortcuts adapt <a href="https://github.com/DietrichGebert/ponytail">ponytail</a> by Dietrich Gebert (MIT licence).',
         'long-date': '{d} {month} {y}', 'decimal': '.', 'html-lang': 'en',
     },
     'pt-BR': {
@@ -132,6 +152,23 @@ LABELS = {
         'new': 'novo', 'kind-item': 'item', 'kind-phase': 'fase', 'kind-backlog': 'pendência',
         'months': ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto',
                    'setembro', 'outubro', 'novembro', 'dezembro'],
+        'w-title': 'Como o agente trabalhou', 'w-sub': 'últimos {n} dias',
+        'w-sessions': 'Sessões', 'w-active': '{n} dias ativos, sequência de {s}',
+        'w-time': 'Tempo do agente', 'w-avg': 'média de {m} min por sessão', 'w-tokens': 'Tokens',
+        'w-out': 'saída {o}, {t} turnos', 'w-reuse': 'Reuso de código', 'w-reuse-n': '{r} funções reusadas, {n} novas',
+        'w-cost': 'Valor equivalente na API', 'w-cost-n': 'não cobrado nos planos Pro e Max',
+        'w-tests': 'Testes após a última mudança', 'w-tests-none': 'nenhum teste registrado',
+        'w-per-day': 'Tempo do agente por dia', 'w-peak': 'pico: {m} min', 'w-latest': 'Últimas sessões',
+        'w-started': 'Início', 'w-task': 'Tarefa', 'w-time-c': 'Tempo', 'w-reuse-c': 'Reuso',
+        'w-tests-c': 'Testes', 'w-none': 'Nenhuma sessão registrada ainda. O Claude Code e o Codex registram uma ao fim de cada turno.',
+        'w-note': 'Registrado ao fim de cada sessão do Claude Code e do Codex (docs/dashboard/sessions.tsv). Outros agentes não aparecem aqui, mas seus atalhos estão na lista abaixo.',
+        't-pass': '{n} passaram', 't-fail': '{n} falharam', 't-stale': 'sem teste após a mudança', 't-none': 'não rodou',
+        'd-title': 'Atalhos deliberados', 'd-lead': '<b>{n} atalhos</b> marcados com <code>shortcut:</code> no código.',
+        'd-missing': ' <b class="bad">{n} sem gatilho</b> para revisar.',
+        'd-none': 'Nenhum atalho no código.', 'd-where': 'Onde', 'd-what': 'O que foi simplificado',
+        'd-when': 'Quando revisar', 'd-no-trigger': 'sem gatilho',
+        'theme': 'Tema', 'theme-auto': 'automático', 'theme-light': 'claro', 'theme-dark': 'escuro',
+        'credits': 'As métricas de sessão, o reuso de código e a lista de atalhos adaptam o <a href="https://github.com/DietrichGebert/ponytail">ponytail</a>, de Dietrich Gebert (licença MIT).',
         'long-date': '{d} de {month} de {y}', 'decimal': ',', 'html-lang': 'pt-BR',
     },
 }
@@ -439,8 +476,107 @@ def sparkline(history):
             f'<span>{esc(history[-1]["date"])}: {values[-1]}</span></div>')
 
 
+def fmt_tokens(t, n):
+    return t.num(n / 1e6) + 'M' if n >= 1e6 else t.num(n / 1e3) + 'k' if n >= 1e3 else str(n)
+
+
+def tests_label(t, value):
+    kind, _, n = (value or 'none').partition(' ')
+    return t['t-' + kind].format(n=n).strip() if 't-' + kind in t.t else value
+
+
+def work_section(cfg, t, sessions, marks, today, tz, days=30):
+    """How the agent worked (docs/dashboard/sessions.tsv) and the ledger of shortcuts."""
+    first = today - datetime.timedelta(days=days - 1)
+    rows = []
+    for r in sessions:
+        try:
+            start = datetime.datetime.fromisoformat(r['started'].replace('Z', '+00:00')).astimezone(tz)
+        except (KeyError, ValueError):
+            continue
+        if first <= start.date() <= today:
+            rows.append({**r, 'at': start})
+    rows.sort(key=lambda r: r['at'])
+    num = lambda r, k: float(r.get(k) or 0) if (r.get(k) or '-') != '-' else 0.0
+    o = [f'<section class="card"><h2>{t["w-title"]} <span class="dim small">{t["w-sub"].format(n=days)}</span></h2>']
+    if not rows:
+        o.append(f'<p class="dim">{t["w-none"]}</p>')
+    else:
+        per_day = collections.Counter()
+        for r in rows:
+            per_day[r['at'].date()] += num(r, 'agent_minutes')
+        active = list(per_day)
+        streak, d = 0, today if today in per_day else today - datetime.timedelta(days=1)
+        while d in per_day:
+            streak, d = streak + 1, d - datetime.timedelta(days=1)
+        minutes = sum(num(r, 'agent_minutes') for r in rows)
+        tokens = sum(int(num(r, 'tokens')) for r in rows)
+        output = sum(int(num(r, 'output_tokens')) for r in rows)
+        turns = sum(int(num(r, 'turns')) for r in rows)
+        reused = sum(int(num(r, 'reused')) for r in rows)
+        new = sum(int(num(r, 'new')) for r in rows)
+        last_tests = next((r['tests'] for r in reversed(rows) if (r.get('tests') or 'none') != 'none'), 'none')
+        kpi = lambda label, value, note='', cls='': (
+            f'<div class="kpi"><div class="label">{label}</div><div class="value{cls}">{value}</div>'
+            + (f'<div class="note">{note}</div>' if note else '') + '</div>')
+        o.append('<div class="kpis inner">')
+        o.append(kpi(t['w-sessions'], len(rows), t['w-active'].format(n=len(active), s=streak)))
+        o.append(kpi(t['w-time'], f'{int(minutes // 60)}h {int(minutes % 60):02d}<small>min</small>',
+                     t['w-avg'].format(m=round(minutes / len(rows)))))
+        o.append(kpi(t['w-tokens'], esc(fmt_tokens(t, tokens)), t['w-out'].format(o=fmt_tokens(t, output), t=turns)))
+        share = round(100 * reused / (reused + new)) if reused + new >= 3 else None
+        o.append(kpi(t['w-reuse'], '–' if share is None else f'{share}<small>%</small>',
+                     t['w-reuse-n'].format(r=reused, n=new)))
+        if cfg.get('show_cost'):
+            cost = sum(num(r, 'cost_usd') for r in rows)
+            o.append(kpi(t['w-cost'], f'$ {t.num(cost, 2)}', t['w-cost-n']))
+        kind = last_tests.split(' ')[0]
+        o.append(kpi(t['w-tests'], esc(tests_label(t, last_tests)), '' if kind != 'none' else t['w-tests-none'],
+                     ' small ok' if kind == 'pass' else ' small bad' if kind == 'fail' else ' small'))
+        o.append('</div>')
+        top = max(per_day.values()) or 1
+        cols = []
+        for n in range(days):
+            d = first + datetime.timedelta(days=n)
+            m = per_day.get(d, 0)
+            h = f'{max(2.0, 100 * m / top):.0f}%' if m else '0'
+            cols.append(f'<div class="col" title="{esc(d.isoformat())}: {round(m)} min"><span style="height:{h}"></span></div>')
+        o.append(f'<h3>{t["w-per-day"]}</h3><div class="cols" role="img" aria-label="{t["w-per-day"]}">{"".join(cols)}</div>'
+                 f'<div class="spark-ends"><span>{esc(first.isoformat())}</span><span>{t["w-peak"].format(m=round(top))}</span>'
+                 f'<span>{esc(today.isoformat())}</span></div>')
+        o.append(f'<h3>{t["w-latest"]}</h3><div class="scroll"><table><thead><tr><th>{t["w-started"]}</th>'
+                 f'<th>{t["w-task"]}</th><th class="n">{t["w-time-c"]}</th><th class="n">{t["w-tokens"]}</th>'
+                 f'<th>{t["w-reuse-c"]}</th><th>{t["w-tests-c"]}</th></tr></thead><tbody>')
+        for r in reversed(rows[-8:]):
+            ru, nw = int(num(r, 'reused')), int(num(r, 'new'))
+            pill = {'pass': 'pill done', 'fail': 'pill closed'}.get((r.get('tests') or 'none').split(' ')[0], 'pill')
+            o.append(f'<tr><td class="dim">{r["at"]:%Y-%m-%d %H:%M}</td><td class="wide"><b>{esc(r.get("task", "-"))}</b>'
+                     f'<div class="sub">{esc(r.get("agent", ""))} · {esc(r.get("model", ""))}</div></td>'
+                     f'<td class="n">{round(num(r, "agent_minutes"))} min</td>'
+                     f'<td class="n">{esc(fmt_tokens(t, int(num(r, "tokens"))))}</td>'
+                     f'<td>{"–" if ru + nw == 0 else f"{ru} / {ru + nw}"}</td>'
+                     f'<td><span class="{pill}">{esc(tests_label(t, r.get("tests")))}</span></td></tr>')
+        o.append('</tbody></table></div>')
+    o.append(f'<p class="dim small">{t["w-note"]}</p></section>')
+
+    missing = sum(not s['trigger'] for s in marks)
+    o.append(f'<section class="card"><h2>{t["d-title"]}</h2>')
+    if not marks:
+        o.append(f'<p class="dim">{t["d-none"]}</p></section>')
+        return '\n'.join(o)
+    o.append('<p>' + t['d-lead'].format(n=len(marks)) + (t['d-missing'].format(n=missing) if missing else '') + '</p>')
+    o.append(f'<div class="scroll"><table><thead><tr><th>{t["d-where"]}</th><th>{t["d-what"]}</th>'
+             f'<th>{t["d-when"]}</th></tr></thead><tbody>')
+    for s in sorted(marks, key=lambda s: (bool(s['trigger']), s['file'], s['line'])):
+        when = esc(s['trigger']) if s['trigger'] else f'<span class="pill closed">{t["d-no-trigger"]}</span>'
+        o.append(f'<tr><td class="id">{esc(s["file"])}:{s["line"]}</td><td class="wide">{esc(s["limit"])}</td>'
+                 f'<td class="wide dim">{when}</td></tr>')
+    o.append('</tbody></table></div></section>')
+    return '\n'.join(o)
+
+
 def render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc, today, commit,
-           assumed=()):
+           assumed=(), work=''):
     """The content of the page, shared by the website and the hosted fragment."""
     tracks = cfg['tracks']
     scope = [i for i in items if i['state'] in STATES]
@@ -462,7 +598,9 @@ def render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc
       + (t['current'].format(phases=esc(', '.join(f'{p["id"]} {p["name"]}' for p in current)))
          if current else t['no-current']) + ' '
       + t['fc-lead'].format(date=t.day(fc['now']['likely']), slip=slip_text) + '</p>')
-    w(f'<p class="stamp">{t["stamp"].format(date=t.day(today), commit=esc(commit))}</p></header>')
+    w(f'<p class="stamp">{t["stamp"].format(date=t.day(today), commit=esc(commit))} '
+      f'<a href="#" id="dk-theme" role="button" data-label="{t["theme"]}" data-auto="{t["theme-auto"]}" '
+      f'data-light="{t["theme-light"]}" data-dark="{t["theme-dark"]}">{t["theme"]}: {t["theme-auto"]}</a></p></header>')
 
     prev = history[-2] if len(history) > 1 else None
 
@@ -521,6 +659,8 @@ def render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc
     w('</section>')
 
     # What comes next: phases in progress, then the next of each track.
+    if work:
+        w(work)
     w(f'<section class="card"><h2>{t["next"]}</h2>')
     upcoming = current + next_phases(phases)
     if not upcoming:
@@ -604,6 +744,8 @@ def render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc
     w(f'<p class="foot">{t["sources"]}'
       + (f' <a href="https://github.com/{esc(cfg["repo"])}">{esc(cfg["repo"])}</a>.' if cfg.get('repo') else '')
       + (f' <a href="{esc(cfg["site"])}">{esc(cfg["site"])}</a>' if cfg.get('site') else '') + '</p>')
+    if work:
+        w(f'<p class="foot">{t["credits"]}</p>')
     w('</div>')
 
     data = {'tracks': tracks, 'states': {s: t[s] for s in states_all}, 'of': t['of'],
@@ -674,10 +816,33 @@ body { background: var(--window); color: var(--fg); font: 15px/1.5 var(--sans); 
   background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
 .filters input { flex: 1 1 160px; } .filters .count { color: var(--dim); font-size: 13px; margin-left: auto; }
 .spark { width: 100%; height: 110px; display: block; margin-top: 8px; }
+.kpis.inner { margin: 8px 0 4px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.kpis.inner .kpi { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.kpi .value.ok { color: var(--ok); } .kpi .value.bad, b.bad { color: var(--bad); }
+.cols { display: flex; align-items: flex-end; gap: 2px; height: 110px; margin-top: 8px; border-bottom: 1px solid var(--border); }
+.cols .col { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.cols .col span { display: block; width: 100%; background: var(--s-started); border-radius: 4px 4px 0 0; }
+.cols .col:hover span { background: var(--accent); }
 .spark-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); }
 """
 
 JS = """
+(function () {
+  var a = document.getElementById('dk-theme'), root = document.documentElement, order = ['auto', 'light', 'dark'];
+  function get() { try { return localStorage.getItem('dk-theme') || 'auto'; } catch (e) { return 'auto'; } }
+  // On load, "automatic" leaves the theme to the system or to the page that hosts the dashboard.
+  function show(v, load) {
+    if (v !== 'auto') root.setAttribute('data-theme', v); else if (!load) root.removeAttribute('data-theme');
+    if (a) a.textContent = a.dataset.label + ': ' + a.dataset[v];
+  }
+  show(get(), true);
+  if (a) a.addEventListener('click', function (e) {
+    e.preventDefault();
+    var v = order[(order.indexOf(get()) + 1) % 3];
+    try { localStorage.setItem('dk-theme', v); } catch (err) {}
+    show(v);
+  });
+})();
 (function () {
   var data = JSON.parse(document.getElementById('dk-data').textContent);
   var body = document.getElementById('dk-rows'), count = document.getElementById('dk-count');
@@ -763,8 +928,11 @@ def main():
     # The page always shows today as the last point, recorded or not.
     history = [r for r in read_tsv(HERE / 'history.tsv') if r['date'] < row['date']] + [row]
 
+    import ponytail
+    import sessions
+    work = work_section(cfg, t, sessions.read_rows(HERE / 'sessions.tsv'), ponytail.shortcuts(ROOT), today, tz)
     content = render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc, today, commit,
-                     assumed_decisions())
+                     assumed_decisions(), work)
     head = f'<title>{esc(cfg["title"])}</title>\n<style>{CSS}</style>'
     if args.out:
         path = pathlib.Path(args.out)

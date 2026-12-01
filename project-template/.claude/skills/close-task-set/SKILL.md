@@ -8,8 +8,10 @@ description: Use at the end of every set of tasks (a pull request, a phase or a 
 Keep the four records current before the last commit. All are kept for the
 whole life of the project.
 
-1. **Review your own change**: read the whole diff once by the list
-   "Reviewing a change" of `docs/engineering.md`, and fix what you find.
+1. **Review your own change** with `ponytail-review`, on the whole change
+   against the main branch. Fix every Must fix and Should fix, or move it
+   to the backlog with its reason (`defer-work`). A shortcut you took has
+   its `shortcut:` comment with a trigger (`ponytail-debt`).
 2. **Inventory**: set the status of every row you touched
    (`docs/inventory/*.tsv`). Done means `status` Done and `review` `-`,
    and only after `validate-against-reference`. Leave the phase in
@@ -43,4 +45,4 @@ whole life of the project.
     of `.github/workflows/review.yml`. Fix what is blocking or should be
     fixed, or answer in the pull request why a finding is wrong; a
     suggestion not taken that is worth keeping goes to `defer-work`.
-12. **Report** with `report-to-owner`, with the verdict of the review.
+12. **Report** with `report-to-owner`, with the verdict of both reviews.

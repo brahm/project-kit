@@ -5,6 +5,37 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.6.0 (2026-12-01)
+
+* Added: The way of [ponytail](https://github.com/DietrichGebert/ponytail)
+  (Dietrich Gebert, MIT), made automatic. `AGENTS.md` has a section "How
+  the code is written": the smallest complete change, the ladder before
+  writing code, what is never cut, the levels lite, full and ultra, and a
+  report that ends with what was skipped and the risks. Claude Code gives
+  that section to every subagent (`SubagentStart` hook,
+  `scripts/ponytail.py context`).
+* Added: Three skills that run at their moment instead of on a command:
+  `ponytail-review` before the last commit of every set of tasks,
+  `ponytail-audit` when a phase closes or the kit is adopted in a project
+  under way, `ponytail-debt` when a shortcut is taken. `docs/review.md`
+  holds what both reviews look for and how a finding is written; the
+  automatic review of pull requests follows it.
+* Added: Deliberate shortcuts, `shortcut: <the limit>, <when to upgrade>`.
+  `scripts/check-backlog.py` fails on one without a trigger,
+  `scripts/ponytail.py debt` lists them, and the state report counts them.
+* Added: The dashboard shows how the agent worked in the last 30 days
+  (sessions, agent time, tokens, code reuse, the last test run, a chart
+  per day, the latest sessions) and the deliberate shortcuts. A hook of
+  Claude Code and of Codex (`.codex/hooks.json`) runs
+  `scripts/sessions.py record`, which writes `docs/dashboard/sessions.tsv`
+  with no prompt text. The value at API prices is hidden unless
+  `show_cost = true`. A link remembers a light or dark theme, and the
+  footer gives the credits.
+* Changed: Where ponytail differs, it wins. Comments say only the why the
+  code cannot show; one good test for risky logic instead of one per
+  criterion; the table of design patterns is gone; "Reviewing a change"
+  in `docs/engineering.md` points to `ponytail-review`.
+
 ## Changes in 1.5.2 (2026-11-24)
 
 * Added: Installing in one line, `curl -fsSL

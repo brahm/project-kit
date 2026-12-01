@@ -50,7 +50,7 @@ and how to update.
 
 | Folder | What it is | For |
 | --- | --- | --- |
-| `project-template/` | A repository to start new projects from: `AGENTS.md` (the single source of the rules), `CLAUDE.md` pointing to it, `docs/` (goals, decisions, architecture, roadmap, verification, engineering standards, specifications, inventory, backlog, project log, lessons, writing style, dashboard, and the Second Brain), `HISTORY.md`, `CONTRIBUTING.md`, twelve skills, session hooks, scripts, PR and issue templates, CI with an automatic review of each pull request, `REUSE.toml`, and `init-project.sh` | Every new repository |
+| `project-template/` | A repository to start new projects from: `AGENTS.md` (the single source of the rules), `CLAUDE.md` pointing to it, `docs/` (goals, decisions, architecture, roadmap, verification, engineering standards, specifications, inventory, backlog, project log, lessons, writing style, dashboard, and the Second Brain), `HISTORY.md`, `CONTRIBUTING.md`, fifteen skills, session hooks, scripts, PR and issue templates, CI with an automatic review of each pull request, `REUSE.toml`, and `init-project.sh` | Every new repository |
 | `user-level/` | The working rules for your user (all projects), your defaults for new projects, and `install-user.sh`, which adds them and the skills to Claude Code, Codex and Pi without overwriting your files | Your computer, once |
 | `install.sh`, `INSTALL-AGENT.md` | The installer, and the procedure an agent follows to run it from a prompt: a new project with its GitHub repository and automatic review, the kit in a project under way, updates ([INSTALL.md](INSTALL.md)) | Your computer, each project |
 | `desktop/` | Text to paste into the instructions of a Claude or ChatGPT Project, and each skill zipped for upload to Claude | Chat apps without a repository |
@@ -80,9 +80,14 @@ it matters, and by a rule only when nothing else will.
 - **What keeps being forgotten becomes a check.** Broken links, ids that
   do not exist, a dashboard not recorded, a change without its HISTORY
   line: `scripts/check-all.sh` and the CI fail on them.
+- **Less code, never less care.** The agent writes the smallest change
+  that fully solves the task, reviews it as the senior developer who gets
+  paged when it breaks, and audits the whole repository when a phase
+  closes, the way of [ponytail](https://github.com/DietrichGebert/ponytail),
+  made to run by itself inside the kit's process.
 - **Every pull request is reviewed before the merge.** A model that did
-  not write the change reads it for bugs, security problems and
-  optimisations, and posts on the pull request what must be fixed, or
+  not write the change reads it for bugs, security problems, real load,
+  missing tests, speed and code to cut, and posts on the pull request what must be fixed, or
   that it passed. A blocking finding fails the check, so it cannot be
   merged by mistake. It runs on your Claude Pro or Max plan, and the
   installer turns it on for you.
@@ -110,8 +115,13 @@ it matters, and by a rule only when nothing else will.
   side silently.
 - **Specify before building**, as much as the work needs: acceptance
   criteria a test can check, and what an owner usually leaves out.
-- **Engineering standards** (`docs/engineering.md`): the simplest design,
-  logic apart from input and output, failures handled, no secret in the
+- **The smallest complete change** (the way of
+  [ponytail](https://github.com/DietrichGebert/ponytail)): before writing,
+  stop at the first rung that holds: not needed, already in the code, the
+  standard library, an installed dependency, one line, and only then the
+  minimum. Never cut validation, error handling, security or accessibility.
+  Every report ends with what was skipped and any risk.
+- **Engineering standards** (`docs/engineering.md`): logic apart from input and output, failures handled, no secret in the
   repository, a reason for every dependency.
 - **Validate against a reference**, and record the result.
 - **Nothing dropped silently**: what is left undone or moved goes to the
@@ -124,17 +134,19 @@ it matters, and by a rule only when nothing else will.
   style of Textpattern's HISTORY file).
 - **Decisions belong to the owner**, logged with an id, never erased.
 - **Tests**: those of the change while working, all once before finishing;
-  a bug is fixed with a test that fails first; never loosened to pass.
+  one good test for risky logic, not coverage; a bug is fixed with a test
+  that fails first; never loosened to pass.
 - **Work lean, on the task**: read only what the task touches; tokens and
   the owner's attention are part of the cost. A `TODO` met on the way is
   information, not a task.
 - **No stale notes**: every `TODO`, `FIXME`, `XXX` or `HACK` cites an open
-  backlog row, `TODO(B-012)`, and goes away when the row closes
-  (`scripts/check-backlog.py`).
+  backlog row, `TODO(B-012)`, and goes away when the row closes; a
+  deliberate shortcut says `shortcut: <limit>, <when to upgrade>`
+  (`scripts/check-backlog.py` checks both).
 - **A lesson becomes a guard**: a check before a rule, a sharper rule
   before a new one.
-- **Comments and writing**: a module comment per file, a doc comment per
-  public item, the why of anything not obvious; plain words, outcome first.
+- **Comments and writing**: only the why the code cannot show, in one
+  line; plain words, outcome first.
 
 ## The skills
 
@@ -148,6 +160,9 @@ The agent applies each one at its moment; you do not call them.
 | `record-decision` | The owner decides, a task conflicts with a decision, or the agent settles what was left open |
 | `defer-work` | Something is left undone or moves phase |
 | `validate-against-reference` | Before calling behaviour done |
+| `ponytail-debt` | A deliberate shortcut in code: the `shortcut:` comment with its trigger, and the ledger of them |
+| `ponytail-review` | Before the last commit of every set of tasks, or when a review is asked: bugs, security, load, missing tests, speed, what to cut |
+| `ponytail-audit` | When a phase closes, when the kit is adopted in a project under way, or when an audit is asked: the whole repository, ranked, into backlog rows |
 | `close-task-set` | End of a pull request, phase or thread: review, records, checks and report |
 | `close-phase` | End of a phase: backlog to zero, checks, forecast, assumed decisions, lessons |
 | `report-to-owner` | Any report or PR description |
@@ -189,8 +204,8 @@ is kept and what is missing is done.
 
 | Agent | What it reads | What the script does |
 | --- | --- | --- |
-| Claude Code | `CLAUDE.md` (imports `AGENTS.md`), `.claude/skills/`, `.claude/settings.json` (the hooks that print the state when a session starts and recall the Second Brain when the agent stops, and the allowed check scripts) | Keeps them |
-| Codex CLI (and Codex in ChatGPT) | `AGENTS.md`; skills in `.agents/skills/` | Links `.agents/skills` to `.claude/skills` |
+| Claude Code | `CLAUDE.md` (imports `AGENTS.md`), `.claude/skills/`, `.claude/settings.json` (the hooks that print the state when a session starts, give the rules to every subagent, recall the Second Brain and record the session for the dashboard when the agent stops, and the allowed check scripts) | Keeps them |
+| Codex CLI (and Codex in ChatGPT) | `AGENTS.md`; skills in `.agents/skills/`; hooks in `.codex/hooks.json` | Links `.agents/skills` to `.claude/skills`; writes the hook that records each session for the dashboard (trust it once in `/hooks`) |
 | Pi | `AGENTS.md`; skills in `.pi/skills/` | Links `.pi/skills` to `.claude/skills` |
 | Gemini CLI | `GEMINI.md` by default | Writes `.gemini/settings.json` so it reads `AGENTS.md` |
 | GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md` | Writes a pointer |
@@ -232,8 +247,11 @@ What you will look at, besides the reports:
 - **The dashboard**: `python3 scripts/dashboard.py --out dashboard.html`
   and open the file. Items done per track and phase, what was just done,
   what comes next, the backlog, the decisions waiting for you, the
-  forecast, the history and a filterable list, in English or Brazilian
-  Portuguese (`docs/dashboard/config.toml`). `.github/workflows/dashboard.yml`
+  forecast, the history, how the agent worked (sessions, agent time,
+  tokens, code reuse, the last test run, recorded by a hook of Claude Code
+  and Codex), the deliberate shortcuts in the code, and a filterable list,
+  in English or Brazilian Portuguese (`docs/dashboard/config.toml`), with
+  a link that remembers a light or dark theme. `.github/workflows/dashboard.yml`
   publishes it with GitHub Pages; `--artifact` writes a fragment for a
   hosted page such as a claude.ai Artifact.
 - **The state in a few lines**: `python3 scripts/status.py`, the same
@@ -292,6 +310,13 @@ of voice guide: `docs/writing-style.md` was written from the style its
 documents follow, and from the owner's rules on reporting. It had no pull
 request or issue templates either: the ones here follow its
 CONTRIBUTING.md.
+
+## Credits
+
+The way of writing code, the review, the audit, the ledger of shortcuts
+and the session metrics of the dashboard adapt
+[ponytail](https://github.com/DietrichGebert/ponytail) by Dietrich Gebert,
+under the MIT License. The dashboard names it in its footer.
 
 ## License
 

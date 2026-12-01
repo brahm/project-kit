@@ -22,6 +22,9 @@ owner's language (see `AGENTS.md`) and by `docs/writing-style.md`.
 5. **Decisions needed**, if any: the question, the options, your
    recommendation and why. One question at a time.
 6. **Next step**, at most one sentence.
+7. **Last, skipped and risks**, one or two lines: what you skipped or did
+   not check, and any risk the owner must know. Write "Nothing skipped"
+   when that is true.
 
 Style: full sentences, plain words, no arrow or dash chains, absolute
 dates, numbers with their date, ids cited (F-001, D-003, B-007, #42).

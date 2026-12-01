@@ -131,7 +131,15 @@ link_skills() {  # link_skills DIR
 if ! want claude; then
     rm -f CLAUDE.md
 fi
-want codex && link_skills .agents/skills          # Codex reads AGENTS.md itself
+if want codex; then
+    link_skills .agents/skills                    # Codex reads AGENTS.md itself
+    # Records each session for the dashboard, as the Stop hook of Claude Code does.
+    mkdir -p .codex
+    printf '%s\n' '{' '  "hooks": {' '    "Stop": [' \
+        '      { "hooks": [ { "type": "command", "timeout": 60,' \
+        '          "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/sessions.py\" record 2>/dev/null || true" } ] }' \
+        '    ]' '  }' '}' > .codex/hooks.json
+fi
 want pi && link_skills .pi/skills                 # Pi reads AGENTS.md itself
 if want gemini; then
     mkdir -p .gemini
