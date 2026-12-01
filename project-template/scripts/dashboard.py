@@ -485,19 +485,24 @@ def tests_label(t, value):
     return t['t-' + kind].format(n=n).strip() if 't-' + kind in t.t else value
 
 
-def work_section(cfg, t, sessions, marks, today, tz, days=30):
+def work_section(cfg, t, rows_in, marks, today, tz, days=30):
     """How the agent worked (docs/dashboard/sessions.tsv) and the ledger of shortcuts."""
     first = today - datetime.timedelta(days=days - 1)
     rows = []
-    for r in sessions:
+    for r in rows_in:
         try:
             start = datetime.datetime.fromisoformat(r['started'].replace('Z', '+00:00')).astimezone(tz)
-        except (KeyError, ValueError):
+        except (KeyError, ValueError, AttributeError, TypeError):
             continue
         if first <= start.date() <= today:
             rows.append({**r, 'at': start})
     rows.sort(key=lambda r: r['at'])
-    num = lambda r, k: float(r.get(k) or 0) if (r.get(k) or '-') != '-' else 0.0
+    def num(row, key):               # 0 for an empty, '-' or broken value
+        try:
+            value = float(row.get(key) or 0)
+        except ValueError:
+            return 0.0
+        return value if value == value and abs(value) != float('inf') else 0.0
     o = [f'<section class="card"><h2>{t["w-title"]} <span class="dim small">{t["w-sub"].format(n=days)}</span></h2>']
     if not rows:
         o.append(f'<p class="dim">{t["w-none"]}</p>')

@@ -42,11 +42,25 @@ def tracked_files(root=ROOT):
                        for pat in NOT_SCANNED)]
 
 
+def candidates(root=ROOT):
+    """The tracked text files that mention a marker at all, so that a big
+    repository is not read whole at every session start."""
+    try:
+        out = subprocess.run(['git', 'grep', '-lIzE', '(shortcut|ponytail):'], cwd=root,
+                             capture_output=True, check=False)
+        if out.returncode not in (0, 1):
+            raise OSError(out.returncode)
+        found = set(n for n in out.stdout.decode('utf-8', 'replace').split('\0') if n)
+        return [n for n in tracked_files(root) if n in found]
+    except OSError:
+        return tracked_files(root)
+
+
 def shortcuts(root=ROOT, files=None):
     """Every shortcut marker, as dicts with file, line, limit and trigger
     (empty when the comment names none)."""
     found = []
-    for name in tracked_files(root) if files is None else files:
+    for name in candidates(root) if files is None else files:
         try:
             text = (root / name).read_text(encoding='utf-8')
         except (OSError, UnicodeDecodeError):
@@ -54,9 +68,10 @@ def shortcuts(root=ROOT, files=None):
         for n, line in enumerate(text.splitlines(), start=1):
             m = SHORTCUT.search(line)
             if m:
-                limit, _, trigger = m.group(1).partition(',')
+                # A comma inside a number (10,000) does not end the limit.
+                limit, *trigger = re.split(r',(?!\d)', m.group(1), maxsplit=1)
                 found.append({'file': name, 'line': n, 'limit': limit.strip(),
-                              'trigger': trigger.strip()})
+                              'trigger': (trigger[0] if trigger else '').strip()})
     return found
 
 

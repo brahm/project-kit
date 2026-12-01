@@ -21,6 +21,7 @@ import csv
 import datetime
 import io
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -76,8 +77,9 @@ def is_source(name):
 def known_defs():
     """Every name the project's source files define: what new code can reuse."""
     try:
-        out = subprocess.run(['git', 'grep', '-nE', r'^\s*(export|async|def|class|function|func|pub|fn)\s'],
-                             cwd=ROOT, capture_output=True, text=True, timeout=20).stdout
+        out = subprocess.run(['git', 'grep', '-nIE', r'^\s*(export|async|def|class|function|func|pub|fn)\s'],
+                             cwd=ROOT, capture_output=True, encoding='utf-8', errors='replace',
+                             timeout=20).stdout
     except (OSError, subprocess.SubprocessError):
         return set()
     names = set()
@@ -119,6 +121,8 @@ class Session:
             self._last = t
 
     def edit(self, file, before, after):
+        if os.path.isabs(file):      # a parent folder named build or test must not hide the file
+            file = os.path.relpath(file, ROOT)
         old = set(before.splitlines())
         self.added.append((file, '\n'.join(l for l in after.splitlines() if l not in old)))
         if is_source(file) and self.tests.startswith(('pass', 'fail')):
@@ -270,7 +274,7 @@ def read_jsonl(path):
 def git_branch():
     try:
         return subprocess.run(['git', 'rev-parse', '--abbrev-ref', 'HEAD'], cwd=ROOT, capture_output=True,
-                              text=True, timeout=10).stdout.strip()
+                              encoding='utf-8', errors='replace', timeout=10).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return ''
 
@@ -281,7 +285,10 @@ def read_rows(path=PATH):
         lines = [l for l in path.read_text(encoding='utf-8').splitlines(keepends=True) if not l.startswith('#')]
     except OSError:
         return []
-    return list(csv.DictReader(lines, delimiter='\t', quoting=csv.QUOTE_NONE))
+    # A row cut short (a merge conflict, a hand edit) is left out instead of breaking the readers.
+    return [r for r in csv.DictReader(lines, delimiter='\t', quoting=csv.QUOTE_NONE)
+            if None not in r.values() and None not in r]
+
 
 
 def write_rows(rows, path=PATH):
@@ -292,7 +299,9 @@ def write_rows(rows, path=PATH):
                        lineterminator='\n', extrasaction='ignore')
     w.writeheader()
     w.writerows(rows)
-    path.write_text(head + out.getvalue(), encoding='utf-8')
+    tmp = path.with_name(path.name + '.tmp')       # replaced in one step, never left half written
+    tmp.write_text(head + out.getvalue(), encoding='utf-8')
+    os.replace(tmp, path)
 
 
 def row_for(hook):
@@ -336,7 +345,7 @@ def record(stdin):
     if row is None:
         return
     rows = [r for r in read_rows() if (r['session'], r['agent']) != (row['session'], row['agent'])]
-    write_rows(sorted(rows + [row], key=lambda r: r['started']))
+    write_rows(sorted(rows + [row], key=lambda r: str(r.get('started'))))
 
 
 def main(argv):

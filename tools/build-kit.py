@@ -38,6 +38,7 @@ KIT_PATHS = [
     ('docs/kit.md', 'project-template/docs/kit.md'),
     ('docs/engineering.md', 'project-template/docs/engineering.md'),
     ('docs/specs', 'project-template/docs/specs'),
+    ('.claude/skills/ponytail-review', 'project-template/.claude/skills/ponytail-review'),
     ('docs/decisions.md', 'project-template/docs/decisions.md'),
     ('scripts/review-report.py', 'project-template/scripts/review-report.py'),
     ('{{OWNER_LANGUAGE}}', 'Brazilian Portuguese'),

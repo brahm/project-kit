@@ -102,6 +102,8 @@ has "$(cat docs/dashboard/config.toml)" 'repo = "ana/acme"'   # the origin remot
     && [ -f .github/copilot-instructions.md ] || fail 'the files of the other agents'
 has "$(cat .github/CODEOWNERS)" '/.github/ @ana'                # the review guarded by the owner
 has "$(cat .github/CODEOWNERS)" '/scripts/review-report.py @ana'
+has "$(cat .github/CODEOWNERS)" '/docs/review.md @ana'                 # what the review follows
+has "$(cat .github/CODEOWNERS)" '/.claude/skills/ponytail-review/ @ana'
 has "$(python3 scripts/status.py)" 'the project has no goals, inventory or roadmap yet'
 scripts/check-all.sh >"$WORK/check.log" 2>&1 || { cat "$WORK/check.log"; fail 'check-all.sh on a new project'; }
 tail -n 1 "$WORK/check.log"
@@ -178,6 +180,8 @@ has "$(python3 scripts/ponytail.py debt)" '1 shortcuts, 0 with no trigger.'
 has "$(python3 scripts/status.py)" '1 deliberate shortcuts in the code'
 echo 'cache = {}  # shortcut: never expires' >>fast.py
 must_fail 'a shortcut without a trigger' 'shortcut names no trigger' python3 scripts/check-backlog.py
+sed -i '$d' fast.py && echo 'cap = 10000  # shortcut: capped at 10,000 rows' >>fast.py
+must_fail 'a shortcut whose only comma is in a number' 'shortcut names no trigger' python3 scripts/check-backlog.py
 git rm -qf fast.py
 
 step 'Subagents get the rules, and each session is recorded for the dashboard'
@@ -191,13 +195,13 @@ assert 'ponytail begin' not in ctx
 PY
 mkdir -p "$WORK/fx" src && printf 'def add_all(xs):\n    return sum(xs)\n' >src/util.py && git add src/util.py
 python3 - "$WORK/fx" <<'PY'
-import json, sys
+import json, os, sys
 d = sys.argv[1]
 use = {'input_tokens': 1000, 'output_tokens': 200, 'cache_read_input_tokens': 5000}
 claude = [
     {'type': 'user', 'timestamp': '2026-11-16T10:00:00Z', 'message': {'content': 'add a total'}},
     {'type': 'assistant', 'timestamp': '2026-11-16T10:00:20Z', 'message': {'id': 'm1', 'model': 'claude-opus-5-5', 'usage': use,
-     'content': [{'type': 'tool_use', 'id': 't1', 'name': 'Write', 'input': {'file_path': 'src/calc.py',
+     'content': [{'type': 'tool_use', 'id': 't1', 'name': 'Write', 'input': {'file_path': os.path.abspath('src/calc.py'),
                   'content': 'def total(xs):\n    return add_all(xs)\n'}}]}},
     {'type': 'user', 'timestamp': '2026-11-16T10:00:25Z', 'message': {'content': [{'type': 'tool_result', 'tool_use_id': 't1', 'content': 'ok'}]}},
     {'type': 'assistant', 'timestamp': '2026-11-16T10:01:00Z', 'message': {'id': 'm2', 'model': 'claude-opus-5-5', 'usage': use,
@@ -233,6 +237,7 @@ assert c['tokens'] == '12400' and c['cost_usd'] != '-', c
 assert (x['agent'], x['tokens'], x['tests'], x['cost_usd']) == ('codex', '9700', 'fail 1', '-'), x
 assert 'add a total' not in open('docs/dashboard/sessions.tsv').read()   # no prompt text is kept
 PY
+printf '<<<<<<< HEAD\nnot-a-date\tclaude\tx\n' >>docs/dashboard/sessions.tsv   # a merge gone wrong
 python3 scripts/dashboard.py --no-prs --date 2026-11-20 --out "$WORK/site/index.html" >/dev/null
 page=$(cat "$WORK/site/index.html")
 has "$page" 'Como o agente trabalhou'

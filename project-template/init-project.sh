@@ -165,7 +165,9 @@ if [ -n "$REPO" ]; then
         '# Changes to the workflows and to the automatic review need the review of the' \
         '# owner, once "Require review from Code Owners" is on for main (docs/kit.md).' \
         "/.github/ @${REPO%%/*}" \
-        "/scripts/review-report.py @${REPO%%/*}" >.github/CODEOWNERS
+        "/scripts/review-report.py @${REPO%%/*}" \
+        "/.claude/skills/ponytail-review/ @${REPO%%/*}" \
+        "/docs/review.md @${REPO%%/*}" >.github/CODEOWNERS
 else
     echo 'No GitHub repository given: write .github/CODEOWNERS when there is one (docs/kit.md).'
 fi
