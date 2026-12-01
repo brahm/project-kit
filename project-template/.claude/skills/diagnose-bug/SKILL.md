@@ -27,8 +27,8 @@ phase only with the reason written in the report.
 3. **Reproduce and shrink**: confirm it is the bug the owner described,
    then cut inputs and steps one at a time until each one left is needed.
 4. **Rank three to five hypotheses**, each with the prediction that would
-   prove it wrong, and show them to the owner in one message before
-   testing; go on with your order if they are away.
+   prove it wrong, and show them to the owner in one message, in plain
+   words, before testing; go on with your order if they are away.
 5. **Probe one variable at a time**, each probe tied to a prediction. Tag
    every temporary log with one prefix (`[DEBUG-a4f2]`) so that a `grep`
    removes them all. For slowness, measure first.

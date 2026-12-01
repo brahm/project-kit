@@ -33,9 +33,9 @@ never about the technology: the how is yours (rule 3 of AGENTS.md).
 4. **Recompute the frontier** after each answer and ask the next round.
    What the owner leaves open after you asked once is yours: settle it as
    `Current (assumed, not contested)` with `record-decision`.
-5. **Stop when the frontier is empty**, or after three rounds when the
-   owner asked you to decide. Do not stretch the interview past what the
-   plan needs: a short brief for a small project gets one round.
+5. **Stop when the frontier is empty**, or at once when the owner says
+   to decide (the rest goes by step 4). Do not stretch the interview past
+   what the plan needs: a short brief for a small project gets one round.
 6. **Write it down as you go**: each answer that is a decision with
    `record-decision`, each word of the domain in `docs/brain/glossary.md`,
    and what is ruled out as an inventory row `Out: reason`. Then summarise
