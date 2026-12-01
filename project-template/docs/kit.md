@@ -8,19 +8,20 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-template>, folder `project-template` |
-| Kit version | 1.7.0 |
+| Kit version | 1.8.0 |
 
 ## How the pieces fit
 
 | Piece | What it does | When it runs |
 | --- | --- | --- |
 | `AGENTS.md` | The rules, the way the code is written (the section between the `ponytail` markers), and the moments at which each skill applies | Read by every agent at the start of a session |
-| `.claude/skills/` | One short procedure per moment: starting, planning, specifying, deferring, deciding, validating, marking a shortcut, reviewing a change, auditing the repository, closing, reporting, learning, keeping the Second Brain | Opened by the agent when the moment comes; the owner does not invoke them |
+| `.claude/skills/` | One short procedure per moment: starting, planning, specifying, deferring, deciding, validating, marking a shortcut, reviewing a change and its security, auditing the repository and its security, closing, reporting, learning, keeping the Second Brain | Opened by the agent when the moment comes; the owner does not invoke them |
 | `.claude/settings.json` | Runs `scripts/status.py` when a Claude Code session starts, gives every subagent the ponytail section of `AGENTS.md` (`scripts/ponytail.py context`), reminds the agent of the Second Brain when a piece of work changed files and no note (`scripts/brain.py nudge`), records the session for the dashboard (`scripts/sessions.py record`), refuses a pull request whose change has no code review recorded (`scripts/review.py gate`), and lets the project's own check scripts run without asking | By Claude Code, at the start of a session, when a subagent starts, before each shell command, and when the agent stops |
 | `.codex/hooks.json` | Records each Codex session for the dashboard and refuses a pull request without a code review, as the hooks of Claude Code do; Codex asks once to trust it (`/hooks`) | By Codex, before each shell command and when the agent stops |
 | `.gemini/settings.json`, `.cursor/hooks.json`, `.github/hooks/review-gate.json` | The same refusal of a pull request without a code review, for Gemini CLI, Cursor and Copilot ([below](#the-review-before-the-pull-request)) | Before each shell command |
 | `scripts/review.py` and `.opencodereview/rule.json` | The code review's deterministic half: the files of the change and the rules of each (`prepare`), the record of the result in `docs/dashboard/reviews.tsv` (`record`), and the gate of the hooks (`gate`) ([below](#the-review-before-the-pull-request)) | Before every pull request, and in CI |
 | `scripts/ponytail.py` and `docs/review.md` | The ledger of deliberate `shortcut:` comments (`debt`), the rules for subagents (`context`), and how a change or the repository is reviewed | `debt` in the state report, the checks and the dashboard; the review at the end of every set of tasks and in CI; the audit when a phase closes |
+| `.claude/skills/security-audit/`, `security-review`, `docs/security/` and `scripts/security.py` | The security method of [security-audit](https://github.com/cloudflare/security-audit-skill) (Cloudflare, MIT), which prevails over every other rule on security: a finding needs a crossed trust boundary and a concrete result, and is checked by an agent that did not find it. `security.py` keeps the register of audits and findings, with no detail that shows how to exploit them ([security/README.md](security/README.md)) | The review of the security of every set of tasks; a full audit when a phase closes (`quick`, on what changed), in a phase named `Security audit` and when the kit is adopted (`standard`, the whole repository); the register in the state report, the checks and the dashboard |
 | `scripts/sessions.py` | Reads the transcript of a Claude Code or Codex session and writes its row of `docs/dashboard/sessions.tsv`: agent time, turns, tokens, code reuse, the last test run; no prompt text | At the end of every turn, by a hook |
 | `scripts/status.py` | The state of the project in a few lines, so that an agent does not read five pages to learn it | At the start of a session |
 | `docs/brain/` and `scripts/brain.py` | The Second Brain: what the project knows, one note per subject; `find` searches the notes and the records at once, `index` lists the notes, `check` keeps them well formed ([brain/README.md](brain/README.md)) | `find` before a task; the notes are written by `update-brain` as the agent learns |
@@ -39,7 +40,7 @@ forgotten, it becomes a check ([lessons.md](lessons.md)).
 `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `.claude/`, `scripts/`,
 `.github/`, and in `docs`: `README.md`, `engineering.md`,
 `writing-style.md`, `kit.md`, and the `README.md` of `backlog`, `brain`,
-`dashboard`, `inventory` and `specs` (after taking the one of `brain`, run
+`dashboard`, `inventory`, `security` and `specs` (after taking the one of `brain`, run
 `python3 scripts/brain.py index` to list the project's notes in it). The
 notes of `docs/brain`, the other pages of `docs` and
 `HISTORY.md` hold the project's own content and are never replaced by the
@@ -209,6 +210,7 @@ Licences change: read the licence file of the version you take.
 
 | Skill | Source and version | Licence | Why |
 | --- | --- | --- | --- |
+| `security-audit` (and `security-review`, its guidance mode at the close of a set of tasks) | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) at `c1c8a8c`, without its tests; the description and "In this kit" are the kit's | MIT | Part of the kit: the method of every security review and audit |
 
 ## Keeping in step with the template
 

@@ -151,6 +151,15 @@ def digest():
         out.append(f'{len(marks)} deliberate shortcuts in the code (`python3 scripts/ponytail.py debt`); '
                    'read them before raising a limit they name.')
 
+    try:
+        import security
+        out.append(security.status_line(today.isoformat())
+                   + ' Rules: docs/security/README.md.')
+    except SystemExit as stop:
+        out.append(f'Security register: {stop.code}')
+    except Exception as error:      # never lose the rest of the state for it
+        out.append(f'Security register unreadable ({type(error).__name__}): run `python3 scripts/security.py check`.')
+
     _, pending = dk.load_changes(dk.snapshot_now(items, phases, backlog), today)
     if pending:
         out.append(f'{len(pending)} changes of status are not recorded yet: run '

@@ -5,6 +5,43 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.8.0 (2026-12-01)
+
+* Added: The security method of
+  [security-audit](https://github.com/cloudflare/security-audit-skill)
+  (Cloudflare, MIT), made automatic, at commit `c1c8a8c` without its tests.
+  `security-review`, its guidance mode, reviews the security of every set
+  of tasks before its last commit. `security-audit`, its full audit mode,
+  runs when a phase closes (`quick`, on what changed since the last
+  audit), when the kit is adopted (`standard`, the whole repository), and
+  in a phase named `Security audit` that `start-project` puts before each
+  milestone critical for security (`standard`). Agents without parallel
+  subagents run its roles one after the other, each from a fresh context.
+* Added: `docs/security/`, the register of audits and findings, kept with
+  no detail that shows how to exploit a finding, and `scripts/security.py`:
+  `record` registers a full audit and runs the skill's validators when
+  Node.js is present, `add` registers a finding of a review, `check` (in
+  `scripts/check-all.sh`) wants a backlog row for every open finding that
+  needs one, and with `--phase` the audit of the phase. The state report
+  gives the open findings and the last audit. A project that takes this
+  version copies `docs/security/` whole.
+* Added: The dashboard has a section "Security" and a card at the top:
+  open findings by severity, those to validate, fixes and the time they
+  took, the coverage of the last audit, the audits, and the security
+  findings of the pull requests of the last 30 days. A `standard` or
+  `deep` audit also gets its report as one HTML page
+  (`scripts/security.py report`), published privately and linked from
+  the dashboard (`record --report`); it never enters the repository.
+* Changed: On security, the security skills prevail over `docs/review.md`,
+  `open-code-review` and `ponytail-audit`: a finding needs a crossed trust
+  boundary and a concrete result, checked by an agent that did not find
+  it; severity is critical, high, medium, low or info, and only for
+  confirmed findings; a suspicion the source cannot settle "needs
+  validation" and blocks nothing; a missing best practice with no
+  reachable attack is a hardening note; no code of the project runs
+  outside a sandbox during an audit; critical and high findings are fixed
+  before the merge, or before the phase closes.
+
 ## Changes in 1.7.0 (2026-12-01)
 
 * Added: The code review of

@@ -20,7 +20,14 @@ A phase ends with its backlog at zero.
    the rest becomes backlog rows of a named later phase. Read
    `python3 scripts/ponytail.py debt` (`ponytail-debt`): a shortcut whose
    trigger the project has reached becomes a backlog row.
-5. **Run** `python3 scripts/check-backlog.py --phase <PHASE>` (must pass)
+   Then run `security-audit` in full audit mode, with the profile and
+   scope of [docs/security](../../../docs/security/README.md) (`standard`
+   on the whole repository for a phase named `Security audit`, with its
+   HTML report), and `python3 scripts/security.py record <output-dir>
+   --moment "phase <PHASE>"`. Its findings are worked like step 2: critical and high in
+   this phase, the rest by the rules of that page.
+5. **Run** `python3 scripts/check-backlog.py --phase <PHASE>` and
+   `python3 scripts/security.py check --phase <PHASE>` (both must pass)
    and `scripts/check-all.sh`.
 6. **Mark the phase done** in `docs/dashboard/phases.tsv` with `ended` =
    today, and set the next phase to `in-progress` if work on it starts.

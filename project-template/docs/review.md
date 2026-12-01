@@ -25,9 +25,11 @@ wins: it is the more specific one.
    rounding, time zones), a caller broken by the change, callers that disagree with
    what a function returns, the same rule applied differently in two places,
    a decision of `decisions.md` broken.
-2. **Risk:** security holes (injection, weak randomness, secrets in code,
-   missing checks on input from users), data loss (errors swallowed, writes
-   in the wrong order, no transaction).
+2. **Risk:** data loss (errors swallowed, writes in the wrong order, no
+   transaction). Security is reviewed by `security-review` and
+   `security-audit` ([security](security/README.md)), which prevail here: a
+   security finding needs a crossed trust boundary and a concrete result,
+   and a suspicion that the source cannot settle "needs validation".
 3. **Scale:** fine for one user, wrong for many: check-then-write races, the
    same work done by every process, memory or lists that only grow, a query
    per item, O(n^2) on big input, per-process state that must be shared.

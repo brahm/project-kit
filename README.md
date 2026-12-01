@@ -95,6 +95,17 @@ it matters, and by a rule only when nothing else will.
   high, medium or low; a critical or high one fails the check, so it
   cannot be merged by mistake. Both run on your Claude Pro or Max plan,
   with no API key, and the installer turns them on for you.
+- **Security has its own method, and it wins.** The method of
+  [security-audit](https://github.com/cloudflare/security-audit-skill)
+  reviews the security of every change and audits the repository when a
+  phase closes, and in a security audit phase that the plan puts before
+  each critical milestone (the first release to real users, real money
+  or personal data). A finding counts only when a trust boundary is
+  crossed with a concrete result, an agent that did not find it tries to
+  disprove it, and a suspicion the source cannot settle is "needs
+  validation", not a finding. The register in `docs/security/` keeps the
+  ids, classes and severities, never how to exploit them, and the
+  dashboard shows them.
 - **What the project learns is kept, and found in seconds.** The Second
   Brain (`docs/brain/`) holds one Markdown note per subject: how a part
   works, the facts of the domain, the quirks of a service, the cause of
@@ -131,7 +142,11 @@ it matters, and by a rule only when nothing else will.
 - **Nothing dropped silently**: what is left undone or moved goes to the
   backlog register (`docs/backlog/deferred.tsv`) and the report names the
   item and the phase it moved to.
-- **A phase closes with its backlog at zero** (`scripts/check-backlog.py --phase`).
+- **A phase closes with its backlog at zero** (`scripts/check-backlog.py --phase`)
+  and its security audit recorded (`scripts/security.py check --phase`).
+- **On security, `docs/security` prevails**: a finding needs a crossed
+  trust boundary and a concrete result; critical and high are fixed
+  before the merge.
 - **At the end of each set of tasks**, update the inventory, the dashboard
   (`scripts/dashboard.py --record`), the project log (what, why, what
   followed, consequences) and `HISTORY.md` (one line per change, in the
@@ -167,6 +182,8 @@ The agent applies each one at its moment; you do not call them.
 | `ponytail-debt` | A deliberate shortcut in code: the `shortcut:` comment with its trigger, and the ledger of them |
 | `open-code-review` | Before every pull request (a hook waits for it), or when a review is asked: every file of the change by its rules, findings rated critical to low, the behaviour changes, fixed and recorded for the dashboard |
 | `ponytail-audit` | When a phase closes, when the kit is adopted in a project under way, or when an audit is asked: the whole repository, ranked, into backlog rows |
+| `security-review` | Before the last commit of every set of tasks, or when a change touches a trust boundary: the security of the change, each finding checked by an agent that did not find it; prevails over the other reviews on security |
+| `security-audit` | When a phase closes (quick, on what changed), in a phase named `Security audit` that the plan puts before each critical milestone, when the kit is adopted (standard, the whole repository), or when a security audit is asked; findings registered in `docs/security/` |
 | `close-task-set` | End of a pull request, phase or thread: review, records, checks and report |
 | `close-phase` | End of a phase: backlog to zero, checks, forecast, assumed decisions, lessons |
 | `report-to-owner` | Any report or PR description |
@@ -327,6 +344,12 @@ under the MIT License. The code review, its rules by file and its
 metrics adapt [open-code-review](https://github.com/alibaba/open-code-review)
 by Alibaba, under the Apache License 2.0, and use its `ocr` CLI when it
 is installed. The dashboard names both in its footer, and nowhere else.
+
+The security review and audit (`security-audit`, `security-review`)
+adapt [security-audit](https://github.com/cloudflare/security-audit-skill)
+by Cloudflare, Inc., under the MIT License; its text is kept as written,
+with its licence, in the skill's folder. The dashboard names it in its
+footer.
 
 ## License
 

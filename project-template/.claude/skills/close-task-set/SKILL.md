@@ -13,8 +13,9 @@ whole life of the project.
    critical and high finding and every medium one whose fix is safe, or
    move it to the backlog with its reason (`defer-work`), and record the
    review (`scripts/review.py record`); a hook refuses `gh pr create`
-   until then. A shortcut you took has its `shortcut:` comment with a
-   trigger (`ponytail-debt`).
+   until then. Review its security with `security-review`, which
+   prevails on security. A shortcut you took has its `shortcut:` comment
+   with a trigger (`ponytail-debt`).
 2. **Inventory**: set the status of every row you touched
    (`docs/inventory/*.tsv`). Done means `status` Done and `review` `-`,
    and only after `validate-against-reference`. Leave the phase in

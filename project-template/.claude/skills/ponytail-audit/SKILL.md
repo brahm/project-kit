@@ -1,6 +1,6 @@
 ---
 name: ponytail-audit
-description: Use when a phase is about to close (close-phase runs it), when the kit is adopted in a project under way (start-project runs it), and whenever the owner asks for an audit. Audits the whole repository - bugs, security, real load, risky code without tests, slow paths, what to delete, merge or split - ranked, and turns what must be fixed into backlog rows.
+description: Use when a phase is about to close (close-phase runs it), when the kit is adopted in a project under way (start-project runs it), and whenever the owner asks for an audit. Audits the whole repository - bugs, real load, risky code without tests, slow paths, what to delete, merge or split - ranked, and turns what must be fixed into backlog rows.
 ---
 
 <!-- Adapted from ponytail by Dietrich Gebert (https://github.com/DietrichGebert/ponytail), MIT licence.
@@ -28,9 +28,11 @@ asks for an audit. Give it in full.
 
 ## Then
 
-Look, check and write the findings as [docs/review.md](../../../docs/review.md)
-says, rated critical, high, medium or low as the review of a change is,
-at most 20, saying how many smaller ones you left out. The audit
+Security is not this audit's: `security-audit` runs at the same moments
+and prevails on it. Look, check and write the other findings as
+[docs/review.md](../../../docs/review.md) says, rated critical, high,
+medium or low as the review of a change is, at most 20, saying how many
+smaller ones you left out. The audit
 changes no code. Each critical, high and medium finding becomes a backlog row
 (`defer-work`) for the phase that should take it, unless the owner says
 otherwise, and the report lists them with their rows. Keep the report in

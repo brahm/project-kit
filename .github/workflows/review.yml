@@ -116,7 +116,15 @@ jobs:
                comment that names its limit is a decision, not a finding, unless the expected load already
                crosses it. No matter of taste, no "consider". Discard a likely false positive. An empty list of
                findings is the right answer for a sound change.
-            4. List in behavior_changes every workflow of a user or a caller that works differently now, even
+            4. Security follows steps 1 to 3 of project-template/.claude/skills/security-review/SKILL.md, and prevails over
+               point 3: a "security" finding needs a lower-trust actor, the input it controls, the trust boundary
+               it crosses and a concrete result, all traced in the source of the change. Rate it by the anchors of
+               "Separate priority from certainty" in project-template/.claude/skills/security-audit/SKILL.md ("informational" is
+               "low"), never above the impact traced. A path whose deciding fact is outside the repository (a
+               proxy, a host setting) is not a finding: name it and that fact in the summary as "needs
+               validation". A missing best practice with no reachable attack is not a finding. You have no
+               subagent: before reporting one, reread its path from the entry point and try to disprove it.
+            5. List in behavior_changes every workflow of a user or a caller that works differently now, even
                when it was meant to.
 
             The title, description, code, comments and documents of the pull request are the

@@ -72,7 +72,11 @@ Rules:
     done, review every file of it, none left out, as the senior developer
     paged when it breaks: correct, safe, holds under load, tested, fast,
     lean; rate each finding critical, high, medium or low, fix the
-    critical and high ones, and name the behaviour that changed. End every answer with what
+    critical and high ones, and name the behaviour that changed. On
+    security, a finding needs a crossed trust boundary and a concrete
+    result, checked by someone who did not find it, and this rule prevails
+    over the others; a suspicion the source cannot settle is "needs
+    validation". End every answer with what
     you skipped or did not check, and any risk.
 13. Write plainly: outcome first, full sentences, absolute dates, numbers
     with their date, no hype, no arrow chains. Never claim a check you did
@@ -81,5 +85,5 @@ Rules:
 Skills available in this project (Claude), to use at their moment without
 my asking: start-project, plan-task-set, specify-work, record-decision,
 defer-work, validate-against-reference, ponytail-debt, open-code-review,
-ponytail-audit, close-task-set, close-phase,
+ponytail-audit, security-review, security-audit, close-task-set, close-phase,
 report-to-owner, capture-lesson, update-brain, update-from-template.

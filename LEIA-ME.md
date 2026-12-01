@@ -97,6 +97,17 @@ certo, e com uma regra só quando nada mais serve.
   ou baixo; um crítico ou alto faz a verificação falhar, e o merge não
   acontece por engano. As duas revisões rodam no seu plano Claude Pro ou
   Max, sem chave de API, e o instalador liga tudo sozinho.
+- **Segurança tem método próprio, e ele prevalece.** O método do
+  [security-audit](https://github.com/cloudflare/security-audit-skill)
+  revisa a segurança de cada mudança e audita o repositório ao fechar cada
+  fase, e numa fase de auditoria de segurança que o plano coloca antes de
+  cada marco crítico (o primeiro lançamento para usuários reais, dinheiro
+  ou dados pessoais de verdade). Um achado só conta quando uma fronteira
+  de confiança é cruzada com resultado concreto, um agente que não o
+  encontrou tenta derrubá-lo, e uma suspeita que o código não resolve
+  fica "a confirmar", não vira achado. O registro em `docs/security/`
+  guarda id, classe e gravidade, nunca como explorar a falha, e o painel
+  mostra tudo isso.
 - **O que o projeto aprende fica guardado e é achado em segundos.** O
   Second Brain (`docs/brain/`) tem uma nota em Markdown por assunto: como
   uma parte funciona, os fatos do domínio, as manias de um serviço, a
@@ -134,7 +145,11 @@ certo, e com uma regra só quando nada mais serve.
 - **Nada some em silêncio**: o que fica sem fazer ou muda de fase vai para
   o registro de pendências (`docs/backlog/deferred.tsv`), e o relatório diz
   qual item e para qual fase foi.
-- **Uma fase só fecha com as pendências zeradas** (`scripts/check-backlog.py --phase`).
+- **Uma fase só fecha com as pendências zeradas** (`scripts/check-backlog.py --phase`)
+  e com a auditoria de segurança registrada (`scripts/security.py check --phase`).
+- **Em segurança, `docs/security` prevalece**: um achado precisa de uma
+  fronteira de confiança cruzada e de um resultado concreto; crítico e
+  alto são corrigidos antes do merge.
 - **Ao fim de cada conjunto de atividades**, atualizar o inventário, o
   painel (`scripts/dashboard.py --record`), o log do projeto (o quê, por
   quê, desdobramentos, consequências) e o `HISTORY.md` (uma linha por
@@ -170,6 +185,8 @@ O agente aplica cada uma no seu momento; você não precisa chamá-las.
 | `ponytail-debt` | Um atalho deliberado no código: o comentário `shortcut:` com seu gatilho, e a lista deles |
 | `open-code-review` | Antes de cada pull request (um hook espera por ela), ou quando pedem uma revisão: cada arquivo da mudança pelas suas regras, apontamentos de crítico a baixo, as mudanças de comportamento, corrigidos e registrados para o painel |
 | `ponytail-audit` | Ao fechar uma fase, ao adotar o kit num projeto em andamento, ou quando pedem uma auditoria: o repositório inteiro, em ordem de importância, virando pendências |
+| `security-review` | Antes do último commit de cada conjunto de atividades, ou quando uma mudança toca uma fronteira de confiança: a segurança da mudança, cada achado conferido por um agente que não o encontrou; prevalece sobre as outras revisões em segurança |
+| `security-audit` | Ao fechar uma fase (rápida, no que mudou), numa fase `Security audit` que o plano coloca antes de cada marco crítico, ao adotar o kit (padrão, o repositório inteiro), ou quando pedem uma auditoria de segurança; achados registrados em `docs/security/` |
 | `close-task-set` | Fim de um PR, fase ou conversa: revisão, registros, verificações e relatório |
 | `close-phase` | Fim de fase: pendências zeradas, verificações, previsão, decisões assumidas, lições |
 | `report-to-owner` | Qualquer relatório ou descrição de PR |
@@ -332,6 +349,11 @@ suas métricas adaptam o
 [open-code-review](https://github.com/alibaba/open-code-review), da
 Alibaba, sob a licença Apache 2.0, e usam a CLI `ocr` dele quando ela
 está instalada. O painel cita os dois no rodapé, e em nenhum outro lugar.
+
+A revisão e a auditoria de segurança (`security-audit`, `security-review`)
+adaptam o [security-audit](https://github.com/cloudflare/security-audit-skill),
+da Cloudflare, Inc., sob a licença MIT; o texto original fica como está,
+com a licença, na pasta da skill. O painel o cita no rodapé.
 
 ## Licença
 

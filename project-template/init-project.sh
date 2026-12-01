@@ -190,6 +190,8 @@ if [ -n "$REPO" ]; then
         "/scripts/review.py @${REPO%%/*}" \
         "/.claude/skills/open-code-review/ @${REPO%%/*}" \
         "/.opencodereview/ @${REPO%%/*}" \
+        "/.claude/skills/security-review/ @${REPO%%/*}" \
+        "/.claude/skills/security-audit/ @${REPO%%/*}" \
         "/docs/review.md @${REPO%%/*}" >.github/CODEOWNERS
 else
     echo 'No GitHub repository given: write .github/CODEOWNERS when there is one (docs/kit.md).'

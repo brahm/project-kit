@@ -34,9 +34,14 @@ and the estimate in days (or text, such as "In progress").
 | **P0** Planning | Goals, decisions, inventory, architecture, this roadmap | - | 2 |
 | **P1** First release | ... | 3 | 5 |
 | **P2** Second release | ... | 2 | 5 |
+| **P3** Security audit | A standard security audit of the whole repository before the first public release, and its critical and high findings fixed | - | 1 |
 
 **Estimate: about N working days**, between LOW and HIGH. It is an
 estimate, not a commitment, and each phase corrects it when it ends.
+
+A phase whose name begins with `Security audit` is a milestone that the
+plan judged critical for security; it runs the standard audit of
+[security](security/README.md) and closes only with it recorded.
 
 ## Out of scope, kept on record
 

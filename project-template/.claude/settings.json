@@ -10,7 +10,8 @@
       "Bash(scripts/check-all.sh *)",
       "Bash(python3 scripts/ponytail.py *)",
       "Bash(python3 scripts/sessions.py *)",
-      "Bash(python3 scripts/review.py *)"
+      "Bash(python3 scripts/review.py *)",
+      "Bash(python3 scripts/security.py *)"
     ]
   },
   "hooks": {

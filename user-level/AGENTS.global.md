@@ -62,7 +62,11 @@ organise.
     works. Never cut validation, error handling, security or
     accessibility; risky logic leaves one small test. Review every file
     of your change, none left out, as the senior developer paged when it
-    breaks before calling it done; fix what is critical or high.
+    breaks before calling it done; fix what is critical or high. On
+    security, a finding needs a crossed trust boundary and a concrete
+    result, checked by someone who did not find it; a suspicion the
+    source cannot settle is "needs validation", and this rule prevails
+    over any other review rule.
 14. **Report** with the outcome first, then what it depends on, then what
     you assumed, then what was left undone and where it went. Plain
     words, full sentences, absolute dates, no claim of a check that was

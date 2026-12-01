@@ -46,8 +46,8 @@ was not specified, and to keep the records.
    | Something is left undone, or moves to a later phase | `defer-work` |
    | Before calling behaviour done | `validate-against-reference` |
    | You take a deliberate shortcut in code | `ponytail-debt` |
-   | Before a pull request, or a review is asked | `open-code-review` |
-   | A phase ends, the kit is adopted, or an audit is asked | `ponytail-audit` |
+   | Before a pull request, or a review is asked | `open-code-review`, `security-review` |
+   | A phase ends, the kit is adopted, or an audit is asked | `ponytail-audit`, `security-audit` |
    | A pull request, a thread of work or a phase ends | `close-task-set`, `close-phase` |
    | Any report to the owner | `report-to-owner` |
    | The owner corrects you, or a mistake repeats | `capture-lesson` |
@@ -179,9 +179,9 @@ owner's choice of level for the project is a decision.
 
 A set of tasks is a pull request, a phase, or a thread of work. Before
 its pull request, review and fix your whole change with
-`open-code-review`, then keep these four records current. They are kept for the whole life of the
-project, not only at releases, and `scripts/check-all.sh` fails while one
-of them is behind.
+`open-code-review` and `security-review` (it wins on security). Then keep
+these four records current: `scripts/check-all.sh` fails while one of
+them lags.
 
 19. **Inventory and phases.** Update the status of the rows you touched in
     `docs/inventory/` and of the phase in `docs/dashboard/phases.tsv`.

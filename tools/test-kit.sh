@@ -42,7 +42,8 @@ for name in skills:
         problems.append(f'{name}: the header must give name: {name} and a description on one line')
     elif not m.group(2).startswith('Use ') or len(m.group(2)) > 1024:
         problems.append(f'{name}: the description must start with "Use" and stay under 1024 characters')
-    if len(text.splitlines()) > 70:
+    # A skill taken from outside keeps its text as written (docs/kit.md, "Outside skills").
+    if len(text.splitlines()) > 70 and name not in ('security-audit',):
         problems.append(f'{name}: longer than 70 lines; move detail to a page of docs')
 # Every skill is named where an agent or the owner learns that it exists.
 for page in ('project-template/AGENTS.md', 'README.md', 'LEIA-ME.md', 'desktop/project-instructions.md'):
@@ -50,7 +51,7 @@ for page in ('project-template/AGENTS.md', 'README.md', 'LEIA-ME.md', 'desktop/p
     problems += [f'{page} does not name the skill {name}' for name in skills if name not in text]
 count = (kit / 'project-template/TEMPLATE.md').read_text(encoding='utf-8')
 words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven',
-         'twelve', 'thirteen', 'fourteen', 'fifteen']
+         'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty']
 if f'{words[len(skills)]} skills' not in count:
     problems.append(f'project-template/TEMPLATE.md does not say "{words[len(skills)]} skills"')
 json.loads((kit / 'project-template/.claude/settings.json').read_text(encoding='utf-8'))
@@ -110,6 +111,7 @@ for f in .codex/hooks.json .gemini/settings.json .cursor/hooks.json .github/hook
     has "$(cat "$f")" 'scripts/review.py' && python3 -m json.tool "$f" >/dev/null || fail "the review gate of $f"
 done
 [ -x .git/hooks/pre-push ] && has "$(cat .git/hooks/pre-push)" 'review.py check' || fail 'the pre-push warning'
+has "$(cat .github/CODEOWNERS)" '/.claude/skills/security-audit/ @ana'
 has "$(python3 scripts/status.py)" 'the project has no goals, inventory or roadmap yet'
 scripts/check-all.sh >"$WORK/check.log" 2>&1 || { cat "$WORK/check.log"; fail 'check-all.sh on a new project'; }
 tail -n 1 "$WORK/check.log"
@@ -190,6 +192,52 @@ sed -i '$d' fast.py && echo 'cap = 10000  # shortcut: capped at 10,000 rows' >>f
 must_fail 'a shortcut whose only comma is in a number' 'shortcut names no trigger' python3 scripts/check-backlog.py
 git rm -qf fast.py
 
+step 'Security: an audit is registered, its findings need a backlog row, a phase needs its audit'
+has "$(python3 scripts/status.py)" 'Security: no open finding; no full audit yet'
+must_fail 'closing a phase without its security audit' 'has no security audit' python3 scripts/security.py check --phase P1
+cp docs/security/audits.tsv docs/security/findings.tsv "$WORK/"
+if command -v node >/dev/null; then
+    node "$KIT/tools/security-fixture.cjs" "$PWD/.claude/skills/security-audit" "$WORK/audit"
+    out=$(python3 scripts/security.py record "$WORK/audit" --moment 'phase P1' --scope changes)
+    has "$out" 'validators: yes'
+    has "$out" 'S-001 confirmed high Access control in src/api'
+    must_fail 'an open high finding with no backlog row' 'needs a row of docs/backlog/deferred.tsv' python3 scripts/security.py check
+    sed -i 's/^\(S-001\t.*\t\)-\topen\t/\1B-001\topen\t/' docs/security/findings.tsv
+    python3 scripts/security.py check --phase P1 >/dev/null
+    python3 scripts/security.py report "$WORK/audit" >/dev/null
+    report=$(cat "$WORK/audit/report.html")
+    has "$report" '<td><b>high</b></td>'
+    ! grep -q '<script' <<<"$report" || fail 'the HTML report lets markup of the audit through'
+    must_fail 'a report address that is not https' 'must be an https:// address' python3 scripts/security.py record "$WORK/audit" --report 'javascript:alert(1)'
+    sed -i 's/\tyes\t-$/\tyes\thttps:\/\/example.invalid\/report/' docs/security/audits.tsv
+    python3 scripts/dashboard.py --no-prs --out "$WORK/sec.html" >/dev/null
+    page=$(cat "$WORK/sec.html")
+    has "$page" '<div class="value bad">1 <small>alto aberto</small>'
+    has "$page" 'Access control<div class="sub">src/api</div>'
+    has "$page" '<a href="https://example.invalid/report">Abrir o relatório</a>'
+    has "$(python3 scripts/status.py)" 'Security: 1 high open; last audit 0 days ago (phase P1, quick)'
+    python3 scripts/security.py record "$WORK/audit" --moment 'phase P3' >/dev/null
+    [ "$(grep -c '^S-' docs/security/findings.tsv)" = 1 ] || fail 'a finding already registered was added again'
+    python3 scripts/security.py record "$WORK/audit" --moment 'phase P3' --report https://example.invalid/r3 >/dev/null
+    [ "$(grep -c 'phase P3' docs/security/audits.tsv)" = 1 ] || fail 'the same audit recorded again added a second row'
+    sed -i 's/^\(S-001\t.*\t\)open\t-\t/\1fixed\t2026-12-01 PR #9\t/' docs/security/findings.tsv
+    python3 scripts/security.py record "$WORK/audit" --moment 'phase P1' >/dev/null
+    [ "$(grep -c '^S-' docs/security/findings.tsv)" = 2 ] || fail 'a fixed finding found again was not registered as a regression'
+    must_fail 'a quick audit for a security audit phase' 'needs a standard (or deep) audit' python3 scripts/security.py check --phase P3
+    ! grep -q 'Missing ownership\|another user' docs/security/*.tsv || fail 'the register holds how to exploit a finding'
+    sed -i 's/"run_status": "complete"/"run_status": "in_progress"/' "$WORK/audit/run-metadata.json"
+    must_fail 'recording an audit that has not ended' 'record an audit once it is complete' python3 scripts/security.py record "$WORK/audit"
+else
+    echo '(node is not installed: skipping the record of an audit; the CI runs it)'
+fi
+must_fail 'a confirmed finding without severity' 'needs --severity' python3 scripts/security.py add --verdict confirmed --class Injection --where src --source 'PR #1'
+id=$(python3 scripts/security.py add --verdict confirmed --severity low --class Injection --where src --source 'PR #1' --fixed 'PR #1')
+has "$(grep "^$id" docs/security/findings.tsv)" 'fixed'
+printf 'S-900\tneeds_validation\thigh\tInjection\tsrc\t2026-11-16\tPR #2\tB-001\topen\t-\t-\n' >>docs/security/findings.tsv
+must_fail 'a needs-validation finding with a severity' 'has no severity' python3 scripts/security.py check
+cp "$WORK/audits.tsv" "$WORK/findings.tsv" docs/security/
+python3 scripts/security.py check >/dev/null
+
 step 'Subagents get the rules, and each session is recorded for the dashboard'
 python3 - <<'PY'
 import json, subprocess
@@ -253,6 +301,9 @@ has "$page" 'localStorage'
 has "$page" 'github.com/DietrichGebert/ponytail'
 ! grep -q 'Valor equivalente' <<<"$page" || fail 'the API value shows although show_cost is off'
 [ "$(grep -o 'ponytail' <<<"$page" | wc -l)" -le 2 ] || fail 'the dashboard names ponytail outside its footer'
+has "$page" 'Nenhuma auditoria completa ainda'
+has "$page" 'github.com/cloudflare/security-audit-skill'
+[ "$(grep -io 'cloudflare' <<<"$page" | wc -l)" -le 2 ] || fail 'the dashboard names the source of the security audit outside its footer'
 git rm -qf src/util.py && git checkout -q docs/dashboard/sessions.tsv
 
 step 'Decisions assumed and lessons without a guard reach the owner and the agent'

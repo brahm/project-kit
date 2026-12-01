@@ -35,6 +35,8 @@ Every number on the page is read from a file of the repository:
   docs/dashboard/sessions.tsv   how the agent worked in each session
                                 (scripts/sessions.py, run by a hook)
   `shortcut:` comments          the deliberate shortcuts in the code
+  docs/security/*.tsv           the security audits and the open findings
+                                (scripts/security.py)
 
 The recent pull requests come from GitHub (`gh api search/issues`), or
 from the merged pull requests of the git history when `gh` cannot answer. How the numbers
@@ -116,6 +118,28 @@ LABELS = {
         'd-when': 'When to revisit', 'd-no-trigger': 'no trigger',
         'theme': 'Theme', 'theme-auto': 'automatic', 'theme-light': 'light', 'theme-dark': 'dark',
         'credits': 'Session metrics, code reuse and the ledger of shortcuts adapt <a href="https://github.com/DietrichGebert/ponytail">ponytail</a> by Dietrich Gebert (MIT licence).',
+        's-title': 'Security', 's-sub': 'the audit of each phase and the review of each change',
+        's-kpi': 'Security', 's-kpi-open': '{n} {sev} open', 's-kpi-none': 'nothing open',
+        's-kpi-note': '{nv} to validate · audited {d} days ago', 's-kpi-never': 'no audit yet',
+        's-open': 'Confirmed findings open', 's-nv': 'To validate', 's-nv-note': 'suspicions, with the fact left to check',
+        's-fixed': 'Fixed', 's-fix-time': 'average time to fix: {n} days', 's-cov': 'Coverage of the last audit',
+        's-cov-note': 'attack points checked', 's-last': 'Last audit', 's-last-note': '{profile}, {moment} · {c} commits since',
+        's-never': 'No full audit yet. It runs when a phase closes.', 's-by-sev': 'Open, by severity',
+        's-open-list': 'Open findings', 's-class': 'Attack class', 's-sev': 'Severity', 's-backlog': 'Backlog row',
+        's-found': 'Found', 's-audits': 'Audits', 's-when': 'When', 's-profile': 'Depth', 's-scope': 'Reach',
+        's-cov-c': 'Coverage', 's-conf-c': 'Confirmed', 's-nv-c': 'To validate', 's-rej-c': 'Rejected',
+        's-report': 'Report', 's-open-report': 'Open the report',
+        's-prs': 'In the pull requests', 's-prs-text': '{n} security findings in the last 30 days: {f} fixed before the merge, {nv} to validate.',
+        's-prs-none': 'No security finding in a pull request in the last 30 days.',
+        's-none': 'Nothing open.',
+        's-note': 'Only the class, the place and the severity are shown: the full account of each finding stays outside the repository, so that a flaw is not exposed before it is fixed.',
+        'sev-critical': 'Critical', 'sev-high': 'High', 'sev-medium': 'Medium', 'sev-low': 'Low', 'sev-info': 'Info',
+        'sev-nv': 'To validate', 'sev-word': {'critical': 'critical', 'high': 'high', 'medium': 'medium', 'low': 'low', 'info': 'info'},
+        'p-quick': 'Quick', 'p-standard': 'Standard', 'p-deep': 'Deep',
+        'sc-full': 'Whole repository', 'sc-changes': 'Changes since the last', 'sc-paths': 'Named paths',
+        'm-adoption': 'Kit adopted', 'm-asked': 'Asked', 'm-phase': 'Close of {p}',
+        'a-complete': 'Complete', 'a-incomplete': 'Incomplete',
+        'credits-security': 'The security audit adapts <a href="https://github.com/cloudflare/security-audit-skill">security-audit</a> by Cloudflare (MIT licence).',
         'long-date': '{d} {month} {y}', 'decimal': '.', 'html-lang': 'en',
     },
     'pt-BR': {
@@ -169,6 +193,28 @@ LABELS = {
         'd-when': 'Quando revisar', 'd-no-trigger': 'sem gatilho',
         'theme': 'Tema', 'theme-auto': 'automático', 'theme-light': 'claro', 'theme-dark': 'escuro',
         'credits': 'As métricas de sessão, o reuso de código e a lista de atalhos adaptam o <a href="https://github.com/DietrichGebert/ponytail">ponytail</a>, de Dietrich Gebert (licença MIT).',
+        's-title': 'Segurança', 's-sub': 'auditoria de cada fase e revisão de cada mudança',
+        's-kpi': 'Segurança', 's-kpi-open': '{n} {sev} aberto', 's-kpi-none': 'nada aberto',
+        's-kpi-note': '{nv} a confirmar · auditado há {d} dias', 's-kpi-never': 'nenhuma auditoria ainda',
+        's-open': 'Achados confirmados abertos', 's-nv': 'A confirmar', 's-nv-note': 'suspeitas com o fato que falta checar',
+        's-fixed': 'Corrigidos', 's-fix-time': 'tempo médio até corrigir: {n} dias', 's-cov': 'Cobertura da última auditoria',
+        's-cov-note': 'pontos de ataque verificados', 's-last': 'Última auditoria', 's-last-note': '{profile}, {moment} · {c} commits depois',
+        's-never': 'Nenhuma auditoria completa ainda. Ela roda ao fechar uma fase.', 's-by-sev': 'Abertos por gravidade',
+        's-open-list': 'Achados abertos', 's-class': 'Classe de ataque', 's-sev': 'Gravidade', 's-backlog': 'Pendência',
+        's-found': 'Encontrado', 's-audits': 'Auditorias', 's-when': 'Quando', 's-profile': 'Profundidade', 's-scope': 'Alcance',
+        's-cov-c': 'Cobertura', 's-conf-c': 'Confirmados', 's-nv-c': 'A confirmar', 's-rej-c': 'Descartados',
+        's-report': 'Relatório', 's-open-report': 'Abrir o relatório',
+        's-prs': 'Nos pull requests', 's-prs-text': '{n} achados de segurança nos últimos 30 dias: {f} corrigidos antes do merge, {nv} a confirmar.',
+        's-prs-none': 'Nenhum achado de segurança em pull request nos últimos 30 dias.',
+        's-none': 'Nada aberto.',
+        's-note': 'Só aparecem a classe, o lugar e a gravidade: o relato completo de cada achado fica fora do repositório, para não expor uma falha antes de corrigida.',
+        'sev-critical': 'Crítico', 'sev-high': 'Alto', 'sev-medium': 'Médio', 'sev-low': 'Baixo', 'sev-info': 'Informativo',
+        'sev-nv': 'A confirmar', 'sev-word': {'critical': 'crítico', 'high': 'alto', 'medium': 'médio', 'low': 'baixo', 'info': 'informativo'},
+        'p-quick': 'Rápida', 'p-standard': 'Padrão', 'p-deep': 'Profunda',
+        'sc-full': 'Repositório inteiro', 'sc-changes': 'Mudanças desde a anterior', 'sc-paths': 'Caminhos escolhidos',
+        'm-adoption': 'Adoção do kit', 'm-asked': 'A pedido', 'm-phase': 'Fecho de {p}',
+        'a-complete': 'Completa', 'a-incomplete': 'Incompleta',
+        'credits-security': 'A auditoria de segurança adapta o <a href="https://github.com/cloudflare/security-audit-skill">security-audit</a>, da Cloudflare (licença MIT).',
         'long-date': '{d} de {month} de {y}', 'decimal': ',', 'html-lang': 'pt-BR',
     },
 }
@@ -580,8 +626,143 @@ def work_section(cfg, t, rows_in, marks, today, tz, days=30):
     return '\n'.join(o)
 
 
+SEVERITIES = ['critical', 'high', 'medium', 'low', 'info']
+
+
+def security_data(today):
+    """The register of docs/security (scripts/security.py), with what the
+    page needs: open findings by severity, fixes, the last audit."""
+    import security
+    s = security.summary()
+    days = []
+    for f in s['findings']:
+        if f['status'] == 'fixed':
+            try:
+                closed = datetime.date.fromisoformat(f['closed'][:10])
+                days.append((closed - datetime.date.fromisoformat(f['found'])).days)
+            except ValueError:
+                pass
+    s['fixed'] = sum(f['status'] == 'fixed' for f in s['findings'])
+    s['fix_days'] = round(sum(days) / len(days)) if days else None
+    s['age'] = s['commits'] = None
+    if s['last']:
+        try:
+            s['age'] = (today - datetime.date.fromisoformat(s['last']['date'])).days
+        except ValueError:
+            pass
+        if re.fullmatch(r'[0-9a-f]{7,40}', s['last']['commit'] or ''):
+            try:
+                out = subprocess.run(['git', '-C', str(ROOT), 'rev-list', '--count', f'{s["last"]["commit"]}..HEAD'],
+                                     capture_output=True, text=True)
+                s['commits'] = int(out.stdout.strip()) if out.returncode == 0 else None
+            except (OSError, ValueError):
+                pass
+    first = today - datetime.timedelta(days=29)
+    s['prs'] = [f for f in s['findings'] if f['source'].startswith('PR') and f['found'] >= first.isoformat()]
+    return s
+
+
+def security_kpi(t, s):
+    """The card of the top row: the worst open severity."""
+    worst = next((sev for sev in SEVERITIES if s['severity'][sev]), None)
+    if worst:
+        value = (f'<div class="value{" bad" if worst in ("critical", "high") else ""}">{s["severity"][worst]} '
+                 f'<small>{esc(t["s-kpi-open"].format(n="", sev=t["sev-word"][worst]).strip())}</small></div>')
+    else:
+        value = f'<div class="value ok small">{t["s-kpi-none"]}</div>'
+    note = (t['s-kpi-note'].format(nv=s['needs_validation'], d=s['age']) if s['age'] is not None
+            else t['s-kpi-never'])
+    return f'<div class="card kpi"><div class="label">{t["s-kpi"]}</div>{value}<div class="note">{esc(note)}</div></div>'
+
+
+def security_section(t, s):
+    """Security: what is open, the audits, and the findings of the pull requests."""
+    def moment(m):
+        return t['m-phase'].format(p=m[6:]) if m.startswith('phase ') else t.t.get('m-' + m, m)
+    def kpi(label, value, note='', cls=''):
+        return (f'<div class="kpi"><div class="label">{label}</div><div class="value{cls}">{value}</div>'
+                + (f'<div class="note">{esc(note)}</div>' if note else '') + '</div>')
+    o = [f'<section class="card"><h2>{t["s-title"]} <span class="dim small">{t["s-sub"]}</span></h2>']
+    confirmed = sum(s['severity'].values())
+    worst = [f'{s["severity"][v]} {t["sev-word"][v]}' for v in SEVERITIES if s['severity'][v]]
+    o.append('<div class="kpis inner">')
+    o.append(kpi(t['s-open'], confirmed, ' · '.join(worst), ' bad' if s['severity']['critical'] + s['severity']['high'] else ''))
+    o.append(kpi(t['s-nv'], s['needs_validation'], t['s-nv-note']))
+    o.append(kpi(t['s-fixed'], s['fixed'], t['s-fix-time'].format(n=s['fix_days']) if s['fix_days'] is not None else '',
+                 ' ok' if s['fixed'] else ''))
+    last = s['last']
+    if last:
+        units = int(last['units']) if last['units'].isdigit() else 0
+        covered = int(last['covered']) if last['covered'].isdigit() else 0
+        share = f'{round(100 * covered / units)}%' if units else '–'
+        o.append(kpi(t['s-cov'], f'{share} <small>{covered} / {units}</small>', t['s-cov-note']))
+        note = t['s-last-note'].format(profile=t.t.get('p-' + last['profile'], last['profile']).lower(),
+                                       moment=moment(last['moment'])[:1].lower() + moment(last['moment'])[1:], c=s['commits'])
+        if s['commits'] is None:            # the commit is not in this clone
+            note = note.split(' · ')[0]
+        o.append(kpi(t['s-last'], t.day(datetime.date.fromisoformat(last['date'])), note, ' small'))
+        if (last.get('report') or '').startswith('https://'):
+            o[-1] = o[-1][:-len('</div>')] + f'<div class="note"><a href="{esc(last["report"])}">{t["s-open-report"]}</a></div></div>'
+    o.append('</div>')
+    if not last:
+        o.append(f'<p class="dim">{t["s-never"]}</p>')
+    if confirmed or s['needs_validation']:
+        total = confirmed + s['needs_validation']
+        segs = ''.join(f'<span class="seg s-{v}" style="width:{100 * s["severity"][v] / total:.2f}%" '
+                       f'title="{esc(t["sev-" + v])}: {s["severity"][v]}"></span>' for v in SEVERITIES if s['severity'][v])
+        if s['needs_validation']:
+            segs += (f'<span class="seg s-nv" style="width:{100 * s["needs_validation"] / total:.2f}%" '
+                     f'title="{esc(t["sev-nv"])}: {s["needs_validation"]}"></span>')
+        aria = ', '.join(f'{t["sev-" + v]}: {s["severity"][v]}' for v in SEVERITIES) + f', {t["sev-nv"]}: {s["needs_validation"]}'
+        o.append(f'<h3>{t["s-by-sev"]}</h3><div class="bar" role="img" aria-label="{esc(aria)}">{segs}</div>')
+        o.append('<ul class="legend">' + ''.join(
+            f'<li><span class="key s-{v}"></span>{esc(t["sev-" + v])} <b>{s["severity"][v]}</b></li>' for v in SEVERITIES)
+            + f'<li><span class="key s-nv"></span>{esc(t["sev-nv"])} <b>{s["needs_validation"]}</b></li></ul>')
+        rank = {v: n for n, v in enumerate(SEVERITIES + ['-'])}
+        o.append(f'<h3>{t["s-open-list"]}</h3><div class="scroll"><table><thead><tr><th>{t["id"]}</th>'
+                 f'<th>{t["s-class"]}</th><th>{t["s-sev"]}</th><th>{t["s-backlog"]}</th><th>{t["s-found"]}</th>'
+                 '</tr></thead><tbody>')
+        for f in sorted(s['open'], key=lambda f: (rank.get(f['severity'], 9), f['id'])):
+            sev = f['severity'] if f['verdict'] == 'confirmed' else 'nv'
+            source = '' if f['source'].startswith('audit') else f' <span class="dim">({esc(f["source"])})</span>'
+            o.append(f'<tr><td class="id">{esc(f["id"])}</td><td class="wide">{esc(f["class"])}'
+                     f'<div class="sub">{esc(f["where"])}</div></td>'
+                     f'<td><span class="sev {sev}">{esc(t["sev-" + sev] if "sev-" + sev in t.t else sev)}</span></td>'
+                     f'<td>{esc(f["backlog"])}</td><td>{esc(f["found"])}{source}</td></tr>')
+        o.append('</tbody></table></div>')
+    elif last:
+        o.append(f'<p class="dim">{t["s-none"]}</p>')
+    if s['audits']:
+        o.append(f'<h3>{t["s-audits"]}</h3><div class="scroll"><table><thead><tr><th>{t["date"]}</th>'
+                 f'<th>{t["s-when"]}</th><th>{t["s-profile"]}</th><th>{t["s-scope"]}</th><th class="n">{t["s-cov-c"]}</th>'
+                 f'<th class="n">{t["s-conf-c"]}</th><th class="n">{t["s-nv-c"]}</th><th class="n">{t["s-rej-c"]}</th>'
+                 f'<th>{t["status"]}</th><th>{t["s-report"]}</th></tr></thead><tbody>')
+        for a in reversed(s['audits'][-8:]):
+            url = a.get('report') or '-'
+            link = (f'<a href="{esc(url)}">{t["s-open-report"]}</a>' if url.startswith('https://')
+                    else '<span class="dim">-</span>')
+            pill = 'done' if a['status'] == 'complete' else 'closed'
+            o.append(f'<tr><td class="dim">{esc(a["date"])}</td><td>{esc(moment(a["moment"]))}</td>'
+                     f'<td>{esc(t.t.get("p-" + a["profile"], a["profile"]))}</td>'
+                     f'<td>{esc(t.t.get("sc-" + a["scope"], a["scope"]))}</td>'
+                     f'<td class="n">{esc(a["covered"])} / {esc(a["units"])}</td><td class="n">{esc(a["confirmed"])}</td>'
+                     f'<td class="n">{esc(a["needs_validation"])}</td><td class="n">{esc(a["rejected"])}</td>'
+                     f'<td><span class="pill {pill}">{esc(t.t.get("a-" + a["status"], a["status"]))}</span></td>'
+                     f'<td>{link}</td></tr>')
+        o.append('</tbody></table></div>')
+    o.append(f'<h3>{t["s-prs"]} <span class="dim small">{t["w-sub"].format(n=30)}</span></h3>')
+    prs = s['prs']
+    if prs:
+        o.append('<p>' + esc(t['s-prs-text'].format(n=len(prs), f=sum(f['status'] == 'fixed' for f in prs),
+                                                   nv=sum(f['verdict'] == 'needs_validation' for f in prs))) + '</p>')
+    else:
+        o.append(f'<p class="dim">{t["s-prs-none"]}</p>')
+    o.append(f'<p class="dim small">{t["s-note"]}</p></section>')
+    return '\n'.join(o)
+
+
 def render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc, today, commit,
-           assumed=(), work=''):
+           assumed=(), work='', security=None):
     """The content of the page, shared by the website and the hosted fragment."""
     tracks = cfg['tracks']
     scope = [i for i in items if i['state'] in STATES]
@@ -624,6 +805,8 @@ def render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc
       f'{since("backlog_open", len(open_items))}</div>')
     w(f'<div class="card kpi"><div class="label">{t["k-forecast"]}</div>'
       f'<div class="value small">{t.day(fc["now"]["likely"])}</div><div class="note">{esc(slip_text)}</div></div>')
+    if security:
+        w(security_kpi(t, security))
     w('</section>')
 
     w(f'<section class="card"><h2>{t["tracks"]}</h2>{bar(totals, labels)}{legend(totals, labels)}')
@@ -666,6 +849,8 @@ def render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc
     # What comes next: phases in progress, then the next of each track.
     if work:
         w(work)
+    if security:
+        w(security_section(t, security))
     w(f'<section class="card"><h2>{t["next"]}</h2>')
     upcoming = current + next_phases(phases)
     if not upcoming:
@@ -751,6 +936,8 @@ def render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc
       + (f' <a href="{esc(cfg["site"])}">{esc(cfg["site"])}</a>' if cfg.get('site') else '') + '</p>')
     if work:
         w(f'<p class="foot">{t["credits"]}</p>')
+    if security:
+        w(f'<p class="foot">{t["credits-security"]}</p>')
     w('</div>')
 
     data = {'tracks': tracks, 'states': {s: t[s] for s in states_all}, 'of': t['of'],
@@ -937,7 +1124,7 @@ def main():
     import sessions
     work = work_section(cfg, t, sessions.read_rows(HERE / 'sessions.tsv'), ponytail.shortcuts(ROOT), today, tz)
     content = render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc, today, commit,
-                     assumed_decisions(), work)
+                     assumed_decisions(), work, security_data(today))
     head = f'<title>{esc(cfg["title"])}</title>\n<style>{CSS}</style>'
     if args.out:
         path = pathlib.Path(args.out)

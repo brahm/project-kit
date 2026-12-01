@@ -21,9 +21,9 @@ unprompted. Read the pages you fill; scripts and skills need no reading now.
    with every value as an option so that it asks nothing
    (`./init-project.sh --help` lists them; it deletes itself).
    *In a project under way* (`install.sh existing`) the code is the brief,
-   what works is `Done`, `ponytail-audit` sets the first priorities, and
-   you merge the kit into what was kept: one `AGENTS.md` without the kit's
-   markers, the template's pages, the `kit-` workflows.
+   what works is `Done`, `ponytail-audit` and a standard `security-audit`
+   set the first priorities, and you merge the kit into what was kept: one
+   `AGENTS.md` without the kit's markers, the template's pages, `kit-` workflows.
 4. **`docs/goals.md`**: the target and its rules, each rule pointing to a
    decision. **`docs/decisions.md`**: one row per decision the brief
    contains, dated today, status `Current`.
@@ -35,10 +35,12 @@ unprompted. Read the pages you fill; scripts and skills need no reading now.
    form the dashboard reads, a common base first, each with its row count
    and an estimate in days, and the total as a low, likely and high
    range; copy the range to `docs/dashboard/forecast.tsv` and list the
-   phases in `docs/dashboard/phases.tsv`. `docs/verification.md`: the
-   references, where each runs, how parity documents are made.
-   `docs/architecture.md`: the parts and their boundaries, as checkable
-   sentences.
+   phases in `docs/dashboard/phases.tsv`; before each milestone critical
+   for security (real users, money, personal data, an exposed service), a
+   phase `Security audit` (`docs/security`), recorded as a decision.
+   `docs/verification.md`: the references, where each runs, how parity
+   documents are made. `docs/architecture.md`: the parts and their
+   boundaries, as checkable sentences.
 6. **Settle what the brief left out.** Go through `docs/engineering.md`
    and the list "What is usually left out" of `docs/specs/README.md` for
    the project as a whole. Delete the sections that do not apply, and
@@ -51,14 +53,12 @@ unprompted. Read the pages you fill; scripts and skills need no reading now.
    review rules by path in `.opencodereview/rule.json`. The checks must
    pass on the empty project. Keep `.github/workflows/review.yml`; with
    no token yet, the report says to run `scripts/setup-github.sh`.
-8. **Fit the skills**, as `docs/kit.md` says. The kit's skills are
-   written for any technology: do not read them all looking for changes.
-   Add a skill for a procedure this project will repeat (running the
-   application, making a reference case, releasing), and an outside
-   skill only when the technology clearly needs it.
-9. **Remove the template's marks**: the example rows of the inventory, of
-   the backlog and of `docs/lessons.md`, and the section between the
-   `kit:not-started` lines of `AGENTS.md`.
+8. **Fit the skills** (`docs/kit.md`). They suit any technology: do not
+   read them all looking for changes. Add a skill for a procedure this
+   project will repeat (running it, a reference case, a release), and an
+   outside skill only when the technology clearly needs it.
+9. **Remove the template's marks**: the example rows (inventory, backlog,
+   `docs/lessons.md`) and the `kit:not-started` section of `AGENTS.md`.
 10. **First records**: the first timeline entry of the project log with
     the reasons of the first decisions, and the first lines of
     `HISTORY.md`. Seed the Second Brain (`update-brain`): the words of the

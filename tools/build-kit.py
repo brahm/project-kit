@@ -39,6 +39,7 @@ KIT_PATHS = [
     ('docs/engineering.md', 'project-template/docs/engineering.md'),
     ('docs/specs', 'project-template/docs/specs'),
     ('.claude/skills/open-code-review', 'project-template/.claude/skills/open-code-review'),
+    ('.claude/skills/security-', 'project-template/.claude/skills/security-'),
     ('and docs/review.md', 'and project-template/docs/review.md'),
     ('checklist of docs/review.md', 'checklist of project-template/docs/review.md'),
     ('as docs/review.md says', 'as project-template/docs/review.md says'),
