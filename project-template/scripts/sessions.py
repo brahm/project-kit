@@ -31,8 +31,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PATH = ROOT / 'docs' / 'dashboard' / 'sessions.tsv'
 COLUMNS = ['session', 'agent', 'started', 'task', 'model', 'turns', 'agent_minutes', 'tokens',
            'output_tokens', 'cost_usd', 'reused', 'new', 'tests']
+# REUSE-IgnoreStart
 HEADER = ('# SPDX-FileCopyrightText: {{YEAR}} {{PROJECT_NAME}} contributors\n'
           '# SPDX-License-Identifier: {{LICENSE}}\n')
+# REUSE-IgnoreEnd
 IDLE = datetime.timedelta(minutes=30)  # a longer pause inside a turn is waiting, not work
 
 # USD per million tokens: input, cache write (5 min), cache write (1 h), cache read, output.
