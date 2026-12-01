@@ -116,13 +116,15 @@ def clean(text):
     HTML is escaped; the characters that open a link, an image, a code span,
     a code fence or emphasis are escaped with a backslash, so that a URL in
     the text stays text and nothing is fetched when the comment is shown;
-    mentions get a zero-width space so that they notify nobody; and the
+    mentions and bare addresses get a zero-width space, so that they
+    notify nobody and are not turned into links; and the
     length is capped.
     """
     text = re.sub(r'[\x00-\x08\x0b-\x1f\x7f]', '', str(text)).strip()
     if len(text) > LIMIT:
         text = text[:LIMIT] + ' […]'
     text = re.sub(r'([\\`\[\]()!*_~|#])', r'\\\1', text)
+    text = re.sub(r'(?i)(://|\bwww\.)', lambda m: m[1][0] + '\u200b' + m[1][1:], text)   # no autolink
     return text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('@', '@​')
 
 

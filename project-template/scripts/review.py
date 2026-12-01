@@ -49,7 +49,7 @@ COLUMNS = ['date', 'source', 'pr', 'head', 'fingerprint', 'engine', 'files', 're
            'critical', 'high', 'medium', 'low', 'fixed', 'deferred', 'dismissed', 'open',
            'open_blocking', 'behavior_changes', 'categories']
 NOT_REVIEWED = [':(exclude)docs', ':(exclude)HISTORY.md']
-PR_COMMAND = re.compile(r'(^|[\s;&|(])gh\s+pr\s+(create|ready)\b')
+PR_COMMAND = re.compile(r'(^|[\s;&|(\'"`])gh(\s+(-R|--repo)\s+\S+|\s+--repo=\S+)?\s+pr\s+(create|ready)\b(?![^;&|]*--undo)')
 BLOCKING = ('critical', 'high')
 GENERATED = 'docs/dashboard/*.tsv'     # written by the scripts, never reviewed
 
@@ -106,8 +106,8 @@ def git_plan(base, rule):
     merge = git('merge-base', base, 'HEAD').strip()
     status = {'A': 'added', 'M': 'modified', 'D': 'deleted', 'R': 'renamed', 'C': 'copied'}
     files, excluded = [], []
-    for line in git('diff', '--name-status', '--no-renames', merge, 'HEAD').splitlines():
-        code, path = line.split('\t', 1)
+    fields = git('diff', '--name-status', '--no-renames', '-z', merge, 'HEAD').split('\0')
+    for code, path in zip(fields[0::2], fields[1::2]):   # -z: names as they are, accents included
         if fnmatch.fnmatch(path, GENERATED):
             excluded.append({'path': path, 'status': 'modified', 'reason': 'generated'})
             continue
@@ -123,7 +123,8 @@ def git_plan(base, rule):
     groups = {}
     for f in files:
         # fnmatch's * also crosses /: close enough to the globs of rule.json, which ocr matches exactly.
-        matched = [r for r in rules if isinstance(r, dict) and fnmatch.fnmatch(f['path'], str(r.get('path', '')))]
+        globs = lambda r: (str(r.get('path', '')), str(r.get('path', '')).replace('**/', ''))   # **/ may be no folder
+        matched = [r for r in rules if isinstance(r, dict) and any(fnmatch.fnmatch(f['path'], g) for g in globs(r))]
         text = '\n\n'.join(r.get('rule', '') for r in matched) or 'The checklist of docs/review.md.'
         groups.setdefault(text, []).append(f['path'])
     preview = {'mode': 'range', 'from': base, 'to': 'HEAD', 'merge_base': merge,
@@ -237,17 +238,24 @@ def record(args):
         return 2
     base = base_ref(args.base)
     plan_path = ROOT / '.review/plan.json'
-    if plan_path.exists():
-        plan = json.loads(plan_path.read_text(encoding='utf-8'))
-        planned = {f['path'] for f in plan['preview'].get('reviewable_files', [])}
-        seen = set(data['coverage']['reviewed']) | {s['path'] for s in data['coverage']['skipped']}
-        if planned - seen:
-            print('review: not every file of the plan is reviewed or skipped with a reason: '
-                  + ', '.join(sorted(planned - seen)), file=sys.stderr)
-            return 1
-        engine = plan.get('engine', '')
-    else:
-        engine = 'manual'
+    if not plan_path.exists():
+        print('review: no plan; run python3 scripts/review.py prepare first.', file=sys.stderr)
+        return 1
+    plan = json.loads(plan_path.read_text(encoding='utf-8'))
+    # The plan must be of this branch: made on an ancestor of HEAD, from the same merge base.
+    merge = git('merge-base', base, 'HEAD').strip()
+    if subprocess.run(['git', '-C', str(ROOT), 'merge-base', '--is-ancestor', plan.get('head', '') or 'x', 'HEAD'],
+                              capture_output=True).returncode \
+            or plan.get('preview', {}).get('merge_base', merge) != merge:
+        print('review: the plan is of another branch or base; run python3 scripts/review.py prepare again.', file=sys.stderr)
+        return 1
+    planned = {f['path'] for f in plan['preview'].get('reviewable_files', [])}
+    seen = set(data['coverage']['reviewed']) | {s['path'] for s in data['coverage']['skipped']}
+    if planned - seen:
+        print('review: not every file of the plan is reviewed or skipped with a reason: '
+              + ', '.join(sorted(planned - seen)), file=sys.stderr)
+        return 1
+    engine = plan.get('engine', '')
     row = summarise(data) | {'date': datetime.date.today().isoformat(), 'source': args.source, 'pr': args.pr or '',
                              'head': git('rev-parse', '--short=12', 'HEAD').strip(), 'fingerprint': fingerprint(base),
                              'engine': engine}
@@ -284,7 +292,8 @@ def command_of(payload):
             args = json.loads(args)
         except ValueError:
             args = {'command': args}
-    return str((args.get('command') if isinstance(args, dict) else '') or payload.get('command') or '')
+    command = (args.get('command') if isinstance(args, dict) else '') or payload.get('command') or ''
+    return ' '.join(map(str, command)) if isinstance(command, list) else str(command)
 
 
 def gate(args):

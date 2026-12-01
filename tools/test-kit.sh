@@ -327,7 +327,8 @@ has "$comment" 'Mudanças de comportamento (1)'
 has "$comment" '<!-- review-data {"head": "0123456789ab", "engine": "ocr", "files": 3, "reviewed": 2, "skipped": 1, "critical": 1'
 has "$comment" '&lt;script&gt;'
 ! grep -qF '@everyone' <<<"$comment" || fail 'a mention in the review was left live'
-has "$comment" '\!\[x\]\(https://evil.example/p.png\)'      # an image fetches nothing
+has "$comment" '\!\[x\]\(https:'                            # an image fetches nothing
+! grep -qF 'https://evil' <<<"$comment" || fail 'an address in the review was left as a link'
 has "$comment" '\`\`\` \[y\]'                                 # no fence, no link
 echo '{"summary": "x", "coverage": {"reviewed": [], "skipped": [{"path": "a"}]}, "findings": [], "behavior_changes": []}' >"$WORK/review.json"
 must_fail 'a file skipped without a reason' 'not usable' review
@@ -392,6 +393,15 @@ printf 'def f(x=[]):\n    x.append(1)\n    return x\n' >src_review.py
 git add -A && git commit -qm 'A change to review'
 gate() { printf '{"tool_name": "Bash", "tool_input": {"command": "%s"}}' "$1" | python3 scripts/review.py gate; }
 gate 'ls -la' || fail 'the gate blocked a command that opens no pull request'
+gate 'gh pr ready 12 --undo' || fail 'the gate blocked turning a pull request back into a draft'
+must_fail 'a pull request through another shell' 'no code review recorded' gate "bash -lc 'gh -R ana/acme pr create'"
+hook=$(python3 -c 'import json; print(json.load(open(".claude/settings.json"))["hooks"]["PreToolUse"][0]["hooks"][0]["command"])')
+mv scripts/review.py "$WORK/review.py.bak"                          # an old branch: the hook lets everything through
+echo '{"tool_input": {"command": "gh pr create"}}' | CLAUDE_PROJECT_DIR=$PWD sh -c "$hook" \
+    || fail 'the hook blocked a command although scripts/review.py is missing'
+mv "$WORK/review.py.bak" scripts/review.py
+echo '{"tool_input": {"command": "gh pr create"}}' | CLAUDE_PROJECT_DIR=$PWD sh -c "$hook" 2>/dev/null \
+    && fail 'the hook of Claude Code let an unreviewed pull request through'
 must_fail 'a pull request without a review' 'no code review recorded' gate 'gh pr create --fill'
 printf '{"toolName": "bash", "toolArgs": "{\\"command\\": \\"gh pr ready 3\\"}"}' \
     | python3 scripts/review.py gate --format copilot >"$WORK/gate.json" 2>/dev/null && fail 'the Copilot gate let it through'

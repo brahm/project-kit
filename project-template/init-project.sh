@@ -139,7 +139,7 @@ if want codex; then
     mkdir -p .codex
     printf '%s\n' '{' '  "hooks": {' '    "PreToolUse": [' \
         '      { "matcher": "Bash", "hooks": [ { "type": "command", "timeout": 30,' \
-        '          "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/review.py\" gate" } ] }' \
+        '          "command": "f=\"$(git rev-parse --show-toplevel)/scripts/review.py\"; [ -f \"$f\" ] || exit 0; python3 \"$f\" gate" } ] }' \
         '    ],' '    "Stop": [' \
         '      { "hooks": [ { "type": "command", "timeout": 60,' \
         '          "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/sessions.py\" record 2>/dev/null || true" } ] }' \
@@ -151,7 +151,7 @@ if want gemini; then
     # Reads AGENTS.md, and refuses a pull request without a code review.
     printf '%s\n' '{' '  "context": { "fileName": ["AGENTS.md"] },' '  "hooks": {' '    "BeforeTool": [' \
         '      { "matcher": "run_shell_command", "hooks": [ { "type": "command", "timeout": 30000,' \
-        '          "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/review.py\" gate" } ] }' \
+        '          "command": "f=\"$(git rev-parse --show-toplevel)/scripts/review.py\"; [ -f \"$f\" ] || exit 0; python3 \"$f\" gate" } ] }' \
         '    ]' '  }' '}' > .gemini/settings.json
 fi
 if want copilot; then
@@ -159,11 +159,12 @@ if want copilot; then
     printf '# Copilot\n\nThe rules of this project are in [AGENTS.md](../AGENTS.md). Read it first and follow it.\n' \
         > .github/copilot-instructions.md
     # Refuses a pull request without a code review. Copilot denies the tool
-    # on any failure of the hook, so only the gate's refusal (2) denies.
+    # on any failure of the hook, so only the gate's refusal (2) denies. Each
+    # hook lets everything through when the script is missing (an old branch).
     mkdir -p .github/hooks
     printf '%s\n' '{' '  "version": 1,' '  "hooks": {' '    "preToolUse": [' \
         '      { "type": "command", "timeoutSec": 30, "cwd": ".",' \
-        '        "bash": "python3 scripts/review.py gate --format copilot || [ $? -ne 2 ]" }' \
+        '        "bash": "[ ! -f scripts/review.py ] || python3 scripts/review.py gate --format copilot || [ $? -ne 2 ]" }' \
         '    ]' '  }' '}' > .github/hooks/review-gate.json
 fi
 if want cursor; then
@@ -172,7 +173,7 @@ if want cursor; then
         > .cursor/rules/project.mdc
     # Refuses a pull request without a code review.
     printf '%s\n' '{' '  "version": 1,' '  "hooks": {' '    "beforeShellExecution": [' \
-        '      { "command": "python3 scripts/review.py gate --format cursor" }' \
+        '      { "command": "[ ! -f scripts/review.py ] || python3 scripts/review.py gate --format cursor" }' \
         '    ]' '  }' '}' > .cursor/hooks.json
 fi
 
