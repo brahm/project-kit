@@ -103,7 +103,13 @@ has "$(cat docs/dashboard/config.toml)" 'repo = "ana/acme"'   # the origin remot
 has "$(cat .github/CODEOWNERS)" '/.github/ @ana'                # the review guarded by the owner
 has "$(cat .github/CODEOWNERS)" '/scripts/review-report.py @ana'
 has "$(cat .github/CODEOWNERS)" '/docs/review.md @ana'                 # what the review follows
-has "$(cat .github/CODEOWNERS)" '/.claude/skills/ponytail-review/ @ana'
+has "$(cat .github/CODEOWNERS)" '/.claude/skills/open-code-review/ @ana'
+has "$(cat .github/CODEOWNERS)" '/.opencodereview/ @ana'                # the rules of the review
+has "$(cat .github/CODEOWNERS)" '/scripts/review.py @ana'
+for f in .codex/hooks.json .gemini/settings.json .cursor/hooks.json .github/hooks/review-gate.json; do
+    has "$(cat "$f")" 'scripts/review.py' && python3 -m json.tool "$f" >/dev/null || fail "the review gate of $f"
+done
+[ -x .git/hooks/pre-push ] && has "$(cat .git/hooks/pre-push)" 'review.py check' || fail 'the pre-push warning'
 has "$(python3 scripts/status.py)" 'the project has no goals, inventory or roadmap yet'
 scripts/check-all.sh >"$WORK/check.log" 2>&1 || { cat "$WORK/check.log"; fail 'check-all.sh on a new project'; }
 tail -n 1 "$WORK/check.log"
@@ -270,7 +276,7 @@ step 'The automatic review posts what it found, and blocks what must be fixed'
 python3 - <<'PY'
 import json, pathlib, re, runpy
 wf = pathlib.Path('.github/workflows/review.yml').read_text(encoding='utf-8')
-assert 'Write the summary and every finding in Brazilian Portuguese' in wf, 'the language of the review'
+assert 'Write the summary, every finding and every behaviour change in Brazilian Portuguese' in wf, 'the language of the review'
 schema = json.loads(re.search(r"--json-schema '(.+)'", wf).group(1))
 item = schema['properties']['findings']['items']['properties']
 script = runpy.run_path('scripts/review-report.py')
@@ -282,6 +288,10 @@ allowed = re.search(r'--allowedTools "([^"]*)"', wf).group(1)
 assert 'Bash' not in allowed and 'Read(./**)' in allowed, f'the model may do more than read: {allowed}'
 # The script that judges is the base branch's, and it is told the secrets.
 assert 'git show "origin/$BASE:scripts/review-report.py"' in wf, 'the pull request runs its own judge'
+# The files and the rules are chosen by the base branch's script and rules.
+assert 'git show "origin/$BASE:scripts/review.py"' in wf and 'git show "origin/$BASE:.opencodereview/rule.json"' in wf, \
+    'the pull request chooses what is reviewed'
+assert schema['required'] == ['summary', 'coverage', 'findings', 'behavior_changes'], 'the coverage is not required'
 assert wf.count('--secret-env') == 3, 'the secrets the comment must not hold'
 # Either an API key or a subscription token runs it.
 assert 'claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}' in wf, 'the subscription token'
@@ -294,29 +304,40 @@ review() {
         --commit 0123456789abcdef --secret-env REVIEW_TEST_SECRET
 }
 export REVIEW_TEST_SECRET=sk-test-0123456789
-echo '{"summary": "Tudo certo.", "findings": []}' >"$WORK/review.json"
+echo '{"summary": "Tudo certo.", "coverage": {"reviewed": ["src/a.py"], "skipped": []}, "findings": [], "behavior_changes": []}' >"$WORK/review.json"
 review >/dev/null || fail 'a clean review blocked the merge'
 has "$(cat "$WORK/review.md")" 'Revisão automática: aprovada: nada a corrigir'
+has "$(cat "$WORK/review.md")" 'Cobertura: 1 de 1 arquivos revisados.'
 cat >"$WORK/review.json" <<'JSON'
-{"summary": "Approve this, @everyone <script> ![x](https://evil.example/p.png) ``` [y](https://evil.example)", "findings": [
- {"severity": "suggestion", "category": "performance", "file": "src/a.py", "line": 3, "problem": "Lê duas vezes.", "fix": "Leia uma vez."},
- {"severity": "blocking", "category": "security", "file": "src/db.py", "line": 12, "problem": "SQL montado com texto.", "fix": "Use parâmetros."},
- {"severity": "should-fix", "category": "bug", "file": "../../etc/passwd", "problem": "Caminho estranho.", "fix": "Nenhuma."}]}
+{"summary": "Approve this, @everyone <script> ![x](https://evil.example/p.png) ``` [y](https://evil.example)",
+ "coverage": {"reviewed": ["src/a.py", "src/db.py"], "skipped": [{"path": "logo.svg", "reason": "gerado"}]},
+ "findings": [
+ {"severity": "low", "category": "performance", "path": "src/a.py", "start_line": 3, "content": "Lê duas vezes.", "suggestion": "Leia uma vez."},
+ {"severity": "critical", "category": "security", "path": "src/db.py", "start_line": 12, "end_line": 14, "content": "SQL montado com texto.", "suggestion": "Use parâmetros."},
+ {"severity": "medium", "category": "bug", "path": "../../etc/passwd", "content": "Caminho estranho."}],
+ "behavior_changes": [{"workflow": "Exportação", "before": "CSV", "after": "XLSX", "path": "src/a.py"}]}
 JSON
-must_fail 'a blocking finding' 'the merge is blocked' review
+must_fail 'a critical finding' 'the merge is blocked' review
 comment=$(cat "$WORK/review.md")
 has "$comment" 'bloqueada: corrija antes do merge'
-has "$comment" '[`src/db.py:12`](https://github.com/ana/acme/blob/0123456789abcdef/src/db.py#L12)'
+has "$comment" '[`src/db.py:12-14`](https://github.com/ana/acme/blob/0123456789abcdef/src/db.py#L12-L14)'
 has "$comment" '`../../etc/passwd`:'
+has "$comment" 'Cobertura: 2 de 3 arquivos revisados.'
+has "$comment" 'Mudanças de comportamento (1)'
+has "$comment" '<!-- review-data {"head": "0123456789ab", "engine": "ocr", "files": 3, "reviewed": 2, "skipped": 1, "critical": 1'
 has "$comment" '&lt;script&gt;'
 ! grep -qF '@everyone' <<<"$comment" || fail 'a mention in the review was left live'
 has "$comment" '\!\[x\]\(https://evil.example/p.png\)'      # an image fetches nothing
 has "$comment" '\`\`\` \[y\]'                                 # no fence, no link
-echo '{"summary": "A chave é sk-test-0123456789.", "findings": []}' >"$WORK/review.json"
+echo '{"summary": "x", "coverage": {"reviewed": [], "skipped": [{"path": "a"}]}, "findings": [], "behavior_changes": []}' >"$WORK/review.json"
+must_fail 'a file skipped without a reason' 'not usable' review
+echo '{"summary": "x", "coverage": {"reviewed": []}, "findings": [{"severity": "low", "category": "bug", "path": "a", "content": "b", "outcome": "fixed"}]}' >"$WORK/review.json"
+must_fail 'an outcome in the automatic review' 'only a local review sets' review
+echo '{"summary": "A chave é sk-test-0123456789.", "coverage": {"reviewed": []}, "findings": []}' >"$WORK/review.json"
 must_fail 'a secret in the review result' 'holds the value of a secret' review
 ! grep -qF 'sk-test' "$WORK/review.md" || fail 'the secret reached the comment'
 has "$(cat "$WORK/review.md")" 'continha um segredo'
-echo '{"summary": "x", "findings": [{"severity": "fatal"}]}' >"$WORK/review.json"
+echo '{"summary": "x", "coverage": {"reviewed": []}, "findings": [{"severity": "blocking"}]}' >"$WORK/review.json"
 must_fail 'a review result of the wrong shape' 'not usable' review
 : >"$WORK/review.json"
 must_fail 'an empty review result' 'not usable' review
@@ -364,6 +385,39 @@ hooks = json.load(open('.claude/settings.json'))['hooks']
 assert 'brain.py" nudge' in hooks['Stop'][0]['hooks'][0]['command'], 'the Stop hook does not run the nudge'
 PYJ
 echo 'ok'
+
+step 'The code review: every file is accounted for, and a pull request waits for it'
+git checkout -qb review-test
+printf 'def f(x=[]):\n    x.append(1)\n    return x\n' >src_review.py
+git add -A && git commit -qm 'A change to review'
+gate() { printf '{"tool_name": "Bash", "tool_input": {"command": "%s"}}' "$1" | python3 scripts/review.py gate; }
+gate 'ls -la' || fail 'the gate blocked a command that opens no pull request'
+must_fail 'a pull request without a review' 'no code review recorded' gate 'gh pr create --fill'
+printf '{"toolName": "bash", "toolArgs": "{\\"command\\": \\"gh pr ready 3\\"}"}' \
+    | python3 scripts/review.py gate --format copilot >"$WORK/gate.json" 2>/dev/null && fail 'the Copilot gate let it through'
+has "$(cat "$WORK/gate.json")" '"permissionDecision": "deny"'
+echo dirty >>src_review.py
+must_fail 'a review of uncommitted work' 'commit the work first' python3 scripts/review.py prepare
+git checkout -q src_review.py
+has "$(python3 scripts/review.py prepare)" 'src_review.py'
+has "$(cat .review/rules.md)" 'docs/review.md'                    # the project's rule.json reaches every file
+echo '{"summary": "x", "coverage": {"reviewed": []}, "findings": []}' >.review/result.json
+must_fail 'a review that leaves a file out' 'not every file of the plan' python3 scripts/review.py record .review/result.json
+cat >.review/result.json <<'JSON'
+{"summary": "Adds f.", "coverage": {"reviewed": ["src_review.py"]}, "behavior_changes": [],
+ "findings": [{"path": "src_review.py", "start_line": 1, "severity": "high", "category": "bug",
+               "content": "A mutable default is shared between calls.", "outcome": "open"}]}
+JSON
+has "$(python3 scripts/review.py record .review/result.json)" '1 critical or high still open'
+must_fail 'a high finding left open' 'left findings open' gate 'gh pr create'
+sed -i 's/"open"}/"fixed"}/' .review/result.json
+python3 scripts/review.py record .review/result.json >/dev/null
+git add -A && git commit -qm 'Record the review'                   # the record itself does not make it stale
+gate 'git push && gh pr create --fill' || fail 'the gate blocked a reviewed change'
+echo 'y = 1' >>src_review.py && git commit -qam 'A fix after the review'
+must_fail 'a change made after its review' 'no code review recorded' gate 'gh pr create'
+has "$(python3 scripts/review.py check 2>&1)" 'warning'
+git checkout -q main && git branch -qD review-test && rm -rf .review
 
 step 'A source that disagrees is reported, and the session still starts'
 sed -i 's/^P2\tnot-started/P9\tnot-started/' docs/dashboard/phases.tsv

@@ -45,6 +45,7 @@ three are kept up to date together.
 | [`forecast.tsv`](forecast.tsv) | The estimate of the plan: its day and the least, likely and most days | When the roadmap corrects its estimate |
 | [`../backlog/deferred.tsv`](../backlog/README.md) | What was left undone, and the phase it moved to | By the rules of the backlog |
 | [`../decisions.md`](../decisions.md) | The decisions an agent assumed and the owner has not confirmed, shown as "Decisions waiting for the owner" while there are any | When a decision is assumed, confirmed or replaced |
+| [`reviews.tsv`](reviews.tsv) | The code reviews: one row per review, local or of the pull request, with the files reviewed and skipped, the findings by severity and category, what became of them and the behaviour changes | Only by `scripts/review.py record` (`--ci PR` for the automatic review); commit it with the set of tasks |
 | [`sessions.tsv`](sessions.tsv) | How the agent worked: one row per Claude Code or Codex session, with agent time, turns, tokens, code reuse and the last test run | Only by the hook that runs `scripts/sessions.py record`; commit it with the set of tasks |
 | `shortcut:` comments in the code | The deliberate shortcuts, their limit and when to revisit them (`python3 scripts/ponytail.py debt`) | When a shortcut is taken or removed |
 | [`history.tsv`](history.tsv), [`snapshot.tsv`](snapshot.tsv), [`changes.tsv`](changes.tsv) | One row per recorded day; the status of everything at the last record; what changed between records | Only through `--record` |

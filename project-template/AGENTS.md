@@ -46,7 +46,7 @@ was not specified, and to keep the records.
    | Something is left undone, or moves to a later phase | `defer-work` |
    | Before calling behaviour done | `validate-against-reference` |
    | You take a deliberate shortcut in code | `ponytail-debt` |
-   | A set of tasks is about to close, or a review is asked | `ponytail-review` |
+   | Before a pull request, or a review is asked | `open-code-review` |
    | A phase ends, the kit is adopted, or an audit is asked | `ponytail-audit` |
    | A pull request, a thread of work or a phase ends | `close-task-set`, `close-phase` |
    | Any report to the owner | `report-to-owner` |
@@ -177,10 +177,9 @@ owner's choice of level for the project is a decision.
 
 ## When a set of tasks ends
 
-A set of tasks is a pull request, a phase, or a thread of work. Before its
-last commit, review your whole change with `ponytail-review` and fix
-what it finds, then keep
-these four records current. They are kept for the whole life of the
+A set of tasks is a pull request, a phase, or a thread of work. Before
+its pull request, review and fix your whole change with
+`open-code-review`, then keep these four records current. They are kept for the whole life of the
 project, not only at releases, and `scripts/check-all.sh` fails while one
 of them is behind.
 

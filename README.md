@@ -85,12 +85,16 @@ it matters, and by a rule only when nothing else will.
   paged when it breaks, and audits the whole repository when a phase
   closes, the way of [ponytail](https://github.com/DietrichGebert/ponytail),
   made to run by itself inside the kit's process.
-- **Every pull request is reviewed before the merge.** A model that did
-  not write the change reads it for bugs, security problems, real load,
-  missing tests, speed and code to cut, and posts on the pull request what must be fixed, or
-  that it passed. A blocking finding fails the check, so it cannot be
-  merged by mistake. It runs on your Claude Pro or Max plan, and the
-  installer turns it on for you.
+- **Every pull request is reviewed twice before the merge**, the way of
+  [open-code-review](https://github.com/alibaba/open-code-review): a
+  deterministic step lists every file of the change and the rules that
+  match it, and a model reviews each one, with no file left out. The
+  agent reviews its own change before it opens the pull request (a hook
+  refuses `gh pr create` until it has), and a model that did not write
+  it reviews it again on the pull request. Findings are rated critical,
+  high, medium or low; a critical or high one fails the check, so it
+  cannot be merged by mistake. Both run on your Claude Pro or Max plan,
+  with no API key, and the installer turns them on for you.
 - **What the project learns is kept, and found in seconds.** The Second
   Brain (`docs/brain/`) holds one Markdown note per subject: how a part
   works, the facts of the domain, the quirks of a service, the cause of
@@ -161,7 +165,7 @@ The agent applies each one at its moment; you do not call them.
 | `defer-work` | Something is left undone or moves phase |
 | `validate-against-reference` | Before calling behaviour done |
 | `ponytail-debt` | A deliberate shortcut in code: the `shortcut:` comment with its trigger, and the ledger of them |
-| `ponytail-review` | Before the last commit of every set of tasks, or when a review is asked: bugs, security, load, missing tests, speed, what to cut |
+| `open-code-review` | Before every pull request (a hook waits for it), or when a review is asked: every file of the change by its rules, findings rated critical to low, the behaviour changes, fixed and recorded for the dashboard |
 | `ponytail-audit` | When a phase closes, when the kit is adopted in a project under way, or when an audit is asked: the whole repository, ranked, into backlog rows |
 | `close-task-set` | End of a pull request, phase or thread: review, records, checks and report |
 | `close-phase` | End of a phase: backlog to zero, checks, forecast, assumed decisions, lessons |
@@ -204,12 +208,12 @@ is kept and what is missing is done.
 
 | Agent | What it reads | What the script does |
 | --- | --- | --- |
-| Claude Code | `CLAUDE.md` (imports `AGENTS.md`), `.claude/skills/`, `.claude/settings.json` (the hooks that print the state when a session starts, give the rules to every subagent, recall the Second Brain and record the session for the dashboard when the agent stops, and the allowed check scripts) | Keeps them |
-| Codex CLI (and Codex in ChatGPT) | `AGENTS.md`; skills in `.agents/skills/`; hooks in `.codex/hooks.json` | Links `.agents/skills` to `.claude/skills`; writes the hook that records each session for the dashboard (trust it once in `/hooks`) |
-| Pi | `AGENTS.md`; skills in `.pi/skills/` | Links `.pi/skills` to `.claude/skills` |
-| Gemini CLI | `GEMINI.md` by default | Writes `.gemini/settings.json` so it reads `AGENTS.md` |
-| GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md` | Writes a pointer |
-| Cursor | `AGENTS.md`, `.cursor/rules/` | Writes a rule pointing to it |
+| Claude Code | `CLAUDE.md` (imports `AGENTS.md`), `.claude/skills/`, `.claude/settings.json` (the hooks that print the state when a session starts, give the rules to every subagent, recall the Second Brain and record the session for the dashboard when the agent stops, refuse a pull request without a code review, and the allowed check scripts) | Keeps them |
+| Codex CLI (and Codex in ChatGPT) | `AGENTS.md`; skills in `.agents/skills/`; hooks in `.codex/hooks.json` | Links `.agents/skills` to `.claude/skills`; writes the hooks that record each session for the dashboard and refuse a pull request without a code review (trust them once in `/hooks`) |
+| Pi | `AGENTS.md`; skills in `.pi/skills/` | Links `.pi/skills` to `.claude/skills`; the git `pre-push` hook warns of a change without a code review |
+| Gemini CLI | `GEMINI.md` by default | Writes `.gemini/settings.json` so it reads `AGENTS.md`, with the hook that refuses a pull request without a code review |
+| GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md`, `.github/hooks/` | Writes a pointer, and the hook that refuses a pull request without a code review |
+| Cursor | `AGENTS.md`, `.cursor/rules/`, `.cursor/hooks.json` | Writes a rule pointing to it, and the hook that refuses a pull request without a code review |
 | Others (Aider, Zed, Amp, Jules, ...) | Usually `AGENTS.md`; otherwise point them to it (Aider: `--read AGENTS.md`) | Nothing needed |
 
 On Windows, run it in WSL ([INSTALL.md](INSTALL.md#windows)).
@@ -249,7 +253,9 @@ What you will look at, besides the reports:
   what comes next, the backlog, the decisions waiting for you, the
   forecast, the history, how the agent worked (sessions, agent time,
   tokens, code reuse, the last test run, recorded by a hook of Claude Code
-  and Codex), the deliberate shortcuts in the code, and a filterable list,
+  and Codex), the code reviews (coverage, findings by severity and
+  category, what became of them, behaviour changes), the deliberate
+  shortcuts in the code, and a filterable list,
   in English or Brazilian Portuguese (`docs/dashboard/config.toml`), with
   a link that remembers a light or dark theme. `.github/workflows/dashboard.yml`
   publishes it with GitHub Pages; `--artifact` writes a fragment for a
@@ -261,8 +267,9 @@ What you will look at, besides the reports:
   recorded, a change without its HISTORY line or project log entry, and
   files without a licence.
 - **The automatic review**: one comment on each pull request, updated on
-  every push: passed, passed with points to read, or blocked, with each
-  finding's file, line and fix. It runs on your Claude Pro or Max plan.
+  every push: passed, passed with points to read, or blocked, with the
+  coverage, each finding's severity, file, lines and suggestion, and the
+  behaviour changes. It runs on your Claude Pro or Max plan.
   The installer turns it on; in a project made otherwise, run
   `scripts/setup-github.sh`, which saves the token of `claude
   setup-token` as the secret `CLAUDE_CODE_OAUTH_TOKEN` and makes the
@@ -313,10 +320,13 @@ CONTRIBUTING.md.
 
 ## Credits
 
-The way of writing code, the review, the audit, the ledger of shortcuts
-and the session metrics of the dashboard adapt
+The way of writing code, the audit, the ledger of shortcuts, the review
+checklist and the session metrics of the dashboard adapt
 [ponytail](https://github.com/DietrichGebert/ponytail) by Dietrich Gebert,
-under the MIT License. The dashboard names it in its footer.
+under the MIT License. The code review, its rules by file and its
+metrics adapt [open-code-review](https://github.com/alibaba/open-code-review)
+by Alibaba, under the Apache License 2.0, and use its `ocr` CLI when it
+is installed. The dashboard names both in its footer, and nowhere else.
 
 ## License
 

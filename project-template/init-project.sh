@@ -133,9 +133,14 @@ if ! want claude; then
 fi
 if want codex; then
     link_skills .agents/skills                    # Codex reads AGENTS.md itself
-    # Records each session for the dashboard, as the Stop hook of Claude Code does.
+    # Records each session for the dashboard, as the Stop hook of Claude Code
+    # does, and refuses a pull request whose change has no code review
+    # recorded (scripts/review.py gate), as its PreToolUse hook does.
     mkdir -p .codex
-    printf '%s\n' '{' '  "hooks": {' '    "Stop": [' \
+    printf '%s\n' '{' '  "hooks": {' '    "PreToolUse": [' \
+        '      { "matcher": "Bash", "hooks": [ { "type": "command", "timeout": 30,' \
+        '          "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/review.py\" gate" } ] }' \
+        '    ],' '    "Stop": [' \
         '      { "hooks": [ { "type": "command", "timeout": 60,' \
         '          "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/sessions.py\" record 2>/dev/null || true" } ] }' \
         '    ]' '  }' '}' > .codex/hooks.json
@@ -143,17 +148,32 @@ fi
 want pi && link_skills .pi/skills                 # Pi reads AGENTS.md itself
 if want gemini; then
     mkdir -p .gemini
-    printf '{\n  "context": { "fileName": ["AGENTS.md"] }\n}\n' > .gemini/settings.json
+    # Reads AGENTS.md, and refuses a pull request without a code review.
+    printf '%s\n' '{' '  "context": { "fileName": ["AGENTS.md"] },' '  "hooks": {' '    "BeforeTool": [' \
+        '      { "matcher": "run_shell_command", "hooks": [ { "type": "command", "timeout": 30000,' \
+        '          "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/review.py\" gate" } ] }' \
+        '    ]' '  }' '}' > .gemini/settings.json
 fi
 if want copilot; then
     mkdir -p .github
     printf '# Copilot\n\nThe rules of this project are in [AGENTS.md](../AGENTS.md). Read it first and follow it.\n' \
         > .github/copilot-instructions.md
+    # Refuses a pull request without a code review. Copilot denies the tool
+    # on any failure of the hook, so only the gate's refusal (2) denies.
+    mkdir -p .github/hooks
+    printf '%s\n' '{' '  "version": 1,' '  "hooks": {' '    "preToolUse": [' \
+        '      { "type": "command", "timeoutSec": 30, "cwd": ".",' \
+        '        "bash": "python3 scripts/review.py gate --format copilot || [ $? -ne 2 ]" }' \
+        '    ]' '  }' '}' > .github/hooks/review-gate.json
 fi
 if want cursor; then
     mkdir -p .cursor/rules
     printf -- '---\ndescription: Project rules\nalwaysApply: true\n---\n\nFollow [AGENTS.md](../../AGENTS.md), the rules of this project.\n' \
         > .cursor/rules/project.mdc
+    # Refuses a pull request without a code review.
+    printf '%s\n' '{' '  "version": 1,' '  "hooks": {' '    "beforeShellExecution": [' \
+        '      { "command": "python3 scripts/review.py gate --format cursor" }' \
+        '    ]' '  }' '}' > .cursor/hooks.json
 fi
 
 # The automatic review decides whether a change may be merged, and a pull
@@ -166,10 +186,21 @@ if [ -n "$REPO" ]; then
         '# owner, once "Require review from Code Owners" is on for main (docs/kit.md).' \
         "/.github/ @${REPO%%/*}" \
         "/scripts/review-report.py @${REPO%%/*}" \
-        "/.claude/skills/ponytail-review/ @${REPO%%/*}" \
+        "/scripts/review.py @${REPO%%/*}" \
+        "/.claude/skills/open-code-review/ @${REPO%%/*}" \
+        "/.opencodereview/ @${REPO%%/*}" \
         "/docs/review.md @${REPO%%/*}" >.github/CODEOWNERS
 else
     echo 'No GitHub repository given: write .github/CODEOWNERS when there is one (docs/kit.md).'
+fi
+
+# Every agent, Pi included, and every person: a warning before a push whose
+# change has no code review recorded. An existing pre-push hook is kept.
+if hooks=$(git rev-parse --git-path hooks 2>/dev/null) && [ ! -e "$hooks/pre-push" ]; then
+    mkdir -p "$hooks"
+    printf '#!/bin/sh\n# Written by init-project.sh: warns, never blocks (scripts/review.py check).\npython3 scripts/review.py check || true\n' \
+        >"$hooks/pre-push"
+    chmod +x "$hooks/pre-push"
 fi
 
 python3 scripts/check-backlog.py

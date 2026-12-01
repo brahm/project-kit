@@ -5,6 +5,39 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.7.0 (2026-12-01)
+
+* Added: The code review of
+  [open-code-review](https://github.com/alibaba/open-code-review) (Alibaba,
+  Apache-2.0), made automatic. The skill `open-code-review` (its
+  delegation mode: the agent reviews with its own login, no API key)
+  runs before every pull request: `scripts/review.py prepare` lists every
+  file of the change and the rules of each, with the `ocr` CLI when it is
+  installed and with git and `.opencodereview/rule.json` otherwise; the
+  agent reviews every file, fixes, and `record` adds the result to
+  `docs/dashboard/reviews.tsv`.
+* Added: A hook refuses `gh pr create` and `gh pr ready` while the change
+  has no review recorded, or a critical or high finding open: in Claude
+  Code, Codex, Gemini CLI, Cursor and Copilot (`scripts/review.py gate`).
+  For Pi and for people, `init-project.sh` writes a git `pre-push` hook
+  that warns.
+* Changed: Where open-code-review differs from ponytail, it wins.
+  `ponytail-review` is replaced by `open-code-review`, and its checklist
+  becomes the project's default review rule in `docs/review.md`. Findings
+  are rated critical, high, medium or low (was must fix, should fix, nice
+  to have), in the categories bug, security, performance,
+  maintainability, test, style, documentation and other; coverage of
+  every file is required; findings sit on changed lines; behaviour
+  changes are reported even when intended; low findings only when
+  clearly worth it. `ponytail-audit` uses the same scale.
+* Changed: The automatic review of pull requests chooses the files and
+  rules with the base branch's `scripts/review.py` and
+  `.opencodereview/rule.json`, returns the coverage and the behaviour
+  changes, blocks on a critical or high finding, and leaves the counts
+  in its comment for `scripts/review.py record --ci`. Its JSON changed
+  shape; the first pull request that brings it is judged by its own
+  `scripts/review-report.py`.
+
 ## Changes in 1.6.0 (2026-12-01)
 
 * Added: The way of [ponytail](https://github.com/DietrichGebert/ponytail)

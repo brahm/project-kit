@@ -47,10 +47,10 @@ unprompted. Read the pages you fill; scripts and skills need no reading now.
 7. **Fit the checks.** Put the format, lint, test and documentation
    commands of the technology in `scripts/check-all.sh` and
    `.github/workflows/checks.yml`, the build and test commands in
-   `CONTRIBUTING.md`, and the technology's entries in `.gitignore`. They
-   must pass on the empty project. Keep `.github/workflows/review.yml`,
-   the automatic review; if it has no token yet, the report tells the
-   owner to run `scripts/setup-github.sh` (`docs/kit.md`).
+   `CONTRIBUTING.md`, the technology's entries in `.gitignore`, and its
+   review rules by path in `.opencodereview/rule.json`. The checks must
+   pass on the empty project. Keep `.github/workflows/review.yml`; with
+   no token yet, the report says to run `scripts/setup-github.sh`.
 8. **Fit the skills**, as `docs/kit.md` says. The kit's skills are
    written for any technology: do not read them all looking for changes.
    Add a skill for a procedure this project will repeat (running the

@@ -19,6 +19,9 @@ one script, `install.sh`, on your own computer.
   of each pull request to run on your Claude Pro or Max plan. Without it,
   the installer asks you to paste a token made on another computer, or
   skips that step.
+- Optional: the `ocr` CLI (`npm install -g @alibaba-group/open-code-review`,
+  with Node.js), which chooses the files and the rules of each code
+  review exactly; without it the review uses git. It needs no API key.
 - Optional: [`reuse`](https://reuse.software) for the licence check
   (`pipx install reuse`).
 

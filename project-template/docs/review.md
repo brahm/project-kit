@@ -1,14 +1,23 @@
-<!-- Adapted from ponytail by Dietrich Gebert (https://github.com/DietrichGebert/ponytail), MIT licence. -->
+<!-- Adapted from ponytail by Dietrich Gebert (https://github.com/DietrichGebert/ponytail), MIT licence,
+     and from open-code-review by Alibaba (https://github.com/alibaba/open-code-review), Apache License 2.0. -->
 
 # Review
 
-How a change (`ponytail-review`) and the whole repository
+How a change (`open-code-review`) and the whole repository
 (`ponytail-audit`) are reviewed in {{PROJECT_NAME}}: like the senior
 developer who will be paged when it breaks. Order of importance: correct,
 safe, holds under the expected load, tested, fast, lean. Lean still
 matters: every extra line must be read, tested and fixed later. The
 automatic review of the pull requests (`.github/workflows/review.yml`)
 follows this page too.
+
+A change is reviewed file by file: `scripts/review.py prepare` lists
+every file and the rules that match it (`.opencodereview/rule.json`, then
+the built-in rules of the `ocr` CLI), and every file ends reviewed or
+skipped with its reason. The list below is the project's own checklist,
+applied to every file on top of its rules. Where a rule of
+`.opencodereview/rule.json` and this page disagree on a file, the rule
+wins: it is the more specific one.
 
 ## What to look for
 
@@ -40,6 +49,8 @@ follows this page too.
 
 ## Check before you report
 
+- Comment only on changed code. A caller broken by the change is reported
+  on the changed line that breaks it.
 - Every finding needs a concrete case: "this input or situation leads to
   this wrong result". No case, no finding.
 - Re-read the lines and confirm: the caller exists, the value can really
@@ -57,18 +68,24 @@ In the owner's language, plain words, short sentences. Explain a
 technical term the first time. The reader may never have seen this code.
 
 Start with what the change (or the repository) does, in two or three
-sentences, and the load you assumed. Then the findings in three groups,
+sentences, the load you assumed, and the coverage: how many files, how
+many reviewed, which were skipped and why. Then the findings by severity,
 most important first, skipping empty groups:
 
-- **Must fix:** bug, security, data loss, breaks at the expected load.
-- **Should fix:** risky code without a test, real slowness, duplication,
-  a function that mixes jobs, code that should not exist.
-- **Nice to have:** small speed-ups, shorter forms.
+- **Critical** and **high:** bug, security, data loss, breaks at the
+  expected load, a decision broken. They block the merge.
+- **Medium:** risky code without a test, real slowness, error handling
+  gaps, duplication, a function that mixes jobs, code that should not
+  exist.
+- **Low:** small speed-ups, shorter forms; only when clearly worth it.
 
-Number the findings across the groups, so the owner can say "fix 2 and
-5". Each has four parts of one or two short sentences:
+Each finding has a category: `bug`, `security`, `performance`,
+`maintainability` (lean findings go here), `test`, `style`,
+`documentation` or `other`. Number the findings across the groups, so
+the owner can say "fix 2 and 5". Each has four parts of one or two short
+sentences:
 
-2. **Orders land on the wrong day** (`billing/close_day.py:L40-52`)
+2. **Orders land on the wrong day** (high, bug, `billing/close_day.py:L40-52`)
    - **What this is:** At midnight this job bills all orders of that day.
    - **Problem:** It takes "today" from the server clock, in UTC. An order
      placed at 00:30 in São Paulo is billed on the day before.
@@ -76,7 +93,29 @@ Number the findings across the groups, so the owner can say "fix 2 and
    - **If we skip it:** Late orders show the wrong date, and accounting
      fixes them by hand.
 
-End with `Verdict:` (ship, or what to fix first), `Lean: -<N> lines
-possible.` when lean findings exist, and `Not checked:` for what mattered
-and could not be read or run. Nothing found: say what it does, "Looks
-good", and one line on what you checked.
+Then the **behaviour changes**: a workflow of a user or a caller that
+works differently now, even when it was meant to, with before, now and
+where. End with `Verdict:` (ship, or what to fix first), `Lean: -<N>
+lines possible.` when lean findings exist, and `Not checked:` for what
+mattered and could not be read or run. Nothing found: say what it does,
+"Looks good", the coverage, and one line on what you checked.
+
+## The record
+
+A review of a change is recorded with `python3 scripts/review.py record
+.review/result.json`, and the automatic review returns the same shape;
+both feed the dashboard (`docs/dashboard/reviews.tsv`):
+
+```json
+{
+  "summary": "What the change does and whether it can be merged.",
+  "coverage": {"reviewed": ["src/a.py"], "skipped": [{"path": "big.svg", "reason": "generated"}]},
+  "findings": [{"path": "src/a.py", "start_line": 40, "end_line": 52, "severity": "high",
+                "category": "bug", "content": "What it does, what goes wrong, what follows.",
+                "suggestion": "The smallest fix.", "outcome": "fixed"}],
+  "behavior_changes": [{"workflow": "Monthly export", "before": "CSV", "after": "XLSX", "path": "src/export.py"}]
+}
+```
+
+`outcome` (`fixed`, `deferred`, `dismissed`, `open`) is written by the
+agent after its fixes, in a local review only.

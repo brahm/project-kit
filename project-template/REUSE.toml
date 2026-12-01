@@ -14,3 +14,14 @@ SPDX-License-Identifier = "{{LICENSE}}"
 path = ".claude/skills/ponytail-*/**"
 SPDX-FileCopyrightText = "2026 Dietrich Gebert, {{YEAR}} {{PROJECT_NAME}} contributors"
 SPDX-License-Identifier = "MIT"
+
+# The code review skill adapts open-code-review by Alibaba.
+[[annotations]]
+path = ".claude/skills/open-code-review/**"
+SPDX-FileCopyrightText = "Alibaba Group, {{YEAR}} {{PROJECT_NAME}} contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "LICENSES/Apache-2.0.txt"
+SPDX-FileCopyrightText = "Apache Software Foundation"
+SPDX-License-Identifier = "Apache-2.0"

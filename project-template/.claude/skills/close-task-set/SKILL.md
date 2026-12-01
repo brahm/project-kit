@@ -8,10 +8,13 @@ description: Use at the end of every set of tasks (a pull request, a phase or a 
 Keep the four records current before the last commit. All are kept for the
 whole life of the project.
 
-1. **Review your own change** with `ponytail-review`, on the whole change
-   against the main branch. Fix every Must fix and Should fix, or move it
-   to the backlog with its reason (`defer-work`). A shortcut you took has
-   its `shortcut:` comment with a trigger (`ponytail-debt`).
+1. **Review your own change** with `open-code-review`, on the whole
+   change against the main branch, once it is committed. Fix every
+   critical and high finding and every medium one whose fix is safe, or
+   move it to the backlog with its reason (`defer-work`), and record the
+   review (`scripts/review.py record`); a hook refuses `gh pr create`
+   until then. A shortcut you took has its `shortcut:` comment with a
+   trigger (`ponytail-debt`).
 2. **Inventory**: set the status of every row you touched
    (`docs/inventory/*.tsv`). Done means `status` Done and `review` `-`,
    and only after `validate-against-reference`. Leave the phase in
@@ -42,7 +45,8 @@ whole life of the project.
     also checks that they were updated. Report failures as they are; never
     loosen a test to pass.
 11. **Automatic review**: once the pull request is open, read the comment
-    of `.github/workflows/review.yml`. Fix what is blocking or should be
-    fixed, or answer in the pull request why a finding is wrong; a
-    suggestion not taken that is worth keeping goes to `defer-work`.
+    of `.github/workflows/review.yml` and record it for the dashboard
+    (`python3 scripts/review.py record --ci <PR>`). Fix what is critical,
+    high or medium, or answer in the pull request why a finding is wrong;
+    a low one not taken that is worth keeping goes to `defer-work`.
 12. **Report** with `report-to-owner`, with the verdict of both reviews.

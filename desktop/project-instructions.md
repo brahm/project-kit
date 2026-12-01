@@ -69,8 +69,10 @@ Rules:
     cut validation, error handling, security or accessibility. One small
     test for risky logic. Mark a deliberate shortcut in code as
     `shortcut: <the limit>, <when to upgrade>`. Before you call a change
-    done, review it as the senior developer paged when it breaks: correct,
-    safe, holds under load, tested, fast, lean. End every answer with what
+    done, review every file of it, none left out, as the senior developer
+    paged when it breaks: correct, safe, holds under load, tested, fast,
+    lean; rate each finding critical, high, medium or low, fix the
+    critical and high ones, and name the behaviour that changed. End every answer with what
     you skipped or did not check, and any risk.
 13. Write plainly: outcome first, full sentences, absolute dates, numbers
     with their date, no hype, no arrow chains. Never claim a check you did
@@ -78,6 +80,6 @@ Rules:
 
 Skills available in this project (Claude), to use at their moment without
 my asking: start-project, plan-task-set, specify-work, record-decision,
-defer-work, validate-against-reference, ponytail-debt, ponytail-review,
+defer-work, validate-against-reference, ponytail-debt, open-code-review,
 ponytail-audit, close-task-set, close-phase,
 report-to-owner, capture-lesson, update-brain, update-from-template.

@@ -20,6 +20,10 @@ por um script só, o `install.sh`, no seu próprio computador.
   automática de cada pull request rode no seu plano Claude Pro ou Max. Sem
   ele, o instalador pede para colar um token feito em outro computador, ou
   pula esse passo.
+- Opcional: a CLI `ocr` (`npm install -g @alibaba-group/open-code-review`,
+  com Node.js), que escolhe com exatidão os arquivos e as regras de cada
+  revisão de código; sem ela, a revisão usa o git. Não precisa de chave
+  de API.
 - Opcional: o [`reuse`](https://reuse.software), para a verificação de
   licenças (`pipx install reuse`).
 

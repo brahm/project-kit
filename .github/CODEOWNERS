@@ -2,5 +2,7 @@
 # need the review of the owner (project-template/docs/kit.md, "The automatic review").
 /.github/ @brahm
 /project-template/scripts/review-report.py @brahm
-/project-template/.claude/skills/ponytail-review/ @brahm
+/project-template/.claude/skills/open-code-review/ @brahm
+/project-template/.opencodereview/ @brahm
+/project-template/scripts/review.py @brahm
 /project-template/docs/review.md @brahm

@@ -60,8 +60,9 @@ organise.
     rung that holds: not needed, already in the code, the standard
     library, an installed dependency, one line, then the minimum that
     works. Never cut validation, error handling, security or
-    accessibility; risky logic leaves one small test. Review your change
-    as the senior developer paged when it breaks before calling it done.
+    accessibility; risky logic leaves one small test. Review every file
+    of your change, none left out, as the senior developer paged when it
+    breaks before calling it done; fix what is critical or high.
 14. **Report** with the outcome first, then what it depends on, then what
     you assumed, then what was left undone and where it went. Plain
     words, full sentences, absolute dates, no claim of a check that was

@@ -87,12 +87,16 @@ certo, e com uma regra só quando nada mais serve.
   fechar cada fase, do jeito do
   [ponytail](https://github.com/DietrichGebert/ponytail), feito para rodar
   sozinho dentro do processo do kit.
-- **Todo pull request é revisado antes do merge.** Um modelo que não
-  escreveu a mudança lê o código em busca de bugs, problemas de segurança,
-  carga real, testes que faltam, lentidão e código a cortar, e comenta no pull request o que precisa ser corrigido,
-  ou que tudo passou. Um apontamento bloqueante faz a verificação falhar,
-  e o merge não acontece por engano. Roda no seu plano Claude Pro ou Max,
-  e o instalador liga a revisão sozinho.
+- **Todo pull request é revisado duas vezes antes do merge**, do jeito
+  do [open-code-review](https://github.com/alibaba/open-code-review): uma
+  etapa determinística lista cada arquivo da mudança e as regras que valem
+  para ele, e um modelo revisa um por um, sem deixar arquivo de fora. O
+  agente revisa a própria mudança antes de abrir o pull request (um hook
+  recusa o `gh pr create` até lá), e um modelo que não escreveu a mudança
+  revisa de novo no pull request. Cada apontamento é crítico, alto, médio
+  ou baixo; um crítico ou alto faz a verificação falhar, e o merge não
+  acontece por engano. As duas revisões rodam no seu plano Claude Pro ou
+  Max, sem chave de API, e o instalador liga tudo sozinho.
 - **O que o projeto aprende fica guardado e é achado em segundos.** O
   Second Brain (`docs/brain/`) tem uma nota em Markdown por assunto: como
   uma parte funciona, os fatos do domínio, as manias de um serviço, a
@@ -164,7 +168,7 @@ O agente aplica cada uma no seu momento; você não precisa chamá-las.
 | `defer-work` | Algo ficou sem fazer ou mudou de fase |
 | `validate-against-reference` | Antes de dar um comportamento por pronto |
 | `ponytail-debt` | Um atalho deliberado no código: o comentário `shortcut:` com seu gatilho, e a lista deles |
-| `ponytail-review` | Antes do último commit de cada conjunto de atividades, ou quando pedem uma revisão: bugs, segurança, carga, testes que faltam, lentidão, o que cortar |
+| `open-code-review` | Antes de cada pull request (um hook espera por ela), ou quando pedem uma revisão: cada arquivo da mudança pelas suas regras, apontamentos de crítico a baixo, as mudanças de comportamento, corrigidos e registrados para o painel |
 | `ponytail-audit` | Ao fechar uma fase, ao adotar o kit num projeto em andamento, ou quando pedem uma auditoria: o repositório inteiro, em ordem de importância, virando pendências |
 | `close-task-set` | Fim de um PR, fase ou conversa: revisão, registros, verificações e relatório |
 | `close-phase` | Fim de fase: pendências zeradas, verificações, previsão, decisões assumidas, lições |
@@ -208,12 +212,12 @@ O `init-project.sh`, que o instalador roda, prepara cada agente
 
 | Agente | O que ele lê | O que o script faz |
 | --- | --- | --- |
-| Claude Code | `CLAUDE.md` (que importa o `AGENTS.md`), `.claude/skills/` e `.claude/settings.json` (os hooks que mostram o estado no início da sessão, passam as regras a cada subagente, lembram do Second Brain e registram a sessão para o painel quando o agente para, e os scripts de verificação liberados) | Mantém |
-| Codex CLI (e o Codex no ChatGPT) | `AGENTS.md`; skills em `.agents/skills/`; hooks em `.codex/hooks.json` | Liga `.agents/skills` a `.claude/skills`; escreve o hook que registra cada sessão para o painel (confie nele uma vez em `/hooks`) |
-| Pi | `AGENTS.md`; skills em `.pi/skills/` | Liga `.pi/skills` a `.claude/skills` |
-| Gemini CLI | `GEMINI.md` por padrão | Cria `.gemini/settings.json` para ele ler o `AGENTS.md` |
-| GitHub Copilot | `.github/copilot-instructions.md` e `AGENTS.md` | Cria um apontador |
-| Cursor | `AGENTS.md` e `.cursor/rules/` | Cria uma regra apontando para ele |
+| Claude Code | `CLAUDE.md` (que importa o `AGENTS.md`), `.claude/skills/` e `.claude/settings.json` (os hooks que mostram o estado no início da sessão, passam as regras a cada subagente, lembram do Second Brain e registram a sessão para o painel quando o agente para, recusam um pull request sem revisão de código, e os scripts de verificação liberados) | Mantém |
+| Codex CLI (e o Codex no ChatGPT) | `AGENTS.md`; skills em `.agents/skills/`; hooks em `.codex/hooks.json` | Liga `.agents/skills` a `.claude/skills`; escreve os hooks que registram cada sessão para o painel e recusam um pull request sem revisão de código (confie neles uma vez em `/hooks`) |
+| Pi | `AGENTS.md`; skills em `.pi/skills/` | Liga `.pi/skills` a `.claude/skills`; o hook `pre-push` do git avisa de uma mudança sem revisão de código |
+| Gemini CLI | `GEMINI.md` por padrão | Cria `.gemini/settings.json` para ele ler o `AGENTS.md`, com o hook que recusa um pull request sem revisão de código |
+| GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md` e `.github/hooks/` | Cria um apontador e o hook que recusa um pull request sem revisão de código |
+| Cursor | `AGENTS.md`, `.cursor/rules/` e `.cursor/hooks.json` | Cria uma regra apontando para ele e o hook que recusa um pull request sem revisão de código |
 | Outros (Aider, Zed, Amp, Jules...) | Em geral `AGENTS.md`; se não, aponte para ele (Aider: `--read AGENTS.md`) | Nada |
 
 No Windows, rode no WSL ([INSTALACAO.md](INSTALACAO.md#windows)). O
@@ -253,7 +257,9 @@ O que você vai olhar, além dos relatórios:
   o que vem a seguir, as pendências, as decisões aguardando você, a
   previsão, o histórico, como o agente trabalhou (sessões, tempo do
   agente, tokens, reuso de código, o último teste, registrados por um
-  hook do Claude Code e do Codex), os atalhos deliberados no código e uma
+  hook do Claude Code e do Codex), as revisões de código (cobertura,
+  apontamentos por severidade e categoria, o que foi feito com eles,
+  mudanças de comportamento), os atalhos deliberados no código e uma
   lista com filtros, em inglês ou português (`docs/dashboard/config.toml`),
   com um link que guarda a escolha de tema claro ou escuro. O `.github/workflows/dashboard.yml`
   publica no GitHub Pages; `--artifact` gera um fragmento para uma página
@@ -266,7 +272,8 @@ O que você vai olhar, além dos relatórios:
   e arquivo sem licença.
 - **A revisão automática**: um comentário em cada pull request,
   atualizado a cada push: aprovada, aprovada com pontos para ler, ou
-  bloqueada, com o arquivo, a linha e a correção de cada apontamento.
+  bloqueada, com a cobertura, a severidade, o arquivo, as linhas e a
+  sugestão de cada apontamento, e as mudanças de comportamento.
   Roda no seu plano Claude Pro ou Max. O instalador liga a revisão; num
   projeto feito de outro jeito, rode `scripts/setup-github.sh`, que salva
   o token do `claude setup-token` como o segredo `CLAUDE_CODE_OAUTH_TOKEN`
@@ -317,10 +324,14 @@ modelos de PR e de issue: os daqui seguem o CONTRIBUTING.md dele.
 
 ## Créditos
 
-O jeito de escrever código, a revisão, a auditoria, a lista de atalhos e
-as métricas de sessão do painel adaptam o
+O jeito de escrever código, a auditoria, a lista de atalhos, o checklist
+da revisão e as métricas de sessão do painel adaptam o
 [ponytail](https://github.com/DietrichGebert/ponytail), de Dietrich
-Gebert, sob a licença MIT. O painel o cita no rodapé.
+Gebert, sob a licença MIT. A revisão de código, suas regras por arquivo e
+suas métricas adaptam o
+[open-code-review](https://github.com/alibaba/open-code-review), da
+Alibaba, sob a licença Apache 2.0, e usam a CLI `ocr` dele quando ela
+está instalada. O painel cita os dois no rodapé, e em nenhum outro lugar.
 
 ## Licença
 

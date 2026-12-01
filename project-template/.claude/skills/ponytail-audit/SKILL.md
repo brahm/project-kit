@@ -29,8 +29,9 @@ asks for an audit. Give it in full.
 ## Then
 
 Look, check and write the findings as [docs/review.md](../../../docs/review.md)
-says, at most 20, saying how many smaller ones you left out. The audit
-changes no code. Each Must fix and Should fix becomes a backlog row
+says, rated critical, high, medium or low as the review of a change is,
+at most 20, saying how many smaller ones you left out. The audit
+changes no code. Each critical, high and medium finding becomes a backlog row
 (`defer-work`) for the phase that should take it, unless the owner says
 otherwise, and the report lists them with their rows. Keep the report in
 `docs/audits/YYYY-MM-DD.md`, so the next audit can say what changed.

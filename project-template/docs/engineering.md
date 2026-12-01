@@ -142,15 +142,17 @@ Delete this section if the project has none.
 
 ## Reviewing a change
 
-Before the records of a set of tasks, review the whole change with
-[ponytail-review](../.claude/skills/ponytail-review/SKILL.md): read the
-diff and the code it touches, as the senior developer who gets paged
-when it breaks, in this order: correct, safe, holds under the expected
-load, tested, fast, lean. Fix what must and should be fixed.
+Before the pull request of a set of tasks, review the whole change with
+[open-code-review](../.claude/skills/open-code-review/SKILL.md): every
+file of the change by the rules that match it, as the senior developer
+who gets paged when it breaks, in this order: correct, safe, holds under
+the expected load, tested, fast, lean ([review.md](review.md)). Fix what
+is critical, high, or medium and safe to fix, and record the review; a
+hook refuses `gh pr create` until then.
 
 Once the pull request is open, `.github/workflows/review.yml` reviews it
 again the same way, with a model that did not write it, and posts what
-it found; a blocking finding fails the check
+it found; a critical or high finding fails the check
 ([kit.md](kit.md#the-automatic-review)). That review comes after yours,
 not instead of it.
 

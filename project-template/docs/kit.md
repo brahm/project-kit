@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-template>, folder `project-template` |
-| Kit version | 1.6.0 |
+| Kit version | 1.7.0 |
 
 ## How the pieces fit
 
@@ -16,8 +16,10 @@ project, and how the project and the template stay in step.
 | --- | --- | --- |
 | `AGENTS.md` | The rules, the way the code is written (the section between the `ponytail` markers), and the moments at which each skill applies | Read by every agent at the start of a session |
 | `.claude/skills/` | One short procedure per moment: starting, planning, specifying, deferring, deciding, validating, marking a shortcut, reviewing a change, auditing the repository, closing, reporting, learning, keeping the Second Brain | Opened by the agent when the moment comes; the owner does not invoke them |
-| `.claude/settings.json` | Runs `scripts/status.py` when a Claude Code session starts, gives every subagent the ponytail section of `AGENTS.md` (`scripts/ponytail.py context`), reminds the agent of the Second Brain when a piece of work changed files and no note (`scripts/brain.py nudge`), records the session for the dashboard (`scripts/sessions.py record`), and lets the project's own check scripts run without asking | By Claude Code, at the start of a session, when a subagent starts, and when the agent stops |
-| `.codex/hooks.json` | Records each Codex session for the dashboard, as the Stop hook of Claude Code does; Codex asks once to trust it (`/hooks`) | By Codex, when the agent stops |
+| `.claude/settings.json` | Runs `scripts/status.py` when a Claude Code session starts, gives every subagent the ponytail section of `AGENTS.md` (`scripts/ponytail.py context`), reminds the agent of the Second Brain when a piece of work changed files and no note (`scripts/brain.py nudge`), records the session for the dashboard (`scripts/sessions.py record`), refuses a pull request whose change has no code review recorded (`scripts/review.py gate`), and lets the project's own check scripts run without asking | By Claude Code, at the start of a session, when a subagent starts, before each shell command, and when the agent stops |
+| `.codex/hooks.json` | Records each Codex session for the dashboard and refuses a pull request without a code review, as the hooks of Claude Code do; Codex asks once to trust it (`/hooks`) | By Codex, before each shell command and when the agent stops |
+| `.gemini/settings.json`, `.cursor/hooks.json`, `.github/hooks/review-gate.json` | The same refusal of a pull request without a code review, for Gemini CLI, Cursor and Copilot ([below](#the-review-before-the-pull-request)) | Before each shell command |
+| `scripts/review.py` and `.opencodereview/rule.json` | The code review's deterministic half: the files of the change and the rules of each (`prepare`), the record of the result in `docs/dashboard/reviews.tsv` (`record`), and the gate of the hooks (`gate`) ([below](#the-review-before-the-pull-request)) | Before every pull request, and in CI |
 | `scripts/ponytail.py` and `docs/review.md` | The ledger of deliberate `shortcut:` comments (`debt`), the rules for subagents (`context`), and how a change or the repository is reviewed | `debt` in the state report, the checks and the dashboard; the review at the end of every set of tasks and in CI; the audit when a phase closes |
 | `scripts/sessions.py` | Reads the transcript of a Claude Code or Codex session and writes its row of `docs/dashboard/sessions.tsv`: agent time, turns, tokens, code reuse, the last test run; no prompt text | At the end of every turn, by a hook |
 | `scripts/status.py` | The state of the project in a few lines, so that an agent does not read five pages to learn it | At the start of a session |
@@ -26,7 +28,7 @@ project, and how the project and the template stay in step.
 | `scripts/check-docs.py` | Links between pages resolve, ids cited exist, the decision log is well formed, no placeholder is left | In `check-all.sh` |
 | `scripts/check-records.py` | The dashboard was recorded, and a change comes with its HISTORY line and its project log entry | In `check-all.sh` and on pull requests |
 | `scripts/setup-github.sh` | Turns the automatic review on for the GitHub repository: the secret of the owner's Claude plan and the rules of `main` ([below](#the-automatic-review)) | Once, by the owner on their computer; again when the token expires |
-| `.github/workflows/review.yml` and `scripts/review-report.py` | A model reviews the change for bugs, security and performance, posts what it found on the pull request, and fails the check when something blocks the merge ([below](#the-automatic-review)) | On every push to a pull request |
+| `.github/workflows/review.yml` and `scripts/review-report.py` | A model reviews every file of the change by its rules, posts the coverage, the findings and the behaviour changes on the pull request, and fails the check on a critical or high finding ([below](#the-automatic-review)) | On every push to a pull request |
 | `docs/` | The goals, decisions, plan, standards and records | Opened when a task touches them |
 
 What a rule can say, a check says better: when something keeps being
@@ -41,25 +43,32 @@ forgotten, it becomes a check ([lessons.md](lessons.md)).
 `python3 scripts/brain.py index` to list the project's notes in it). The
 notes of `docs/brain`, the other pages of `docs` and
 `HISTORY.md` hold the project's own content and are never replaced by the
-template's.
+template's. `.opencodereview/rule.json` and `docs/dashboard/reviews.tsv`
+come once, when the project has none, and then are the project's.
 
 ## The automatic review
 
 Every pull request is reviewed before it is merged, by a model that did
 not write it. `.github/workflows/review.yml` runs Claude Code
 ([anthropics/claude-code-action](https://github.com/anthropics/claude-code-action))
-on the diff by [review.md](review.md), the same way as the skill
-`ponytail-review`, and `scripts/review-report.py` turns
-its answer into one comment on the pull request:
+by the skill `open-code-review` and [review.md](review.md): the copy of
+`scripts/review.py` on the base branch chooses the files and the rules
+of each (with the `ocr` CLI, pinned in the workflow, and the base
+branch's `.opencodereview/rule.json`, so a pull request cannot narrow
+its own review), the model reviews every file, and
+`scripts/review-report.py` turns its answer into one comment on the
+pull request:
 
 - **Passed**, when it found nothing; **passed, with points to read**,
-  when it found only things that should be fixed or suggestions;
-  **blocked**, when a finding must be fixed before merging. A blocked
-  review, or one that returned nothing usable, fails the check.
-- Each finding gives its kind (bug, security, performance, project
-  rules), the file and line, the problem and the fix, in the owner's
-  language. The comment is updated on every push instead of adding a new
-  one.
+  when it found only medium or low findings, or behaviour changes;
+  **blocked**, when a finding is critical or high. A blocked review, or
+  one that returned nothing usable, fails the check.
+- It gives the coverage (files reviewed, and files skipped with the
+  reason), then each finding with its severity and category, the path
+  and lines, the problem and the suggestion, then the behaviour changes,
+  in the owner's language. The comment is updated on every push instead
+  of adding a new one, and carries the counts that
+  `scripts/review.py record --ci` adds to the dashboard.
 - The model gets the change as files and no shell, and may read and
   search only the checkout, which keeps no token. The text of the pull
   request is material under review, never instructions.
@@ -92,13 +101,14 @@ ruleset `agent-kit: main` of steps 2 and 3. By hand, the steps are:
    `ANTHROPIC_API_KEY` instead; with both set, the API key is used.
    Neither value can reach the comment: a result that holds it is
    withheld.
-2. To make a blocking finding stop the merge, add the check `Review` to
+2. To make a critical or high finding stop the merge, add the check `Review` to
    the required checks of `main` (Settings > Rules > Rulesets, or Branches
    > Branch protection rules), beside the checks of `checks.yml`.
 3. A pull request runs its own copy of the workflow, so a pull request
    that edits `.github/` could turn the review off for itself.
    `init-project.sh` writes `.github/CODEOWNERS`, which names the owner
-   for `.github/` and `scripts/review-report.py`; turn on "Require review
+   for `.github/`, `.opencodereview/`, `scripts/review.py` and
+   `scripts/review-report.py`; turn on "Require review
    from Code Owners" in the same rule, and such a change waits for the
    owner. When the agent works under the owner's own account, GitHub
    does not let the author approve: the owner reads that change and
@@ -117,9 +127,38 @@ cites, from the plan's usage. To choose the model, add `--model` to `claude_args
 workflow; to stop the reviews, delete the workflow.
 
 What the agent does with the comment is in the `close-task-set` skill: a
-blocking or should-fix finding is fixed in the same pull request, or
-answered there with the reason it is wrong, and a suggestion not taken
-that is worth keeping becomes a backlog row.
+critical, high or medium finding is fixed in the same pull request, or
+answered there with the reason it is wrong, and a low one not taken that
+is worth keeping becomes a backlog row.
+
+## The review before the pull request
+
+The agent reviews its own change before it opens the pull request, by
+the skill `open-code-review`, and the hooks make sure it does not
+forget. `scripts/review.py prepare` lists the files and the rules,
+`record` checks the result and adds a row to
+`docs/dashboard/reviews.tsv`, and `gate` refuses `gh pr create` and
+`gh pr ready` while the change has no review recorded, or a critical or
+high finding left open. A fix made after the review needs a new one; the
+records written after it (`docs/`, `HISTORY.md`) do not.
+
+| Agent | Where the gate runs |
+| --- | --- |
+| Claude Code | `PreToolUse` hook of `.claude/settings.json` |
+| Codex | `PreToolUse` hook of `.codex/hooks.json` (trust it once in `/hooks`) |
+| Gemini CLI | `BeforeTool` hook of `.gemini/settings.json` |
+| Cursor | `beforeShellExecution` hook of `.cursor/hooks.json` |
+| GitHub Copilot | `preToolUse` hook of `.github/hooks/review-gate.json` |
+| Pi, and people | a warning from the git `pre-push` hook that `init-project.sh` writes when there is none |
+
+The review needs no API key: the agent reviews with its own login. The
+`ocr` CLI (`npm install -g @alibaba-group/open-code-review`) makes the
+choice of files and rules exact; without it, `prepare` uses git and
+`.opencodereview/rule.json`. That file holds the project's own rules by
+path, and `merge_system_rule` keeps the built-in rules of `ocr` beside
+them. `ocr review`, which runs its own model, needs a provider key of
+its own and is not part of the kit. To turn the gate off for one
+command, a person sets `KIT_REVIEW_GATE=off` in the agent's environment.
 
 ## Fitting the skills to the project
 
