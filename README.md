@@ -106,6 +106,13 @@ it matters, and by a rule only when nothing else will.
   validation", not a finding. The register in `docs/security/` keeps the
   ids, classes and severities, never how to exploit them, and the
   dashboard shows them.
+- **Help where someone new to code gets stuck.** A vague idea becomes a
+  plan through rounds of plain product questions, each with the answer
+  the agent recommends, so "yes" is enough. Before a screen or a set of
+  rules is built, the agent offers a throwaway prototype to click
+  through. A hard bug is diagnosed with a loop that reproduces it before
+  any theory. Accounts, keys and secrets only you can create are taken
+  by a guided script in your terminal, never pasted into the chat.
 - **What the project learns is kept, and found in seconds.** The Second
   Brain (`docs/brain/`) holds one Markdown note per subject: how a part
   works, the facts of the domain, the quirks of a service, the cause of
@@ -180,6 +187,10 @@ The agent applies each one at its moment; you do not call them.
 | `defer-work` | Something is left undone or moves phase |
 | `validate-against-reference` | Before calling behaviour done |
 | `ponytail-debt` | A deliberate shortcut in code: the `shortcut:` comment with its trigger, and the ledger of them |
+| `interview-owner` | A vague brief or goal (from `start-project` and `specify-work`), or when you ask to be questioned: rounds of numbered product questions, each with the recommended answer |
+| `build-prototype` | Offered at the end of `start-project` or in `specify-work` when there are screens or rules you have not seen: a throwaway prototype on its own branch, its verdict recorded as a decision |
+| `diagnose-bug` | Something broke, a test fails for no clear reason, or a fix did not hold: a loop that reproduces the bug, ranked hypotheses, the fix with a test that failed first, the cause recorded |
+| `write-setup-wizard` | A step only you can take (an account, a key, a secret, a dashboard): a script that walks you through it and writes each value where it belongs |
 | `open-code-review` | Before every pull request (a hook waits for it), or when a review is asked: every file of the change by its rules, findings rated critical to low, the behaviour changes, fixed and recorded for the dashboard |
 | `ponytail-audit` | When a phase closes, when the kit is adopted in a project under way, or when an audit is asked: the whole repository, ranked, into backlog rows |
 | `security-review` | Before the last commit of every set of tasks, or when a change touches a trust boundary: the security of the change, each finding checked by an agent that did not find it; prevails over the other reviews on security |
@@ -350,6 +361,13 @@ adapt [security-audit](https://github.com/cloudflare/security-audit-skill)
 by Cloudflare, Inc., under the MIT License; its text is kept as written,
 with its licence, in the skill's folder. The dashboard names it in its
 footer.
+
+The interview of the owner, the prototype, the diagnosis of a bug and the
+setup wizard (`interview-owner`, `build-prototype`, `diagnose-bug`,
+`write-setup-wizard`) adapt the skills `grilling`, `prototype`,
+`diagnosing-bugs` and `wizard` of
+[mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock,
+under the MIT License. The dashboard names it in its footer.
 
 ## License
 

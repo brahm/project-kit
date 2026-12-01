@@ -51,7 +51,8 @@ for page in ('project-template/AGENTS.md', 'README.md', 'LEIA-ME.md', 'desktop/p
     problems += [f'{page} does not name the skill {name}' for name in skills if name not in text]
 count = (kit / 'project-template/TEMPLATE.md').read_text(encoding='utf-8')
 words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven',
-         'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty']
+         'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty',
+         'twenty-one', 'twenty-two', 'twenty-three', 'twenty-four', 'twenty-five']
 if f'{words[len(skills)]} skills' not in count:
     problems.append(f'project-template/TEMPLATE.md does not say "{words[len(skills)]} skills"')
 json.loads((kit / 'project-template/.claude/settings.json').read_text(encoding='utf-8'))

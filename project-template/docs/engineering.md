@@ -77,6 +77,12 @@ added under [The technology of this project](#the-technology-of-this-project).
   cross the edges (files, network, interface) to show the parts fit.
 - Tests do not depend on the time of day, the network, random values or
   each other.
+- A test can disagree with the code: its expected value comes from the
+  specification or a worked example, never computed the way the code
+  computes it.
+- A test replaces only what crosses an edge (the network, the clock, a
+  paid service), never another part of the project, and checks through
+  the interface, not by reading what the code stored behind it.
 - A bug is fixed by a test that fails because of it, then by the fix.
   Find the cause before changing code; a fix that only hides the symptom
   is recorded as [left undone](backlog/README.md).

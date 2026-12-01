@@ -12,14 +12,13 @@ unprompted. Read the pages you fill; scripts and skills need no reading now.
    new projects" of your user instructions, when there is one). Work out
    the name, a one-line summary, the owner, the languages, the time zone,
    the licence, the technology, the target and what is out of scope.
-2. **Ask once, only what blocks planning**, in one message, each question
-   with the answer you would assume: what "done" means and against which
-   reference, the scope, the technology, the licence. Everything else you
-   settle yourself in step 6. If the owner told you to decide, or cannot
-   answer now, go on with your assumptions.
-3. **Fill the placeholders.** If `init-project.sh` is at the root, run it
-   with every value as an option so that it asks nothing
-   (`./init-project.sh --help` lists them; it deletes itself).
+2. **Ask once, only what blocks planning**, each question with the answer
+   you would assume: what "done" means and against which reference, the
+   scope, the technology, the licence; a brief too vague to plan from gets
+   `interview-owner` instead. Everything else you settle in step 6. If the
+   owner told you to decide, or cannot answer now, go on with your assumptions.
+3. **Fill the placeholders.** If `init-project.sh` is at the root, run it with
+   every value as an option so that it asks nothing (`--help` lists them).
    *In a project under way* (`install.sh existing`) the code is the brief,
    what works is `Done`, `ponytail-audit` and a standard `security-audit`
    set the first priorities, and you merge the kit into what was kept: one
@@ -46,12 +45,11 @@ unprompted. Read the pages you fill; scripts and skills need no reading now.
    the project as a whole. Delete the sections that do not apply, and
    fill "The technology of this project". Each choice the owner did not
    make is a decision `Current (assumed, not contested)` with its reason.
-7. **Fit the checks.** Put the format, lint, test and documentation
-   commands of the technology in `scripts/check-all.sh` and
-   `.github/workflows/checks.yml`, the build and test commands in
-   `CONTRIBUTING.md`, the technology's entries in `.gitignore`, and its
-   review rules by path in `.opencodereview/rule.json`. The checks must
-   pass on the empty project. Keep `.github/workflows/review.yml`; with
+7. **Fit the checks.** Put the format, lint, test and documentation commands
+   of the technology in `scripts/check-all.sh` and `.github/workflows/checks.yml`,
+   the build and test commands in `CONTRIBUTING.md`, the technology's entries
+   in `.gitignore`, and its review rules by path in `.opencodereview/rule.json`.
+   The checks must pass on the empty project. Keep `.github/workflows/review.yml`; with
    no token yet, the report says to run `scripts/setup-github.sh`.
 8. **Fit the skills** (`docs/kit.md`). They suit any technology: do not
    read them all looking for changes. Add a skill for a procedure this
@@ -67,4 +65,6 @@ unprompted. Read the pages you fill; scripts and skills need no reading now.
     service). Run `python3 scripts/dashboard.py --record` and
     `scripts/check-all.sh`, and commit (by pull request if `main` is protected).
 11. **Report** with `report-to-owner`: the plan in a few lines, every
-    assumption with its decision id, and the questions still open.
+    assumption with its decision id, and the questions still open. Offer a
+    prototype (`build-prototype`) when there are screens or rules the owner
+    has not seen; steps only the owner can take go by `write-setup-wizard`.

@@ -8,14 +8,14 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-template>, folder `project-template` |
-| Kit version | 1.9.0 |
+| Kit version | 1.10.0 |
 
 ## How the pieces fit
 
 | Piece | What it does | When it runs |
 | --- | --- | --- |
 | `AGENTS.md` | The rules, the way the code is written (the section between the `ponytail` markers), and the moments at which each skill applies | Read by every agent at the start of a session |
-| `.claude/skills/` | One short procedure per moment: starting, planning, specifying, deferring, deciding, validating, marking a shortcut, reviewing a change and its security, auditing the repository and its security, closing, reporting, learning, keeping the Second Brain | Opened by the agent when the moment comes; the owner does not invoke them |
+| `.claude/skills/` | One short procedure per moment: starting, interviewing the owner, planning, specifying, offering a prototype, diagnosing a bug, walking the owner through a setup, deferring, deciding, validating, marking a shortcut, reviewing a change and its security, auditing the repository and its security, closing, reporting, learning, keeping the Second Brain | Opened by the agent when the moment comes; the owner does not invoke them |
 | `.claude/settings.json` | Runs `scripts/status.py` when a Claude Code session starts, gives every subagent the ponytail section of `AGENTS.md` (`scripts/ponytail.py context`), reminds the agent of the Second Brain when a piece of work changed files and no note (`scripts/brain.py nudge`), records the session for the dashboard (`scripts/sessions.py record`), refuses a pull request whose change has no code review recorded (`scripts/review.py gate`), and lets the project's own check scripts run without asking | By Claude Code, at the start of a session, when a subagent starts, before each shell command, and when the agent stops |
 | `.codex/hooks.json` | Records each Codex session for the dashboard and refuses a pull request without a code review, as the hooks of Claude Code do; Codex asks once to trust it (`/hooks`) | By Codex, before each shell command and when the agent stops |
 | `.gemini/settings.json`, `.cursor/hooks.json`, `.github/hooks/review-gate.json` | The same refusal of a pull request without a code review, for Gemini CLI, Cursor and Copilot ([below](#the-review-before-the-pull-request)) | Before each shell command |
@@ -201,7 +201,7 @@ Where it is worth looking:
 | Source | Licence | Worth taking when |
 | --- | --- | --- |
 | [anthropics/skills](https://github.com/anthropics/skills) | Stated per skill in its `LICENSE.txt`; many are Apache-2.0. Its document skills (docx, pdf, pptx, xlsx) are source-available and are not copied | The project has a web interface to test in a browser (`webapp-testing`), builds an MCP server (`mcp-builder`), or needs an interface with a design of its own (`frontend-design`) |
-| [obra/superpowers](https://github.com/obra/superpowers) | MIT | One of its skills answers a failure that repeats in this project, for example `systematic-debugging` after a bug was fixed twice. Take that skill, not the method: this kit leaves the method to the agent |
+| [obra/superpowers](https://github.com/obra/superpowers) | MIT | One of its skills answers a failure that repeats in this project and that no skill of the kit covers. Take that skill, not the method: this kit leaves the method to the agent |
 | The agent's own commands (Claude Code: `/code-review`, `/security-review`) | Part of the tool | Reviewing a change before it closes; nothing to install |
 
 Licences change: read the licence file of the version you take.
@@ -211,6 +211,7 @@ Licences change: read the licence file of the version you take.
 | Skill | Source and version | Licence | Why |
 | --- | --- | --- | --- |
 | `security-audit` (and `security-review`, its guidance mode at the close of a set of tasks) | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) at `c1c8a8c`, without its tests; the description and "In this kit" are the kit's | MIT | Part of the kit: the method of every security review and audit |
+| `interview-owner`, `build-prototype`, `diagnose-bug`, `write-setup-wizard` | The skills `grilling`, `prototype`, `diagnosing-bugs` and `wizard` of [mattpocock/skills](https://github.com/mattpocock/skills) at `fe3b143`; renamed, with the moments, steps and records of the kit. `LOGIC.md`, `UI.md`, `DIAGNOSIS.md` and the two scripts keep the original text, with a few paths and names fitted to the kit | MIT | Part of the kit: the interview of a vague brief, the prototype offered before building, the diagnosis of a hard bug, and the wizard for what only the owner can do |
 
 ## Keeping in step with the template
 

@@ -46,6 +46,10 @@ was not specified, and to keep the records.
    | Something is left undone, or moves to a later phase | `defer-work` |
    | Before calling behaviour done | `validate-against-reference` |
    | You take a deliberate shortcut in code | `ponytail-debt` |
+   | A brief or a goal is too vague to plan | `interview-owner` |
+   | The owner should see it before it is built | `build-prototype` |
+   | Something broke, or a fix did not hold | `diagnose-bug` |
+   | A step only the owner can take | `write-setup-wizard` |
    | Before a pull request, or a review is asked | `open-code-review`, `security-review` |
    | A phase ends, the kit is adopted, or an audit is asked | `ponytail-audit`, `security-audit` |
    | A pull request, a thread of work or a phase ends | `close-task-set`, `close-phase` |
@@ -117,25 +121,20 @@ owner's choice of level for the project is a decision.
 7. **Check the decisions.** [docs/decisions.md](docs/decisions.md) holds
    every decision of the project. When a task conflicts with one, **stop and
    ask the owner**; do not pick a side in code, and do not quietly work
-   around it. The same applies to a request that would undo an earlier
-   instruction of the owner.
+   around it, nor around an earlier instruction of the owner.
 8. **Specify before you build**, as much as the work needs. Behaviour that
    a reference defines needs nothing more, and a small fix needs only its
    test. Anything else gets acceptance criteria that tests can check, in
-   a page of [docs/specs](docs/specs/README.md). Look for what an owner
-   tends to leave out (failures, limits, data, security, accessibility),
-   settle each point by rule 3, and never build on a guess you did not
-   write down.
+   a page of [docs/specs](docs/specs/README.md). Settle what the owner left
+   out by rule 3, and never build on a guess you did not write down.
 
 ## While you work
 
 9. **Architecture.** Keep the boundaries described in
-   [docs/architecture.md](docs/architecture.md). A change that needs to cross
-   one is a decision for the owner, not a shortcut.
+   [docs/architecture.md](docs/architecture.md); crossing one is the owner's call.
 10. **Standards first.** Use the platform's standard components, formats and
-    conventions when they exist. When you build or extend one, record it
-    where the docs say (a component table, an extension catalogue) in the
-    same change, so it can be reviewed later.
+    conventions when they exist. One you build or extend is recorded where
+    the docs say (a component table, a catalogue), in the same change.
 11. **Engineering standards.** Design and write by
     [docs/engineering.md](docs/engineering.md): logic apart from input and
     output, failures handled, no secret in the repository, a reason for
@@ -148,9 +147,9 @@ owner's choice of level for the project is a decision.
     logic, not coverage. A bug is fixed with a test that fails first. Never skip, disable or loosen a test to make it
     pass. Report a failure as it is, with its output.
 14. **Validate against the reference.** Behaviour that a reference defines
-    (a specification, an existing product, a previous version) is checked
-    against that reference, as [docs/verification.md](docs/verification.md)
-    says, and the result is recorded. "It looks right" is not a check.
+    (a specification, a product, an older version) is checked against it,
+    as [docs/verification.md](docs/verification.md) says, and the result is
+    recorded. "It looks right" is not a check.
 15. **Third-party material.** Do not copy code, assets, skills or
     definitions whose licence does not allow it. Every file has an SPDX
     header or is covered by `REUSE.toml`.

@@ -58,5 +58,6 @@ in one line.
 
 A commit message says what changed and why, in the imperative, with a
 subject of at most 72 characters. A pull request names the inventory rows
-it covers, says how it was tested, and lists what it left undone (the
+it covers, says how it was tested and whether a revert can undo it, and
+lists what it left undone (the
 [template](.github/pull_request_template.md) asks for each).

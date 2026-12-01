@@ -5,6 +5,34 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.10.0 (2026-12-01)
+
+* Added: Four skills adapted from
+  [mattpocock/skills](https://github.com/mattpocock/skills) (Matt Pocock,
+  MIT) at commit `fe3b143`, renamed and fitted to the kit's moments and
+  records. `interview-owner` (from `grilling`) questions the owner in
+  rounds of numbered product questions, each with the recommended
+  answer, when a brief or a goal is too vague to plan: `start-project`
+  runs it at its step 2, `specify-work` before the goal. `build-prototype`
+  (from `prototype`) is offered at the end of `start-project` and in
+  `specify-work` when there are screens or rules the owner has not seen;
+  the prototype lives on a branch `prototype/NAME` and its verdict is a
+  decision. `diagnose-bug` (from `diagnosing-bugs`) runs when something
+  breaks or a fix did not hold: a loop that goes red on the bug before
+  any theory, ranked hypotheses, the fix with a test that failed first.
+  `write-setup-wizard` (from `wizard`) writes a script that walks the
+  owner through accounts, keys and secrets in their terminal, so that no
+  secret passes through the conversation. Each has a row in rule 2 of
+  `AGENTS.md`, and the dashboard's footer gives the credit. A project
+  that takes this version copies the four folders and the new lines of
+  `REUSE.toml`.
+* Added: Two lines on tests in `docs/engineering.md` (an expected value
+  never computed the way the code computes it; only what crosses an edge
+  is replaced), and a section "Risk of merging" in the pull request
+  template: can a revert undo it, and what breaks if it is wrong.
+* Changed: Rules 7 to 10 and 14 of `AGENTS.md` are shorter, with the same
+  meaning, to keep the file under its size.
+
 ## Changes in 1.9.0 (2026-12-01)
 
 * Added: The dashboard has a "Code review" section, read from

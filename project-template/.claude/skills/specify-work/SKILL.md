@@ -12,7 +12,8 @@ needs only its test, an item the reference defines needs only its
 reference case, and anything else gets a page.
 
 1. **Write the goal** in one or two sentences, in the owner's words where
-   they exist: who needs this, and what changes for them.
+   they exist: who needs this, and what changes for them. When the goal
+   itself is unclear, ask by `interview-owner` first.
 2. **Write the acceptance criteria**: numbered sentences that a test or a
    comparison can check (`AC-1`), for the normal path and for the empty,
    the limit and the failure cases.
@@ -25,7 +26,8 @@ reference case, and anything else gets a page.
    (scope, cost, something that cannot be undone, a conflict with a
    decision) goes under "Questions for the owner" with the options and
    the one you recommend. Ask once, and keep working on what does not
-   depend on the answer.
+   depend on the answer. When the open question is how the item should
+   look or behave, offer a prototype (`build-prototype`).
 5. **Say what is out of the item**, so that it is not built by accident.
    What is put off gets a backlog row (`defer-work`).
 6. **Say how it will be checked**: the tests of each criterion, and the

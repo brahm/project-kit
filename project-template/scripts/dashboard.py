@@ -162,6 +162,7 @@ LABELS = {
         'm-adoption': 'Kit adopted', 'm-asked': 'Asked', 'm-phase': 'Close of {p}',
         'a-complete': 'Complete', 'a-incomplete': 'Incomplete',
         'credits-security': 'The security audit adapts <a href="https://github.com/cloudflare/security-audit-skill">security-audit</a> by Cloudflare (MIT licence).',
+        'credits-skills': 'The interview of the owner, the prototype, the diagnosis of bugs and the setup wizard adapt <a href="https://github.com/mattpocock/skills">mattpocock/skills</a> by Matt Pocock (MIT licence).',
         'long-date': '{d} {month} {y}', 'decimal': '.', 'html-lang': 'en',
     },
     'pt-BR': {
@@ -257,6 +258,7 @@ LABELS = {
         'm-adoption': 'Adoção do kit', 'm-asked': 'A pedido', 'm-phase': 'Fecho de {p}',
         'a-complete': 'Completa', 'a-incomplete': 'Incompleta',
         'credits-security': 'A auditoria de segurança adapta o <a href="https://github.com/cloudflare/security-audit-skill">security-audit</a>, da Cloudflare (licença MIT).',
+        'credits-skills': 'A entrevista com o dono, o protótipo, o diagnóstico de bugs e o roteiro de configuração adaptam o <a href="https://github.com/mattpocock/skills">mattpocock/skills</a>, de Matt Pocock (licença MIT).',
         'long-date': '{d} de {month} de {y}', 'decimal': ',', 'html-lang': 'pt-BR',
     },
 }
@@ -1101,6 +1103,7 @@ def render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc
         w(f'<p class="foot">{t["credits-review"]}</p>')
     if security:
         w(f'<p class="foot">{t["credits-security"]}</p>')
+    w(f'<p class="foot">{t["credits-skills"]}</p>')
     w('</div>')
 
     data = {'tracks': tracks, 'states': {s: t[s] for s in states_all}, 'of': t['of'],

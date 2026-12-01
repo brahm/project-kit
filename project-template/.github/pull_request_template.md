@@ -14,6 +14,10 @@
 
 <!-- The tests added or run, scripts/check-all.sh, and the check against the reference (docs/verification.md). Say what was not run. -->
 
+## Risk of merging
+
+<!-- Can a revert undo it (a two-way door), or not: a migration or deletion of data, a release, a change something outside relies on (a one-way door)? If it is wrong, what breaks and for whom? -->
+
 ## Left undone
 
 <!-- Each item left undone or moved to a later phase, with its backlog row (B-nnn) and the phase it moved to. Write "Nothing" if nothing. -->
