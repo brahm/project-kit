@@ -6,7 +6,7 @@ site's root) and site/en/index.html (English, under en/). What changes with
 the kit is read from the repository at build time, so the page follows
 every change to main:
 
-- the version, its date and the number of versions, from HISTORY.md;
+- the version, from HISTORY.md;
 - the skills, from project-template/.claude/skills/, grouped by the table
   of README.md ("The N skills, and when they run");
 - the credits, from the Credits section of README.md;
@@ -31,8 +31,6 @@ KIT = pathlib.Path(__file__).resolve().parent.parent
 SITE = KIT / 'site'
 REPO_URL = 'https://github.com/brahm/project-kit'
 SITE_URL = 'https://brahm.github.io/project-kit/'
-MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho',
-          'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 
 # The README's skill groups, in Portuguese for the page. A group the README
 # adds later keeps its English name until it gets a line here.
@@ -64,8 +62,6 @@ CREDITS_PT = {
 }
 LICENCE_PT = {'Article': 'artigo'}
 BRICKS = ['brick-blue', 'brick-green', 'brick-cream']
-MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
-             'August', 'September', 'October', 'November', 'December']
 
 # The pages: language, template, where it is written, the path back to the
 # site's root, and the other language's page as seen from this one.
@@ -117,27 +113,12 @@ def inline_md(text):
     return ''.join(out)
 
 
-def date_in(lang, iso):
-    y, m, d = (int(x) for x in iso.split('-'))
-    if lang == 'pt':
-        return f'{d} de {MONTHS[m - 1]} de {y}'
-    return f'{MONTHS_EN[m - 1]} {d}, {y}'
-
-
-def ordinal(lang, n):
-    if lang == 'pt':
-        return f'{n}ª'
-    suffix = 'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')
-    return f'{n}{suffix}'
-
-
 def read_history():
     text = (KIT / 'HISTORY.md').read_text(encoding='utf-8')
     heads = re.findall(r'^## Changes in (\S+) \((\d{4}-\d{2}-\d{2})\)$', text, re.M)
     if not heads:
         raise SiteError('HISTORY.md has no "## Changes in X.Y.Z (YYYY-MM-DD)" heading')
-    return {'version': heads[0][0], 'date': heads[0][1],
-            'count': len(heads), 'first': heads[-1][1]}
+    return {'version': heads[0][0]}
 
 
 def table_rows(lines):
@@ -278,12 +259,10 @@ def head_script(lang, other):
         '})();</script>')
 
 
-def nav_tools(lang, other):
+def nav_tools(lang):
     x = TEXT[lang]
     return (
         '    <div class="nav__tools">\n'
-        f'      <a class="nav__lang" href="{other}?lang={x["other_code"]}" hreflang="{x["other_hreflang"]}" '
-        f'lang="{x["other_hreflang"]}" data-lang="{x["other_code"]}">{x["other_name"]}</a>\n'
         f'      <button class="theme-toggle" type="button" data-label-dark="{x["to_dark"]}" '
         f'data-label-light="{x["to_light"]}" aria-label="{x["to_dark"]}" title="{x["to_dark"]}">\n'
         '        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>\n'
@@ -291,6 +270,12 @@ def nav_tools(lang, other):
         '<path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>\n'
         '      </button>\n'
         '    </div>')
+
+
+def lang_link(lang, other):
+    x = TEXT[lang]
+    return (f'<a class="footer__lang" href="{other}?lang={x["other_code"]}" hreflang="{x["other_hreflang"]}" '
+            f'lang="{x["other_hreflang"]}" data-lang="{x["other_code"]}">{x["other_name"]}</a>')
 
 
 def hero_svg():
@@ -325,14 +310,12 @@ def commit():
 def render_page(lang, template, root, other, common):
     values = dict(common)
     values.update({
-        'version_date': date_in(lang, common['date']),
-        'release_ordinal': ordinal(lang, common['count']),
-        'first_release_date': date_in(lang, common['first']),
         'skill_groups': render_skills(common['groups'], lang),
         'creator': render_creator(common['creator_data'], lang, root),
         'credits': render_credits(common['sources'], lang, root),
         'head_script': head_script(lang, other),
-        'nav_tools': nav_tools(lang, other),
+        'nav_tools': nav_tools(lang),
+        'lang_link': lang_link(lang, other),
     })
     page = (SITE / template).read_text(encoding='utf-8')
     page = re.sub(r'\{\{(\w+)\}\}', lambda m: str(values.get(m.group(1), m.group(0))), page)
@@ -350,7 +333,6 @@ def build(out):
     sha = commit()
     common = {
         'version': esc(hist['version']),
-        'date': hist['date'], 'count': hist['count'], 'first': hist['first'],
         'skill_count': str(len(skills)),
         'groups': groups, 'creator_data': creator, 'sources': sources,
         'hero_svg': hero_svg(),

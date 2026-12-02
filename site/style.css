@@ -397,6 +397,7 @@ ul, ol { padding: 0; margin: 0; list-style: none; }
 .footer__brand { display: flex; gap: 16px; align-items: center; }
 .footer__brand img { flex: none; width: 48px; }
 .footer__brand p { margin: .15em 0 0; color: var(--muted); }
+.footer__lang { font-weight: 600; }
 @media (max-width: 560px) { .footer__brand { flex-direction: column; text-align: center; gap: 10px; } }
 
 /* Motion. Everything above is the final state; the rules below only run
@@ -453,12 +454,9 @@ ul, ol { padding: 0; margin: 0; list-style: none; }
 .hero__grid > *, .two > *, .grid2 > *, .layers > *, .less > *, .goal > *, .divider__grid > * { min-width: 0; }
 
 /* Language link and theme button in the navigation */
-.nav__tools { display: flex; align-items: center; gap: 6px; }
-.nav nav + .nav__tools { margin-left: -6px; }
-.nav__lang { color: var(--text); font-weight: 600; font-size: .9rem; text-decoration: none; padding: 6px 10px; border-radius: 999px; }
-.nav__lang:hover { background: var(--hover-bg); color: var(--text); }
-.theme-toggle { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 0; background: transparent; color: var(--text); cursor: pointer; transition: background .2s; }
-.theme-toggle:hover { background: var(--hover-bg); }
+.nav__tools { display: flex; align-items: center; }
+.theme-toggle { display: inline-flex; align-items: center; padding: 4px 0; border: 0; background: transparent; color: var(--text); cursor: pointer; transition: color .2s; }
+.theme-toggle:hover { color: var(--accent); }
 .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .theme-toggle .i-sun { display: none; }
 :root[data-theme="dark"] .theme-toggle .i-sun { display: block; }

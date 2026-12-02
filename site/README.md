@@ -6,8 +6,8 @@ root, and `en/index.html` the same page in English; the two change
 together, and the build fails when their sections differ in number. A
 script in the head of each sends a visitor whose browser is in any kind of
 Portuguese to the first and anyone else to the second, unless they chose a
-language with the link in the menu. The theme follows the visitor's system
-until they choose one with the button beside it;
+language with the link in the footer. The theme follows the visitor's system
+until they choose one with the button in the menu;
 `style.css` and `main.js` the look and the motion; `img/` the bricks and
 screenshots of the presentation; `fonts/` Figtree and JetBrains Mono,
 subset to Latin, with their OFL licences.
