@@ -34,19 +34,23 @@ cd meu-projeto && claude                       # ou codex, pi, gemini...
 e diga ao agente, com as suas palavras, o que você quer construir. Ele faz
 o resto e relata o que assumiu.
 
-Ou a partir de um prompt: abra o Claude Code na pasta do projeto e cole
+Ou a partir de um prompt: abra o seu agente na pasta do projeto (Claude
+Code, Codex, Gemini CLI, Copilot, Cursor ou Pi, no terminal ou num app
+desktop) e cole
 
 ```text
-Instale o agent project kit nesta pasta. Clone
-https://github.com/brahm/project-kit numa pasta temporária e siga o
-INSTALL-AGENT.md dele. O que eu quero construir: ...
+Instale o Project Kit (https://github.com/brahm/project-kit) nesta pasta:
+leia https://raw.githubusercontent.com/brahm/project-kit/main/INSTALL-AGENT.md
+e siga o procedimento. O que eu quero construir: ...
 ```
 
-O agente roda o instalador e começa o projeto na mesma conversa; o único
-passo que fica com você é rodar `scripts/setup-github.sh` num terminal
-seu, para que o token nunca passe pelo chat. O manual,
-[INSTALACAO.md](INSTALACAO.md), tem todos os casos, as opções, o Windows e
-como atualizar.
+Numa pasta vazia, ele começa um projeto novo; num projeto em andamento,
+apague a última frase e ele adota o kit sem sobrescrever os seus
+arquivos. O agente descobre qual é o caso (e se está no Windows), roda o
+instalador e começa o projeto na mesma conversa; o único passo que fica
+com você é rodar `scripts/setup-github.sh` num terminal seu, para que o
+token nunca passe pelo chat. O manual, [INSTALACAO.md](INSTALACAO.md),
+tem todos os casos, as opções, o Windows e como atualizar.
 
 ## O que vem no pacote
 

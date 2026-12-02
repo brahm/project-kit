@@ -99,16 +99,20 @@ Then open your agent in the project and say what you want to build:
 cd my-app && claude                       # or codex, gemini, pi...
 ```
 
-You can also install from a prompt. Open Claude Code in the folder of the
-project and paste:
+Or install from a prompt. Open your coding agent in the folder of the
+project (Claude Code, Codex, Gemini CLI, Copilot, Cursor or Pi, in a
+terminal or a desktop app) and paste:
 
 ```text
-Install the agent project kit in this folder. Clone
-https://github.com/brahm/project-kit into a temporary folder and
-follow its INSTALL-AGENT.md. What I want to build: ...
+Install Project Kit (https://github.com/brahm/project-kit) in this folder:
+read https://raw.githubusercontent.com/brahm/project-kit/main/INSTALL-AGENT.md
+and follow it. What I want to build: ...
 ```
 
-The agent runs the installer and starts the project in the same
+In an empty folder it starts a new project; in a project under way, leave
+out the last sentence and it adopts the kit without overwriting your
+files. The agent works out which case it is (and whether it is on
+Windows), runs the installer and starts the project in the same
 conversation. One step stays with you: `scripts/setup-github.sh`, in a
 terminal of your own, so that the token never passes through the chat.
 

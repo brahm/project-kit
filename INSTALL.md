@@ -30,22 +30,38 @@ key.
 
 ## From a prompt (the simplest)
 
-Open Claude Code (or another coding agent) in the folder of the project:
-an empty folder for a new project, or the project you already have. Paste:
+Open your coding agent in the folder of the project: an empty folder
+for a new project, or the project you already have. Any of Claude Code,
+Codex, Gemini CLI, Copilot, Cursor or Pi will do, in a terminal or in a
+desktop app (the Code tab of the Claude app, the Codex app, Cursor, VS
+Code); the web versions are not supported. Paste:
 
 ```text
-Install the agent project kit in this folder. Clone
-https://github.com/brahm/project-kit into a temporary folder and
-follow its INSTALL-AGENT.md. What I want to build: ...
+Install Project Kit (https://github.com/brahm/project-kit) in this folder:
+read https://raw.githubusercontent.com/brahm/project-kit/main/INSTALL-AGENT.md
+and follow it. What I want to build: ...
 ```
 
-(For a project under way, leave out the last sentence.) The agent checks
-the tools and your GitHub sign-in, sees whether the folder is a new
-project or one under way, asks once for what it cannot work out, runs
-`install.sh` with every value, and then starts the project from your
-brief, or adopts the kit in your code, in the same conversation. To
-update, paste the same prompt in a project that has the kit: it runs
-`install.sh update` and the `update-from-template` skill.
+(For a project under way, leave out the last sentence.) The agent fetches
+the kit into `~/.agent-kit`, checks the tools and your GitHub sign-in,
+sees whether the folder is a new project or one under way, asks once for
+what it cannot work out, runs `install.sh` with every value, and then
+starts the project from your brief, or adopts the kit in your code, in
+the same conversation. To update, paste the same prompt in a project that
+has the kit: it runs `install.sh update` and the `update-from-template`
+skill.
+
+The agent first checks where it runs:
+
+- **On Windows** the kit lives in WSL. If WSL is there, the agent runs
+  the installer through it and tells you to open the agent inside WSL
+  from then on; if not, it asks you to run `wsl --install` and paste the
+  prompt again (see "Windows" below).
+- **In a chat with no terminal** (the Claude app outside its Code tab,
+  for example) nothing can be installed: the agent tells you which
+  agent to open instead.
+- **In a sandbox** that cannot reach your GitHub sign-in, the agent
+  installs the files and gives you the command for the GitHub part.
 
 Two steps stay with you, in a terminal of your own, because they are
 interactive and the agent cannot type into them:

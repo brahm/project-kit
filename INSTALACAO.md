@@ -29,22 +29,36 @@ por um script só, o `install.sh`, no seu próprio computador.
 
 ## A partir de um prompt (o mais simples)
 
-Abra o Claude Code (ou outro agente de código) na pasta do projeto: uma
-pasta vazia para um projeto novo, ou o projeto que você já tem. Cole:
+Abra o seu agente de código na pasta do projeto: uma pasta vazia para
+um projeto novo, ou o projeto que você já tem. Serve qualquer um destes:
+Claude Code, Codex, Gemini CLI, Copilot, Cursor ou Pi, no terminal ou
+num app desktop (a aba Code do app do Claude, o app do Codex, o Cursor, o
+VS Code); as versões web não são suportadas. Cole:
 
 ```text
-Instale o agent project kit nesta pasta. Clone
-https://github.com/brahm/project-kit numa pasta temporária e siga o
-INSTALL-AGENT.md dele. O que eu quero construir: ...
+Instale o Project Kit (https://github.com/brahm/project-kit) nesta pasta:
+leia https://raw.githubusercontent.com/brahm/project-kit/main/INSTALL-AGENT.md
+e siga o procedimento. O que eu quero construir: ...
 ```
 
-(Num projeto em andamento, deixe de fora a última frase.) O agente
-confere as ferramentas e o seu login no GitHub, vê se a pasta é um
-projeto novo ou um em andamento, pergunta uma vez só o que não consegue
-deduzir, roda o `install.sh` com todos os valores e, na mesma conversa,
-começa o projeto a partir do seu briefing ou adota o kit no seu código.
-Para atualizar, cole o mesmo prompt num projeto que já tem o kit: ele roda
-o `install.sh update` e a skill `update-from-template`.
+(Num projeto em andamento, deixe de fora a última frase.) O agente baixa
+o kit em `~/.agent-kit`, confere as ferramentas e o seu login no GitHub,
+vê se a pasta é um projeto novo ou um em andamento, pergunta uma vez só o
+que não consegue deduzir, roda o `install.sh` com todos os valores e, na
+mesma conversa, começa o projeto a partir do seu briefing ou adota o kit
+no seu código. Para atualizar, cole o mesmo prompt num projeto que já tem
+o kit: ele roda o `install.sh update` e a skill `update-from-template`.
+
+Antes de tudo, o agente confere onde está rodando:
+
+- **No Windows**, o kit fica no WSL. Se o WSL existe, o agente roda o
+  instalador por ele e avisa para você abrir o agente dentro do WSL dali
+  em diante; se não existe, ele pede que você rode `wsl --install` e cole
+  o prompt de novo (veja "Windows" abaixo).
+- **Num chat sem terminal** (o app do Claude fora da aba Code, por
+  exemplo), não há como instalar: o agente diz qual agente abrir.
+- **Numa sandbox** que não alcança o seu login do GitHub, o agente
+  instala os arquivos e passa o comando para a parte do GitHub.
 
 Dois passos ficam com você, num terminal seu, porque são interativos e o
 agente não consegue digitar neles:

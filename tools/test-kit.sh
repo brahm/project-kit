@@ -644,9 +644,13 @@ git init -q -b master && echo '{}' >.claude/settings.local.json
 has "$(cat README.md)" '# here'
 mkdir -p "$WORK/notes" && echo x >"$WORK/notes/a.txt"
 must_fail 'a folder with files, taken for a new project' 'install.sh existing' "$KIT/install.sh" new "$WORK/notes" </dev/null
+# The prompt the maker pastes points to the procedure, in every page that gives it.
+for page in README.md LEIA-ME.md INSTALL.md INSTALACAO.md; do
+    has "$(cat "$KIT/$page")" 'https://raw.githubusercontent.com/brahm/project-kit/main/INSTALL-AGENT.md'
+done
 # Every option the procedure gives the agent exists.
 for option in $(grep -oE -- '--[a-z][a-z-]+' "$KIT/INSTALL-AGENT.md" | sort -u); do
-    case "$option" in --summary|--name|--owner|--owner-lang|--dashboard-lang|--repo-lang|--timezone|--license|--tools|--copy) ;;
+    case "$option" in --summary|--name|--owner|--owner-lang|--dashboard-lang|--repo-lang|--timezone|--license|--tools|--copy|--install) ;;  # --install is wsl's
         *) grep -qF -- "$option)" "$KIT/install.sh" "$KIT/user-level/install-user.sh" \
                || fail "INSTALL-AGENT.md names $option, which no script has" ;;
     esac

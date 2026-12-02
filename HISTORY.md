@@ -5,6 +5,20 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.14.1 (2026-12-02)
+
+* Changed: The prompt that installs the kit works in any supported agent
+  (Claude Code, Codex, Gemini CLI, Copilot, Cursor and Pi, in a terminal
+  or a desktop app), for a new project, a project under way and an
+  update. The agent reads `INSTALL-AGENT.md` from its address, fetches the
+  kit into `~/.agent-kit` with `install.sh` (so the maker also gets the
+  command `agent-kit`), and first checks where it runs: on Windows it
+  works through WSL or asks for `wsl --install`, in a chat with no
+  terminal it names an agent to open instead, and in a sandbox it leaves
+  the GitHub part to the maker. `README.md`, `LEIA-ME.md`, `INSTALL.md`
+  and `INSTALACAO.md` give the new prompt, and `tools/test-kit.sh` checks
+  that they point to the procedure. The template is unchanged.
+
 ## Changes in 1.14.0 (2026-12-02)
 
 * Added: The kit's landing page, made from its presentation, at
