@@ -57,6 +57,7 @@ como atualizar.
 | `install.sh`, `INSTALL-AGENT.md` | O instalador, e o procedimento que um agente segue para rodá-lo a partir de um prompt: um projeto novo com o repositório no GitHub e a revisão automática, o kit num projeto em andamento, as atualizações ([INSTALACAO.md](INSTALACAO.md)) | O seu computador, cada projeto |
 | `desktop/` | Texto para colar nas instruções de um Projeto do Claude ou do ChatGPT, e cada skill em .zip para enviar ao Claude | Apps de conversa, sem repositório |
 | `tools/`, `AGENTS.md`, `HISTORY.md` | Para trabalhar no próprio kit: as regras, o script que refaz os .zip, o teste que cria um projeto a partir do modelo e as versões do kit | Quem altera o kit |
+| `site/` | A página do kit, [brahm.github.io/project-kit](https://brahm.github.io/project-kit/) | O GitHub Pages do kit |
 
 ## Como ele funciona
 
@@ -359,6 +360,12 @@ secret `CLAUDE_CODE_OAUTH_TOKEN` for cadastrado no repositório do kit), e `tool
 do modelo numa pasta temporária, roda as verificações e testa cada
 proteção contra o erro que ela existe para pegar. O CI roda o mesmo
 teste.
+
+A página em `site/` é montada pelo `tools/build-site.py` e publicada no
+GitHub Pages a cada push na `main` (`.github/workflows/site.yml`). O
+build lê a versão do `HISTORY.md`, as skills do modelo e os grupos delas
+da tabela do `README.md`, e os créditos da seção Credits do mesmo
+arquivo; uma mudança em qualquer um deles chega à página sem editá-la.
 
 ## Confira os caminhos de cada ferramenta
 

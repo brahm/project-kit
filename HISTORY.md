@@ -5,6 +5,19 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.14.0 (2026-12-02)
+
+* Added: The kit's landing page, made from its presentation, at
+  <https://brahm.github.io/project-kit/>: the same bricks, colours and
+  fonts (Figtree and JetBrains Mono, under the OFL), in Brazilian
+  Portuguese, with animations that stop when the visitor asks for reduced
+  motion. `tools/build-site.py` builds it from `site/` and reads the
+  version from `HISTORY.md`, the skills from the template and their groups
+  from the table of `README.md`, and the credits from `README.md`;
+  `.github/workflows/site.yml` publishes it with GitHub Pages on every
+  push to `main`, and `tools/test-kit.sh` builds it. The template is
+  unchanged.
+
 ## Changes in 1.13.1 (2026-12-02)
 
 * Changed: The credits of `README.md`, `LEIA-ME.md` and the dashboard's

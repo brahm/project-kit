@@ -74,6 +74,18 @@ if problems:
 print(f'{len(skills)} skills named everywhere; kit version {version.group(1)}; AGENTS.md {size} bytes')
 PY
 
+step 'The landing page builds from the repository'
+python3 "$KIT/tools/build-site.py" --out "$WORK/site" >/dev/null
+page=$(cat "$WORK/site/index.html")
+has "$page" "v$(sed -nE 's/^## Changes in ([^ ]+) .*/\1/p' "$KIT/HISTORY.md" | head -n1)<"
+has "$page" "data-count=\"$(find "$KIT/project-template/.claude/skills" -name SKILL.md | wc -l | tr -d ' ')\""
+has "$page" 'class="brick brick-project"'
+grep -q '{{' <<<"$page" && fail 'the landing page kept a {{placeholder}}'
+for ref in $(grep -oE '(src|href)="(img|fonts)/[^"]+"' <<<"$page" | sed -E 's/^[a-z]+="//; s/"$//' | sort -u); do
+    [ -f "$WORK/site/$ref" ] || fail "the landing page links to $ref, which the build did not copy"
+done
+echo "landing page built"
+
 step 'Before it is initialised, the template says so and its pages agree'
 cp -R "$KIT/project-template" "$WORK/acme"
 cd "$WORK/acme"

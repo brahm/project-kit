@@ -8,6 +8,7 @@
 </p>
 
 <p align="center">
+  <a href="https://brahm.github.io/project-kit/">Website</a> ·
   <a href="LEIA-ME.md">Português</a> ·
   <a href="INSTALL.md">Install manual</a> ·
   <a href="HISTORY.md">History</a>
@@ -72,6 +73,7 @@ Each piece goes in only when the one below it cannot do the job:
 | `install.sh` | One command for a new project, a project under way, and updates | Each project |
 | `desktop/` | Instructions and zipped skills for the Claude and ChatGPT desktop apps | No repository |
 | `tools/` | The build and the tests of the kit itself, which try every guard | Whoever changes the kit |
+| `site/` | The kit's landing page, [brahm.github.io/project-kit](https://brahm.github.io/project-kit/), in Brazilian Portuguese | The kit's GitHub Pages |
 
 ## Install
 
@@ -476,6 +478,13 @@ requests are reviewed like a project's, once the secret
 `tools/test-kit.sh` makes a project from the template in a temporary
 folder, runs its checks, and tries each guard on the mistake it exists
 for. The CI runs the same test.
+
+The landing page in `site/` is built by `tools/build-site.py` and
+published with GitHub Pages on every push to `main`
+(`.github/workflows/site.yml`). The build reads the version from
+`HISTORY.md`, the skills from the template and their groups from the
+table of this README, and the credits from the section below, so a change
+to any of them reaches the page without editing it.
 
 Agents change their file locations often. The kit was checked on
 2026-11-16; if an agent does not pick up its file, look up where it reads

@@ -3,8 +3,11 @@
 This repository is the agent project kit: a project template
 (`project-template/`), the rules and installer for a user (`user-level/`),
 the text and skill zips for the chat apps (`desktop/`), and `install.sh`,
-which installs all of it in a new project or one under way. `README.md`
-describes it in English and `LEIA-ME.md` in Brazilian Portuguese;
+which installs all of it in a new project or one under way. `site/` is
+the kit's landing page, built by `tools/build-site.py` and published with
+GitHub Pages by `.github/workflows/site.yml` on every push to `main`.
+`README.md` describes the kit in English and `LEIA-ME.md` in Brazilian
+Portuguese;
 `INSTALL.md` and `INSTALACAO.md` are the manual of the installer, and
 `INSTALL-AGENT.md` the procedure an agent follows to run it from a prompt.
 A change to `install.sh` changes all three.
@@ -37,18 +40,24 @@ are editing.
 3. **Run `tools/build-kit.py`** after changing a skill or the template's
    `review.yml`: it rebuilds the zips of `desktop/claude-skills/` and the
    kit's own `.github/workflows/review.yml`.
-4. **Run `tools/test-kit.sh`** before pushing. It makes a project from the
+4. **The landing page reads the repository.** The version, the skills
+   and the credits of `site/` come from `HISTORY.md`, the skill folders
+   and `README.md` at build time; edit those, not the page. A new skill
+   group or credit gets its Portuguese line in `tools/build-site.py`.
+5. **Run `tools/test-kit.sh`** before pushing. It makes a project from the
    template in a temporary folder, runs its checks, its state report and
    its dashboard, tries each guard on the mistake it exists for, and
    installs the user-level files in a temporary home. The CI runs the
    same script.
-5. **Record the change**: a line in `HISTORY.md`, and a new kit version
+6. **Record the change**: a line in `HISTORY.md`, and a new kit version
    there and in `project-template/docs/kit.md` when the template changed.
    Projects read that file to learn what to take
    (`update-from-template`).
-6. **Change `main` through a pull request.**
-7. Everything is written in English by `project-template/docs/writing-style.md`,
-   except `LEIA-ME.md` and `INSTALACAO.md`.
+7. **Change `main` through a pull request.**
+8. Everything is written in English by `project-template/docs/writing-style.md`,
+   except `LEIA-ME.md`, `INSTALACAO.md` and the landing page (`site/`),
+   which are in Brazilian Portuguese and call the person who uses the kit
+   the maker.
 
 ## Starting a new project from the template
 
