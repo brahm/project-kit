@@ -5,6 +5,12 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.15.4 (2026-12-02)
+
+* Changed: The landing page's hero shows both ways to install at once:
+  the curl command, and below it the prompt to paste into an agent, in
+  place of two tabs. The template is unchanged.
+
 ## Changes in 1.15.3 (2026-12-02)
 
 * Changed: The landing page's footer is aligned to the left, on the

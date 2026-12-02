@@ -478,9 +478,6 @@ ul, ol { padding: 0; margin: 0; list-style: none; }
 .ways .eyebrow { margin-bottom: .6em; }
 .way .small { margin: .8em 0 0; }
 @media (max-width: 860px) { .ways { grid-template-columns: 1fr; } }
-.tabs--mini { margin-top: 0; }
-.tabs--mini .tabs__list { border: 0; padding: 0 0 10px; gap: 6px; }
-.tabs--mini .tabs__list button { font-size: .85rem; padding: 5px 14px; border-width: 1.5px; }
-.tabs--mini .tabs__panel { padding: 0; }
+.hero__alt { margin: 12px 0 8px; font-size: .9rem; color: var(--muted); }
 .start__alt { text-transform: none; margin: 14px 0 8px !important; }
 .start__steps .prompt__box p { color: var(--mint); }

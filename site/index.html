@@ -63,17 +63,10 @@
         <a class="pill" href="{{repo_url}}/blob/main/HISTORY.md" title="O que mudou nesta versão">v{{version}}</a>
         <span class="mono">github.com/brahm/project-kit</span>
       </div>
-      <div class="tabs tabs--mini reveal" data-tabs>
-        <div class="tabs__list" role="tablist" aria-label="Como instalar">
-          <button role="tab" id="hero-tab-1" aria-controls="hero-way-1" aria-selected="true">No terminal</button>
-          <button role="tab" id="hero-tab-2" aria-controls="hero-way-2" aria-selected="false" tabindex="-1">No seu agente</button>
-        </div>
-        <div class="tabs__panel" role="tabpanel" id="hero-way-1" aria-labelledby="hero-tab-1">
-          <div class="install"><code id="cmd-hero">curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh</code><button class="copy" type="button" aria-live="polite" data-copy="cmd-hero">Copiar</button></div>
-        </div>
-        <div class="tabs__panel" role="tabpanel" id="hero-way-2" aria-labelledby="hero-tab-2" hidden>
-          <div class="install prompt__box"><p id="prompt-hero">Instale o Project Kit (https://github.com/brahm/project-kit) nesta pasta: leia https://raw.githubusercontent.com/brahm/project-kit/main/INSTALL-AGENT.md e siga o procedimento. O que eu quero construir: ...</p><button class="copy" type="button" aria-live="polite" data-copy="prompt-hero">Copiar</button></div>
-        </div>
+      <div class="hero__install reveal">
+        <div class="install"><code id="cmd-hero">curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh</code><button class="copy" type="button" aria-live="polite" data-copy="cmd-hero">Copiar</button></div>
+        <p class="hero__alt">ou cole no seu agente:</p>
+        <div class="install prompt__box"><p id="prompt-hero">Instale o Project Kit (https://github.com/brahm/project-kit) nesta pasta: leia https://raw.githubusercontent.com/brahm/project-kit/main/INSTALL-AGENT.md e siga o procedimento. O que eu quero construir: ...</p><button class="copy" type="button" aria-live="polite" data-copy="prompt-hero">Copiar</button></div>
       </div>
       <div class="hero__ctas reveal">
         <a class="btn" href="#comecar">Começar hoje</a>
