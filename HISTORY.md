@@ -9,8 +9,8 @@ skill).
 
 * Changed: The landing page's footer is aligned to the left, on the
   margin of the menu, and its language link reads "English version" or
-  "Versão em português", on the line of the creator. The template is
-  unchanged.
+  "Versão em português", on the line of the creator, whose name links
+  to wagnerbrahm.com.br. The template is unchanged.
 
 ## Changes in 1.15.2 (2026-12-02)
 
