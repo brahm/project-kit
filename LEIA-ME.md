@@ -320,8 +320,9 @@ O que você vai olhar, além dos relatórios:
   arquivo. Itens prontos por frente e por fase, o que acabou de ser feito,
   o que vem a seguir, as pendências, as decisões aguardando você, a
   previsão, o histórico, como o agente trabalhou (sessões, tempo do
-  agente, tokens, reuso de código, o último teste, registrados por um
-  hook do Claude Code e do Codex), as revisões de código (cobertura,
+  agente, tokens e quanto custariam a preço de API, reuso de código, o
+  último teste, registrados por um hook do Claude Code e do
+  Codex), as revisões de código (cobertura,
   apontamentos por severidade e categoria, o que foi feito com eles,
   mudanças de comportamento), os atalhos deliberados no código e uma
   lista com filtros, em inglês ou português (`docs/dashboard/config.toml`),

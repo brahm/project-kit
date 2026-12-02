@@ -90,9 +90,11 @@ days and the streak of days in a row, agent time (the time inside a turn
 while the agent works, without pauses over 30 minutes), tokens, code
 reuse (of the functions the new code calls or defines, the share that
 already existed; shown from three on) and the result of the last test
-run, or "no test since the change" when code changed after it. The cost
-the same tokens would have at API prices is hidden, because a Pro or Max
-plan does not bill it; `show_cost = true` in `config.toml` shows it.
+run, or "no test since the change" when code changed after it. Next to
+the tokens, in the card and in each session of the table, is what the
+same tokens would cost at API prices, marked as such: a Pro or Max plan
+does not bill it, and a session without a price (Codex) is left out.
+`show_cost = false` in `config.toml` hides it.
 Sessions of other agents are not recorded; their shortcuts still count.
 
 The theme link under the title switches automatic, light and dark, and

@@ -5,6 +5,16 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.18.0 (2026-12-02)
+
+* Changed: The dashboard shows by default what the agent's tokens would
+  cost at API prices, next to the tokens: in their card and under the
+  tokens of each session. The page says it is an API-equivalent value
+  that Pro and Max plans do not bill, and leaves out sessions without a
+  price (Codex). `show_cost = false` in `config.toml` hides it; a project
+  updating from the template sets it to `true` or removes the line to
+  see it.
+
 ## Changes in 1.17.1 (2026-12-02)
 
 * Added: The kit has an icon, the two bricks of the logo without their

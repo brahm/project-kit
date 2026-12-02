@@ -325,7 +325,11 @@ has "$page" '3 passaram'
 has "$page" 'id="dk-theme"'
 has "$page" 'localStorage'
 has "$page" 'github.com/DietrichGebert/ponytail'
-! grep -q 'Valor equivalente' <<<"$page" || fail 'the API value shows although show_cost is off'
+has "$page" 'a preço de API'
+sed -i 's/^show_cost = true/show_cost = false/' docs/dashboard/config.toml
+python3 scripts/dashboard.py --no-prs --date 2026-11-20 --out "$WORK/site/index.html" >/dev/null
+! grep -q 'preço de API' "$WORK/site/index.html" || fail 'the API value shows although show_cost is off'
+git checkout -q docs/dashboard/config.toml
 [ "$(grep -o 'ponytail' <<<"$page" | wc -l)" -le 2 ] || fail 'the dashboard names ponytail outside its footer'
 has "$page" 'Nenhuma auditoria completa ainda'
 has "$page" 'github.com/cloudflare/security-audit-skill'

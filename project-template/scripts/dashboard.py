@@ -115,7 +115,8 @@ LABELS = {
         'w-sessions': 'Sessions', 'w-active': '{n} active days, a streak of {s}',
         'w-time': 'Agent time', 'w-avg': 'average {m} min a session', 'w-tokens': 'Tokens',
         'w-out': 'output {o}, {t} turns', 'w-reuse': 'Code reuse', 'w-reuse-n': '{r} functions reused, {n} new',
-        'w-cost': 'API-equivalent value', 'w-cost-n': 'not billed on Pro and Max plans',
+        'w-cost': '≈ $ {c} at API prices',
+        'w-cost-note': ' The dollar value is what the same tokens would cost at API prices: Pro and Max plans do not bill it, and sessions without a price (Codex) are left out. show_cost = false in config.toml hides it.',
         'w-tests': 'Tests after the last change', 'w-tests-none': 'no test run recorded',
         'w-per-day': 'Agent time per day', 'w-peak': 'peak: {m} min', 'w-latest': 'Latest sessions',
         'w-started': 'Started', 'w-task': 'Task', 'w-time-c': 'Time', 'w-reuse-c': 'Reuse',
@@ -219,7 +220,8 @@ LABELS = {
         'w-sessions': 'Sessões', 'w-active': '{n} dias ativos, sequência de {s}',
         'w-time': 'Tempo do agente', 'w-avg': 'média de {m} min por sessão', 'w-tokens': 'Tokens',
         'w-out': 'saída {o}, {t} turnos', 'w-reuse': 'Reuso de código', 'w-reuse-n': '{r} funções reusadas, {n} novas',
-        'w-cost': 'Valor equivalente na API', 'w-cost-n': 'não cobrado nos planos Pro e Max',
+        'w-cost': '≈ $ {c} a preço de API',
+        'w-cost-note': ' O valor em dólar é o que os mesmos tokens custariam a preço de API: os planos Pro e Max não cobram esse valor, e sessões sem preço (Codex) ficam de fora. show_cost = false no config.toml esconde.',
         'w-tests': 'Testes após a última mudança', 'w-tests-none': 'nenhum teste registrado',
         'w-per-day': 'Tempo do agente por dia', 'w-peak': 'pico: {m} min', 'w-latest': 'Últimas sessões',
         'w-started': 'Início', 'w-task': 'Tarefa', 'w-time-c': 'Tempo', 'w-reuse-c': 'Reuso',
@@ -690,6 +692,14 @@ def work_section(cfg, t, rows_in, marks, today, tz, days=30):
         turns = sum(int(num(r, 'turns')) for r in rows)
         reused = sum(int(num(r, 'reused')) for r in rows)
         new = sum(int(num(r, 'new')) for r in rows)
+        show_cost = cfg.get('show_cost', True)
+        def cost(row):                       # None when the session has no price
+            try:
+                value = float(row.get('cost_usd') or '-')
+            except ValueError:
+                return None
+            return value if value == value and abs(value) != float('inf') else None
+        priced = [cost(r) for r in rows if cost(r) is not None]
         last_tests = next((r['tests'] for r in reversed(rows) if (r.get('tests') or 'none') != 'none'), 'none')
         def delta(now, then):                # against the 30 days before, when there were any
             return f'{round(100 * (now - then) / then):+d}%' if then else ''
@@ -704,15 +714,14 @@ def work_section(cfg, t, rows_in, marks, today, tz, days=30):
         o.append(card_kpi(t['w-time'], f'{int(minutes // 60)}h {int(minutes % 60):02d}<small>min</small>',
                           t['w-avg'].format(m=round(minutes / len(rows))), 'var(--c2)', daily('agent_minutes'),
                           delta(minutes, sum(num(r, 'agent_minutes') for r in prev))))
-        o.append(card_kpi(t['w-tokens'], esc(fmt_tokens(t, tokens)), t['w-out'].format(o=fmt_tokens(t, output), t=turns),
+        note = t['w-out'].format(o=fmt_tokens(t, output), t=turns)
+        if show_cost and priced:
+            note += '<br>' + t['w-cost'].format(c=t.num(sum(priced), 2))
+        o.append(card_kpi(t['w-tokens'], esc(fmt_tokens(t, tokens)), note,
                           'var(--c3)', daily('tokens'), delta(tokens, sum(num(r, 'tokens') for r in prev))))
         share = round(100 * reused / (reused + new)) if reused + new >= 3 else None
         o.append(card_kpi(t['w-reuse'], '–' if share is None else f'{share}<small>%</small>',
                           t['w-reuse-n'].format(r=reused, n=new), 'var(--c4)', daily('reused')))
-        if cfg.get('show_cost'):
-            cost = sum(num(r, 'cost_usd') for r in rows)
-            o.append(card_kpi(t['w-cost'], f'$ {t.num(cost, 2)}', t['w-cost-n'], 'var(--c5)', daily('cost_usd'),
-                              delta(cost, sum(num(r, 'cost_usd') for r in prev))))
         kind = last_tests.split(' ')[0]
         o.append(card_kpi(t['w-tests'], esc(tests_label(t, last_tests)), '' if kind != 'none' else t['w-tests-none'],
                           'var(--ok)' if kind == 'pass' else 'var(--bad)' if kind == 'fail' else 'var(--c6)', (),
@@ -731,12 +740,14 @@ def work_section(cfg, t, rows_in, marks, today, tz, days=30):
         for r in reversed(rows[-8:]):
             ru, nw = int(num(r, 'reused')), int(num(r, 'new'))
             kind = (r.get('tests') or 'none').split(' ')[0]
+            price = cost(r) if show_cost else None
             pill = {'pass': 'pill done', 'fail': 'pill closed', 'stale': 'pill open'}.get(kind, 'pill')
             o.append(f'<tr><td class="wide"><b>{esc(r.get("task", "-"))}</b>'
                      f'<div class="sub">{r["at"]:%Y-%m-%d %H:%M} · {esc(r.get("agent", ""))} · {esc(r.get("model", ""))}</div>'
                      f'<div class="meter" style="width:{100 * num(r, "agent_minutes") / longest:.0f}%"></div></td>'
                      f'<td class="n">{round(num(r, "agent_minutes"))} min</td>'
-                     f'<td class="n">{esc(fmt_tokens(t, int(num(r, "tokens"))))}</td>'
+                     f'<td class="n">{esc(fmt_tokens(t, int(num(r, "tokens"))))}'
+                     + ('' if price is None else f'<div class="sub">$ {t.num(price, 2)}</div>') + '</td>'
                      f'<td class="n">{"–" if ru + nw == 0 else f"{ru} / {ru + nw}"}</td>'
                      f'<td><span class="{pill}">{esc(tests_label(t, r.get("tests")))}</span></td></tr>')
         o.append('</tbody></table></div></div>')
@@ -750,7 +761,7 @@ def work_section(cfg, t, rows_in, marks, today, tz, days=30):
                  f'<div class="fact"><span>{t["w-busiest"]}</span><b>{esc(busiest.isoformat())} · {round(per_day[busiest])} min</b></div>'
                  f'<div class="fact"><span>{t["w-longest"]}</span><b>{round(longest)} min</b></div>'
                  f'<div class="fact"><span>{t["w-avg-c"]}</span><b>{round(minutes / len(rows))} min</b></div></div></div>')
-    o.append(f'<p class="dim small">{t["w-note"]}</p>')
+    o.append(f'<p class="dim small">{t["w-note"]}{t["w-cost-note"] if rows and show_cost and priced else ""}</p>')
 
     missing = sum(not s['trigger'] for s in marks)
     o.append(f'<div class="card list"><h3>{t["d-title"]} <span class="dim">{len(marks)}</span></h3>')

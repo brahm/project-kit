@@ -337,8 +337,8 @@ python3 scripts/dashboard.py --out dashboard.html
 - Progress by track and by phase.
 - Decisions waiting for the maker.
 - Forecast and history.
-- How the agent worked: sessions, agent time, tokens, code reuse, the
-  last test run.
+- How the agent worked: sessions, agent time, tokens with what they
+  would cost at API prices, code reuse, the last test run.
 - Code review and security.
 - Deliberate shortcuts and the backlog.
 
