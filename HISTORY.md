@@ -10,7 +10,12 @@ skill).
 * Changed: On the landing page, the theme button sits in the menu as one
   more item, an SVG sun or moon in the colour of the links, and the
   language link moved to the footer. The footer no longer gives the date
-  and the number of the version. The template is unchanged.
+  and the number of the version. The dividers lose their numbers (01,
+  02), which belonged to the presentation's agenda.
+* Changed: The landing page shows the install prompt for an agent as an
+  equal choice beside the `curl` line: in tabs on the cover, side by side
+  in the install section, and in step 1 of "Get started". The template is
+  unchanged.
 
 ## Changes in 1.15.1 (2026-12-02)
 

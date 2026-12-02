@@ -63,9 +63,17 @@
         <a class="pill" href="{{repo_url}}/blob/main/HISTORY.md" title="O que mudou nesta versão">v{{version}}</a>
         <span class="mono">github.com/brahm/project-kit</span>
       </div>
-      <div class="install reveal">
-        <code id="cmd-hero">curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh</code>
-        <button class="copy" type="button" aria-live="polite" data-copy="cmd-hero">Copiar</button>
+      <div class="tabs tabs--mini reveal" data-tabs>
+        <div class="tabs__list" role="tablist" aria-label="Como instalar">
+          <button role="tab" id="hero-tab-1" aria-controls="hero-way-1" aria-selected="true">No terminal</button>
+          <button role="tab" id="hero-tab-2" aria-controls="hero-way-2" aria-selected="false" tabindex="-1">No seu agente</button>
+        </div>
+        <div class="tabs__panel" role="tabpanel" id="hero-way-1" aria-labelledby="hero-tab-1">
+          <div class="install"><code id="cmd-hero">curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh</code><button class="copy" type="button" aria-live="polite" data-copy="cmd-hero">Copiar</button></div>
+        </div>
+        <div class="tabs__panel" role="tabpanel" id="hero-way-2" aria-labelledby="hero-tab-2" hidden>
+          <div class="install prompt__box"><p id="prompt-hero">Instale o Project Kit (https://github.com/brahm/project-kit) nesta pasta: leia https://raw.githubusercontent.com/brahm/project-kit/main/INSTALL-AGENT.md e siga o procedimento. O que eu quero construir: ...</p><button class="copy" type="button" aria-live="polite" data-copy="prompt-hero">Copiar</button></div>
+        </div>
       </div>
       <div class="hero__ctas reveal">
         <a class="btn" href="#comecar">Começar hoje</a>
@@ -156,7 +164,6 @@
 <section class="divider" id="como-usar">
   <div class="wrap divider__grid">
     <div>
-      <p class="divider__num reveal">01</p>
       <h2 class="reveal">Como usar, com exemplos</h2>
       <p class="divider__sub reveal">Da instalação ao dia a dia: você fala, o agente faz e registra.</p>
     </div>
@@ -167,17 +174,27 @@
 <!-- Instalar -->
 <section class="section" id="instalar">
   <div class="wrap">
-    <h2 class="reveal">Instalar leva uma linha</h2>
-    <div class="terminal reveal">
-      <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i></div>
-      <pre><span class="c"># na pasta dos seus projetos (Linux, macOS ou Windows no WSL)</span>
+    <h2 class="reveal">Instalar leva uma linha ou um prompt</h2>
+    <div class="ways">
+      <div class="way reveal" style="--i:0">
+        <p class="eyebrow">No terminal</p>
+        <div class="terminal">
+          <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <pre><span class="c"># na pasta dos seus projetos (Linux, macOS ou Windows no WSL)</span>
 <span class="p">$</span> <span id="cmd-install">curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh</span></pre>
-      <button class="copy copy--dark" type="button" aria-live="polite" data-copy="cmd-install">Copiar</button>
-    </div>
-    <div class="prompt reveal">
-      <p class="prompt__label">Ou cole no seu agente (Claude Code, Codex, Gemini CLI, Copilot, Cursor ou Pi, no terminal ou no app desktop):</p>
-      <div class="install prompt__box"><p id="prompt-install">Instale o Project Kit (https://github.com/brahm/project-kit) nesta pasta: leia https://raw.githubusercontent.com/brahm/project-kit/main/INSTALL-AGENT.md e siga o procedimento. O que eu quero construir: ...</p><button class="copy" type="button" aria-live="polite" data-copy="prompt-install">Copiar</button></div>
-      <p class="small">Numa pasta vazia, ele cria o projeto; num projeto em andamento, apague a última frase e ele adota o kit sem sobrescrever nada.</p>
+          <button class="copy copy--dark" type="button" aria-live="polite" data-copy="cmd-install">Copiar</button>
+        </div>
+      </div>
+      <div class="way reveal" style="--i:1">
+        <p class="eyebrow">No seu agente</p>
+        <div class="terminal">
+          <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <pre><span class="c">Cole no Claude Code, Codex, Gemini CLI, Copilot, Cursor ou Pi, no terminal ou no app desktop:</span>
+<span class="g" id="prompt-install">Instale o Project Kit (https://github.com/brahm/project-kit) nesta pasta: leia https://raw.githubusercontent.com/brahm/project-kit/main/INSTALL-AGENT.md e siga o procedimento. O que eu quero construir: ...</span></pre>
+          <button class="copy copy--dark" type="button" aria-live="polite" data-copy="prompt-install">Copiar</button>
+        </div>
+        <p class="small">Numa pasta vazia, ele cria o projeto; num projeto em andamento, apague a última frase e ele adota o kit sem sobrescrever nada.</p>
+      </div>
     </div>
     <p class="reveal">Ele guarda o kit em <code>~/.agent-kit</code> e cria o comando <code>agent-kit</code>. Depois, três comandos cobrem tudo:</p>
     <ul class="commands">
@@ -324,7 +341,6 @@
 <section class="divider" id="qualidade">
   <div class="wrap divider__grid">
     <div>
-      <p class="divider__num reveal">02</p>
       <h2 class="reveal">O que garante a qualidade</h2>
       <p class="divider__sub reveal">Menos código, duas revisões, segurança com método, painel e memória.</p>
     </div>
@@ -510,7 +526,7 @@ docs/backlog/deferred.tsv  B-012</span></pre>
   <div class="wrap">
     <h2 class="reveal">Para começar hoje</h2>
     <ol class="start__steps">
-      <li class="reveal" style="--i:0"><span class="start__n">1</span><h3>Instale</h3><div class="install install--dark"><code id="cmd-start">curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh</code><button class="copy copy--dark" type="button" aria-live="polite" data-copy="cmd-start">Copiar</button></div><p class="start__alt">Ou <a href="#instalar">cole um prompt no seu agente</a>.</p></li>
+      <li class="reveal" style="--i:0"><span class="start__n">1</span><h3>Instale</h3><div class="install install--dark"><code id="cmd-start">curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh</code><button class="copy copy--dark" type="button" aria-live="polite" data-copy="cmd-start">Copiar</button></div><p class="start__alt">ou cole no seu agente:</p><div class="install install--dark prompt__box"><p id="prompt-start">Instale o Project Kit (https://github.com/brahm/project-kit) nesta pasta: leia https://raw.githubusercontent.com/brahm/project-kit/main/INSTALL-AGENT.md e siga o procedimento. O que eu quero construir: ...</p><button class="copy copy--dark" type="button" aria-live="polite" data-copy="prompt-start">Copiar</button></div></li>
       <li class="reveal" style="--i:1"><span class="start__n">2</span><h3>Crie o projeto</h3><code>agent-kit new meu-projeto</code></li>
       <li class="reveal" style="--i:2"><span class="start__n">3</span><h3>Converse</h3><code>cd meu-projeto &amp;&amp; claude</code></li>
     </ol>
