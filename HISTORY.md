@@ -5,6 +5,19 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.17.1 (2026-12-02)
+
+* Added: The kit has an icon, the two bricks of the logo without their
+  words (`assets/project-kit-icon.svg` and a 512 px PNG), and the landing
+  page uses it as its favicon: SVG, ICO (16, 32 and 48 px), a 96 px PNG
+  and a 180 px Apple touch icon.
+* Added: `assets/social-preview.png`, the 1280 by 640 image that GitHub
+  shows when a link to the repository is shared, in the look of the
+  landing page. The maker uploads it in Settings, General, Social
+  preview. The landing page shares the same picture, in Portuguese on its
+  Portuguese page and in English on the English one. The template is
+  unchanged.
+
 ## Changes in 1.17.0 (2026-12-02)
 
 * Changed: The dashboard takes the look of ponytail's board: a side menu

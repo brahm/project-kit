@@ -9,7 +9,9 @@ Portuguese to the first and anyone else to the second, unless they chose a
 language with the link in the footer. The theme follows the visitor's system
 until they choose one with the button in the menu;
 `style.css` and `main.js` the look and the motion; `img/` the bricks and
-screenshots of the presentation; `fonts/` Figtree and JetBrains Mono,
+screenshots of the presentation, the favicon (made from
+`assets/project-kit-icon.svg`) and `og.png` and `og-en.png`, the picture
+a shared link shows (the English one is `assets/social-preview.png`); `fonts/` Figtree and JetBrains Mono,
 subset to Latin, with their OFL licences.
 
 `tools/build-site.py` fills the `{{placeholders}}` of `index.html` from

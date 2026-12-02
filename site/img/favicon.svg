@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<title>Project Kit</title>
+<defs>
+<linearGradient id="bf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4268BF"/><stop offset="1" stop-color="#3356A9"/></linearGradient>
+<linearGradient id="bs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#304E96"/><stop offset="1" stop-color="#263E7E"/></linearGradient>
+<linearGradient id="bt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A0BEF9"/><stop offset="1" stop-color="#7699E3"/></linearGradient>
+<linearGradient id="bp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#799DE7"/><stop offset=".5" stop-color="#638ADD"/><stop offset="1" stop-color="#4D70BC"/></linearGradient>
+<linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#75DEC0"/><stop offset="1" stop-color="#5BCCAB"/></linearGradient>
+<linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43AB90"/><stop offset="1" stop-color="#2D8979"/></linearGradient>
+<linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C1F5E1"/><stop offset="1" stop-color="#9AE9CD"/></linearGradient>
+<linearGradient id="gp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#84E1C0"/><stop offset=".5" stop-color="#6AD1AE"/><stop offset="1" stop-color="#50B899"/></linearGradient>
+</defs>
+<path d="M22 38l9 -7h32v22l-9 7H22Z" fill="url(#gs)"/>
+<path d="M22 38l9 -7h32l-9 7Z" fill="url(#gt)"/>
+<path d="M22 38H54V60H22Z" fill="url(#gf)"/>
+<g transform="translate(51 35.5)"><path d="M-5.5 -3H5.5V0C5.5 1.1 3 2 0 2S-5.5 1.1 -5.5 0Z" fill="url(#gp)"/><ellipse cy="-3" rx="5.5" ry="2" fill="#CEF9E6"/></g>
+<path d="M1 21l9 -7h37v22l-9 7H1Z" fill="url(#bs)"/>
+<path d="M1 21l9 -7h37l-9 7Z" fill="url(#bt)"/>
+<path d="M1 21H38V43H1Z" fill="url(#bf)"/>
+<g transform="translate(16 18)"><path d="M-6 -3.4H6V0C6 1.2 3.3 2.2 0 2.2S-6 1.2 -6 0Z" fill="url(#bp)"/><ellipse cy="-3.4" rx="6" ry="2.2" fill="#AFCAFF"/></g>
+<g transform="translate(32 18)"><path d="M-6 -3.4H6V0C6 1.2 3.3 2.2 0 2.2S-6 1.2 -6 0Z" fill="url(#bp)"/><ellipse cy="-3.4" rx="6" ry="2.2" fill="#AFCAFF"/></g>
+</svg>
