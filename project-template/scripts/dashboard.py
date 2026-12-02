@@ -699,7 +699,7 @@ def work_section(cfg, t, rows_in, marks, today, tz, days=30):
             except ValueError:
                 return None
             return value if value == value and abs(value) != float('inf') else None
-        priced = [cost(r) for r in rows if cost(r) is not None]
+        priced = [c for c in map(cost, rows) if c is not None]
         last_tests = next((r['tests'] for r in reversed(rows) if (r.get('tests') or 'none') != 'none'), 'none')
         def delta(now, then):                # against the 30 days before, when there were any
             return f'{round(100 * (now - then) / then):+d}%' if then else ''
