@@ -14,8 +14,10 @@ skill).
 * Added: A dark theme for the landing page, which follows the visitor's
   system until they choose one with the button in the menu.
 * Added: The landing page offers, beside the `curl` line, a prompt to paste
-  into an agent that installs the kit by `INSTALL-AGENT.md`, and its footer
-  links to wagnerbrahm.com.br. The template is unchanged.
+  into an agent that installs the kit by `INSTALL-AGENT.md`. Its footer
+  is centred, links to wagnerbrahm.com.br, and no longer lists the
+  repository's documents or the commit the page was built from. The
+  template is unchanged.
 
 ## Changes in 1.14.1 (2026-12-02)
 

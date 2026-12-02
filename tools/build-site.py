@@ -10,8 +10,7 @@ every change to main:
 - the skills, from project-template/.claude/skills/, grouped by the table
   of README.md ("The N skills, and when they run");
 - the credits, from the Credits section of README.md;
-- the hero illustration, from assets/project-kit-logo.svg;
-- the commit the page was built from.
+- the hero illustration, from assets/project-kit-logo.svg.
 
 Usage: tools/build-site.py [--out _site]
 

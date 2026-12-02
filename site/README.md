@@ -13,8 +13,8 @@ screenshots of the presentation; `fonts/` Figtree and JetBrains Mono,
 subset to Latin, with their OFL licences.
 
 `tools/build-site.py` fills the `{{placeholders}}` of `index.html` from
-the repository (the version, the skills, the credits, the logo, the
-commit) and writes `_site/`. `.github/workflows/site.yml` runs it and
+the repository (the version, the skills, the credits, the logo) and
+writes `_site/`. `.github/workflows/site.yml` runs it and
 publishes `_site/` with GitHub Pages on every push to `main`. To see the
 page locally:
 
