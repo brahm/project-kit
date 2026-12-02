@@ -55,9 +55,10 @@ are editing.
    (`update-from-template`).
 7. **Change `main` through a pull request.**
 8. Everything is written in English by `project-template/docs/writing-style.md`,
-   except `LEIA-ME.md`, `INSTALACAO.md` and the landing page (`site/`),
-   which are in Brazilian Portuguese and call the person who uses the kit
-   the maker.
+   except `LEIA-ME.md`, `INSTALACAO.md` and the Portuguese landing page
+   (`site/index.html`), which are in Brazilian Portuguese. The two
+   languages of the landing page (`site/index.html`, `site/en/index.html`)
+   change together, and both call the person who uses the kit the maker.
 
 ## Starting a new project from the template
 

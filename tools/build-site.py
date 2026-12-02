@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Builds the kit's landing page (site/) into a folder for GitHub Pages.
 
-The page's text lives in site/index.html. What changes with the kit is read
-from the repository at build time, so the page follows every change to main:
+The page's text lives in site/index.html (Brazilian Portuguese, at the
+site's root) and site/en/index.html (English, under en/). What changes with
+the kit is read from the repository at build time, so the page follows
+every change to main:
 
 - the version, its date and the number of versions, from HISTORY.md;
 - the skills, from project-template/.claude/skills/, grouped by the table
@@ -63,6 +65,31 @@ CREDITS_PT = {
 }
 LICENCE_PT = {'Article': 'artigo'}
 BRICKS = ['brick-blue', 'brick-green', 'brick-cream']
+MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+             'August', 'September', 'October', 'November', 'December']
+
+# The pages: language, template, where it is written, the path back to the
+# site's root, and the other language's page as seen from this one.
+PAGES = [
+    ('pt', 'index.html', 'index.html', '', 'en/'),
+    ('en', 'en/index.html', 'en/index.html', '../', '../'),
+]
+TEXT = {
+    'pt': {
+        'creator': ('criador do kit',
+                    'Idealizou o kit e escreveu o conjunto de regras em que ele se apoia, '
+                    'vindo das boas práticas de uma carreira em desenvolvimento de software.'),
+        'other_name': 'English', 'other_code': 'en', 'other_hreflang': 'en',
+        'to_dark': 'Usar o tema escuro', 'to_light': 'Usar o tema claro',
+    },
+    'en': {
+        'creator': ('creator of the kit',
+                    'Conceived the kit and wrote its core set of rules, drawn from the '
+                    'practices of a career in software development.'),
+        'other_name': 'Português', 'other_code': 'pt', 'other_hreflang': 'pt-BR',
+        'to_dark': 'Use the dark theme', 'to_light': 'Use the light theme',
+    },
+}
 
 
 class SiteError(Exception):
@@ -91,9 +118,18 @@ def inline_md(text):
     return ''.join(out)
 
 
-def date_pt(iso):
+def date_in(lang, iso):
     y, m, d = (int(x) for x in iso.split('-'))
-    return f'{d} de {MONTHS[m - 1]} de {y}'
+    if lang == 'pt':
+        return f'{d} de {MONTHS[m - 1]} de {y}'
+    return f'{MONTHS_EN[m - 1]} {d}, {y}'
+
+
+def ordinal(lang, n):
+    if lang == 'pt':
+        return f'{n}ª'
+    suffix = 'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')
+    return f'{n}{suffix}'
 
 
 def read_history():
@@ -152,7 +188,7 @@ def read_skills(readme):
     return present, groups
 
 
-def render_skills(groups):
+def render_skills(groups, lang):
     out = []
     for i, (name, skills) in enumerate(groups.items()):
         if not skills:
@@ -161,7 +197,7 @@ def render_skills(groups):
             f'<li><a href="{REPO_URL}/blob/main/project-template/.claude/skills/{esc(s)}/SKILL.md">'
             f'{esc(s)}{" *" if asks else ""}</a></li>'
             for s, asks in skills)
-        label = GROUPS_PT.get(name, name)
+        label = GROUPS_PT.get(name, name) if lang == 'pt' else name
         out.append(f'      <div class="skills__group reveal" style="--i:{i}"><h3>{esc(label)}</h3><ul>{items}</ul></div>')
     return '\n'.join(out)
 
@@ -190,31 +226,72 @@ def read_credits(readme):
     return {'name': creator.group(1), 'url': creator.group(2)}, sources
 
 
-def render_creator(creator):
+def render_creator(creator, lang, root):
     handle = creator['url'].rstrip('/').rsplit('/', 1)[-1]
+    role, about = TEXT[lang]['creator']
     return (
         '    <div class="card card--dark creator reveal">\n'
-        '      <img src="img/brick-blue.webp" alt="" width="92" height="60" loading="lazy">\n'
+        f'      <img src="{root}img/brick-blue.webp" alt="" width="92" height="60" loading="lazy">\n'
         f'      <div><h3><a href="{esc(creator["url"])}" style="color:inherit">{esc(creator["name"])}</a></h3>'
-        f'<p class="who">@{esc(handle)} · criador do kit</p>'
-        '<p>Idealizou o kit e escreveu o conjunto de regras em que ele se apoia, '
-        'vindo das boas práticas de uma carreira em desenvolvimento de software.</p></div>\n'
+        f'<p class="who">@{esc(handle)} · {role}</p><p>{about}</p></div>\n'
         '    </div>')
 
 
-def render_credits(sources):
+def render_credits(sources, lang, root):
     out = []
     for i, s in enumerate(sources):
-        what = CREDITS_PT.get(s['url'])
-        what_html = what if what else f'<span lang="en">{inline_md(s["what"])}</span>'
-        licence = LICENCE_PT.get(s['licence'], s['licence'])
+        what = CREDITS_PT.get(s['url']) if lang == 'pt' else None
+        if what:
+            what_html = what
+        elif lang == 'pt':
+            what_html = f'<span lang="en">{inline_md(s["what"])}</span>'
+        else:
+            what_html = inline_md(s['what'])
+        licence = LICENCE_PT.get(s['licence'], s['licence']) if lang == 'pt' else s['licence'].lower()
         out.append(
             f'      <li class="card reveal" style="--i:{i % 2}">'
-            f'<img src="img/{BRICKS[i % len(BRICKS)]}.webp" alt="" width="52" height="34" loading="lazy">'
+            f'<img src="{root}img/{BRICKS[i % len(BRICKS)]}.webp" alt="" width="52" height="34" loading="lazy">'
             f'<div><h3>{esc(s["author"])}</h3>'
             f'<span class="meta"><a href="{esc(s["url"])}">{esc(s["name"])}</a> · {esc(licence)}</span>'
             f'<p>{what_html}</p></div></li>')
     return '\n'.join(out)
+
+
+def head_script(lang, other):
+    """Runs before the first paint: the theme the visitor chose, and the page
+    in their language. A choice made on the page (?lang= or the stored one)
+    wins over the browser's language; any Portuguese gets the Portuguese page."""
+    return (
+        '<script>(function () {\n'
+        '  var d = document.documentElement, s = null, q;\n'
+        '  d.classList.replace("no-js", "js");\n'
+        '  try { s = localStorage; } catch (e) {}\n'
+        '  var theme = s && s.getItem("pk-theme");\n'
+        '  if (theme === "dark" || theme === "light") d.setAttribute("data-theme", theme);\n'
+        '  q = /[?&]lang=(pt|en)\\b/.exec(location.search);\n'
+        '  if (q) { try { s && s.setItem("pk-lang", q[1]); } catch (e) {} return; }\n'
+        '  var lang = s && s.getItem("pk-lang");\n'
+        '  if (lang !== "pt" && lang !== "en") {\n'
+        '    var first = (navigator.languages && navigator.languages[0]) || navigator.language || "";\n'
+        '    lang = /^pt(-|$)/i.test(first) ? "pt" : "en";\n'
+        '  }\n'
+        f'  if (lang !== "{lang}") location.replace("{other}" + location.hash);\n'
+        '})();</script>')
+
+
+def nav_tools(lang, other):
+    x = TEXT[lang]
+    return (
+        '    <div class="nav__tools">\n'
+        f'      <a class="nav__lang" href="{other}?lang={x["other_code"]}" hreflang="{x["other_hreflang"]}" '
+        f'lang="{x["other_hreflang"]}" data-lang="{x["other_code"]}">{x["other_name"]}</a>\n'
+        f'      <button class="theme-toggle" type="button" data-label-dark="{x["to_dark"]}" '
+        f'data-label-light="{x["to_light"]}" aria-label="{x["to_dark"]}" title="{x["to_dark"]}">\n'
+        '        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>\n'
+        '        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/>'
+        '<path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>\n'
+        '      </button>\n'
+        '    </div>')
 
 
 def hero_svg():
@@ -246,32 +323,51 @@ def commit():
     return sha
 
 
+def render_page(lang, template, root, other, common):
+    values = dict(common)
+    values.update({
+        'version_date': date_in(lang, common['date']),
+        'release_ordinal': ordinal(lang, common['count']),
+        'first_release_date': date_in(lang, common['first']),
+        'skill_groups': render_skills(common['groups'], lang),
+        'creator': render_creator(common['creator_data'], lang, root),
+        'credits': render_credits(common['sources'], lang, root),
+        'head_script': head_script(lang, other),
+        'nav_tools': nav_tools(lang, other),
+    })
+    page = (SITE / template).read_text(encoding='utf-8')
+    page = re.sub(r'\{\{(\w+)\}\}', lambda m: str(values.get(m.group(1), m.group(0))), page)
+    left = sorted(set(re.findall(r'\{\{\w+\}\}', page)))
+    if left:
+        raise SiteError(f'site/{template} has placeholders the build does not know: {left}')
+    return page
+
+
 def build(out):
     readme = (KIT / 'README.md').read_text(encoding='utf-8')
     hist = read_history()
     skills, groups = read_skills(readme)
     creator, sources = read_credits(readme)
     sha = commit()
-    values = {
+    common = {
         'version': esc(hist['version']),
-        'version_date': date_pt(hist['date']),
-        'release_count': str(hist['count']),
-        'first_release_date': date_pt(hist['first']),
+        'date': hist['date'], 'count': hist['count'], 'first': hist['first'],
         'skill_count': str(len(skills)),
-        'skill_groups': render_skills(groups),
-        'creator': render_creator(creator),
-        'credits': render_credits(sources),
+        'groups': groups, 'creator_data': creator, 'sources': sources,
         'hero_svg': hero_svg(),
         'repo_url': REPO_URL,
         'site_url': SITE_URL,
         'commit': esc(sha),
         'commit_short': esc(sha[:7]),
     }
-    page = (SITE / 'index.html').read_text(encoding='utf-8')
-    page = re.sub(r'\{\{(\w+)\}\}', lambda m: values.get(m.group(1), m.group(0)), page)
-    left = sorted(set(re.findall(r'\{\{\w+\}\}', page)))
-    if left:
-        raise SiteError(f'site/index.html has placeholders the build does not know: {left}')
+    pages = {target: render_page(lang, template, root, other, common)
+             for lang, template, target, root, other in PAGES}
+    shape = {target: (page.count('<section'), len(re.findall(r'\sid="', page)),
+                      page.count('class="reveal'))
+             for target, page in pages.items()}
+    if len(set(shape.values())) != 1:
+        raise SiteError('the languages of the page differ in shape (sections, ids, revealed blocks): '
+                        + '; '.join(f'{k} {v}' for k, v in shape.items()))
 
     if out in (KIT, SITE) or out in KIT.parents or out.is_relative_to(SITE):
         raise SiteError(f'refusing to write the page into {out}')
@@ -280,10 +376,12 @@ def build(out):
             raise SiteError(f'{out} is not empty and is not an earlier build; choose another --out')
         shutil.rmtree(out)
     shutil.copytree(SITE, out, ignore=shutil.ignore_patterns('README.md', 'index.html'))
-    (out / 'index.html').write_text(page, encoding='utf-8')
+    for target, page in pages.items():
+        (out / target).parent.mkdir(parents=True, exist_ok=True)
+        (out / target).write_text(page, encoding='utf-8')
     (out / '.nojekyll').write_text('', encoding='utf-8')
     print(f'Built {out}: version {hist["version"]}, {len(skills)} skills, '
-          f'{len(sources)} credits, commit {sha[:7]}')
+          f'{len(sources)} credits, {len(pages)} languages, commit {sha[:7]}')
 
 
 def main():

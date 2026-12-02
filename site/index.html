@@ -5,9 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Project Kit · o ponto de partida para projetos com agentes de código</title>
 <meta name="description" content="Project Kit é o ponto de partida para projetos feitos com agentes de código, até os totalmente vibe codados: {{skill_count}} skills, revisão dupla de cada PR, segurança com método e um painel, na sua assinatura Claude Pro ou Max.">
-<meta name="theme-color" content="#FFF9E9">
-<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FFF9E9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A2A26" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <link rel="canonical" href="{{site_url}}">
+<link rel="alternate" hreflang="pt-BR" href="{{site_url}}">
+<link rel="alternate" hreflang="en" href="{{site_url}}en/">
+<link rel="alternate" hreflang="x-default" href="{{site_url}}en/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Project Kit">
 <meta property="og:description" content="O ponto de partida para projetos feitos com agentes de código. Feito para makers.">
@@ -20,7 +24,7 @@
 <link rel="preload" href="fonts/Figtree-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script>document.documentElement.classList.replace("no-js", "js");</script>
+{{head_script}}
 <script src="main.js" defer></script>
 </head>
 <body>
@@ -41,6 +45,7 @@
         <li><a href="#creditos">Créditos</a></li>
       </ul>
     </nav>
+{{nav_tools}}
     <a class="btn btn--small" href="{{repo_url}}">GitHub</a>
   </div>
 </header>
@@ -168,6 +173,11 @@
       <pre><span class="c"># na pasta dos seus projetos (Linux, macOS ou Windows no WSL)</span>
 <span class="p">$</span> <span id="cmd-install">curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh</span></pre>
       <button class="copy copy--dark" type="button" aria-live="polite" data-copy="cmd-install">Copiar</button>
+    </div>
+    <div class="prompt reveal">
+      <p class="prompt__label">Ou cole no seu agente (Claude Code, Codex, Gemini CLI, Copilot, Cursor ou Pi, no terminal ou no app desktop):</p>
+      <div class="install prompt__box"><p id="prompt-install">Instale o Project Kit (https://github.com/brahm/project-kit) nesta pasta: leia https://raw.githubusercontent.com/brahm/project-kit/main/INSTALL-AGENT.md e siga o procedimento. O que eu quero construir: ...</p><button class="copy" type="button" aria-live="polite" data-copy="prompt-install">Copiar</button></div>
+      <p class="small">Numa pasta vazia, ele cria o projeto; num projeto em andamento, apague a última frase e ele adota o kit sem sobrescrever nada.</p>
     </div>
     <p class="reveal">Ele guarda o kit em <code>~/.agent-kit</code> e cria o comando <code>agent-kit</code>. Depois, três comandos cobrem tudo:</p>
     <ul class="commands">
@@ -500,7 +510,7 @@ docs/backlog/deferred.tsv  B-012</span></pre>
   <div class="wrap">
     <h2 class="reveal">Para começar hoje</h2>
     <ol class="start__steps">
-      <li class="reveal" style="--i:0"><span class="start__n">1</span><h3>Instale</h3><div class="install install--dark"><code id="cmd-start">curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh</code><button class="copy copy--dark" type="button" aria-live="polite" data-copy="cmd-start">Copiar</button></div></li>
+      <li class="reveal" style="--i:0"><span class="start__n">1</span><h3>Instale</h3><div class="install install--dark"><code id="cmd-start">curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh</code><button class="copy copy--dark" type="button" aria-live="polite" data-copy="cmd-start">Copiar</button></div><p class="start__alt">Ou <a href="#instalar">cole um prompt no seu agente</a>.</p></li>
       <li class="reveal" style="--i:1"><span class="start__n">2</span><h3>Crie o projeto</h3><code>agent-kit new meu-projeto</code></li>
       <li class="reveal" style="--i:2"><span class="start__n">3</span><h3>Converse</h3><code>cd meu-projeto &amp;&amp; claude</code></li>
     </ol>
@@ -530,7 +540,8 @@ docs/backlog/deferred.tsv  B-012</span></pre>
       <img src="img/brick-blue.webp" alt="" width="40" height="26">
       <div>
         <strong>Project Kit v{{version}}</strong>
-        <p>Versão de {{version_date}}, a {{release_count}}ª desde {{first_release_date}}. <a href="{{repo_url}}/blob/main/HISTORY.md">O que mudou</a></p>
+        <p>Criado por Wagner Brahm · <a href="https://wagnerbrahm.com.br">wagnerbrahm.com.br</a></p>
+        <p>Versão de {{version_date}}, a {{release_ordinal}} desde {{first_release_date}}. <a href="{{repo_url}}/blob/main/HISTORY.md">O que mudou</a></p>
       </div>
     </div>
     <ul class="footer__links">

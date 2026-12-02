@@ -50,6 +50,39 @@
     onScroll();
   }
 
+  // Theme: the stored choice, or else the system's, which it follows live.
+  var toggle = document.querySelector('.theme-toggle');
+  var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  function stored(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function store(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* private mode */ } }
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    if (toggle) {
+      var label = toggle.getAttribute(theme === 'dark' ? 'data-label-light' : 'data-label-dark');
+      toggle.setAttribute('aria-label', label);
+      toggle.title = label;
+    }
+  }
+  var chosen = stored('pk-theme');
+  applyTheme(chosen === 'dark' || chosen === 'light' ? chosen : (darkQuery.matches ? 'dark' : 'light'));
+  var onSystem = function (e) {
+    var c = stored('pk-theme');
+    if (c !== 'dark' && c !== 'light') applyTheme(e.matches ? 'dark' : 'light');
+  };
+  if (darkQuery.addEventListener) darkQuery.addEventListener('change', onSystem);
+  if (toggle) {
+    toggle.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      store('pk-theme', next);
+      applyTheme(next);
+    });
+  }
+
+  // The language link remembers the choice, so the detection leaves it alone.
+  document.querySelectorAll('[data-lang]').forEach(function (a) {
+    a.addEventListener('click', function () { store('pk-lang', a.getAttribute('data-lang')); });
+  });
+
   // Tabs of the examples, with the keyboard pattern of the ARIA guide.
   document.querySelectorAll('[data-tabs]').forEach(function (box) {
     var tabs = Array.prototype.slice.call(box.querySelectorAll('[role="tab"]'));
@@ -81,7 +114,8 @@
     btn.addEventListener('click', function () {
       var text = document.getElementById(btn.getAttribute('data-copy')).textContent.trim();
       var done = function (ok) {
-        btn.textContent = ok ? 'Copiado' : 'Selecione e copie';
+        var en = (root.lang || '').indexOf('en') === 0;
+        btn.textContent = ok ? (en ? 'Copied' : 'Copiado') : (en ? 'Select and copy' : 'Selecione e copie');
         btn.classList.toggle('is-done', ok);
         window.setTimeout(function () { btn.textContent = label; btn.classList.remove('is-done'); }, 1800);
       };
