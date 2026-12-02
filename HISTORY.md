@@ -5,6 +5,15 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.12.1 (2026-12-02)
+
+* Changed: The kit's repository is now github.com/brahm/project-kit (it was
+  github.com/brahm/project-template; GitHub still redirects the old
+  address). `install.sh`, the install pages, `README.md`, `LEIA-ME.md`
+  and the template address in `docs/kit.md` name the new one. The folder
+  `project-template/` keeps its name. A project made from an older kit
+  can change the address in its own `docs/kit.md`.
+
 ## Changes in 1.12.0 (2026-12-02)
 
 * Changed: `build-prototype` is the one skill that asks before it runs (#18).

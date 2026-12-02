@@ -33,7 +33,7 @@
 #
 # In one line, on Linux, macOS or Windows (in WSL), with no copy of the kit:
 #
-#   curl -fsSL https://raw.githubusercontent.com/brahm/project-template/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh
 #   curl -fsSL .../install.sh | sh -s -- new my-project
 #
 # Run that way, it keeps the kit in ~/.agent-kit (AGENT_KIT_HOME), updating
@@ -72,7 +72,7 @@ else
         die "missing:$missing. Install it ($hint) and run the same command again."
     fi
     kit=${AGENT_KIT_HOME:-$HOME/.agent-kit}
-    url=${AGENT_KIT_URL:-https://github.com/brahm/project-template}
+    url=${AGENT_KIT_URL:-https://github.com/brahm/project-kit}
     if [ -d "$kit/.git" ]; then
         git -C "$kit" pull -q --ff-only || say "Could not update $kit with git pull; using it as it is."
     elif [ -e "$kit" ]; then

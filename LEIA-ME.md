@@ -16,7 +16,7 @@ Num terminal, no Linux, no macOS ou no Windows (no WSL), na pasta onde
 você guarda os seus projetos, ou no projeto que você já tem:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/brahm/project-template/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh
 ```
 
 Ele guarda o kit em `~/.agent-kit`, cria o comando `agent-kit` e pergunta
@@ -38,7 +38,7 @@ Ou a partir de um prompt: abra o Claude Code na pasta do projeto e cole
 
 ```text
 Instale o agent project kit nesta pasta. Clone
-https://github.com/brahm/project-template numa pasta temporária e siga o
+https://github.com/brahm/project-kit numa pasta temporária e siga o
 INSTALL-AGENT.md dele. O que eu quero construir: ...
 ```
 
@@ -251,7 +251,7 @@ resumo:
 Rode com a linha do começo rápido, que guarda o kit em `~/.agent-kit` e
 cria o comando `agent-kit` (`curl ... | sh -s -- new meu-projeto` já dá o
 comando direto), ou a partir de uma cópia do kit (`git clone
-https://github.com/brahm/project-template agent-kit`, depois
+https://github.com/brahm/project-kit agent-kit`, depois
 `agent-kit/install.sh ...`). Todo comando pode ser rodado de novo: o que
 já foi feito é mantido e o que falta é feito.
 

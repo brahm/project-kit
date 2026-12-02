@@ -34,7 +34,7 @@ pasta vazia para um projeto novo, ou o projeto que você já tem. Cole:
 
 ```text
 Instale o agent project kit nesta pasta. Clone
-https://github.com/brahm/project-template numa pasta temporária e siga o
+https://github.com/brahm/project-kit numa pasta temporária e siga o
 INSTALL-AGENT.md dele. O que eu quero construir: ...
 ```
 
@@ -65,7 +65,7 @@ passos à mão.
 Uma linha, num terminal:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/brahm/project-template/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh
 ```
 
 Ele confere o `git`, o `bash` e o `python3` (e diz como instalar o que
@@ -76,12 +76,12 @@ kit no projeto que está ali, ou atualizar. Para já dizer o que quer,
 acrescente o comando depois de `sh -s --`:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/brahm/project-template/main/install.sh | sh -s -- new meu-projeto
+curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh -s -- new meu-projeto
 ```
 
 Daqui em diante, `install.sh` quer dizer o comando `agent-kit`, ou o
 `install.sh` de uma cópia do kit (`git clone
-https://github.com/brahm/project-template agent-kit`), se você preferir
+https://github.com/brahm/project-kit agent-kit`), se você preferir
 uma.
 
 ## Windows

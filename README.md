@@ -14,7 +14,7 @@ In a terminal, on Linux, macOS or Windows (in WSL), in the folder where
 you keep your projects, or in the project you already have:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/brahm/project-template/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh
 ```
 
 It keeps the kit in `~/.agent-kit`, adds the command `agent-kit`, and asks
@@ -36,7 +36,7 @@ Or from a prompt: open Claude Code in the folder of the project and paste
 
 ```text
 Install the agent project kit in this folder. Clone
-https://github.com/brahm/project-template into a temporary folder and
+https://github.com/brahm/project-kit into a temporary folder and
 follow its INSTALL-AGENT.md. What I want to build: ...
 ```
 
@@ -245,7 +245,7 @@ project under way, the GitHub part, and updating. In short:
 Run it with the line of the quick start, which keeps the kit in
 `~/.agent-kit` and adds the command `agent-kit` (`curl ... | sh -s -- new
 my-project` gives the command directly), or from a clone of the kit
-(`git clone https://github.com/brahm/project-template agent-kit`, then
+(`git clone https://github.com/brahm/project-kit agent-kit`, then
 `agent-kit/install.sh ...`). Every command can be run again: what is done
 is kept and what is missing is done.
 

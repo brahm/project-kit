@@ -32,7 +32,7 @@ an empty folder for a new project, or the project you already have. Paste:
 
 ```text
 Install the agent project kit in this folder. Clone
-https://github.com/brahm/project-template into a temporary folder and
+https://github.com/brahm/project-kit into a temporary folder and
 follow its INSTALL-AGENT.md. What I want to build: ...
 ```
 
@@ -62,7 +62,7 @@ The sections below are the same steps by hand.
 One line, in a terminal:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/brahm/project-template/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh
 ```
 
 It checks `git`, `bash` and `python3` (and says how to install what is
@@ -73,12 +73,12 @@ project, add the kit to the project there, or update. To say it at once,
 add the command after `sh -s --`:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/brahm/project-template/main/install.sh | sh -s -- new my-project
+curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh -s -- new my-project
 ```
 
 Below, `install.sh` stands for the command `agent-kit`, or for
 `install.sh` in a clone of the kit (`git clone
-https://github.com/brahm/project-template agent-kit`) if you prefer one.
+https://github.com/brahm/project-kit agent-kit`) if you prefer one.
 
 ## Windows
 
