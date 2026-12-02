@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Kit · the starting point for projects built with coding agents</title>
+<meta name="description" content="Project Kit is the starting point for projects built with coding agents, even the fully vibe-coded ones: {{skill_count}} skills, two reviews of every pull request, security with a method and a dashboard, on your Claude Pro or Max plan.">
+<meta name="theme-color" content="#FFF9E9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A2A26" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="{{site_url}}en/">
+<link rel="alternate" hreflang="pt-BR" href="{{site_url}}">
+<link rel="alternate" hreflang="en" href="{{site_url}}en/">
+<link rel="alternate" hreflang="x-default" href="{{site_url}}en/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Project Kit">
+<meta property="og:description" content="The starting point for projects built with coding agents. Made for makers.">
+<meta property="og:url" content="{{site_url}}en/">
+<meta property="og:image" content="{{site_url}}img/og.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="preload" href="../fonts/Figtree-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+{{head_script}}
+<script src="../main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+
+<header class="nav" id="top">
+  <div class="wrap nav__inner">
+    <a class="nav__brand" href="#top" aria-label="Project Kit, top">
+      <img src="../img/brick-blue.webp" alt="" width="40" height="26">
+      <span>Project Kit</span>
+    </a>
+    <nav aria-label="Sections">
+      <ul class="nav__links">
+        <li><a href="#goal">Who it is for</a></li>
+        <li><a href="#how-to-use">How to use</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#quality">Quality</a></li>
+        <li><a href="#credits">Credits</a></li>
+      </ul>
+    </nav>
+{{nav_tools}}
+    <a class="btn btn--small" href="{{repo_url}}">GitHub</a>
+  </div>
+</header>
+
+<main id="content">
+
+<!-- Cover -->
+<section class="hero">
+  <div class="wrap hero__grid">
+    <div class="hero__text">
+      <p class="eyebrow reveal">Made for makers</p>
+      <h1 class="reveal">Project Kit</h1>
+      <p class="hero__lead reveal">The starting point for projects built with coding agents, even the fully vibe-coded ones.</p>
+      <div class="hero__meta reveal">
+        <a class="pill" href="{{repo_url}}/blob/main/HISTORY.md" title="What changed in this version">v{{version}}</a>
+        <span class="mono">github.com/brahm/project-kit</span>
+      </div>
+      <div class="install reveal">
+        <code id="cmd-hero">curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh</code>
+        <button class="copy" type="button" aria-live="polite" data-copy="cmd-hero">Copy</button>
+      </div>
+      <div class="hero__ctas reveal">
+        <a class="btn" href="#get-started">Get started</a>
+        <a class="btn btn--ghost" href="{{repo_url}}">See it on GitHub</a>
+      </div>
+    </div>
+    <div class="hero__art" aria-hidden="true">
+      {{hero_svg}}
+    </div>
+  </div>
+</section>
+
+<!-- The goal -->
+<section class="section" id="goal">
+  <div class="wrap">
+    <h2 class="reveal">For makers: rigor and automation, without imposing a method</h2>
+    <div class="goal">
+      <div class="card card--dark goal__main reveal">
+        <p class="eyebrow eyebrow--light">The goal</p>
+        <p class="goal__text">To be the starting point of projects built with an agent, or fully vibe-coded, with the rigor and automation that keep quality up and maintenance simple, without imposing a method.</p>
+        <p class="goal__note">How to code stays with the agent. The kit takes care of what must not be forgotten.</p>
+      </div>
+      <ul class="audience">
+        <li class="card audience__item reveal">
+          <img src="../img/brick-blue.webp" alt="" width="78" height="51" loading="lazy">
+          <div><h3>Hobbyists who do not code</h3><p>They describe what they want in their own words. The kit asks, settles what was left open, and tells them.</p></div>
+        </li>
+        <li class="card audience__item reveal">
+          <img src="../img/brick-green.webp" alt="" width="78" height="51" loading="lazy">
+          <div><h3>Solo developers</h3><p>They get the process of a team without setting anything up: reviews, audits, records and a dashboard.</p></div>
+        </li>
+        <li class="card audience__item reveal">
+          <img src="../img/brick-cream.webp" alt="" width="78" height="51" loading="lazy">
+          <div><h3>Claude Pro and Max plans</h3><p>Everything runs on your subscription, with <code>claude setup-token</code>. No API key.</p></div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- The problem -->
+<section class="section section--tight">
+  <div class="wrap">
+    <h2 class="reveal">Alone with an agent, a lot gets lost</h2>
+    <ol class="problems">
+      <li class="card reveal"><span class="num">01</span><h3>Decisions that vanish</h3><p>The agent chooses what you did not say, and nobody writes it down.</p></li>
+      <li class="card reveal"><span class="num">02</span><h3>Forgotten work</h3><p>What was left for later disappears between one conversation and the next.</p></li>
+      <li class="card reveal"><span class="num">03</span><h3>Code that only grows</h3><p>Without review, every request brings more code and more risk.</p></li>
+      <li class="card reveal"><span class="num">04</span><h3>Security holes</h3><p>An exposed key or an open route goes through with nobody seeing it.</p></li>
+    </ol>
+    <p class="callout reveal">Every session also starts from zero and rereads everything to find where the last one stopped.</p>
+  </div>
+</section>
+
+<!-- How it is built -->
+<section class="section">
+  <div class="wrap layers">
+    <div class="layers__art reveal">
+      <img src="../img/pyramid.webp" alt="Three layers of stacked building bricks, the widest at the bottom" width="960" height="690" loading="lazy">
+    </div>
+    <div>
+      <h2 class="reveal">Each piece comes in only when the one below cannot do the job</h2>
+      <ol class="layers__list" reversed>
+        <li class="card reveal" style="--i:2"><span class="dot dot--green">3</span><div><h3>A rule</h3><p>In <code>AGENTS.md</code>, only when nothing else will do.</p></div></li>
+        <li class="card reveal" style="--i:1"><span class="dot dot--blue">2</span><div><h3>A short skill at the right moment</h3><p>{{skill_count}} skills, each with its moment. You never invoke one.</p></div></li>
+        <li class="card reveal" style="--i:0"><span class="dot dot--green">1</span><div><h3>An automatic check</h3><p>The base: <code>check-all.sh</code>, hooks and CI fail on their own when something is forgotten.</p></div></li>
+      </ol>
+      <p class="lead-strong reveal">The maker decides and approves. The agent plans, writes, tests and documents.</p>
+    </div>
+  </div>
+</section>
+
+<!-- The package -->
+<section class="section section--tight">
+  <div class="wrap">
+    <h2 class="reveal">What is in the package</h2>
+    <ul class="package">
+      <li class="card reveal"><img src="../img/brick-blue.webp" alt="" width="56" height="37" loading="lazy"><code>project-template/</code><p>The repository model: <code>AGENTS.md</code>, <code>docs/</code>, {{skill_count}} skills, hooks, scripts, and CI with an automatic review</p><span class="tag">Each project</span></li>
+      <li class="card reveal"><img src="../img/brick-green.webp" alt="" width="56" height="37" loading="lazy"><code>user-level/</code><p>Your rules and defaults for every project, such as "ask me before a prototype"</p><span class="tag">Your computer</span></li>
+      <li class="card reveal"><img src="../img/brick-blue.webp" alt="" width="56" height="37" loading="lazy"><code>install.sh</code><p>One command for a new project, a project under way, and updates</p><span class="tag">Each project</span></li>
+      <li class="card reveal"><img src="../img/brick-green.webp" alt="" width="56" height="37" loading="lazy"><code>desktop/</code><p>Instructions and zipped skills for the Claude and ChatGPT desktop apps</p><span class="tag">No repository</span></li>
+      <li class="card reveal"><img src="../img/brick-cream.webp" alt="" width="56" height="37" loading="lazy"><code>tools/</code><p>The build and the tests of the kit itself, which try every guard</p><span class="tag">Whoever changes the kit</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- Divider 01 -->
+<section class="divider" id="how-to-use">
+  <div class="wrap divider__grid">
+    <div>
+      <p class="divider__num reveal">01</p>
+      <h2 class="reveal">How to use it, with examples</h2>
+      <p class="divider__sub reveal">From installing to day to day: you talk, the agent does the work and records it.</p>
+    </div>
+    <img class="divider__art reveal float" src="../img/stack.webp" alt="" width="900" height="720" loading="lazy">
+  </div>
+</section>
+
+<!-- Install -->
+<section class="section" id="install">
+  <div class="wrap">
+    <h2 class="reveal">Installing takes one line</h2>
+    <div class="terminal reveal">
+      <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+      <pre><span class="c"># in the folder of your projects (Linux, macOS or Windows under WSL)</span>
+<span class="p">$</span> <span id="cmd-install">curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh</span></pre>
+      <button class="copy copy--dark" type="button" aria-live="polite" data-copy="cmd-install">Copy</button>
+    </div>
+    <div class="prompt reveal">
+      <p class="prompt__label">Or paste this into your agent (Claude Code, Codex, Gemini CLI, Copilot, Cursor or Pi, in the terminal or the desktop app):</p>
+      <div class="install prompt__box"><p id="prompt-install">Install Project Kit (https://github.com/brahm/project-kit) in this folder: read https://raw.githubusercontent.com/brahm/project-kit/main/INSTALL-AGENT.md and follow it. What I want to build: ...</p><button class="copy" type="button" aria-live="polite" data-copy="prompt-install">Copy</button></div>
+      <p class="small">In an empty folder it starts a new project; in a project under way, leave out the last sentence and it adopts the kit without overwriting your files.</p>
+    </div>
+    <p class="reveal">It keeps the kit in <code>~/.agent-kit</code> and creates the <code>agent-kit</code> command. From then on, three commands cover everything:</p>
+    <ul class="commands">
+      <li class="card reveal" style="--i:0"><code class="cmd">$ agent-kit new my-app</code><p>A new project: a private repository on GitHub, a protected main branch, the automatic review turned on</p></li>
+      <li class="card reveal" style="--i:1"><code class="cmd">$ agent-kit existing</code><p>The kit in a project under way, on an <code>agent-kit</code> branch, without overwriting any file</p></li>
+      <li class="card reveal" style="--i:2"><code class="cmd">$ agent-kit update</code><p>Fetches the newest kit and compares it with the project's version; then you just say "update the kit"</p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- Examples -->
+<section class="section section--tight" id="examples">
+  <div class="wrap">
+    <h2 class="reveal">Four examples</h2>
+    <div class="tabs reveal" data-tabs>
+      <div class="tabs__list" role="tablist" aria-label="Examples">
+        <button role="tab" id="tab-1" aria-controls="ex-1" aria-selected="true">A vague idea becomes a plan</button>
+        <button role="tab" id="tab-2" aria-controls="ex-2" aria-selected="false" tabindex="-1">The prototype asks first</button>
+        <button role="tab" id="tab-3" aria-controls="ex-3" aria-selected="false" tabindex="-1">A project that already exists</button>
+        <button role="tab" id="tab-4" aria-controls="ex-4" aria-selected="false" tabindex="-1">Day to day is a conversation</button>
+      </div>
+
+      <div class="tabs__panel" role="tabpanel" id="ex-1" aria-labelledby="tab-1">
+        <h3 class="tabs__title">Example 1 · A vague idea becomes a plan</h3>
+        <div class="two">
+          <ol class="steps">
+            <li><span class="dot dot--green">1</span><div><code>agent-kit new finances</code><p>Repository, first commit, token saved and main protected</p></div></li>
+            <li><span class="dot dot--green">2</span><div><code>cd finances &amp;&amp; claude</code><p>The agent sees "not started" and opens <code>start-project</code></p></div></li>
+            <li><span class="dot dot--blue">3</span><div><strong>Answer the questions</strong><p><code>interview-owner</code> asks in rounds, each question with its recommended answer</p></div></li>
+            <li><span class="dot dot--blue">4</span><div><strong>Read the plan</strong><p>Goals, roadmap and the decisions it assumed</p></div></li>
+          </ol>
+          <div class="chat card" aria-label="An illustrative conversation">
+            <p class="eyebrow">Illustrative example</p>
+            <p class="bubble bubble--me">I want an app for the household finances.</p>
+            <div class="bubble bubble--agent">
+              <p><strong>Three questions before I plan:</strong></p>
+              <ol>
+                <li><strong>Who uses it?</strong> I recommend: just the family.</li>
+                <li><strong>Where do the expenses come from?</strong> I recommend: the bank statement as CSV.</li>
+                <li><strong>Where does it run?</strong> I recommend: on your computer.</li>
+              </ol>
+            </div>
+            <p class="bubble bubble--me bubble--short">Yes to all 3</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs__panel" role="tabpanel" id="ex-2" aria-labelledby="tab-2" hidden>
+        <h3 class="tabs__title">Example 2 · The prototype is the one skill that asks</h3>
+        <div class="two">
+          <div class="card card--dark proto">
+            <p class="eyebrow eyebrow--light">Illustrative example</p>
+            <p>Before building the summary screen, I propose a throwaway prototype for you to click through.</p>
+            <div class="proto__opts">
+              <div class="proto__opt proto__opt--pick"><strong>Prototype</strong><span>20 to 40 min of the agent</span><span>100 to 200 thousand tokens</span></div>
+              <div class="proto__opt"><strong>Build it for real</strong><span>1 to 2 h of the agent</span><span>400 to 700 thousand tokens</span></div>
+            </div>
+            <p><strong class="green">I recommend the prototype:</strong> the screen will change a lot once you see it.</p>
+            <p><strong>Shall I?</strong></p>
+          </div>
+          <ul class="facts">
+            <li class="card"><h4>The estimate comes from the dashboard</h4><p>Time and tokens come from sessions of a similar size in <code>sessions.tsv</code>.</p></li>
+            <li class="card"><h4>A "no" is recorded too</h4><p>It becomes a decision, and the full build goes ahead.</p></li>
+            <li class="card"><h4>Its own branch, its verdict recorded</h4><p>The prototype lives in <code>prototype/NAME</code> and is thrown away afterwards.</p></li>
+            <li class="card"><h4>You choose the default</h4><p>"Ask me first", "build it without asking" or "none", in <code>owner-defaults.md</code>.</p></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tabs__panel" role="tabpanel" id="ex-3" aria-labelledby="tab-3" hidden>
+        <h3 class="tabs__title">Example 3 · A project that already exists</h3>
+        <div class="two">
+          <div class="terminal">
+            <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+<pre><span class="p">$</span> cd ~/projects/my-site
+<span class="p">$</span> agent-kit existing
+<span class="g">→ branch agent-kit created
+→ AGENTS.md and CLAUDE.md get
+  the kit's part
+→ no file overwritten</span>
+<span class="p">$</span> claude
+<span class="c"># the agent adopts the kit:
+# inventory, rules, audits</span></pre>
+          </div>
+          <ul class="facts">
+            <li class="card"><h4>It reads the code and builds the inventory</h4><p>It fits the rules, skills and checks to the technology you already use.</p></li>
+            <li class="card"><h4>It audits the whole repository</h4><p><code>ponytail-audit</code> and a standard <code>security-audit</code> become backlog items, most important first.</p></li>
+            <li class="card"><h4>Only one step is yours</h4><p><code>scripts/setup-github.sh</code>, in a terminal of your own. The token never goes through the chat.</p></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tabs__panel" role="tabpanel" id="ex-4" aria-labelledby="tab-4" hidden>
+        <h3 class="tabs__title">Example 4 · Day to day is a conversation</h3>
+        <div class="table-wrap">
+          <table class="says">
+            <thead><tr><th scope="col">You say</th><th scope="col">The agent does</th></tr></thead>
+            <tbody>
+              <tr><td>"Add an export to a spreadsheet"</td><td>Plans, specifies, writes the smallest complete change, reviews it and opens the pull request</td></tr>
+              <tr><td>"The total ignores refunds"</td><td><code>diagnose-bug</code> reproduces the bug in a test before any theory, then fixes it</td></tr>
+              <tr><td>"I need to connect to my bank"</td><td><code>write-setup-wizard</code> writes a script that walks you through it in your terminal; no key goes through the chat</td></tr>
+              <tr><td>"D-004 is fine" or "use Postgres"</td><td>Records it and adjusts the plan, the specification and the code that depended on it</td></tr>
+              <tr><td>"Phase 1 is done"</td><td>Clears the backlog, audits the code and its security, corrects the forecast</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Cycle -->
+<section class="section" id="cycle">
+  <div class="wrap">
+    <h2 class="reveal">The cycle of every task, without asking</h2>
+    <ol class="cycle reveal">
+      <li style="--i:0"><span class="dot dot--green">1</span><strong>State</strong><code>status.py</code></li>
+      <li style="--i:1"><span class="dot dot--blue">2</span><strong>What is known</strong><code>brain.py find</code></li>
+      <li style="--i:2"><span class="dot dot--blue">3</span><strong>Plan</strong><code>plan-task-set</code></li>
+      <li style="--i:3"><span class="dot dot--blue">4</span><strong>Build</strong><code>the smallest change</code></li>
+      <li style="--i:4"><span class="dot dot--blue">5</span><strong>Review</strong><code>code + security</code></li>
+      <li style="--i:5"><span class="dot dot--green">6</span><strong>Close and report</strong><code>close-task-set</code></li>
+    </ol>
+    <div class="grid2">
+      <div class="card reveal"><h3>The state arrives by itself</h3><p>Claude Code, Codex, Gemini CLI, Copilot and Cursor run <code>status.py</code> when a session opens, and it already names the skill the moment calls for.</p></div>
+      <div class="card reveal"><h3>No pull request leaves without a review</h3><p>A hook refuses <code>gh pr create</code> while the change has no recorded review, or has an open critical or high finding.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Skills (built from the repository) -->
+<section class="section section--tight" id="skills">
+  <div class="wrap">
+    <h2 class="reveal"><span class="count" data-count="{{skill_count}}">{{skill_count}}</span> skills, each at its moment</h2>
+    <p class="reveal">You never invoke a skill. Each has its moment, and one runs the next: <code>plan-task-set</code> names the skills a task calls for, <code>close-task-set</code> the reviews and the records, <code>close-phase</code> the audits.</p>
+    <div class="skills">
+{{skill_groups}}
+    </div>
+    <p class="callout reveal"><code>build-prototype</code> (*) is the one that asks first, with its estimate of time and tokens. <code>humanizer</code> is the last pass on the agent's prose.</p>
+  </div>
+</section>
+
+<!-- Divider 02 -->
+<section class="divider" id="quality">
+  <div class="wrap divider__grid">
+    <div>
+      <p class="divider__num reveal">02</p>
+      <h2 class="reveal">What keeps the quality</h2>
+      <p class="divider__sub reveal">Less code, two reviews, security with a method, a dashboard and a memory.</p>
+    </div>
+    <img class="divider__art reveal float" src="../img/pyramid.webp" alt="" width="960" height="690" loading="lazy">
+  </div>
+</section>
+
+<!-- Who decides -->
+<section class="section">
+  <div class="wrap">
+    <h2 class="reveal">Who decides what</h2>
+    <ol class="decide">
+      <li class="card reveal" style="--i:0"><span class="badge badge--blue">1</span><h3>The maker</h3><p>The goal, the scope, and what cannot be undone.</p><code class="chip">"Audience: home use."</code></li>
+      <li class="card reveal" style="--i:1"><span class="badge badge--green">2</span><h3>The agent, on the record</h3><p>What was left open becomes an assumed decision, with an id, in the report and on the dashboard.</p><code class="chip">D-005 · CSV in phase 1 (assumed)</code></li>
+      <li class="card reveal" style="--i:2"><span class="badge badge--sky">3</span><h3>The agent</h3><p>The how: design, code and tests, following <code>docs/engineering.md</code>.</p><code class="chip">logic kept apart from input and output</code></li>
+    </ol>
+    <p class="banner reveal">When a task conflicts with a decision of the maker, the agent stops and asks instead of choosing in silence.</p>
+  </div>
+</section>
+
+<!-- Less code -->
+<section class="section section--tight">
+  <div class="wrap less">
+    <img class="less__art reveal" src="../img/stairs.webp" alt="A staircase of green and blue building bricks" width="800" height="921" loading="lazy">
+    <div>
+      <h2 class="reveal">Less code, with the safeguards kept</h2>
+      <p class="reveal">Before writing, the agent stops at the first step that solves it:</p>
+      <ol class="ladder reveal">
+        <li style="--i:0">It does not need to exist</li>
+        <li style="--i:1">It already exists in the code</li>
+        <li style="--i:2">The standard library</li>
+        <li style="--i:3">An installed dependency</li>
+        <li style="--i:4">One line</li>
+        <li style="--i:5">The minimum new code</li>
+      </ol>
+      <div class="grid2">
+        <div class="card card--dark reveal"><h3 class="green">Never cut</h3><p>Validation, error handling, security and accessibility.</p></div>
+        <div class="card reveal"><h3>A deliberate shortcut has a deadline</h3><code class="block"># shortcut: CSV only, revisit when a 2nd bank arrives</code><p>Without its trigger, <code>check-backlog.py</code> fails.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Two reviews -->
+<section class="section">
+  <div class="wrap">
+    <h2 class="reveal">Every pull request is reviewed twice</h2>
+    <div class="two two--wide">
+      <div>
+        <ol class="steps steps--cards">
+          <li class="card reveal"><span class="dot dot--blue">1</span><div><h3>The agent reviews first</h3><p><code>open-code-review</code> lists every file and its rules, and the agent reviews them one by one. A hook lets the pull request through only after that.</p></div></li>
+          <li class="card reveal"><span class="dot dot--green">2</span><div><h3>Another model reviews in the CI</h3><p>A model that did not write the change reviews it again and comments on the pull request, with an update on every push.</p></div></li>
+        </ol>
+        <ul class="severity reveal" aria-label="Severity of the findings">
+          <li class="sev sev--crit">Critical<small>blocks</small></li>
+          <li class="sev sev--high">High<small>blocks</small></li>
+          <li class="sev sev--med">Medium<small>fix it</small></li>
+          <li class="sev sev--low">Low<small>if worth it</small></li>
+        </ul>
+      </div>
+      <figure class="shot reveal">
+        <img src="../img/review-panel.webp" alt="The Code review section of the dashboard, with findings by severity and by week" width="1055" height="570" loading="lazy">
+        <figcaption>The Code review section of the dashboard (demo data, in Portuguese)</figcaption>
+      </figure>
+    </div>
+    <p class="banner banner--dark reveal">On your Pro or Max plan: <code>scripts/setup-github.sh</code> saves the <code>CLAUDE_CODE_OAUTH_TOKEN</code>, with no API key.</p>
+  </div>
+</section>
+
+<!-- Security -->
+<section class="section section--tight">
+  <div class="wrap">
+    <h2 class="reveal">Security has its own method, which prevails</h2>
+    <div class="two">
+      <ul class="when">
+        <li class="reveal" style="--i:0"><span class="sq sq--green"></span><div><h3>On every change</h3><p><code>security-review</code> before the last commit</p></div></li>
+        <li class="reveal" style="--i:1"><span class="sq sq--sky"></span><div><h3>When a phase closes</h3><p>a quick audit, of what changed</p></div></li>
+        <li class="reveal" style="--i:2"><span class="sq sq--blue"></span><div><h3>When the kit is adopted</h3><p>a standard audit of the whole repository</p></div></li>
+        <li class="reveal" style="--i:3"><span class="sq sq--coral"></span><div><h3>Before a critical milestone</h3><p>a Security audit phase, when real people, money or personal data are at stake</p></div></li>
+      </ul>
+      <div class="card card--dark reveal">
+        <p class="eyebrow eyebrow--light">What counts as a finding</p>
+        <ul class="ticks">
+          <li>A trust boundary crossed, with a concrete result</li>
+          <li>Checked by an agent that did not find it</li>
+          <li>A suspicion without proof stays "to confirm" and does not block</li>
+          <li>Critical and high are fixed before the merge</li>
+          <li>The record keeps the id, class and severity, never how to exploit it</li>
+        </ul>
+        <p class="muted-light">The full report is a private HTML file, outside the repository, linked from the dashboard.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Dashboard -->
+<section class="section">
+  <div class="wrap">
+    <h2 class="reveal">The dashboard, in a light or dark theme</h2>
+    <div class="two two--wide">
+      <div>
+        <figure class="shot reveal">
+          <img src="../img/dashboard.webp" alt="The top of the dashboard: items done, phases closed, open backlog and the forecast" width="1055" height="400" loading="lazy">
+          <figcaption>Top of the dashboard (demo data)</figcaption>
+        </figure>
+        <div class="terminal terminal--slim reveal"><pre><span class="p">$</span> python3 scripts/dashboard.py --out dashboard.html</pre></div>
+        <p class="reveal">It is published on the project's GitHub Pages, and a link keeps the light or dark theme.</p>
+      </div>
+      <div>
+        <h3 class="reveal">What it shows</h3>
+        <ul class="shows">
+          <li class="reveal"><img src="../img/brick-green.webp" alt="" width="40" height="26" loading="lazy">Progress by track and by phase</li>
+          <li class="reveal"><img src="../img/brick-blue.webp" alt="" width="40" height="26" loading="lazy">Decisions waiting for you</li>
+          <li class="reveal"><img src="../img/brick-green.webp" alt="" width="40" height="26" loading="lazy">Forecast and history</li>
+          <li class="reveal"><img src="../img/brick-blue.webp" alt="" width="40" height="26" loading="lazy">How the agent worked: sessions, time, tokens</li>
+          <li class="reveal"><img src="../img/brick-green.webp" alt="" width="40" height="26" loading="lazy">Code review and Security</li>
+          <li class="reveal"><img src="../img/brick-blue.webp" alt="" width="40" height="26" loading="lazy">Deliberate shortcuts and the backlog</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Memory -->
+<section class="section section--tight">
+  <div class="wrap">
+    <h2 class="reveal">What the project learns, and what it leaves for later</h2>
+    <div class="two">
+      <div>
+        <div class="terminal reveal">
+          <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+<pre><span class="p">$</span> python3 scripts/brain.py find statement
+<span class="g">docs/brain/bank-import.md
+docs/decisions.md          D-005
+docs/lessons.md            L-002
+docs/backlog/deferred.tsv  B-012</span></pre>
+        </div>
+        <p class="small reveal">Illustrative output</p>
+        <p class="reveal"><strong>Second Brain:</strong> one Markdown note per subject in <code>docs/brain/</code>, written as the agent learns. It opens in Obsidian.</p>
+      </div>
+      <ul class="memo">
+        <li class="card reveal"><span class="memo__big" data-count="0">0</span><div><p>open backlog items: the condition for a phase to close</p><code>check-backlog.py --phase</code></div></li>
+        <li class="card reveal"><span class="memo__big">B-012</span><div><p>every TODO names a backlog item and goes when the item closes</p><code># TODO(B-012): support XLSX</code></div></li>
+        <li class="card reveal"><span class="memo__big">L-002</span><div><p>a correction of yours becomes a lesson, and the lesson becomes a check</p><code>capture-lesson</code></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Cost -->
+<section class="section">
+  <div class="wrap">
+    <h2 class="reveal">What it costs on your plan</h2>
+    <ul class="cost">
+      <li class="reveal"><div><p class="eyebrow">Light</p><h3>Most skills</h3><p>A few hundred lines of reading.</p></div><span class="bar"><span class="bar__fill bar__fill--green" style="--w:24%"></span></span></li>
+      <li class="reveal"><div><p class="eyebrow">Medium</p><h3>The two reviews of each pull request</h3><p>Every file of the change, by its rules.</p></div><span class="bar"><span class="bar__fill bar__fill--sky" style="--w:52%"></span></span></li>
+      <li class="reveal"><div><p class="eyebrow">Heavy</p><h3>Phase audits and prototypes</h3><p>On Pro, they use a visible part of the 5-hour limit.</p></div><span class="bar"><span class="bar__fill bar__fill--coral" style="--w:96%"></span></span></li>
+    </ul>
+    <p class="small reveal">An illustrative scale. That is why the prototype waits for your yes, and the dashboard shows the sessions and tokens of each day.</p>
+  </div>
+</section>
+
+<!-- Agents -->
+<section class="section section--tight">
+  <div class="wrap">
+    <h2 class="reveal">Works with the agent you already use</h2>
+    <ul class="agents">
+      <li class="card card--dark reveal"><h3 class="green">Claude Code</h3><p>skills, hooks and subagents</p></li>
+      <li class="card reveal"><h3>Codex CLI</h3><p>skills and session hooks</p></li>
+      <li class="card reveal"><h3>Gemini CLI</h3><p>skills and session hooks</p></li>
+      <li class="card reveal"><h3>GitHub Copilot</h3><p>skills and hooks</p></li>
+      <li class="card reveal"><h3>Cursor</h3><p>a rule, skills and hooks</p></li>
+      <li class="card reveal"><h3>Pi</h3><p>skills and a pre-push warning</p></li>
+      <li class="card reveal"><h3>Aider, Zed, Amp…</h3><p>read <code>AGENTS.md</code></p></li>
+      <li class="card reveal"><h3>Desktop apps</h3><p>instructions and zipped skills</p></li>
+    </ul>
+    <p class="banner reveal">The rules have one source, <code>AGENTS.md</code>. <code>init-project.sh</code> prepares each agent, and nearly all of them get the state when a session opens and refuse a pull request without a review. On Windows, run it under WSL.</p>
+  </div>
+</section>
+
+<!-- Get started -->
+<section class="start" id="get-started">
+  <div class="wrap">
+    <h2 class="reveal">Get started today</h2>
+    <ol class="start__steps">
+      <li class="reveal" style="--i:0"><span class="start__n">1</span><h3>Install</h3><div class="install install--dark"><code id="cmd-start">curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh</code><button class="copy copy--dark" type="button" aria-live="polite" data-copy="cmd-start">Copy</button></div><p class="start__alt">Or <a href="#install">paste a prompt into your agent</a>.</p></li>
+      <li class="reveal" style="--i:1"><span class="start__n">2</span><h3>Create the project</h3><code>agent-kit new my-project</code></li>
+      <li class="reveal" style="--i:2"><span class="start__n">3</span><h3>Talk</h3><code>cd my-project &amp;&amp; claude</code></li>
+    </ol>
+    <p class="start__say reveal">Then tell the agent, in your own words, what you want to build. It asks what it needs, does the rest, and reports what it assumed.</p>
+    <p class="start__req reveal">Requirements: bash, git, Python 3.11+, gh and Claude Code (Pro or Max) · Manual: <a href="{{repo_url}}/blob/main/INSTALL.md">INSTALL.md</a> · <a href="{{repo_url}}">github.com/brahm/project-kit</a></p>
+  </div>
+</section>
+
+<!-- Credits (built from the README) -->
+<section class="section" id="credits">
+  <div class="wrap">
+    <h2 class="reveal">Credits</h2>
+{{creator}}
+    <ul class="credits">
+{{credits}}
+    </ul>
+    <p class="small reveal">Inspiration: Desk, where the rules, the dashboard and the records came from; the HISTORY file of <a href="https://github.com/textpattern/textpattern">Textpattern</a>; and <a href="https://github.com/anthropics/skills">anthropics/skills</a> and <a href="https://github.com/obra/superpowers">obra/superpowers</a> as recommended sources of skills.</p>
+    <p class="small reveal">Fonts of this page: <a href="https://github.com/erikdkennedy/figtree">Figtree</a> (Erik Kennedy) and <a href="https://github.com/JetBrains/JetBrainsMono">JetBrains Mono</a> (JetBrains), both under the OFL.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__grid">
+    <div class="footer__brand">
+      <img src="../img/brick-blue.webp" alt="" width="40" height="26">
+      <div>
+        <strong>Project Kit v{{version}}</strong>
+        <p>Made by Wagner Brahm · <a href="https://wagnerbrahm.com.br">wagnerbrahm.com.br</a></p>
+        <p>Released on {{version_date}}, the {{release_ordinal}} version since {{first_release_date}}. <a href="{{repo_url}}/blob/main/HISTORY.md">What changed</a></p>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

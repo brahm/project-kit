@@ -19,6 +19,20 @@ skill).
   and `INSTALACAO.md` give the new prompt, and `tools/test-kit.sh` checks
   that they point to the procedure. The template is unchanged.
 
+## Changes in 1.15.0 (2026-12-02)
+
+* Added: The landing page in English (`site/en/index.html`, published at
+  `/en/`). A browser in any kind of Portuguese gets the Portuguese page and
+  any other the English one; a link in the menu switches, and the choice is
+  kept.
+* Added: A dark theme for the landing page, which follows the visitor's
+  system until they choose one with the button in the menu.
+* Added: The landing page offers, beside the `curl` line, a prompt to paste
+  into an agent that installs the kit by `INSTALL-AGENT.md`. Its footer
+  is centred, links to wagnerbrahm.com.br, and no longer lists the
+  repository's documents or the commit the page was built from. The
+  template is unchanged.
+
 ## Changes in 1.14.1 (2026-12-02)
 
 * Changed: The green Kit brick of the logo (`assets/project-kit-logo.svg`)

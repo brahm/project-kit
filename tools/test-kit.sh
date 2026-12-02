@@ -80,6 +80,8 @@ page=$(cat "$WORK/site/index.html")
 has "$page" "v$(sed -nE 's/^## Changes in ([^ ]+) .*/\1/p' "$KIT/HISTORY.md" | head -n1)<"
 has "$page" "data-count=\"$(find "$KIT/project-template/.claude/skills" -name SKILL.md | wc -l | tr -d ' ')\""
 has "$page" 'class="brick brick-project"'
+has "$(cat "$WORK/site/en/index.html")" 'lang="en"'
+grep -q '{{' "$WORK/site/en/index.html" && fail 'the English landing page kept a {{placeholder}}'
 grep -q '{{' <<<"$page" && fail 'the landing page kept a {{placeholder}}'
 for ref in $(grep -oE '(src|href)="(img|fonts)/[^"]+"' <<<"$page" | sed -E 's/^[a-z]+="//; s/"$//' | sort -u); do
     [ -f "$WORK/site/$ref" ] || fail "the landing page links to $ref, which the build did not copy"

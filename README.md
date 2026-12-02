@@ -73,7 +73,7 @@ Each piece goes in only when the one below it cannot do the job:
 | `install.sh` | One command for a new project, a project under way, and updates | Each project |
 | `desktop/` | Instructions and zipped skills for the Claude and ChatGPT desktop apps | No repository |
 | `tools/` | The build and the tests of the kit itself, which try every guard | Whoever changes the kit |
-| `site/` | The kit's landing page, [brahm.github.io/project-kit](https://brahm.github.io/project-kit/), in Brazilian Portuguese | The kit's GitHub Pages |
+| `site/` | The kit's landing page, [brahm.github.io/project-kit](https://brahm.github.io/project-kit/), in Brazilian Portuguese and English, with a light and a dark theme | The kit's GitHub Pages |
 
 ## Install
 
