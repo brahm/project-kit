@@ -381,10 +381,11 @@ modelos de PR e de issue: os daqui seguem o CONTRIBUTING.md dele.
 
 ## Créditos
 
-O Project Kit foi idealizado por [Brahm](https://github.com/brahm), que
-também escreveu o conjunto de regras em que ele se apoia, vindo das boas
-práticas de uma carreira em desenvolvimento de software. As fontes abaixo
-deram ao kit as suas skills e os seus métodos.
+O Project Kit foi idealizado por
+[Wagner Brahm](https://github.com/brahm), que também escreveu o conjunto
+de regras em que ele se apoia, vindo das boas práticas de uma carreira em
+desenvolvimento de software. As fontes abaixo deram ao kit as suas skills
+e os seus métodos.
 
 O jeito de escrever código, a auditoria, a lista de atalhos, o checklist
 da revisão e as métricas de sessão do painel adaptam o

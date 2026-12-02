@@ -5,6 +5,11 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.13.1 (2026-12-02)
+
+* Changed: The credits of `README.md`, `LEIA-ME.md` and the dashboard's
+  footer give the full name of the kit's creator, Wagner Brahm.
+
 ## Changes in 1.13.0 (2026-12-02)
 
 * Added: The skill `humanizer`, from [blader/humanizer](https://github.com/blader/humanizer)

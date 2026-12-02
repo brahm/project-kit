@@ -163,7 +163,7 @@ LABELS = {
         'a-complete': 'Complete', 'a-incomplete': 'Incomplete',
         'credits-security': 'The security audit adapts <a href="https://github.com/cloudflare/security-audit-skill">security-audit</a> by Cloudflare (MIT licence).',
         'credits-skills': 'The interview of the maker, the prototype, the diagnosis of bugs and the setup wizard adapt <a href="https://github.com/mattpocock/skills">mattpocock/skills</a> by Matt Pocock (MIT licence); the pass on the prose the agent writes adapts <a href="https://github.com/blader/humanizer">humanizer</a> by Siqi Chen (MIT licence).',
-        'credits-kit': 'Made from <a href="https://github.com/brahm/project-kit">Project Kit</a>, conceived by <a href="https://github.com/brahm">Brahm</a>.',
+        'credits-kit': 'Made from <a href="https://github.com/brahm/project-kit">Project Kit</a>, conceived by <a href="https://github.com/brahm">Wagner Brahm</a>.',
         'long-date': '{d} {month} {y}', 'decimal': '.', 'html-lang': 'en',
     },
     'pt-BR': {
@@ -260,7 +260,7 @@ LABELS = {
         'a-complete': 'Completa', 'a-incomplete': 'Incompleta',
         'credits-security': 'A auditoria de segurança adapta o <a href="https://github.com/cloudflare/security-audit-skill">security-audit</a>, da Cloudflare (licença MIT).',
         'credits-skills': 'A entrevista com o maker, o protótipo, o diagnóstico de bugs e o roteiro de configuração adaptam o <a href="https://github.com/mattpocock/skills">mattpocock/skills</a>, de Matt Pocock (licença MIT); a revisão dos textos que o agente escreve adapta o <a href="https://github.com/blader/humanizer">humanizer</a>, de Siqi Chen (licença MIT).',
-        'credits-kit': 'Feito com o <a href="https://github.com/brahm/project-kit">Project Kit</a>, idealizado por <a href="https://github.com/brahm">Brahm</a>.',
+        'credits-kit': 'Feito com o <a href="https://github.com/brahm/project-kit">Project Kit</a>, idealizado por <a href="https://github.com/brahm">Wagner Brahm</a>.',
         'long-date': '{d} de {month} de {y}', 'decimal': ',', 'html-lang': 'pt-BR',
     },
 }

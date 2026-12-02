@@ -497,10 +497,10 @@ its CONTRIBUTING.md.
 
 ## Credits
 
-Project Kit was conceived by [Brahm](https://github.com/brahm), who
-also wrote its core set of rules, drawn from the practices of a career in
-software development. The sources below gave the kit its skills and
-methods.
+Project Kit was conceived by [Wagner Brahm](https://github.com/brahm),
+who also wrote its core set of rules, drawn from the practices of a
+career in software development. The sources below gave the kit its
+skills and methods.
 
 | Source | Licence | What the kit takes from it |
 | --- | --- | --- |
