@@ -81,7 +81,11 @@ def inline_md(text):
         if m.group(1) is not None:
             out.append(f'<code>{esc(m.group(1))}</code>')
         else:
-            out.append(f'<a href="{esc(m.group(3))}">{esc(m.group(2))}</a>')
+            url = m.group(3)
+            if re.match(r'(https?://|#|[\w./-]+$)', url):
+                out.append(f'<a href="{esc(url)}">{esc(m.group(2))}</a>')
+            else:
+                out.append(esc(m.group(2)))
         pos = m.end()
     out.append(esc(text[pos:]))
     return ''.join(out)
@@ -179,6 +183,8 @@ def read_credits(readme):
         if not m:
             raise SiteError(f'README.md: cannot read the credits source {cells[0]!r}')
         name, url, author = m.group(1).strip('"'), m.group(2), m.group(3).strip()
+        if not url.startswith('https://'):
+            raise SiteError(f'README.md: the credits source {name!r} has no https address')
         sources.append({'name': name, 'url': url, 'author': author,
                         'licence': cells[1], 'what': cells[2]})
     return {'name': creator.group(1), 'url': creator.group(2)}, sources
@@ -223,6 +229,9 @@ def hero_svg():
         svg = svg.replace(tilt, tilt + '\n<g class="brick brick-kit">', 1)
         svg = svg.replace(blue, '</g>\n<g class="brick brick-project">\n' + blue, 1)
         svg = svg.rstrip()[:-len('</g></svg>')] + '</g>\n</g></svg>'
+    else:
+        print('build-site: the logo changed shape; the hero shows it without the bricks moving',
+              file=sys.stderr)
     return svg
 
 
