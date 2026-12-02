@@ -8,22 +8,22 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-template>, folder `project-template` |
-| Kit version | 1.10.0 |
+| Kit version | 1.11.0 |
 
 ## How the pieces fit
 
 | Piece | What it does | When it runs |
 | --- | --- | --- |
 | `AGENTS.md` | The rules, the way the code is written (the section between the `ponytail` markers), and the moments at which each skill applies | Read by every agent at the start of a session |
-| `.claude/skills/` | One short procedure per moment: starting, interviewing the owner, planning, specifying, offering a prototype, diagnosing a bug, walking the owner through a setup, deferring, deciding, validating, marking a shortcut, reviewing a change and its security, auditing the repository and its security, closing, reporting, learning, keeping the Second Brain | Opened by the agent when the moment comes; the owner does not invoke them |
+| `.claude/skills/` | One short procedure per moment: starting, interviewing the owner, planning, specifying, building a prototype, diagnosing a bug, walking the owner through a setup, deferring, deciding, validating, marking a shortcut, reviewing a change and its security, auditing the repository and its security, closing, reporting, learning, keeping the Second Brain | Opened by the agent when the moment comes, found by its description or by rule 2, without asking first; the owner does not invoke them. `.agents/skills` (Codex, Gemini CLI, Cursor) and `.pi/skills` link to them |
 | `.claude/settings.json` | Runs `scripts/status.py` when a Claude Code session starts, gives every subagent the ponytail section of `AGENTS.md` (`scripts/ponytail.py context`), reminds the agent of the Second Brain when a piece of work changed files and no note (`scripts/brain.py nudge`), records the session for the dashboard (`scripts/sessions.py record`), refuses a pull request whose change has no code review recorded (`scripts/review.py gate`), and lets the project's own check scripts run without asking | By Claude Code, at the start of a session, when a subagent starts, before each shell command, and when the agent stops |
-| `.codex/hooks.json` | Records each Codex session for the dashboard and refuses a pull request without a code review, as the hooks of Claude Code do; Codex asks once to trust it (`/hooks`) | By Codex, before each shell command and when the agent stops |
-| `.gemini/settings.json`, `.cursor/hooks.json`, `.github/hooks/review-gate.json` | The same refusal of a pull request without a code review, for Gemini CLI, Cursor and Copilot ([below](#the-review-before-the-pull-request)) | Before each shell command |
+| `.codex/hooks.json` | Prints the state when a session starts, records each Codex session for the dashboard and refuses a pull request without a code review, as the hooks of Claude Code do; Codex asks once to trust it (`/hooks`) | By Codex, at the start of a session, before each shell command and when the agent stops |
+| `.gemini/settings.json`, `.cursor/hooks.json`, `.github/hooks/` | The same state at the start of a session (`scripts/status.py --hook`, in the JSON each agent reads) and the same refusal of a pull request without a code review, for Gemini CLI, Cursor and Copilot ([below](#the-review-before-the-pull-request)) | At the start of a session, and before each shell command |
 | `scripts/review.py` and `.opencodereview/rule.json` | The code review's deterministic half: the files of the change and the rules of each (`prepare`), the record of the result in `docs/dashboard/reviews.tsv` (`record`), and the gate of the hooks (`gate`) ([below](#the-review-before-the-pull-request)) | Before every pull request, and in CI |
 | `scripts/ponytail.py` and `docs/review.md` | The ledger of deliberate `shortcut:` comments (`debt`), the rules for subagents (`context`), and how a change or the repository is reviewed | `debt` in the state report, the checks and the dashboard; the review at the end of every set of tasks and in CI; the audit when a phase closes |
 | `.claude/skills/security-audit/`, `security-review`, `docs/security/` and `scripts/security.py` | The security method of [security-audit](https://github.com/cloudflare/security-audit-skill) (Cloudflare, MIT), which prevails over every other rule on security: a finding needs a crossed trust boundary and a concrete result, and is checked by an agent that did not find it. `security.py` keeps the register of audits and findings, with no detail that shows how to exploit them ([security/README.md](security/README.md)) | The review of the security of every set of tasks; a full audit when a phase closes (`quick`, on what changed), in a phase named `Security audit` and when the kit is adopted (`standard`, the whole repository); the register in the state report, the checks and the dashboard |
 | `scripts/sessions.py` | Reads the transcript of a Claude Code or Codex session and writes its row of `docs/dashboard/sessions.tsv`: agent time, turns, tokens, code reuse, the last test run; no prompt text | At the end of every turn, by a hook |
-| `scripts/status.py` | The state of the project in a few lines, so that an agent does not read five pages to learn it | At the start of a session |
+| `scripts/status.py` | The state of the project in a few lines, so that an agent does not read five pages to learn it, with the skill the state calls for (`start-project`, `close-phase`, `capture-lesson`) | At the start of a session, by a hook of each agent but Pi |
 | `docs/brain/` and `scripts/brain.py` | The Second Brain: what the project knows, one note per subject; `find` searches the notes and the records at once, `index` lists the notes, `check` keeps them well formed ([brain/README.md](brain/README.md)) | `find` before a task; the notes are written by `update-brain` as the agent learns |
 | `scripts/check-all.sh` | Every check: the language's, the backlog, the dashboard sources, the docs, the records, the licences | Once before a set of tasks ends, and in CI |
 | `scripts/check-docs.py` | Links between pages resolve, ids cited exist, the decision log is well formed, no placeholder is left | In `check-all.sh` |
@@ -169,15 +169,16 @@ procedure will be repeated (how to run the application, how to make a
 reference case, how to release). A skill here is written this way:
 
 - A folder `.claude/skills/NAME/` with a `SKILL.md`. Its header gives the
-  `name` and a `description` that starts with "Use when" and names the
-  moment, because the description is what an agent reads to decide.
+  `name` and a `description` that starts with "Use" and names every
+  moment, because the description is what an agent reads to decide; a
+  skill that should run unasked says "by itself".
 - One moment per skill, as numbered steps, in about sixty lines at most. Longer
   material goes in a file beside it that the skill points to.
 - It says what to do at that moment and where the result is recorded. It
   does not repeat the rules of AGENTS.md, and it leaves the how to the
   agent.
 - A new skill gets a row in rule 2 of AGENTS.md, so that every agent
-  knows its moment.
+  knows its moment, and the skill that runs just before it names it.
 
 ## Outside skills
 
@@ -211,7 +212,7 @@ Licences change: read the licence file of the version you take.
 | Skill | Source and version | Licence | Why |
 | --- | --- | --- | --- |
 | `security-audit` (and `security-review`, its guidance mode at the close of a set of tasks) | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) at `c1c8a8c`, without its tests; the description and "In this kit" are the kit's | MIT | Part of the kit: the method of every security review and audit |
-| `interview-owner`, `build-prototype`, `diagnose-bug`, `write-setup-wizard` | The skills `grilling`, `prototype`, `diagnosing-bugs` and `wizard` of [mattpocock/skills](https://github.com/mattpocock/skills) at `fe3b143`; renamed, with the moments, steps and records of the kit. `LOGIC.md`, `UI.md`, `DIAGNOSIS.md` and the two scripts keep the original text, with a few paths and names fitted to the kit | MIT | Part of the kit: the interview of a vague brief, the prototype offered before building, the diagnosis of a hard bug, and the wizard for what only the owner can do |
+| `interview-owner`, `build-prototype`, `diagnose-bug`, `write-setup-wizard` | The skills `grilling`, `prototype`, `diagnosing-bugs` and `wizard` of [mattpocock/skills](https://github.com/mattpocock/skills) at `fe3b143`; renamed, with the moments, steps and records of the kit. `LOGIC.md`, `UI.md`, `DIAGNOSIS.md` and the two scripts keep the original text, with a few paths and names fitted to the kit | MIT | Part of the kit: the interview of a vague brief, the throwaway prototype made before building, the diagnosis of a hard bug, and the wizard for what only the owner can do |
 
 ## Keeping in step with the template
 

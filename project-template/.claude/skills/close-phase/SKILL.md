@@ -1,6 +1,6 @@
 ---
 name: close-phase
-description: Use when a phase of the roadmap is about to end. Works its backlog to zero, runs the closing checks, marks the phase done, corrects the forecast, looks at the lessons and the template, and tells the owner what moved.
+description: Use by itself when a phase of the roadmap is about to end - its last item is done (the state report says so), close-task-set reaches a phase that ended, or the owner asks to close it. Works its backlog to zero, runs the closing checks, marks the phase done, corrects the forecast, looks at the lessons and the template, and tells the owner what moved.
 ---
 
 # Close a phase

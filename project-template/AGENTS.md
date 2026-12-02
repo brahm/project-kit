@@ -28,14 +28,14 @@ was not specified, and to keep the records.
 1. **Start from the state and from what is known.** `python3
    scripts/status.py` says in a few lines where the project stands: the
    phase in progress, what comes next, the open backlog, the decisions
-   waiting for the owner. Claude Code runs it when a session starts; with
-   another agent, run it first. Before a task, and before asking the
+   waiting for the owner, the skill the state calls for. A hook runs it
+   when a session starts; if none did, run it first. Before a task, and before asking the
    owner anything, `python3 scripts/brain.py find WORDS` finds what the
    project already knows about it: the notes of the
    [Second Brain](docs/brain/README.md), then the records.
-2. **The skills apply by themselves.** The owner never has to name one.
-   When one of these moments comes, open `.claude/skills/NAME/SKILL.md`
-   and follow it:
+2. **The skills apply by themselves.** The owner never names one and you
+   never ask before one. When a moment comes, open
+   `.claude/skills/NAME/SKILL.md` and follow it, with the skills it names:
 
    | Moment | Skill |
    | --- | --- |
@@ -47,7 +47,7 @@ was not specified, and to keep the records.
    | Before calling behaviour done | `validate-against-reference` |
    | You take a deliberate shortcut in code | `ponytail-debt` |
    | A brief or a goal is too vague to plan | `interview-owner` |
-   | The owner should see it before it is built | `build-prototype` |
+   | A screen or rule the owner has not seen, before building it | `build-prototype` |
    | Something broke, or a fix did not hold | `diagnose-bug` |
    | A step only the owner can take | `write-setup-wizard` |
    | Before a pull request, or a review is asked | `open-code-review`, `security-review` |
@@ -122,11 +122,10 @@ owner's choice of level for the project is a decision.
    every decision of the project. When a task conflicts with one, **stop and
    ask the owner**; do not pick a side in code, and do not quietly work
    around it, nor around an earlier instruction of the owner.
-8. **Specify before you build**, as much as the work needs. Behaviour that
-   a reference defines needs nothing more, and a small fix needs only its
-   test. Anything else gets acceptance criteria that tests can check, in
-   a page of [docs/specs](docs/specs/README.md). Settle what the owner left
-   out by rule 3, and never build on a guess you did not write down.
+8. **Specify before you build**, as much as the work needs: a reference
+   or, for a small fix, a test is enough; anything else gets acceptance
+   criteria in a page of [docs/specs](docs/specs/README.md). Settle what
+   the owner left out by rule 3; never build on an unwritten guess.
 
 ## While you work
 
@@ -189,8 +188,8 @@ them lags.
     dashboard elsewhere, republish it at the same address, as
     [docs/dashboard/README.md](docs/dashboard/README.md) says.
 21. **Project log.** Add an entry to [docs/project-log.md](docs/project-log.md):
-    what was done, what changed, each decision with its reason, what
-    followed from it and its consequences, and what was left undone.
+    what was done and changed, each decision with its reason and
+    consequences, and what was left undone.
 22. **History.** Add one short line per change to [HISTORY.md](HISTORY.md),
     under "Changes since" the last release, prefixed `Added:`, `Changed:`,
     `Fixed:` or `Removed:`, with its pull request.

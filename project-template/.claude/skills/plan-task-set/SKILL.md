@@ -1,6 +1,6 @@
 ---
 name: plan-task-set
-description: Use at the start of any task or set of tasks in a project that follows AGENTS.md, before writing code. Finds the work in the inventory and roadmap, checks it against the decisions, finds what was left unspecified, prioritizes it and states the plan.
+description: Use by itself at the start of any task or set of tasks in a project that follows AGENTS.md, before writing code. Finds the work in the inventory and roadmap, checks it against the decisions, finds what was left unspecified, names the other skills the work calls for, prioritizes it and states the plan.
 ---
 
 # Plan a set of tasks before executing it
@@ -33,7 +33,11 @@ written plan.
 6. **Find what was not said.** For each piece whose behaviour no
    reference defines, use `specify-work`. What the owner left open and
    the work needs, you settle and record (rule 3 of AGENTS.md); only what
-   belongs to the owner becomes a question.
+   belongs to the owner becomes a question. Name the skills the pieces
+   call for and run each at its step, unasked: a goal too vague to plan
+   (`interview-owner`), a screen or rule the owner has not seen
+   (`build-prototype`), a bug whose cause is not obvious (`diagnose-bug`),
+   a step only the owner can take (`write-setup-wizard`).
 7. **Prioritize.** Order the pieces:
    1. what the owner said comes first;
    2. what unblocks other pieces;

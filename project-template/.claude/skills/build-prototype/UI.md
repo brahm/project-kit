@@ -36,7 +36,7 @@ In both sub-shapes the floating bottom bar is identical.
 ### Sub-shape C: no screens yet (a new project)
 
 When the project has no code to host the variants (the prototype is
-offered at the end of `start-project`), build **one self-contained HTML
+built at the end of `start-project`), build **one self-contained HTML
 file**: plain HTML, CSS and JavaScript inline, fixed sample data in the
 domain's words, the variants switched by `?variant=` and the same bottom
 bar. The owner opens it with a double click. The winner is rebuilt in the

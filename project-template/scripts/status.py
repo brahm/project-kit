@@ -3,14 +3,16 @@
 # SPDX-License-Identifier: {{LICENSE}}
 """Says where the project stands, in a few lines, for an agent starting a session.
 
-Usage: scripts/status.py
+Usage: scripts/status.py [--hook gemini|copilot|cursor]
 
 An agent that starts work needs to know the phase in progress, what comes
 next, what was left undone and what waits for the owner. Reading the pages
 that hold those facts costs thousands of tokens each session; this script
-reads them and prints the answer in about twenty lines. Claude Code runs it
-when a session starts (.claude/settings.json); other agents run it first,
-as rule 1 of AGENTS.md says.
+reads them and prints the answer in about twenty lines, with the skill the
+state calls for. A hook runs it when a session starts: Claude Code and Codex
+take its text as it is; Gemini CLI, Copilot and Cursor take it as JSON, which
+--hook writes in their form. Other agents run it first, as rule 1 of
+AGENTS.md says.
 
 It also tells a project that was just made from the template from one that
 is under way: while init-project.sh is at the root, or AGENTS.md still has
@@ -23,6 +25,7 @@ a problem in the sources is printed as the first thing to fix.
 """
 import collections
 import datetime
+import json
 import pathlib
 import re
 import subprocess
@@ -125,6 +128,8 @@ def digest():
         lines = phase_lines(dk, p, items, backlog, 'Phase in progress')
         listed += len(lines) - 1
         out += lines
+        if len(lines) == 1 and p['total']:
+            out.append(f'  Nothing is left in {p["id"]}: close it now with the close-phase skill.')
     upcoming = dk.next_phases(phases)
     if not current:
         out.append('No phase is in progress.')
@@ -143,7 +148,8 @@ def digest():
                    + ', '.join(d['id'] for d in assumed) + ' (docs/decisions.md).')
     lessons = open_lessons()
     if lessons:
-        out.append('Lessons without a guard yet: ' + ', '.join(lessons) + ' (docs/lessons.md).')
+        out.append('Lessons without a guard yet: ' + ', '.join(lessons)
+                   + ' (docs/lessons.md); give each its guard with the capture-lesson skill.')
 
     import ponytail
     marks = ponytail.shortcuts()
@@ -163,7 +169,7 @@ def digest():
     _, pending = dk.load_changes(dk.snapshot_now(items, phases, backlog), today)
     if pending:
         out.append(f'{len(pending)} changes of status are not recorded yet: run '
-                   '`python3 scripts/dashboard.py --record` when the set of tasks closes.')
+                   '`python3 scripts/dashboard.py --record` when the set of tasks closes (close-task-set).')
 
     branch = git('rev-parse', '--abbrev-ref', 'HEAD').strip()
     if branch:
@@ -174,24 +180,43 @@ def digest():
     notes = [p for p in (ROOT / 'docs' / 'brain').glob('*.md') if p.name != 'README.md']
     out.append(f'Second Brain: {len(notes)} note{"" if len(notes) == 1 else "s"} in docs/brain. Before a task: '
                '`python3 scripts/brain.py find WORDS`.')
-    out.append('Rules: AGENTS.md. Its skills apply by moment (rule 2); the owner does not name them.')
+    out.append('Rules: AGENTS.md. Its skills apply by moment (rule 2), unasked: plan-task-set before '
+               'the first change of a task.')
     return out
 
 
-def main():
+def report():
+    """The text of the state, whatever happens."""
     start = not_started()
     if start:
-        print(start)
-        return
+        return start
     try:
-        print('\n'.join(digest()))
+        return '\n'.join(digest())
     except SystemExit as stop:      # the loaders of the dashboard stop with a message
-        print(f'STATE: THE SOURCES DISAGREE. Fix this before other work: {stop.code}')
+        return f'STATE: THE SOURCES DISAGREE. Fix this before other work: {stop.code}'
     except Exception as error:      # never break the start of a session
-        print(f'scripts/status.py could not read the project ({type(error).__name__}: {error}). '
-              'Run `python3 scripts/dashboard.py --check` to see why.')
+        return (f'scripts/status.py could not read the project ({type(error).__name__}: {error}). '
+                'Run `python3 scripts/dashboard.py --check` to see why.')
+
+
+# The JSON that the session-start hook of each agent reads: its stdout must
+# hold nothing else.
+HOOKS = {
+    'gemini': lambda text: {'hookSpecificOutput': {'hookEventName': 'SessionStart', 'additionalContext': text}},
+    'copilot': lambda text: {'additionalContext': text},
+    'cursor': lambda text: {'additional_context': text},
+}
+
+
+def main(argv):
+    if argv[:1] == ['--hook'] and len(argv) == 2 and argv[1] in HOOKS:
+        print(json.dumps(HOOKS[argv[1]](report())))
+    elif argv:
+        sys.exit(f'usage: scripts/status.py [--hook {"|".join(HOOKS)}]')
+    else:
+        print(report())
 
 
 if __name__ == '__main__':
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-    main()
+    main(sys.argv[1:])

@@ -48,6 +48,8 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
+import zoneinfo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HERE = ROOT / 'docs' / 'security'
@@ -461,9 +463,19 @@ def status_line(today):
     return line + '.'
 
 
+def project_today():
+    """Today in the project's time zone, as the state report and the dashboard count the days."""
+    try:
+        cfg = tomllib.loads((ROOT / 'docs' / 'dashboard' / 'config.toml').read_text(encoding='utf-8'))
+        tz = zoneinfo.ZoneInfo(cfg.get('timezone') or 'UTC')
+    except (OSError, tomllib.TOMLDecodeError, zoneinfo.ZoneInfoNotFoundError, ValueError):
+        return datetime.date.today().isoformat()
+    return datetime.datetime.now(tz).date().isoformat()
+
+
 def main(argv):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--date', default=datetime.date.today().isoformat(), help=argparse.SUPPRESS)
+    p.add_argument('--date', default=project_today(), help=argparse.SUPPRESS)
     sub = p.add_subparsers(dest='cmd', required=True)
     r = sub.add_parser('record')
     r.add_argument('output_dir')

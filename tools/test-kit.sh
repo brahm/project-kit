@@ -112,6 +112,16 @@ for f in .codex/hooks.json .gemini/settings.json .cursor/hooks.json .github/hook
     has "$(cat "$f")" 'scripts/review.py' && python3 -m json.tool "$f" >/dev/null || fail "the review gate of $f"
 done
 [ -x .git/hooks/pre-push ] && has "$(cat .git/hooks/pre-push)" 'review.py check' || fail 'the pre-push warning'
+# Every agent with hooks gets the state report when a session starts, in the
+# form it reads: plain text for Codex, JSON for the others.
+has "$(cat .codex/hooks.json)" '"SessionStart"'
+for hook in 'gemini .gemini/settings.json hookSpecificOutput' 'copilot .github/hooks/status.json additionalContext' \
+            'cursor .cursor/hooks.json additional_context'; do
+    set -- $hook
+    has "$(cat "$2")" "status.py"; has "$(cat "$2")" "--hook $1"
+    python3 scripts/status.py --hook "$1" | python3 -c "import json, sys; d = json.load(sys.stdin); \
+        assert 'start-project' in json.dumps(d) and '$3' in d, d" || fail "the session-start hook of $1"
+done
 has "$(cat .github/CODEOWNERS)" '/.claude/skills/security-audit/ @ana'
 has "$(python3 scripts/status.py)" 'the project has no goals, inventory or roadmap yet'
 scripts/check-all.sh >"$WORK/check.log" 2>&1 || { cat "$WORK/check.log"; fail 'check-all.sh on a new project'; }
@@ -132,6 +142,7 @@ git update-ref refs/remotes/origin/main HEAD
 state=$(python3 scripts/status.py)
 echo "$state"
 has "$state" 'Phase in progress: P0 Planning'
+has "$state" 'Nothing is left in P0: close it now with the close-phase skill'
 has "$state" 'Rules: AGENTS.md'
 [ "$(wc -l <<<"$state")" -le 30 ] || fail 'the state report is longer than 30 lines'
 scripts/check-all.sh >"$WORK/check.log" 2>&1 || { cat "$WORK/check.log"; fail 'check-all.sh on a project under way'; }
@@ -313,6 +324,7 @@ sed -i 's/^| L-001 | \(.*\) | guarded |$/| L-001 | \1 | open |/' docs/lessons.md
 state=$(python3 scripts/status.py)
 has "$state" 'Decisions assumed and not yet confirmed by the owner: D-003'
 has "$state" 'Lessons without a guard yet: L-001'
+has "$state" 'capture-lesson'
 python3 scripts/check-docs.py
 python3 scripts/dashboard.py --no-prs --out "$WORK/site/index.html" >/dev/null
 has "$(cat "$WORK/site/index.html")" 'Decisões aguardando o dono (1)'
@@ -502,6 +514,11 @@ cp -R "$KIT/project-template" "$WORK/solo"
 (cd "$WORK/solo" && ./init-project.sh --name Solo --tools claude,codex --copy </dev/null >/dev/null \
     && [ -d .agents/skills ] && [ ! -L .agents/skills ] && [ ! -e .pi ] && [ ! -e .cursor ] \
     && python3 scripts/check-docs.py >/dev/null) || fail 'init-project.sh --tools claude,codex --copy'
+# Gemini CLI and Cursor read the skills in .agents/skills too.
+cp -R "$KIT/project-template" "$WORK/gem"
+(cd "$WORK/gem" && ./init-project.sh --name Gem --tools gemini </dev/null >/dev/null \
+    && [ -f .agents/skills/build-prototype/SKILL.md ] && [ ! -e .codex ] && [ ! -e CLAUDE.md ]) \
+    || fail 'init-project.sh --tools gemini links .agents/skills'
 echo 'ok'
 
 step 'The user-level files install, and a second run changes nothing but the rules'

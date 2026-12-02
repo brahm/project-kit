@@ -131,13 +131,20 @@ link_skills() {  # link_skills DIR
 if ! want claude; then
     rm -f CLAUDE.md
 fi
-if want codex; then
-    link_skills .agents/skills                    # Codex reads AGENTS.md itself
+# Codex, Gemini CLI and Cursor find the skills in .agents/skills; Copilot
+# finds them in .claude/skills. Each picks a skill by its description.
+if want codex || want gemini || want cursor; then link_skills .agents/skills; fi
+# Each agent gets the state report when a session starts (scripts/status.py),
+# as Claude Code does, so that the skill the state calls for runs unasked.
+if want codex; then                               # Codex reads AGENTS.md itself
     # Records each session for the dashboard, as the Stop hook of Claude Code
     # does, and refuses a pull request whose change has no code review
     # recorded (scripts/review.py gate), as its PreToolUse hook does.
     mkdir -p .codex
-    printf '%s\n' '{' '  "hooks": {' '    "PreToolUse": [' \
+    printf '%s\n' '{' '  "hooks": {' '    "SessionStart": [' \
+        '      { "hooks": [ { "type": "command", "timeout": 30,' \
+        '          "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/status.py\" 2>&1 || true" } ] }' \
+        '    ],' '    "PreToolUse": [' \
         '      { "matcher": "Bash", "hooks": [ { "type": "command", "timeout": 30,' \
         '          "command": "f=\"$(git rev-parse --show-toplevel)/scripts/review.py\"; [ -f \"$f\" ] || exit 0; python3 \"$f\" gate" } ] }' \
         '    ],' '    "Stop": [' \
@@ -149,7 +156,10 @@ want pi && link_skills .pi/skills                 # Pi reads AGENTS.md itself
 if want gemini; then
     mkdir -p .gemini
     # Reads AGENTS.md, and refuses a pull request without a code review.
-    printf '%s\n' '{' '  "context": { "fileName": ["AGENTS.md"] },' '  "hooks": {' '    "BeforeTool": [' \
+    printf '%s\n' '{' '  "context": { "fileName": ["AGENTS.md"] },' '  "hooks": {' '    "SessionStart": [' \
+        '      { "hooks": [ { "type": "command", "timeout": 30000,' \
+        '          "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/status.py\" --hook gemini 2>/dev/null || true" } ] }' \
+        '    ],' '    "BeforeTool": [' \
         '      { "matcher": "run_shell_command", "hooks": [ { "type": "command", "timeout": 30000,' \
         '          "command": "f=\"$(git rev-parse --show-toplevel)/scripts/review.py\"; [ -f \"$f\" ] || exit 0; python3 \"$f\" gate" } ] }' \
         '    ]' '  }' '}' > .gemini/settings.json
@@ -166,13 +176,19 @@ if want copilot; then
         '      { "type": "command", "timeoutSec": 30, "cwd": ".",' \
         '        "bash": "[ ! -f scripts/review.py ] || python3 scripts/review.py gate --format copilot || [ $? -ne 2 ]" }' \
         '    ]' '  }' '}' > .github/hooks/review-gate.json
+    printf '%s\n' '{' '  "version": 1,' '  "hooks": {' '    "sessionStart": [' \
+        '      { "type": "command", "timeoutSec": 30, "cwd": ".",' \
+        '        "bash": "[ ! -f scripts/status.py ] || python3 scripts/status.py --hook copilot 2>/dev/null || true" }' \
+        '    ]' '  }' '}' > .github/hooks/status.json
 fi
 if want cursor; then
     mkdir -p .cursor/rules
     printf -- '---\ndescription: Project rules\nalwaysApply: true\n---\n\nFollow [AGENTS.md](../../AGENTS.md), the rules of this project.\n' \
         > .cursor/rules/project.mdc
     # Refuses a pull request without a code review.
-    printf '%s\n' '{' '  "version": 1,' '  "hooks": {' '    "beforeShellExecution": [' \
+    printf '%s\n' '{' '  "version": 1,' '  "hooks": {' '    "sessionStart": [' \
+        '      { "command": "[ ! -f scripts/status.py ] || python3 scripts/status.py --hook cursor 2>/dev/null || true" }' \
+        '    ],' '    "beforeShellExecution": [' \
         '      { "command": "[ ! -f scripts/review.py ] || python3 scripts/review.py gate --format cursor" }' \
         '    ]' '  }' '}' > .cursor/hooks.json
 fi

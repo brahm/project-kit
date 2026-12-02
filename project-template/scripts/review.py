@@ -42,6 +42,8 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
+import zoneinfo
 
 ROOT = pathlib.Path(os.environ.get('REVIEW_ROOT') or pathlib.Path(__file__).resolve().parent.parent)  # the CI runs a copy
 LEDGER = ROOT / 'docs/dashboard/reviews.tsv'
@@ -53,6 +55,15 @@ PR_COMMAND = re.compile(r'(^|[\s;&|(\'"`])gh(\s+(-R|--repo)\s+\S+|\s+--repo=\S+)
 BLOCKING = ('critical', 'high')
 GENERATED = 'docs/dashboard/*.tsv'     # written by the scripts, never reviewed
 
+
+def project_today():
+    """Today in the project's time zone, as the dashboard counts the days (as in security.py)."""
+    try:
+        cfg = tomllib.loads((ROOT / 'docs' / 'dashboard' / 'config.toml').read_text(encoding='utf-8'))
+        tz = zoneinfo.ZoneInfo(cfg.get('timezone') or 'UTC')
+    except (OSError, tomllib.TOMLDecodeError, zoneinfo.ZoneInfoNotFoundError, ValueError):
+        return datetime.date.today().isoformat()
+    return datetime.datetime.now(tz).date().isoformat()
 
 def git(*args, check=True):
     done = subprocess.run(['git', '-C', str(ROOT), *args], capture_output=True, text=True)
@@ -216,7 +227,7 @@ def record_ci(pr):
     data = json.loads(found[-1])
     row = {k: data.get(k, '') for k in COLUMNS} | {'open_blocking': int(data.get('critical', 0)) + int(data.get('high', 0)),
                                                    'source': 'ci', 'pr': int(pr), 'engine': data.get('engine', 'ocr'),
-                                                   'date': datetime.date.today().isoformat()}
+                                                   'date': project_today()}
     if any(r.get('source') == 'ci' and r.get('pr') == str(pr) and r.get('head') == row['head'] for r in read_ledger()):
         print(f'review: the review of #{pr} at {row["head"]} is already recorded.')
         return 0
@@ -256,7 +267,7 @@ def record(args):
               + ', '.join(sorted(planned - seen)), file=sys.stderr)
         return 1
     engine = plan.get('engine', '')
-    row = summarise(data) | {'date': datetime.date.today().isoformat(), 'source': args.source, 'pr': args.pr or '',
+    row = summarise(data) | {'date': project_today(), 'source': args.source, 'pr': args.pr or '',
                              'head': git('rev-parse', '--short=12', 'HEAD').strip(), 'fingerprint': fingerprint(base),
                              'engine': engine}
     append(row)

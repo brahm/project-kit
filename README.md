@@ -109,8 +109,9 @@ it matters, and by a rule only when nothing else will.
 - **Help where someone new to code gets stuck.** A vague idea becomes a
   plan through rounds of plain product questions, each with the answer
   the agent recommends, so "yes" is enough. Before a screen or a set of
-  rules is built, the agent offers a throwaway prototype to click
-  through. A hard bug is diagnosed with a loop that reproduces it before
+  rules is built, the agent makes a throwaway prototype to click
+  through, without asking first (one line in `user-level/owner-defaults.md`
+  turns that into "ask me first" or "none"). A hard bug is diagnosed with a loop that reproduces it before
   any theory. Accounts, keys and secrets only you can create are taken
   by a guided script in your terminal, never pasted into the chat.
 - **What the project learns is kept, and found in seconds.** The Second
@@ -176,7 +177,22 @@ it matters, and by a rule only when nothing else will.
 
 ## The skills
 
-The agent applies each one at its moment; you do not call them.
+The agent applies each one at its moment, without asking first; you do
+not call them. Each reaches the agent three ways: the table of rule 2 of
+`AGENTS.md`, which every agent reads; the description of each skill,
+by which Claude Code, Codex, Gemini CLI, Copilot, Cursor and Pi pick it;
+and the state report at the start of a session, which names the skill
+the state calls for (start the project, close a phase, guard a lesson).
+One skill runs the next: `plan-task-set` names the skills a task calls
+for, `close-task-set` the reviews and the records, `close-phase` the
+audits.
+
+Running a skill costs tokens of your plan. Most are a few hundred lines
+of reading; the heavy ones are the audits at the close of a phase, the
+two reviews before each pull request, and a prototype, which writes
+code that is thrown away. On a Pro plan, a phase close or a prototype
+can use a noticeable share of the five-hour limit; say "ask me before a
+prototype" (or set it in your defaults) if you prefer to choose.
 
 | Skill | When |
 | --- | --- |
@@ -188,7 +204,7 @@ The agent applies each one at its moment; you do not call them.
 | `validate-against-reference` | Before calling behaviour done |
 | `ponytail-debt` | A deliberate shortcut in code: the `shortcut:` comment with its trigger, and the ledger of them |
 | `interview-owner` | A vague brief or goal (from `start-project` and `specify-work`), or when you ask to be questioned: rounds of numbered product questions, each with the recommended answer |
-| `build-prototype` | Offered at the end of `start-project` or in `specify-work` when there are screens or rules you have not seen: a throwaway prototype on its own branch, its verdict recorded as a decision |
+| `build-prototype` | Built by itself at the end of `start-project` or in `specify-work` when there are screens or rules you have not seen: a throwaway prototype on its own branch, its verdict recorded as a decision |
 | `diagnose-bug` | Something broke, a test fails for no clear reason, or a fix did not hold: a loop that reproduces the bug, ranked hypotheses, the fix with a test that failed first, the cause recorded |
 | `write-setup-wizard` | A step only you can take (an account, a key, a secret, a dashboard): a script that walks you through it and writes each value where it belongs |
 | `open-code-review` | Before every pull request (a hook waits for it), or when a review is asked: every file of the change by its rules, findings rated critical to low, the behaviour changes, fixed and recorded for the dashboard |
@@ -237,18 +253,18 @@ is kept and what is missing is done.
 | Agent | What it reads | What the script does |
 | --- | --- | --- |
 | Claude Code | `CLAUDE.md` (imports `AGENTS.md`), `.claude/skills/`, `.claude/settings.json` (the hooks that print the state when a session starts, give the rules to every subagent, recall the Second Brain and record the session for the dashboard when the agent stops, refuse a pull request without a code review, and the allowed check scripts) | Keeps them |
-| Codex CLI (and Codex in ChatGPT) | `AGENTS.md`; skills in `.agents/skills/`; hooks in `.codex/hooks.json` | Links `.agents/skills` to `.claude/skills`; writes the hooks that record each session for the dashboard and refuse a pull request without a code review (trust them once in `/hooks`) |
+| Codex CLI (and Codex in ChatGPT) | `AGENTS.md`; skills in `.agents/skills/`; hooks in `.codex/hooks.json` | Links `.agents/skills` to `.claude/skills`; writes the hooks that print the state when a session starts, record each session for the dashboard and refuse a pull request without a code review (trust them once in `/hooks`) |
 | Pi | `AGENTS.md`; skills in `.pi/skills/` | Links `.pi/skills` to `.claude/skills`; the git `pre-push` hook warns of a change without a code review |
-| Gemini CLI | `GEMINI.md` by default | Writes `.gemini/settings.json` so it reads `AGENTS.md`, with the hook that refuses a pull request without a code review |
-| GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md`, `.github/hooks/` | Writes a pointer, and the hook that refuses a pull request without a code review |
-| Cursor | `AGENTS.md`, `.cursor/rules/`, `.cursor/hooks.json` | Writes a rule pointing to it, and the hook that refuses a pull request without a code review |
+| Gemini CLI | `GEMINI.md` by default; skills in `.agents/skills/` | Links `.agents/skills`; writes `.gemini/settings.json` so it reads `AGENTS.md`, with the hooks that print the state when a session starts and refuse a pull request without a code review. Gemini asks you before it loads a skill |
+| GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md`, skills in `.claude/skills/`, `.github/hooks/` | Writes a pointer, and the hooks that print the state when a session starts and refuse a pull request without a code review |
+| Cursor | `AGENTS.md`, `.cursor/rules/`, skills in `.agents/skills/`, `.cursor/hooks.json` | Links `.agents/skills`; writes a rule pointing to `AGENTS.md`, and the hooks that print the state when a session starts and refuse a pull request without a code review |
 | Others (Aider, Zed, Amp, Jules, ...) | Usually `AGENTS.md`; otherwise point them to it (Aider: `--read AGENTS.md`) | Nothing needed |
 
 On Windows, run it in WSL ([INSTALL.md](INSTALL.md#windows)).
 Claude Code asks once whether you trust the folder; accept it, or the
-project's allowed scripts keep asking for permission. Only Claude Code
-runs the state report by itself; the other agents run
-`python3 scripts/status.py` first, as rule 1 of `AGENTS.md` says.
+project's allowed scripts keep asking for permission. Pi has no hook for
+the start of a session: it runs `python3 scripts/status.py` first, as
+rule 1 of `AGENTS.md` says.
 
 ### Claude desktop and ChatGPT desktop (no repository)
 

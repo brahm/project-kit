@@ -1,27 +1,31 @@
 ---
 name: build-prototype
-description: Use to recommend, and on the owner's yes build, a throwaway prototype - at the end of start-project when the project has a screen or rules of state the owner has not seen yet, in specify-work when the open question is how something should look or behave, and whenever the owner asks to see it before it is built. Answers one question of design with something to click, records the verdict as a decision, and keeps the prototype out of main.
+description: Use by itself, without asking first - at the end of start-project when the project has a screen or rules of state the owner has not seen yet, in specify-work when the open question is how something should look or behave and neither the owner's words nor a reference settle it, and whenever the owner asks to see it before it is built. Builds a throwaway prototype that answers one question of design with something to click, records the verdict as a decision, and keeps it out of main.
 ---
 
 <!-- Adapted from the prototype skill of mattpocock/skills by Matt Pocock
-     (https://github.com/mattpocock/skills), MIT licence. The kit offers it
+     (https://github.com/mattpocock/skills), MIT licence. The kit runs it
      at moments of its process and records the verdict as a decision. -->
 
 # Answer a question of design with a throwaway prototype
 
-A prototype is throwaway code that answers one question. It costs time
-and the owner's quota, so it is **offered, not imposed**: say in one line
-what question it would answer and what it would take, and build it only
-when the owner says yes. Offer it at most once per question.
+A prototype is throwaway code that answers one question. When the moment
+comes, **build it without waiting for a yes**: say in one line which
+question it answers and that it uses some of the plan's quota, and keep
+working on what does not depend on the answer. Build at most one per
+question, and none when the reference or a decision already answers it,
+when the change follows a screen or a rule the owner has already seen,
+or when the owner chose to be asked first or to have none (a decision,
+or the owner's defaults): then follow that choice.
 
 1. **Name the question** in one sentence, in the owner's words, and pick
    the shape that answers it:
    - "Do these rules feel right?" (states, steps, what is allowed when):
      one HTML file the owner opens with a double click, by
      [LOGIC.md](LOGIC.md).
-   - "What should this look like?": three to five variants that differ in
-     structure, not colour, switched by a bar at the bottom, by
-     [UI.md](UI.md). In a project with no screens yet, all variants live
+   - "What should this look like?": three variants (five when the owner
+     asks) that differ in structure, not colour, switched by a bar at the
+     bottom, by [UI.md](UI.md). In a project with no screens yet, all variants live
      in one HTML file with fixed sample data; in a project with screens,
      on the page that will host them.
    If the question is unclear and the owner is away, take the shape that

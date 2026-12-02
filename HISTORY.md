@@ -5,6 +5,43 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.11.0 (2026-12-02)
+
+* Changed: Every skill runs by itself, without the agent asking first.
+  `build-prototype` is no longer offered and waited on: at the end of
+  `start-project`, and in `specify-work` when the open question is how
+  something looks or behaves, the agent builds the prototype, says in one
+  line that it uses some of the plan's quota, and keeps working. It makes
+  three variants by default, and none when a reference, a decision or a
+  screen the owner has seen already answers. A line of
+  `user-level/owner-defaults.md` (or a decision) turns it into "ask me
+  first" or "none".
+* Changed: `plan-task-set` names the skills a task calls for
+  (`interview-owner`, `build-prototype`, `diagnose-bug`,
+  `write-setup-wizard`) and runs each at its step; the descriptions of
+  `plan-task-set`, `close-phase` and `build-prototype` name all their
+  moments, and rule 2 of `AGENTS.md` says that a skill runs the ones it
+  names.
+* Added: The state report names the skill the state calls for: a phase
+  with nothing left (`close-phase`), lessons without a guard
+  (`capture-lesson`), changes not recorded (`close-task-set`), and
+  `plan-task-set` before a task. `scripts/status.py --hook
+  gemini|copilot|cursor` writes it in the JSON of each agent's
+  session-start hook.
+* Added: Codex, Gemini CLI, Copilot and Cursor run the state report when
+  a session starts, as Claude Code does (`.codex/hooks.json`,
+  `.gemini/settings.json`, `.github/hooks/status.json`,
+  `.cursor/hooks.json`), and `.agents/skills` is linked for Gemini CLI
+  and Cursor too, which read the skills there. A project that takes this
+  version runs the part of `init-project.sh` for its agents again, or
+  copies those hooks.
+* Fixed: `scripts/security.py` and `scripts/review.py` date what they
+  record in the project's time zone, as the state report and the
+  dashboard count the days; in the evening west of UTC, an audit showed
+  "-1 days ago" and a review was left out of the dashboard.
+* Changed: Rules 1, 8 and 21 of `AGENTS.md` are shorter, with the same
+  meaning, to keep the file under its size.
+
 ## Changes in 1.10.0 (2026-12-01)
 
 * Added: Four skills adapted from
