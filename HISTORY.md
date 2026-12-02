@@ -5,6 +5,17 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.12.0 (2026-12-02)
+
+* Changed: `build-prototype` is the one skill that asks before it runs.
+  At its moment the agent proposes the prototype with an estimate, as
+  ranges of agent time and tokens, of the prototype and of building the
+  item for real (from `docs/dashboard/sessions.tsv` when it has sessions
+  of a similar size), and recommends one; a "no" is recorded as a
+  decision and the full development goes on. Rule 2 of `AGENTS.md`, the
+  skills that call it, and the default in `user-level/owner-defaults.md`
+  ("ask me first", or "build them without asking", or "none") say so.
+
 ## Changes in 1.11.0 (2026-12-02)
 
 * Changed: Every skill runs by itself, without the agent asking first (#17).

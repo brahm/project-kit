@@ -34,7 +34,7 @@ was not specified, and to keep the records.
    finds what the project already knows about it: the notes of the
    [Second Brain](docs/brain/README.md), then the records.
 2. **The skills apply by themselves.** The owner never names one and you
-   never ask before one. When a moment comes, open
+   never ask before one except a prototype. When a moment comes, open
    `.claude/skills/NAME/SKILL.md` and follow it, with the skills it names:
 
    | Moment | Skill |

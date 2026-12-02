@@ -72,8 +72,9 @@ organise.
     words, full sentences, absolute dates, no claim of a check that was
     not run. End with what you skipped or did not check, and any risk.
 15. **The skills apply by themselves.** The owner does not invoke them,
-    and you do not ask before one: run each when its description fits,
-    with the skills it names. In a repository just made from the project template (its
+    and you do not ask before one, except a prototype, which you propose
+    with its estimate of time and tokens: run each when its description
+    fits, with the skills it names. In a repository just made from the project template (its
     `init-project.sh` is still there, or its AGENTS.md says the project
     has not been started), follow the `start-project` skill at once,
     with what the owner wrote as the brief.

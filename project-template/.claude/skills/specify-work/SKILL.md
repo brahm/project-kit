@@ -27,7 +27,7 @@ reference case, and anything else gets a page.
    decision) goes under "Questions for the owner" with the options and
    the one you recommend. Ask once, and keep working on what does not
    depend on the answer. When the open question is how the item should
-   look or behave, build a prototype (`build-prototype`).
+   look or behave, propose a prototype (`build-prototype`).
 5. **Say what is out of the item**, so that it is not built by accident.
    What is put off gets a backlog row (`defer-work`).
 6. **Say how it will be checked**: the tests of each criterion, and the

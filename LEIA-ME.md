@@ -111,10 +111,10 @@ certo, e com uma regra só quando nada mais serve.
 - **Ajuda onde quem não programa costuma travar.** Uma ideia vaga vira
   plano em rodadas de perguntas simples sobre o produto, cada uma com a
   resposta que o agente recomenda, então um "sim" basta. Antes de
-  construir uma tela ou um conjunto de regras, o agente faz um protótipo
-  descartável para você clicar, sem perguntar antes (uma linha em
-  `user-level/owner-defaults.md` muda isso para "pergunte antes" ou
-  "nenhum"). Um bug difícil é diagnosticado
+  construir uma tela ou um conjunto de regras, o agente propõe um
+  protótipo descartável para você clicar, com a estimativa de tempo e
+  tokens ao lado da de construir de verdade, para você escolher. Um bug
+  difícil é diagnosticado
   com um teste que o reproduz antes de qualquer teoria. Contas, chaves e
   segredos que só você pode criar passam por um roteiro guiado no seu
   terminal, nunca coladas no chat.
@@ -183,7 +183,7 @@ certo, e com uma regra só quando nada mais serve.
 ## As skills
 
 O agente aplica cada uma no seu momento, sem perguntar antes; você não
-precisa chamá-las. Cada uma chega ao agente por três caminhos: a tabela
+precisa chamá-las. A única exceção é a `build-prototype`, que pergunta. Cada uma chega ao agente por três caminhos: a tabela
 da regra 2 do `AGENTS.md`, que todo agente lê; a descrição de cada skill,
 pela qual Claude Code, Codex, Gemini CLI, Copilot, Cursor e Pi a
 escolhem; e o relatório de estado no início da sessão, que diz a skill
@@ -196,9 +196,12 @@ Rodar uma skill gasta tokens do seu plano. A maioria é umas centenas de
 linhas de leitura; as pesadas são as auditorias ao fechar uma fase, as
 duas revisões antes de cada pull request e o protótipo, que escreve
 código que vai para o lixo. No plano Pro, fechar uma fase ou fazer um
-protótipo pode gastar uma parte visível do limite de cinco horas; diga
-"pergunte antes de um protótipo" (ou grave isso nos seus padrões) se
-preferir escolher.
+protótipo pode gastar uma parte visível do limite de cinco horas. Por
+isso o protótipo espera o seu sim: o agente dá a estimativa de tempo do
+agente e de tokens (das sessões do painel, quando há) ao lado da
+estimativa de construir o item de verdade, e recomenda um dos dois. Uma
+linha de `user-level/owner-defaults.md` muda isso para "construa sem
+perguntar" ou "nenhum".
 
 | Skill | Quando |
 | --- | --- |
@@ -210,7 +213,7 @@ preferir escolher.
 | `validate-against-reference` | Antes de dar um comportamento por pronto |
 | `ponytail-debt` | Um atalho deliberado no código: o comentário `shortcut:` com seu gatilho, e a lista deles |
 | `interview-owner` | Um pedido ou objetivo vago (a partir do `start-project` e do `specify-work`), ou quando você pede para ser questionado: rodadas de perguntas numeradas sobre o produto, cada uma com a resposta recomendada |
-| `build-prototype` | Roda sozinha ao fim do `start-project` ou no `specify-work` quando há telas ou regras que você ainda não viu: um protótipo descartável num branch próprio, com o veredito registrado como decisão |
+| `build-prototype` | Proposta, com a estimativa de tempo e tokens, ao fim do `start-project` ou no `specify-work` quando há telas ou regras que você ainda não viu: um protótipo descartável num branch próprio, com o veredito registrado como decisão |
 | `diagnose-bug` | Algo quebrou, um teste falha sem motivo claro, ou uma correção não segurou: um teste que reproduz o bug, hipóteses em ordem, a correção com um teste que falhou antes, a causa registrada |
 | `write-setup-wizard` | Um passo que só você pode dar (uma conta, uma chave, um segredo, um painel): um roteiro que te guia e grava cada valor no lugar certo |
 | `open-code-review` | Antes de cada pull request (um hook espera por ela), ou quando pedem uma revisão: cada arquivo da mudança pelas suas regras, apontamentos de crítico a baixo, as mudanças de comportamento, corrigidos e registrados para o painel |

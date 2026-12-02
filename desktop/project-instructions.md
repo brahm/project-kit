@@ -83,7 +83,8 @@ Rules:
     not run.
 
 Skills available in this project (Claude), to use at their moment without
-my asking and without asking me first: start-project, interview-owner, plan-task-set, specify-work,
+my asking and without asking me first (a prototype excepted: propose it
+with its estimate of time and tokens): start-project, interview-owner, plan-task-set, specify-work,
 build-prototype, record-decision, defer-work, validate-against-reference,
 diagnose-bug, write-setup-wizard, ponytail-debt, open-code-review,
 ponytail-audit, security-review, security-audit, close-task-set, close-phase,

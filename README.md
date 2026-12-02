@@ -109,10 +109,10 @@ it matters, and by a rule only when nothing else will.
 - **Help where someone new to code gets stuck.** A vague idea becomes a
   plan through rounds of plain product questions, each with the answer
   the agent recommends, so "yes" is enough. Before a screen or a set of
-  rules is built, the agent makes a throwaway prototype to click
-  through, without asking first (one line in `user-level/owner-defaults.md`
-  turns that into "ask me first" or "none"). A hard bug is diagnosed with a loop that reproduces it before
-  any theory. Accounts, keys and secrets only you can create are taken
+  rules is built, the agent proposes a throwaway prototype to click
+  through, with its estimate of time and tokens beside that of building
+  it for real, so that you choose. A hard bug is diagnosed with a loop
+  that reproduces it before any theory. Accounts, keys and secrets only you can create are taken
   by a guided script in your terminal, never pasted into the chat.
 - **What the project learns is kept, and found in seconds.** The Second
   Brain (`docs/brain/`) holds one Markdown note per subject: how a part
@@ -178,7 +178,7 @@ it matters, and by a rule only when nothing else will.
 ## The skills
 
 The agent applies each one at its moment, without asking first; you do
-not call them. Each reaches the agent three ways: the table of rule 2 of
+not call them. The one exception is `build-prototype`, which asks. Each reaches the agent three ways: the table of rule 2 of
 `AGENTS.md`, which every agent reads; the description of each skill,
 by which Claude Code, Codex, Gemini CLI, Copilot, Cursor and Pi pick it;
 and the state report at the start of a session, which names the skill
@@ -191,8 +191,12 @@ Running a skill costs tokens of your plan. Most are a few hundred lines
 of reading; the heavy ones are the audits at the close of a phase, the
 two reviews before each pull request, and a prototype, which writes
 code that is thrown away. On a Pro plan, a phase close or a prototype
-can use a noticeable share of the five-hour limit; say "ask me before a
-prototype" (or set it in your defaults) if you prefer to choose.
+can use a noticeable share of the five-hour limit. That is why a
+prototype waits for your yes: the agent gives its estimate of agent time
+and tokens (from the sessions of the dashboard when there are some)
+beside the estimate of building the item for real, and recommends one.
+A line of `user-level/owner-defaults.md` changes it to "build them
+without asking" or "none".
 
 | Skill | When |
 | --- | --- |
@@ -204,7 +208,7 @@ prototype" (or set it in your defaults) if you prefer to choose.
 | `validate-against-reference` | Before calling behaviour done |
 | `ponytail-debt` | A deliberate shortcut in code: the `shortcut:` comment with its trigger, and the ledger of them |
 | `interview-owner` | A vague brief or goal (from `start-project` and `specify-work`), or when you ask to be questioned: rounds of numbered product questions, each with the recommended answer |
-| `build-prototype` | Built by itself at the end of `start-project` or in `specify-work` when there are screens or rules you have not seen: a throwaway prototype on its own branch, its verdict recorded as a decision |
+| `build-prototype` | Proposed, with its estimate of time and tokens, at the end of `start-project` or in `specify-work` when there are screens or rules you have not seen: a throwaway prototype on its own branch, its verdict recorded as a decision |
 | `diagnose-bug` | Something broke, a test fails for no clear reason, or a fix did not hold: a loop that reproduces the bug, ranked hypotheses, the fix with a test that failed first, the cause recorded |
 | `write-setup-wizard` | A step only you can take (an account, a key, a secret, a dashboard): a script that walks you through it and writes each value where it belongs |
 | `open-code-review` | Before every pull request (a hook waits for it), or when a review is asked: every file of the change by its rules, findings rated critical to low, the behaviour changes, fixed and recorded for the dashboard |

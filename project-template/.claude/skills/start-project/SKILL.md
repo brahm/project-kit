@@ -65,6 +65,6 @@ unprompted. Read the pages you fill; scripts and skills need no reading now.
     service). Run `python3 scripts/dashboard.py --record` and
     `scripts/check-all.sh`, and commit (by pull request if `main` is protected).
 11. **Report** with `report-to-owner`: the plan in a few lines, every
-    assumption with its decision id, and the questions still open. Build a
-    prototype of screens or rules the owner has not seen (`build-prototype`);
+    assumption with its decision id, and the questions still open. Propose
+    a prototype of screens or rules the owner has not seen (`build-prototype`);
     steps only the owner can take go by `write-setup-wizard`.

@@ -11,5 +11,5 @@ otherwise. Ask me only for what is still written as "ask me".
 - Licence: LICENSE
 - GitHub account for new repositories: GITHUB_ACCOUNT
 - Technology I prefer when the brief does not choose one: ask me
-- Prototypes of screens and rules I have not seen: build them without asking (or: ask me first, or: none)
+- Prototypes of screens and rules I have not seen: ask me first, with the estimate of time and tokens (or: build them without asking, or: none)
 <!-- agent-project-kit: owner defaults, end -->

@@ -1,22 +1,36 @@
 ---
 name: build-prototype
-description: Use by itself, without asking first - at the end of start-project when the project has a screen or rules of state the owner has not seen yet, in specify-work when the open question is how something should look or behave and neither the owner's words nor a reference settle it, and whenever the owner asks to see it before it is built. Builds a throwaway prototype that answers one question of design with something to click, records the verdict as a decision, and keeps it out of main.
+description: Use to propose a prototype, with its estimate of time and tokens, and build it on the owner's yes; the one skill that asks before it runs - at the end of start-project when the project has a screen or rules of state the owner has not seen yet, in specify-work when the open question is how something should look or behave and neither the owner's words nor a reference settle it, and whenever the owner asks to see it before it is built. Builds a throwaway prototype that answers one question of design with something to click, records the verdict as a decision, and keeps it out of main.
 ---
 
 <!-- Adapted from the prototype skill of mattpocock/skills by Matt Pocock
-     (https://github.com/mattpocock/skills), MIT licence. The kit runs it
-     at moments of its process and records the verdict as a decision. -->
+     (https://github.com/mattpocock/skills), MIT licence. The kit proposes
+     it at moments of its process and records the verdict as a decision. -->
 
 # Answer a question of design with a throwaway prototype
 
-A prototype is throwaway code that answers one question. When the moment
-comes, **build it without waiting for a yes**: say in one line which
-question it answers and that it uses some of the plan's quota, and keep
-working on what does not depend on the answer. Build at most one per
-question, and none when the reference or a decision already answers it,
-when the change follows a screen or a rule the owner has already seen,
-or when the owner chose to be asked first or to have none (a decision,
-or the owner's defaults): then follow that choice.
+A prototype is throwaway code that answers one question. It is the one
+skill of the kit that **asks before it runs**. When the moment comes, ask
+the owner once, in one message:
+
+- the question it answers, and its shape (step 1);
+- **the estimate**, as ranges of agent time and of tokens, for the
+  prototype and for building the item for real: from past sessions of a
+  similar size in `docs/dashboard/sessions.tsv` (`agent_minutes`,
+  `tokens`) when there are some, otherwise from the size of the work (a
+  set of UI variants costs about three times a logic prototype). Say what
+  the estimate rests on, and that it is not a measure;
+- what you recommend: the prototype when a wrong guess would cost more to
+  redo than the prototype costs, the full development otherwise.
+
+Keep working on what does not depend on the answer. On a yes, build it;
+on a no, record it with `record-decision` and go on with the full
+development. When the owner asked for it, that is the yes. Ask at most
+once per question, and propose none when the reference or a decision
+already answers it, or the change follows a screen or a rule the owner
+has seen. When the owner chose otherwise (a
+decision, or the owner's defaults: build without asking, or none),
+follow that choice.
 
 1. **Name the question** in one sentence, in the owner's words, and pick
    the shape that answers it:

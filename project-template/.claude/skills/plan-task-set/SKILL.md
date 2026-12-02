@@ -34,9 +34,10 @@ written plan.
    reference defines, use `specify-work`. What the owner left open and
    the work needs, you settle and record (rule 3 of AGENTS.md); only what
    belongs to the owner becomes a question. Name the skills the pieces
-   call for and run each at its step, unasked: a goal too vague to plan
-   (`interview-owner`), a screen or rule the owner has not seen
-   (`build-prototype`), a bug whose cause is not obvious (`diagnose-bug`),
+   call for and run each at its step, unasked (a prototype is proposed
+   first): a goal too vague to plan (`interview-owner`), a screen or rule
+   the owner has not seen (`build-prototype`), a bug whose cause is not
+   obvious (`diagnose-bug`),
    a step only the owner can take (`write-setup-wizard`).
 7. **Prioritize.** Order the pieces:
    1. what the owner said comes first;
