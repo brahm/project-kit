@@ -7,7 +7,7 @@ skill).
 
 ## Changes in 1.12.0 (2026-12-02)
 
-* Changed: `build-prototype` is the one skill that asks before it runs.
+* Changed: `build-prototype` is the one skill that asks before it runs (#18).
   At its moment the agent proposes the prototype with an estimate, as
   ranges of agent time and tokens, of the prototype and of building the
   item for real (from `docs/dashboard/sessions.tsv` when it has sessions
