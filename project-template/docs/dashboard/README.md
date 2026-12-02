@@ -124,3 +124,13 @@ when the row count of a phase in the roadmap differs from the inventory.
 The words are in `LABELS` at the top of the script (English and Brazilian
 Portuguese); add a language by copying a block. The colours are CSS
 variables in `CSS`, with a dark variant.
+
+The page has the look of ponytail's board: a side menu of the blocks,
+dark by default with a light theme, big numbers in cards with a soft
+gradient and a sparkline, area charts and a hex map of the agent's
+activity. It keeps the type and the big numbers the kit's dashboard
+always had. `scheme` in `config.toml` picks the colours of the accents:
+`vivid` (the default, one colour per card) or `neutral` (greys). The
+status colours are the same in both, so a state reads the same
+everywhere. The maker chooses one, or asks the agent to recommend the one
+that fits the project; the agent records the choice as a decision.

@@ -325,7 +325,10 @@ O que você vai olhar, além dos relatórios:
   apontamentos por severidade e categoria, o que foi feito com eles,
   mudanças de comportamento), os atalhos deliberados no código e uma
   lista com filtros, em inglês ou português (`docs/dashboard/config.toml`),
-  com um link que guarda a escolha de tema claro ou escuro. O `.github/workflows/dashboard.yml`
+  com um link que guarda a escolha de tema claro ou escuro. O visual é o
+  do quadro do ponytail: menu lateral, números grandes em cartões com
+  minigráfico, gráficos de área e um mapa hexagonal da atividade do
+  agente, escuro por padrão, com cores `vivid` ou `neutral`. O `.github/workflows/dashboard.yml`
   publica no GitHub Pages; `--artifact` gera um fragmento para uma página
   hospedada, como um Artifact do claude.ai.
 - **O estado em poucas linhas**: `python3 scripts/status.py`, o mesmo
@@ -401,7 +404,7 @@ desenvolvimento de software. As fontes abaixo deram ao kit as suas skills
 e os seus métodos.
 
 O jeito de escrever código, a auditoria, a lista de atalhos, o checklist
-da revisão e as métricas de sessão do painel adaptam o
+da revisão, o visual e as métricas de sessão do painel adaptam o
 [ponytail](https://github.com/DietrichGebert/ponytail), de Dietrich
 Gebert, sob a licença MIT. A revisão de código, suas regras por arquivo e
 suas métricas adaptam o

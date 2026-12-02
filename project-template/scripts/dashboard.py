@@ -50,6 +50,7 @@ import csv
 import datetime
 import html
 import json
+import math
 import pathlib
 import re
 import subprocess
@@ -103,6 +104,13 @@ LABELS = {
         'new': 'new', 'kind-item': 'item', 'kind-phase': 'phase', 'kind-backlog': 'backlog',
         'months': ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
                    'September', 'October', 'November', 'December'],
+        'need': 'Needs you', 'need-none': 'Nothing waits for the maker.', 'sections': 'Sections',
+        'need-review': 'The last review left {n} critical or high finding(s) open: the merge waits until they are fixed.',
+        'need-security': '{n} confirmed critical or high security finding(s) open.',
+        'w-activity': 'Activity', 'w-activity-sub': 'Agent time per day, last 12 weeks',
+        'w-active-days': 'Active days', 'w-of-days': '{p}% of the last {n} days', 'w-streak': 'Streak',
+        'w-streak-n': 'days in a row up to today', 'w-busiest': 'Busiest day', 'w-longest': 'Longest session',
+        'w-avg-c': 'Average per session',
         'w-title': 'How the agent worked', 'w-sub': 'last {n} days',
         'w-sessions': 'Sessions', 'w-active': '{n} active days, a streak of {s}',
         'w-time': 'Agent time', 'w-avg': 'average {m} min a session', 'w-tokens': 'Tokens',
@@ -119,7 +127,7 @@ LABELS = {
         'd-none': 'No shortcut in the code.', 'd-where': 'Where', 'd-what': 'What was simplified',
         'd-when': 'When to revisit', 'd-no-trigger': 'no trigger',
         'theme': 'Theme', 'theme-auto': 'automatic', 'theme-light': 'light', 'theme-dark': 'dark',
-        'credits': 'Session metrics, code reuse and the ledger of shortcuts adapt <a href="https://github.com/DietrichGebert/ponytail">ponytail</a> by Dietrich Gebert (MIT licence).',
+        'credits': 'The look of this page, its session metrics, code reuse and the ledger of shortcuts adapt <a href="https://github.com/DietrichGebert/ponytail">ponytail</a> by Dietrich Gebert (MIT licence).',
         'r-title': 'Code review', 'r-sub': 'last {n} days',
         'r-lead': 'Each pull request is reviewed twice: by the agent before it opens it, and by the CI before the merge. Every review counts the files it should read and the ones it read.',
         'r-count': 'Reviews', 'r-count-n': '{ci} in the CI, {local} by the agent',
@@ -200,6 +208,13 @@ LABELS = {
         'new': 'novo', 'kind-item': 'item', 'kind-phase': 'fase', 'kind-backlog': 'pendência',
         'months': ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto',
                    'setembro', 'outubro', 'novembro', 'dezembro'],
+        'need': 'Precisa de você', 'need-none': 'Nada espera pelo maker.', 'sections': 'Seções',
+        'need-review': 'A última revisão deixou {n} achado(s) crítico(s) ou alto(s) em aberto: o merge espera a correção.',
+        'need-security': '{n} achado(s) de segurança crítico(s) ou alto(s) confirmado(s) em aberto.',
+        'w-activity': 'Atividade', 'w-activity-sub': 'Tempo do agente por dia, últimas 12 semanas',
+        'w-active-days': 'Dias ativos', 'w-of-days': '{p}% dos últimos {n} dias', 'w-streak': 'Sequência',
+        'w-streak-n': 'dias seguidos até hoje', 'w-busiest': 'Dia mais longo', 'w-longest': 'Sessão mais longa',
+        'w-avg-c': 'Média por sessão',
         'w-title': 'Como o agente trabalhou', 'w-sub': 'últimos {n} dias',
         'w-sessions': 'Sessões', 'w-active': '{n} dias ativos, sequência de {s}',
         'w-time': 'Tempo do agente', 'w-avg': 'média de {m} min por sessão', 'w-tokens': 'Tokens',
@@ -216,7 +231,7 @@ LABELS = {
         'd-none': 'Nenhum atalho no código.', 'd-where': 'Onde', 'd-what': 'O que foi simplificado',
         'd-when': 'Quando revisar', 'd-no-trigger': 'sem gatilho',
         'theme': 'Tema', 'theme-auto': 'automático', 'theme-light': 'claro', 'theme-dark': 'escuro',
-        'credits': 'As métricas de sessão, o reuso de código e a lista de atalhos adaptam o <a href="https://github.com/DietrichGebert/ponytail">ponytail</a>, de Dietrich Gebert (licença MIT).',
+        'credits': 'O visual deste painel, as métricas de sessão, o reuso de código e a lista de atalhos adaptam o <a href="https://github.com/DietrichGebert/ponytail">ponytail</a>, de Dietrich Gebert (licença MIT).',
         'r-title': 'Revisão de código', 'r-sub': 'últimos {n} dias',
         'r-lead': 'Cada pull request é revisado duas vezes: pelo agente antes de abri-lo e pelo CI antes do merge. Toda revisão conta os arquivos que deveria ler e os que leu de fato.',
         'r-count': 'Revisões', 'r-count-n': '{ci} no CI, {local} pelo agente',
@@ -553,19 +568,75 @@ def legend(counts, labels):
         f'<li><span class="key s-{k}"></span>{esc(labels[k])} <b>{counts[k]}</b></li>' for k in STATES) + '</ul>'
 
 
-def sparkline(history):
-    """An SVG line of the items done on each recorded day."""
-    values = [int(r['done']) for r in history]
+def spark(values, colour):
+    """A small area line under a big number: the trend of the last records."""
     if len(values) < 2:
         return ''
-    top = max(values) or 1
-    step = 100 / (len(values) - 1)
-    pts = ' '.join(f'{n * step:.2f},{40 - 36 * v / top:.2f}' for n, v in enumerate(values))
-    return (f'<svg class="spark" viewBox="0 0 100 42" preserveAspectRatio="none" role="img" '
-            f'aria-label="{values[0]} → {values[-1]}"><polyline points="{pts}" fill="none" '
-            f'stroke="var(--accent)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>'
-            f'<div class="spark-ends"><span>{esc(history[0]["date"])}: {values[0]}</span>'
-            f'<span>{esc(history[-1]["date"])}: {values[-1]}</span></div>')
+    top, w, h = max(values) or 1, 300, 58
+    step = w / (len(values) - 1)
+    pts = [(n * step, h - 6 - v / top * (h - 16)) for n, v in enumerate(values)]
+    line = _curve(pts)
+    return (f'<svg class="spark" viewBox="0 0 {w} {h}" preserveAspectRatio="none" aria-hidden="true">'
+            f'<path d="{line} L{w},{h} L0,{h} Z" fill="{colour}" fill-opacity=".14"/>'
+            f'<path class="glow-line" d="{line}" fill="none" stroke="{colour}" stroke-width="4" stroke-opacity=".25" '
+            f'vector-effect="non-scaling-stroke"/><path d="{line}" fill="none" stroke="{colour}" stroke-width="1.6" '
+            'vector-effect="non-scaling-stroke"/></svg>')
+
+
+def _curve(pts):
+    """An SVG path that runs smoothly through the points."""
+    d = f'M{pts[0][0]:.1f},{pts[0][1]:.1f}'
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        cx = (x0 + x1) / 2
+        d += f' C{cx:.1f},{y0:.1f} {cx:.1f},{y1:.1f} {x1:.1f},{y1:.1f}'
+    return d
+
+
+def area(values, colour, ends, aria, h=200):
+    """A large area chart, its first and last dates under it."""
+    if len(values) < 2:
+        return ''
+    top, w = max(values) or 1, 1000
+    step = w / (len(values) - 1)
+    pts = [(n * step, h - 6 - v / top * (h - 16)) for n, v in enumerate(values)]
+    line = _curve(pts)
+    return (f'<svg class="area" viewBox="0 0 {w} {h}" preserveAspectRatio="none" role="img" aria-label="{esc(aria)}">'
+            f'<line class="base" x1="0" x2="{w}" y1="{h - 6}" y2="{h - 6}"/>'
+            f'<path d="{line} L{w},{h - 6} L0,{h - 6} Z" fill="{colour}" fill-opacity=".28"/>'
+            f'<path class="glow" d="{line}" fill="none" stroke="{colour}" stroke-width="10" vector-effect="non-scaling-stroke"/>'
+            f'<path d="{line}" fill="none" stroke="{colour}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'
+            f'<div class="spark-ends"><span>{esc(ends[0])}</span><span>{esc(ends[1])}</span></div>')
+
+
+def card_kpi(label, value, note='', colour='var(--c1)', values=(), delta='', cls=''):
+    """A big number in its own card: label, value, note, and the trend under it."""
+    d = ''
+    if delta:
+        d = f'<span class="delta {"down" if delta.startswith("-") else "up"}">{esc(delta)}</span>'
+    return (f'<div class="card kpi" style="--k:{colour}"><div class="label">{label}</div>'
+            f'<div class="value{cls}">{value}{d}</div>' + (f'<div class="note">{note}</div>' if note else '')
+            + spark(list(values), colour) + '</div>')
+
+
+def hexes(minutes_by_day, today, aria, weeks=12):
+    """Agent time per day over the last weeks, one hexagon a day, a column a week."""
+    first = today - datetime.timedelta(days=today.weekday() + 7 * (weeks - 1))
+    top = max(minutes_by_day.values(), default=0) or 1
+    r, cw, rh = 11, 19.3, 16.7
+    cells = []
+    for n in range((today - first).days + 1):
+        d = first + datetime.timedelta(days=n)
+        col, row = divmod(n, 7)
+        cx, cy = 34 + col * cw + (cw / 2 if row % 2 else 0), 13 + row * rh
+        pts = ' '.join(f'{cx + r * math.cos(math.pi / 6 + k * math.pi / 3):.1f},'
+                       f'{cy + r * math.sin(math.pi / 6 + k * math.pi / 3):.1f}' for k in range(6))
+        m = minutes_by_day.get(d, 0)
+        level = min(4, int(5 * m / top)) if m else -1
+        cls = 'cell-empty' if level < 0 else f'heat{level}'
+        cells.append(f'<polygon class="{cls}" points="{pts}"><title>{d.isoformat()}: {round(m)} min</title></polygon>')
+    w, h = 34 + weeks * cw + cw, 13 + 7 * rh
+    return (f'<svg class="hexes" viewBox="0 0 {w:.0f} {h:.0f}" role="img" aria-label="{esc(aria)}">'
+            + ''.join(cells) + '</svg>')
 
 
 def fmt_tokens(t, n):
@@ -580,28 +651,35 @@ def tests_label(t, value):
 def work_section(cfg, t, rows_in, marks, today, tz, days=30):
     """How the agent worked (docs/dashboard/sessions.tsv) and the ledger of shortcuts."""
     first = today - datetime.timedelta(days=days - 1)
-    rows = []
-    for r in rows_in:
-        try:
-            start = datetime.datetime.fromisoformat(r['started'].replace('Z', '+00:00')).astimezone(tz)
-        except (KeyError, ValueError, AttributeError, TypeError):
-            continue
-        if first <= start.date() <= today:
-            rows.append({**r, 'at': start})
-    rows.sort(key=lambda r: r['at'])
+    before = first - datetime.timedelta(days=days)
+    rows, prev = [], []
+    every = collections.Counter()            # agent minutes per day, every recorded day
     def num(row, key):               # 0 for an empty, '-' or broken value
         try:
             value = float(row.get(key) or 0)
         except ValueError:
             return 0.0
         return value if value == value and abs(value) != float('inf') else 0.0
-    o = [f'<section class="card"><h2>{t["w-title"]} <span class="dim small">{t["w-sub"].format(n=days)}</span></h2>']
+    for r in rows_in:
+        try:
+            start = datetime.datetime.fromisoformat(r['started'].replace('Z', '+00:00')).astimezone(tz)
+        except (KeyError, ValueError, AttributeError, TypeError):
+            continue
+        if start.date() <= today:
+            every[start.date()] += num(r, 'agent_minutes')
+        if first <= start.date() <= today:
+            rows.append({**r, 'at': start})
+        elif before <= start.date() < first:
+            prev.append(r)
+    rows.sort(key=lambda r: r['at'])
+    o = [f'<section class="blk" id="dk-work"><h2>{t["w-title"]} <span class="dim small">{t["w-sub"].format(n=days)}</span></h2>']
     if not rows:
-        o.append(f'<p class="dim">{t["w-none"]}</p>')
+        o.append(f'<div class="card pad"><p class="dim">{t["w-none"]}</p></div>')
     else:
         per_day = collections.Counter()
         for r in rows:
             per_day[r['at'].date()] += num(r, 'agent_minutes')
+        span = [first + datetime.timedelta(days=n) for n in range(days)]
         active = list(per_day)
         streak, d = 0, today if today in per_day else today - datetime.timedelta(days=1)
         while d in per_day:
@@ -613,62 +691,80 @@ def work_section(cfg, t, rows_in, marks, today, tz, days=30):
         reused = sum(int(num(r, 'reused')) for r in rows)
         new = sum(int(num(r, 'new')) for r in rows)
         last_tests = next((r['tests'] for r in reversed(rows) if (r.get('tests') or 'none') != 'none'), 'none')
-        kpi = lambda label, value, note='', cls='': (
-            f'<div class="kpi"><div class="label">{label}</div><div class="value{cls}">{value}</div>'
-            + (f'<div class="note">{note}</div>' if note else '') + '</div>')
-        o.append('<div class="kpis inner">')
-        o.append(kpi(t['w-sessions'], len(rows), t['w-active'].format(n=len(active), s=streak)))
-        o.append(kpi(t['w-time'], f'{int(minutes // 60)}h {int(minutes % 60):02d}<small>min</small>',
-                     t['w-avg'].format(m=round(minutes / len(rows)))))
-        o.append(kpi(t['w-tokens'], esc(fmt_tokens(t, tokens)), t['w-out'].format(o=fmt_tokens(t, output), t=turns)))
+        def delta(now, then):                # against the 30 days before, when there were any
+            return f'{round(100 * (now - then) / then):+d}%' if then else ''
+        def daily(key):
+            c = collections.Counter()
+            for r in rows:
+                c[r['at'].date()] += 1 if key is None else num(r, key)
+            return [c.get(d, 0) for d in span]
+        o.append('<div class="kpis">')
+        o.append(card_kpi(t['w-sessions'], len(rows), t['w-active'].format(n=len(active), s=streak), 'var(--c1)',
+                          daily(None), delta(len(rows), len(prev))))
+        o.append(card_kpi(t['w-time'], f'{int(minutes // 60)}h {int(minutes % 60):02d}<small>min</small>',
+                          t['w-avg'].format(m=round(minutes / len(rows))), 'var(--c2)', daily('agent_minutes'),
+                          delta(minutes, sum(num(r, 'agent_minutes') for r in prev))))
+        o.append(card_kpi(t['w-tokens'], esc(fmt_tokens(t, tokens)), t['w-out'].format(o=fmt_tokens(t, output), t=turns),
+                          'var(--c3)', daily('tokens'), delta(tokens, sum(num(r, 'tokens') for r in prev))))
         share = round(100 * reused / (reused + new)) if reused + new >= 3 else None
-        o.append(kpi(t['w-reuse'], '–' if share is None else f'{share}<small>%</small>',
-                     t['w-reuse-n'].format(r=reused, n=new)))
+        o.append(card_kpi(t['w-reuse'], '–' if share is None else f'{share}<small>%</small>',
+                          t['w-reuse-n'].format(r=reused, n=new), 'var(--c4)', daily('reused')))
         if cfg.get('show_cost'):
             cost = sum(num(r, 'cost_usd') for r in rows)
-            o.append(kpi(t['w-cost'], f'$ {t.num(cost, 2)}', t['w-cost-n']))
+            o.append(card_kpi(t['w-cost'], f'$ {t.num(cost, 2)}', t['w-cost-n'], 'var(--c5)', daily('cost_usd'),
+                              delta(cost, sum(num(r, 'cost_usd') for r in prev))))
         kind = last_tests.split(' ')[0]
-        o.append(kpi(t['w-tests'], esc(tests_label(t, last_tests)), '' if kind != 'none' else t['w-tests-none'],
-                     ' small ok' if kind == 'pass' else ' small bad' if kind == 'fail' else ' small'))
+        o.append(card_kpi(t['w-tests'], esc(tests_label(t, last_tests)), '' if kind != 'none' else t['w-tests-none'],
+                          'var(--ok)' if kind == 'pass' else 'var(--bad)' if kind == 'fail' else 'var(--c6)', (),
+                          cls=' small ok' if kind == 'pass' else ' small bad' if kind == 'fail' else ' small'))
         o.append('</div>')
-        top = max(per_day.values()) or 1
-        cols = []
-        for n in range(days):
-            d = first + datetime.timedelta(days=n)
-            m = per_day.get(d, 0)
-            h = f'{max(2.0, 100 * m / top):.0f}%' if m else '0'
-            cols.append(f'<div class="col" title="{esc(d.isoformat())}: {round(m)} min"><span style="height:{h}"></span></div>')
-        o.append(f'<h3>{t["w-per-day"]}</h3><div class="cols" role="img" aria-label="{t["w-per-day"]}">{"".join(cols)}</div>'
-                 f'<div class="spark-ends"><span>{esc(first.isoformat())}</span><span>{t["w-peak"].format(m=round(top))}</span>'
-                 f'<span>{esc(today.isoformat())}</span></div>')
-        o.append(f'<h3>{t["w-latest"]}</h3><div class="scroll"><table><thead><tr><th>{t["w-started"]}</th>'
-                 f'<th>{t["w-task"]}</th><th class="n">{t["w-time-c"]}</th><th class="n">{t["w-tokens"]}</th>'
-                 f'<th>{t["w-reuse-c"]}</th><th>{t["w-tests-c"]}</th></tr></thead><tbody>')
+        o.append(f'<div class="card chart"><div class="label">{t["w-per-day"]}</div>'
+                 f'<div class="big">{int(minutes // 60)}h {int(minutes % 60):02d}<small>min</small></div>'
+                 + area([per_day.get(d, 0) for d in span], 'var(--c2)', (first.isoformat(), today.isoformat()),
+                        t['w-per-day'] + ', ' + t['w-peak'].format(m=round(max(per_day.values())))) + '</div>')
+
+        o.append(f'<div class="grid2"><div class="card list"><h3>{t["w-latest"]} <span class="dim">{len(rows)}</span></h3>'
+                 f'<div class="scroll"><table><thead><tr><th>{t["w-task"]}</th><th class="n">{t["w-time-c"]}</th>'
+                 f'<th class="n">{t["w-tokens"]}</th><th class="n">{t["w-reuse-c"]}</th><th>{t["w-tests-c"]}</th>'
+                 '</tr></thead><tbody>')
+        longest = max(num(r, 'agent_minutes') for r in rows) or 1
         for r in reversed(rows[-8:]):
             ru, nw = int(num(r, 'reused')), int(num(r, 'new'))
-            pill = {'pass': 'pill done', 'fail': 'pill closed'}.get((r.get('tests') or 'none').split(' ')[0], 'pill')
-            o.append(f'<tr><td class="dim">{r["at"]:%Y-%m-%d %H:%M}</td><td class="wide"><b>{esc(r.get("task", "-"))}</b>'
-                     f'<div class="sub">{esc(r.get("agent", ""))} · {esc(r.get("model", ""))}</div></td>'
+            kind = (r.get('tests') or 'none').split(' ')[0]
+            pill = {'pass': 'pill done', 'fail': 'pill closed', 'stale': 'pill open'}.get(kind, 'pill')
+            o.append(f'<tr><td class="wide"><b>{esc(r.get("task", "-"))}</b>'
+                     f'<div class="sub">{r["at"]:%Y-%m-%d %H:%M} · {esc(r.get("agent", ""))} · {esc(r.get("model", ""))}</div>'
+                     f'<div class="meter" style="width:{100 * num(r, "agent_minutes") / longest:.0f}%"></div></td>'
                      f'<td class="n">{round(num(r, "agent_minutes"))} min</td>'
                      f'<td class="n">{esc(fmt_tokens(t, int(num(r, "tokens"))))}</td>'
-                     f'<td>{"–" if ru + nw == 0 else f"{ru} / {ru + nw}"}</td>'
+                     f'<td class="n">{"–" if ru + nw == 0 else f"{ru} / {ru + nw}"}</td>'
                      f'<td><span class="{pill}">{esc(tests_label(t, r.get("tests")))}</span></td></tr>')
-        o.append('</tbody></table></div>')
-    o.append(f'<p class="dim small">{t["w-note"]}</p></section>')
+        o.append('</tbody></table></div></div>')
+        busiest = max(per_day, key=per_day.get)
+        o.append(f'<div class="card pad"><h3>{t["w-activity"]}</h3><p class="dim small">{t["w-activity-sub"]}</p>'
+                 + hexes(every, today, t['w-activity-sub'])
+                 + f'<div class="heroes"><div><div class="label">{t["w-active-days"]}</div><div class="value">{len(active)}</div>'
+                 f'<div class="note">{t["w-of-days"].format(p=round(100 * len(active) / days), n=days)}</div></div>'
+                 f'<div><div class="label">{t["w-streak"]}</div><div class="value">{streak}</div>'
+                 f'<div class="note">{t["w-streak-n"]}</div></div></div>'
+                 f'<div class="fact"><span>{t["w-busiest"]}</span><b>{esc(busiest.isoformat())} · {round(per_day[busiest])} min</b></div>'
+                 f'<div class="fact"><span>{t["w-longest"]}</span><b>{round(longest)} min</b></div>'
+                 f'<div class="fact"><span>{t["w-avg-c"]}</span><b>{round(minutes / len(rows))} min</b></div></div></div>')
+    o.append(f'<p class="dim small">{t["w-note"]}</p>')
 
     missing = sum(not s['trigger'] for s in marks)
-    o.append(f'<section class="card"><h2>{t["d-title"]}</h2>')
+    o.append(f'<div class="card list"><h3>{t["d-title"]} <span class="dim">{len(marks)}</span></h3>')
     if not marks:
-        o.append(f'<p class="dim">{t["d-none"]}</p></section>')
+        o.append(f'<p class="dim pad-x">{t["d-none"]}</p></div></section>')
         return '\n'.join(o)
-    o.append('<p>' + t['d-lead'].format(n=len(marks)) + (t['d-missing'].format(n=missing) if missing else '') + '</p>')
+    o.append('<p class="pad-x">' + t['d-lead'].format(n=len(marks)) + (t['d-missing'].format(n=missing) if missing else '') + '</p>')
     o.append(f'<div class="scroll"><table><thead><tr><th>{t["d-where"]}</th><th>{t["d-what"]}</th>'
              f'<th>{t["d-when"]}</th></tr></thead><tbody>')
     for s in sorted(marks, key=lambda s: (bool(s['trigger']), s['file'], s['line'])):
         when = esc(s['trigger']) if s['trigger'] else f'<span class="pill closed">{t["d-no-trigger"]}</span>'
         o.append(f'<tr><td class="id">{esc(s["file"])}:{s["line"]}</td><td class="wide">{esc(s["limit"])}</td>'
                  f'<td class="wide dim">{when}</td></tr>')
-    o.append('</tbody></table></div></section>')
+    o.append('</tbody></table></div></div></section>')
     return '\n'.join(o)
 
 
@@ -718,7 +814,8 @@ def security_kpi(t, s):
         value = f'<div class="value ok small">{t["s-kpi-none"]}</div>'
     note = (t['s-kpi-note'].format(nv=s['needs_validation'], d=s['age']) if s['age'] is not None
             else t['s-kpi-never'])
-    return f'<div class="card kpi"><div class="label">{t["s-kpi"]}</div>{value}<div class="note">{esc(note)}</div></div>'
+    return (f'<div class="card kpi" style="--k:var(--c6)"><div class="label">{t["s-kpi"]}</div>{value}'
+            f'<div class="note">{esc(note)}</div></div>')
 
 
 def security_section(t, s):
@@ -728,7 +825,7 @@ def security_section(t, s):
     def kpi(label, value, note='', cls=''):
         return (f'<div class="kpi"><div class="label">{label}</div><div class="value{cls}">{value}</div>'
                 + (f'<div class="note">{esc(note)}</div>' if note else '') + '</div>')
-    o = [f'<section class="card"><h2>{t["s-title"]} <span class="dim small">{t["s-sub"]}</span></h2>']
+    o = [f'<section class="blk" id="dk-sec"><h2>{t["s-title"]} <span class="dim small">{t["s-sub"]}</span></h2><div class="card pad">']
     confirmed = sum(s['severity'].values())
     worst = [f'{s["severity"][v]} {t["sev-word"][v]}' for v in SEVERITIES if s['severity'][v]]
     o.append('<div class="kpis inner">')
@@ -803,7 +900,7 @@ def security_section(t, s):
                                                    nv=sum(f['verdict'] == 'needs_validation' for f in prs))) + '</p>')
     else:
         o.append(f'<p class="dim">{t["s-prs-none"]}</p>')
-    o.append(f'<p class="dim small">{t["s-note"]}</p></section>')
+    o.append(f'<p class="dim small">{t["s-note"]}</p></div></section>')
     return '\n'.join(o)
 
 
@@ -825,10 +922,10 @@ def review_section(t, rows_in, today, days=30, weeks=8):
             return None
     first = today - datetime.timedelta(days=days - 1)
     rows = [r for r in rows_in if day(r) and first <= day(r) <= today]
-    o = [f'<section class="card"><h2>{t["r-title"]} <span class="dim small">{t["r-sub"].format(n=days)}</span></h2>',
-         f'<p class="dim small">{t["r-lead"]}</p>']
+    o = [f'<section class="blk" id="dk-rev"><h2>{t["r-title"]} <span class="dim small">{t["r-sub"].format(n=days)}</span></h2>',
+         f'<div class="card pad"><p class="dim small">{t["r-lead"]}</p>']
     if not rows:
-        o.append(f'<p class="dim">{t["r-none"]}</p></section>')
+        o.append(f'<p class="dim">{t["r-none"]}</p></div></section>')
         return '\n'.join(o)
     kpi = lambda label, value, note, cls='': (f'<div class="kpi"><div class="label">{label}</div>'
                                               f'<div class="value{cls}">{value}</div><div class="note">{note}</div></div>')
@@ -920,13 +1017,17 @@ def review_section(t, rows_in, today, days=30, weeks=8):
                  f'<td class="n">{round(100 * rv / f) if f else 100}%</td><td class="n">{counts}</td>'
                  f'<td class="n">{num(r, "behavior_changes")}</td><td><span class="pill {pill}">{esc(verdict)}</span></td></tr>')
     o.append('</tbody></table></div>')
-    o.append(f'<p class="dim small">{t["r-note"]}</p></section>')
+    o.append(f'<p class="dim small">{t["r-note"]}</p></div></section>')
     return '\n'.join(o)
 
 
 def render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc, today, commit,
-           assumed=(), work='', security=None, review=''):
-    """The content of the page, shared by the website and the hosted fragment."""
+           assumed=(), work='', security=None, review='', review_open=0):
+    """The content of the page, shared by the website and the hosted fragment.
+
+    The blocks come one below the other in the order the maker reads them:
+    what needs them, progress, what was done, what comes next, how the agent
+    worked, code review, security, and every item. A side bar leads to each."""
     tracks = cfg['tracks']
     scope = [i for i in items if i['state'] in STATES]
     totals = collections.Counter(i['state'] for i in scope)
@@ -934,58 +1035,114 @@ def render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc
     pct = t.num(100 * n_done / n_scope) if n_scope else '0'
     open_items = [b for b in backlog if b['status'] == 'open']
     current = [p for p in phases if p['status'] == 'in-progress']
+    upcoming = current + next_phases(phases)
     slip = (fc['now']['likely'] - fc['plan']['likely']).days
     labels = {k: t[k] for k in STATES}
+    scheme = cfg.get('scheme') or SCHEMES[0]
+    if scheme not in SCHEMES:
+        sys.exit(f'config.toml: scheme must be one of {", ".join(SCHEMES)}')
+    urgent = (security['severity']['critical'] + security['severity']['high']) if security else 0
+    need = len(assumed) + (1 if review_open else 0) + (1 if urgent else 0)
+    blocks = [('need', t['need'], need), ('progress', t['progress'], n_done), ('done', t['just-done'], len(prs)),
+              ('next', t['next'], len(open_items)), ('work', t['w-title'], ''), ('rev', t['r-title'], ''),
+              ('sec', t['s-title'], ''), ('items', t['items'], len(items))]
+    blocks = [b for b in blocks if (b[0] != 'work' or work) and (b[0] != 'rev' or review) and (b[0] != 'sec' or security)]
 
     o = []
     w = o.append
-    w('<div class="dk">')
+    w(f'<div class="dk" data-scheme="{scheme}"><aside class="side"><div class="brand">{esc(cfg["title"])}</div>'
+      f'<nav aria-label="{t["sections"]}">'
+      + ''.join(f'<a class="nav-item" href="#dk-{k}"><span class="dot c{n % 6 + 1}"></span><span class="name">{esc(name)}</span>'
+                f'<span class="n">{count}</span></a>' for n, (k, name, count) in enumerate(blocks))
+      + f'</nav><div class="side-foot"><span>{t["stamp"].format(date=t.day(today), commit=esc(commit))}</span>'
+      f'<a href="#" id="dk-theme" role="button" data-label="{t["theme"]}" data-auto="{t["theme-auto"]}" '
+      f'data-light="{t["theme-light"]}" data-dark="{t["theme-dark"]}">{t["theme"]}: {t["theme-dark"]}</a></div></aside><main>')
     slip_text = (t['fc-same'] if slip == 0 else
                  t['fc-later'].format(n=slip) if slip > 0 else t['fc-earlier'].format(n=-slip))
     w(f'<header><h1>{esc(cfg["title"])}</h1><p class="lead">'
       + t['lead'].format(done=n_done, scope=n_scope, target=esc(cfg['target']), pct=pct) + ' '
       + (t['current'].format(phases=esc(', '.join(f'{p["id"]} {p["name"]}' for p in current)))
          if current else t['no-current']) + ' '
-      + t['fc-lead'].format(date=t.day(fc['now']['likely']), slip=slip_text) + '</p>')
-    w(f'<p class="stamp">{t["stamp"].format(date=t.day(today), commit=esc(commit))} '
-      f'<a href="#" id="dk-theme" role="button" data-label="{t["theme"]}" data-auto="{t["theme-auto"]}" '
-      f'data-light="{t["theme-light"]}" data-dark="{t["theme-dark"]}">{t["theme"]}: {t["theme-auto"]}</a></p></header>')
+      + t['fc-lead'].format(date=t.day(fc['now']['likely']), slip=slip_text) + '</p></header>')
 
     prev = history[-2] if len(history) > 1 else None
-
     def since(key, now):
-        if not prev:
-            return ''
-        return f'<div class="note">{t["k-since"].format(n=now - int(prev[key]), date=prev["date"])}</div>'
-
+        return t['k-since'].format(n=now - int(prev[key]), date=prev['date']) if prev else ''
+    def series(key):
+        out = []
+        for r in history[-30:]:
+            try:
+                out.append(int(r[key]))
+            except (KeyError, ValueError):
+                pass
+        return out
+    days_left = []
+    for r in history[-30:]:
+        try:
+            days_left.append((datetime.date.fromisoformat(r['forecast']) - datetime.date.fromisoformat(r['date'])).days)
+        except (KeyError, ValueError):
+            pass
     done_phases = sum(p['status'] == 'done' for p in phases)
-    w('<section class="kpis">')
-    w(f'<div class="card kpi"><div class="label">{t["k-done"]}</div><div class="value">{n_done} '
-      f'<small>/ {n_scope}</small></div>{since("done", n_done)}</div>')
-    w(f'<div class="card kpi"><div class="label">{t["k-phase"]}</div><div class="value">{done_phases} '
-      f'<small>/ {len(phases)}</small></div></div>')
-    w(f'<div class="card kpi"><div class="label">{t["k-backlog"]}</div><div class="value">{len(open_items)}</div>'
-      f'{since("backlog_open", len(open_items))}</div>')
-    w(f'<div class="card kpi"><div class="label">{t["k-forecast"]}</div>'
-      f'<div class="value small">{t.day(fc["now"]["likely"])}</div><div class="note">{esc(slip_text)}</div></div>')
+    w('<section class="kpis top">')
+    w(card_kpi(t['k-done'], f'{n_done} <small>/ {n_scope}</small>', since('done', n_done), 'var(--c2)', series('done')))
+    w(card_kpi(t['k-phase'], f'{done_phases} <small>/ {len(phases)}</small>', '', 'var(--c1)'))
+    w(card_kpi(t['k-backlog'], len(open_items), since('backlog_open', len(open_items)), 'var(--c5)', series('backlog_open')))
+    w(card_kpi(t['k-forecast'], t.day(fc['now']['likely']), esc(slip_text), 'var(--c4)', days_left, cls=' small'))
     if security:
         w(security_kpi(t, security))
     w('</section>')
 
-    w(f'<section class="card"><h2>{t["tracks"]}</h2>{bar(totals, labels)}{legend(totals, labels)}')
+    # What needs the maker: decisions to confirm, a merge held by the review, a severe finding.
+    w(f'<section class="blk" id="dk-need"><h2>{t["need"]}</h2><div class="card pad">')
+    if review_open:
+        w(f'<p><span class="pill closed">{t["r-blocked"]}</span> {t["need-review"].format(n=review_open)}</p>')
+    if urgent:
+        w(f'<p><span class="pill closed">{t["sev-high"]}</span> {t["need-security"].format(n=urgent)}</p>')
+    if assumed:
+        w(f'<h3>{t["assumed"]} ({len(assumed)})</h3>'
+          f'<p class="dim small">{t["assumed-note"]}</p><div class="scroll"><table><thead><tr>'
+          f'<th>{t["id"]}</th><th>{t["date"]}</th><th>{t["decision"]}</th></tr></thead><tbody>')
+        for dec in assumed:
+            w(f'<tr><td class="id">{esc(dec["id"])}</td><td class="dim">{esc(dec["date"])}</td>'
+              f'<td class="wide">{esc(dec["decision"])}</td></tr>')
+        w('</tbody></table></div>')
+    if not need:
+        w(f'<p class="dim">{t["need-none"]}</p>')
+    w('</div></section>')
+
+    # Progress: items done over time, by track, the phases and the forecast.
+    w(f'<section class="blk" id="dk-progress"><h2>{t["progress"]}</h2>')
+    chart = area(series('done'), 'var(--c2)', (history[-30:][0]['date'], history[-1]['date']), t['history-note'])
+    w(f'<div class="card chart"><div class="label">{t["k-done"]} <span class="dim">/ {n_scope}</span></div>'
+      f'<div class="big">{n_done} <small>{pct}%</small></div>'
+      + (chart or f'<p class="dim small">{t["history-note"]}</p>') + '</div>')
+    w(f'<div class="grid2"><div class="card pad"><h3>{t["tracks"]}</h3>{bar(totals, labels)}{legend(totals, labels)}')
     if len(tracks) > 1:
-        w('<div class="tracks">')
         for key, name in tracks.items():
             c = collections.Counter(i['state'] for i in scope if i['track'] == key)
             n = sum(c[k] for k in STATES)
-            share = t.num(100 * c['done'] / n) if n else '0'
-            w(f'<div><h3>{esc(name)} <span class="dim">{share}%</span></h3>{bar(c, labels)}'
-              f'<p class="dim small">{c["done"]} / {n}</p></div>')
-        w('</div>')
-    w('</section>')
+            w(f'<div class="track"><div class="track-head"><span>{esc(name)}</span><b>{c["done"]} / {n}</b></div>{bar(c, labels)}</div>')
+    d = t.day
+    w(f'</div><div class="card pad"><h3>{t["forecast"]}</h3>'
+      f'<p>{t["fc-plan"].format(date=d(fc["base"]), low=d(fc["plan"]["low"]), high=d(fc["plan"]["high"]), likely=d(fc["plan"]["likely"]))}</p>'
+      f'<p>{t["fc-now"].format(low=d(fc["now"]["low"]), high=d(fc["now"]["high"]), likely=d(fc["now"]["likely"]), left=t.num(100 * fc["left"]))}</p>'
+      f'<p class="dim small">{t["fc-note"]}</p></div></div>')
+    w(f'<div class="card list"><h3>{t["phases"]} <span class="dim">{len(phases)}</span></h3><div class="scroll"><table><thead><tr>'
+      f'<th>{t["phase"]}</th><th>{t["delivers"]}</th><th>{t["status"]}</th><th>{t["progress"]}</th>'
+      f'<th class="n">{t["days"]}</th><th>{t["dates"]}</th></tr></thead><tbody>')
+    for p in phases:
+        prog = (f'{bar(p["counts"], labels)}<div class="sub">{p["counts"]["done"]} / {p["total"]}</div>'
+                if p['total'] else '<span class="dim">-</span>')
+        dates = ' – '.join(x for x in (p['started'], p['ended']) if x and x != '-') or '-'
+        w(f'<tr><td class="id">{esc(p["id"])}</td><td class="wide"><b>{esc(p["name"])}</b>'
+          f'<div class="sub">{esc(p["delivers"])}</div></td>'
+          f'<td><span class="pill {p["status"]}">{esc(t.state(p["status"]))}</span></td>'
+          f'<td>{prog}</td><td class="n">{p["days"] if p["days"] is not None else "-"}</td>'
+          f'<td class="dim">{esc(dates)}</td></tr>')
+    w('</tbody></table></div></div></section>')
 
     # What was just done: the latest dates of the change log, and the PRs.
-    w(f'<section class="card"><h2>{t["just-done"]}</h2><h3>{t["changes"]}</h3>')
+    w(f'<section class="blk" id="dk-done"><h2>{t["just-done"]}</h2><div class="grid2"><div class="card pad"><h3>{t["changes"]}</h3>')
     dates = sorted({c['date'] for c in changes}, reverse=True)[:3]
     recent = [c for c in changes if c['date'] in dates]
     if recent:
@@ -997,7 +1154,7 @@ def render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc
         w('</ul>')
     else:
         w(f'<p class="dim">{t["no-changes"]}</p>')
-    w(f'<h3>{t["prs"]} <span class="dim small">{t["prs-from"].format(source=prs_source)}</span></h3>')
+    w(f'</div><div class="card pad"><h3>{t["prs"]} <span class="dim small">{t["prs-from"].format(source=prs_source)}</span></h3>')
     if prs:
         w('<ul class="plain">')
         for pr in prs:
@@ -1007,17 +1164,10 @@ def render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc
         w('</ul>')
     else:
         w(f'<p class="dim">{t["no-prs"]}</p>')
-    w('</section>')
+    w('</div></div></section>')
 
-    # What comes next: phases in progress, then the next of each track.
-    if work:
-        w(work)
-    if review:
-        w(review)
-    if security:
-        w(security_section(t, security))
-    w(f'<section class="card"><h2>{t["next"]}</h2>')
-    upcoming = current + next_phases(phases)
+    # What comes next: phases in progress and the next of each track, then the backlog.
+    w(f'<section class="blk" id="dk-next"><h2>{t["next"]}</h2><div class="grid2"><div class="card pad">')
     if not upcoming:
         w(f'<p class="dim">{t["nothing-next"]}</p>')
     for p in upcoming:
@@ -1034,59 +1184,29 @@ def render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc
             w(f'<h4>{t["backlog-back"]} ({len(back)})</h4><ul class="plain">'
               + ''.join(f'<li><b>{esc(b["id"])}</b> {esc(b["item"])}</li>' for b in back) + '</ul>')
         w('</div>')
-    w('</section>')
-
-    w(f'<section class="card"><h2>{t["phases"]}</h2><div class="scroll"><table><thead><tr>'
-      f'<th>{t["phase"]}</th><th>{t["delivers"]}</th><th>{t["status"]}</th><th>{t["progress"]}</th>'
-      f'<th class="n">{t["days"]}</th><th>{t["dates"]}</th></tr></thead><tbody>')
-    for p in phases:
-        prog = (f'{bar(p["counts"], labels)}<div class="sub">{p["counts"]["done"]} / {p["total"]}</div>'
-                if p['total'] else '<span class="dim">-</span>')
-        dates = ' – '.join(d for d in (p['started'], p['ended']) if d and d != '-') or '-'
-        w(f'<tr><td class="id">{esc(p["id"])}</td><td class="wide"><b>{esc(p["name"])}</b>'
-          f'<div class="sub">{esc(p["delivers"])}</div></td>'
-          f'<td><span class="pill {p["status"]}">{esc(t.state(p["status"]))}</span></td>'
-          f'<td>{prog}</td><td class="n">{p["days"] if p["days"] is not None else "-"}</td>'
-          f'<td class="dim">{esc(dates)}</td></tr>')
-    w('</tbody></table></div></section>')
-
-    w(f'<section class="card"><h2>{t["backlog"]}</h2>')
+    w(f'</div><div class="card list"><h3>{t["backlog"]} <span class="dim">{len(open_items)}</span></h3>')
     if open_items:
         w(f'<div class="scroll"><table><thead><tr><th>{t["id"]}</th><th>{t["item"]}</th>'
-          f'<th>{t["reason"]}</th><th>{t["from-to"]}</th></tr></thead><tbody>')
+          f'<th>{t["from-to"]}</th></tr></thead><tbody>')
         for b in open_items:
-            w(f'<tr><td class="id">{esc(b["id"])}</td><td class="wide">{esc(b["item"])}</td>'
-              f'<td class="wide dim">{esc(b["reason"])}</td><td>{esc(b["from_phase"])} → '
-              f'<b>{esc(b["to_phase"])}</b></td></tr>')
+            w(f'<tr><td class="id">{esc(b["id"])}</td><td class="wide">{esc(b["item"])}<div class="sub">{esc(b["reason"])}</div></td>'
+              f'<td>{esc(b["from_phase"])} → <b>{esc(b["to_phase"])}</b></td></tr>')
         w('</tbody></table></div>')
     else:
-        w(f'<p class="dim">{t["no-backlog"]}</p>')
-    w('</section>')
+        w(f'<p class="dim pad-x">{t["no-backlog"]}</p>')
+    w('</div></div></section>')
 
-    # Shown only when there is something for the owner to confirm.
-    if assumed:
-        w(f'<section class="card"><h2>{t["assumed"]} ({len(assumed)})</h2>'
-          f'<p class="dim small">{t["assumed-note"]}</p><div class="scroll"><table><thead><tr>'
-          f'<th>{t["id"]}</th><th>{t["date"]}</th><th>{t["decision"]}</th></tr></thead><tbody>')
-        for dec in assumed:
-            w(f'<tr><td class="id">{esc(dec["id"])}</td><td class="dim">{esc(dec["date"])}</td>'
-              f'<td class="wide">{esc(dec["decision"])}</td></tr>')
-        w('</tbody></table></div></section>')
-
-    d = t.day
-    w(f'<section class="card"><h2>{t["forecast"]}</h2>'
-      f'<p>{t["fc-plan"].format(date=d(fc["base"]), low=d(fc["plan"]["low"]), high=d(fc["plan"]["high"]), likely=d(fc["plan"]["likely"]))}</p>'
-      f'<p>{t["fc-now"].format(low=d(fc["now"]["low"]), high=d(fc["now"]["high"]), likely=d(fc["now"]["likely"]), left=t.num(100 * fc["left"]))}</p>'
-      f'<p class="dim small">{t["fc-note"]}</p></section>')
-
-    spark = sparkline(history)
-    if spark:
-        w(f'<section class="card"><h2>{t["history"]}</h2><p class="dim small">{t["history-note"]}</p>{spark}</section>')
+    if work:
+        w(work)
+    if review:
+        w(review)
+    if security:
+        w(security_section(t, security))
 
     states_all = STATES + ['out', 'na']
     opts = lambda pairs: f'<option value="">{t["all"]}</option>' + ''.join(
         f'<option value="{esc(k)}">{esc(v)}</option>' for k, v in pairs)
-    w(f'<section class="card"><h2>{t["items"]}</h2><div class="filters">'
+    w(f'<section class="blk" id="dk-items"><h2>{t["items"]}</h2><div class="card pad"><div class="filters">'
       f'<select id="dk-track" aria-label="{t["track"]}">{opts(tracks.items())}</select>'
       f'<select id="dk-phase" aria-label="{t["phase"]}">{opts((p["id"], p["id"] + " " + p["name"]) for p in phases)}</select>'
       f'<select id="dk-state" aria-label="{t["status"]}">{opts((s, t[s]) for s in states_all)}</select>'
@@ -1094,20 +1214,20 @@ def render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc
       f'<span class="count" id="dk-count" aria-live="polite"></span></div>'
       f'<div class="scroll box"><table><thead><tr><th>{t["id"]}</th><th>{t["item"]}</th><th>{t["track"]}</th>'
       f'<th>{t["area"]}</th><th>{t["phase"]}</th><th>{t["status"]}</th></tr></thead>'
-      f'<tbody id="dk-rows"></tbody></table></div><noscript><p class="dim">{t["no-js"]}</p></noscript></section>')
+      f'<tbody id="dk-rows"></tbody></table></div><noscript><p class="dim">{t["no-js"]}</p></noscript></div></section>')
 
+    w('<footer>')
     w(f'<p class="foot">{t["sources"]}'
       + (f' <a href="https://github.com/{esc(cfg["repo"])}">{esc(cfg["repo"])}</a>.' if cfg.get('repo') else '')
       + (f' <a href="{esc(cfg["site"])}">{esc(cfg["site"])}</a>' if cfg.get('site') else '') + '</p>')
-    if work:
-        w(f'<p class="foot">{t["credits"]}</p>')
+    w(f'<p class="foot">{t["credits"]}</p>')
     if review:
         w(f'<p class="foot">{t["credits-review"]}</p>')
     if security:
         w(f'<p class="foot">{t["credits-security"]}</p>')
     w(f'<p class="foot">{t["credits-skills"]}</p>')
     w(f'<p class="foot">{t["credits-kit"]}</p>')
-    w('</div>')
+    w('</footer></main></div>')
 
     data = {'tracks': tracks, 'states': {s: t[s] for s in states_all}, 'of': t['of'],
             'rows': [{k: i[k] for k in ('id', 'track', 'area', 'item', 'phase', 'state', 'note')} for i in items]}
@@ -1116,96 +1236,170 @@ def render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc
     return '\n'.join(o)
 
 
+# The colour sets of `scheme` in config.toml, the first the default; the CSS holds each one.
+SCHEMES = ('vivid', 'neutral')
+
 CSS = """
+/* The look of a local board: dark by default, cards with a soft glow, a side bar of sections.
+   The type is the kit's: Inter or the system's sans, numbers bold with tabular figures. */
 :root {
-  --window: #fafafb; --card: #ffffff; --fg: #2a2a30; --strong: #1e1e24; --dim: #63636b;
-  --border: rgba(0,0,6,.12); --accent: #1c71d8; --track: rgba(0,0,6,.08);
-  --s-done: #26a269; --s-review: #8ac926; --s-partial: #e5a50a; --s-started: #3584e4; --s-missing: #b8b8c0;
-  --ok: #1a7f4e; --bad: #c01c28;
-  --shadow: 0 0 0 1px rgba(0,0,6,.03), 0 1px 3px 1px rgba(0,0,6,.07);
+  color-scheme: dark; --bg: #060606; --panel: #0c0c0c; --card: linear-gradient(180deg, #0f0f0f, #090909);
+  --line: #1c1c1b; --line2: #262624; --fg: #f3f2ee; --strong: #fff; --dim: #8d8b84; --faint: #6f6d66;
+  --track: #141413; --ok: #5fe08a; --okbg: #122016; --bad: #ff6b5b; --badbg: #2a1210; --warn: #f1c96b;
+  --warnbg: #2a2412; --nonebg: #161615; --empty: #151514; --tint: .2; --glow: 1; --accent: #9aa5ff;
+  --shadow: inset 0 1px 0 rgba(255,255,255,.035), 0 20px 50px rgba(0,0,0,.35);
+  --s-done: #5fe08a; --s-review: #2fd4c0; --s-partial: #ffd166; --s-started: #7c8cff; --s-missing: #3a3a37;
+  --heat0: #3b2470; --heat1: #7a2c8f; --heat2: #c0306b; --heat3: #ff6b3d; --heat4: #ffd166;
   --sans: Inter, Cantarell, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --window: #222226; --card: #2e2e32; --fg: #e8e8ec; --strong: #fff; --dim: #a8a8b0;
-  --border: rgba(255,255,255,.14); --accent: #78aeed; --track: rgba(255,255,255,.1);
-  --s-done: #57e389; --s-review: #b5e36b; --s-partial: #f8c84a; --s-started: #62a0ea; --s-missing: #6c6c74;
-  --ok: #8ff0a4; --bad: #ff7b63; --shadow: 0 0 0 1px rgba(0,0,6,.3); color-scheme: dark; } }
-:root[data-theme="dark"] {
-  --window: #222226; --card: #2e2e32; --fg: #e8e8ec; --strong: #fff; --dim: #a8a8b0;
-  --border: rgba(255,255,255,.14); --accent: #78aeed; --track: rgba(255,255,255,.1);
-  --s-done: #57e389; --s-review: #b5e36b; --s-partial: #f8c84a; --s-started: #62a0ea; --s-missing: #6c6c74;
-  --ok: #8ff0a4; --bad: #ff7b63; --shadow: 0 0 0 1px rgba(0,0,6,.3); color-scheme: dark; }
-body { background: var(--window); color: var(--fg); font: 15px/1.5 var(--sans); margin: 0; padding: 28px 16px 48px; }
-.dk { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
-.dk h1 { font-size: 28px; line-height: 1.2; margin: 0; color: var(--strong); }
-.dk h2 { font-size: 18px; margin: 0 0 8px; color: var(--strong); }
-.dk h3 { font-size: 15px; margin: 14px 0 6px; color: var(--strong); }
-.dk h4 { font-size: 13px; margin: 10px 0 4px; color: var(--dim); }
-.dk p { margin: 0 0 6px; } .dk a { color: var(--accent); }
+:root[data-theme="light"] {
+  color-scheme: light; --bg: #f5f5f3; --panel: #fff; --card: #fff; --line: #ebeae6; --line2: #dedcd6;
+  --fg: #1d1c1a; --strong: #111; --dim: #6b6963; --faint: #85837c; --track: #f2f1ed; --ok: #2f7d3b;
+  --okbg: #e8f5e9; --bad: #b4401b; --badbg: #fcebe4; --warn: #946200; --warnbg: #fbf2d7; --nonebg: #f2f1ed;
+  --empty: #eeede9; --tint: .12; --glow: .45; --accent: #3d4fd6; --shadow: 0 1px 2px rgba(25,25,15,.05);
+  --s-done: #2fa35a; --s-review: #1fa898; --s-partial: #d9a21b; --s-started: #5b6cf0; --s-missing: #d9d7d0;
+}
+@media (prefers-color-scheme: light) { :root[data-theme="auto"] {
+  color-scheme: light; --bg: #f5f5f3; --panel: #fff; --card: #fff; --line: #ebeae6; --line2: #dedcd6;
+  --fg: #1d1c1a; --strong: #111; --dim: #6b6963; --faint: #85837c; --track: #f2f1ed; --ok: #2f7d3b;
+  --okbg: #e8f5e9; --bad: #b4401b; --badbg: #fcebe4; --warn: #946200; --warnbg: #fbf2d7; --nonebg: #f2f1ed;
+  --empty: #eeede9; --tint: .12; --glow: .45; --accent: #3d4fd6; --shadow: 0 1px 2px rgba(25,25,15,.05);
+  --s-done: #2fa35a; --s-review: #1fa898; --s-partial: #d9a21b; --s-started: #5b6cf0; --s-missing: #d9d7d0; } }
+/* Schemes (scheme in config.toml): the accents of cards and charts. Status colours never change. */
+.dk { --c1: #7c8cff; --c2: #5fe08a; --c3: #b26bff; --c4: #2fd4c0; --c5: #ff8a3d; --c6: #ff6fb5; }
+.dk[data-scheme="neutral"] { --c1: #a9a7a0; --c2: #c9c7c0; --c3: #8d8b84; --c4: #bdbbb4; --c5: #9a9891; --c6: #d6d4ce; }
+:root[data-theme="light"] .dk[data-scheme="neutral"] { --c1: #77756f; --c2: #5e5c55; --c3: #8d8b84; --c4: #6b6963; --c5: #a9a7a0; --c6: #85837c; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); margin: 0; -webkit-font-smoothing: antialiased; }
+.dk { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; background: var(--bg); color: var(--fg);
+  font-family: var(--sans); font-variant-numeric: tabular-nums; }
+.dk a { color: var(--accent); } .dk code { font-size: .9em; background: var(--track); padding: 1px 5px; border-radius: 5px; }
+.side { border-right: 1px solid var(--line); padding: 24px 14px; display: flex; flex-direction: column; gap: 2px;
+  position: sticky; top: 0; height: 100vh; }
+.brand { font-weight: 700; font-size: 16px; color: var(--strong); padding: 0 10px 20px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--dim) !important;
+  text-decoration: none; font-size: 14px; }
+.nav-item:hover, .nav-item:focus-visible { background: var(--track); color: var(--fg) !important; }
+.nav-item .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-item .n { font-size: 12px; color: var(--faint); }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--c); box-shadow: 0 0 10px var(--c); }
+.dot.c1 { --c: var(--c1); } .dot.c2 { --c: var(--c2); } .dot.c3 { --c: var(--c3); } .dot.c4 { --c: var(--c4); }
+.dot.c5 { --c: var(--c5); } .dot.c6 { --c: var(--c6); }
+.side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: var(--faint);
+  padding: 12px 10px 0; border-top: 1px solid var(--line); }
+.side-foot code { background: none; padding: 0; }
+#dk-theme { color: var(--dim); text-decoration: none; border: 1px solid var(--line2); border-radius: 9px; padding: 6px 10px; align-self: flex-start; }
+#dk-theme:hover { color: var(--fg); background: var(--track); }
+main { padding: 28px 32px 56px; min-width: 0; max-width: 1280px; width: 100%; margin: 0 auto; }
+.dk h1 { font-size: 28px; line-height: 1.2; margin: 0; color: var(--strong); font-weight: 700; letter-spacing: -.01em; }
+.dk h2 { font-size: 20px; margin: 0 0 14px; color: var(--strong); font-weight: 700; }
+.dk h3 { font-size: 15px; margin: 0 0 10px; color: var(--strong); font-weight: 700; }
+.dk h4 { font-size: 13px; margin: 12px 0 4px; color: var(--dim); }
+.dk p { margin: 0 0 8px; }
 .dim { color: var(--dim); } .small { font-size: 13px; }
-.lead { font-size: 17px; max-width: 75ch; margin-top: 8px !important; }
-.stamp, .foot { color: var(--dim); font-size: 13px; }
-.card { background: var(--card); border-radius: 12px; box-shadow: var(--shadow); padding: 16px 18px; min-width: 0; }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-.kpi .label, .kpi .note { color: var(--dim); font-size: 13px; }
-.kpi .value { font-size: 28px; font-weight: 700; color: var(--strong); font-variant-numeric: tabular-nums; }
-.kpi .value.small { font-size: 18px; padding-top: 8px; }
-.kpi .value small { font-size: 15px; font-weight: 400; color: var(--dim); }
-.bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--track); gap: 1px; min-width: 100px; }
+.lead { font-size: 17px; max-width: 80ch; margin: 8px 0 24px !important; color: var(--dim); } .lead b { color: var(--strong); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); min-width: 0; margin-bottom: 14px; }
+.card.pad { padding: 20px 22px; } .card.list { padding: 20px 0 6px; } .card.list h3 { padding: 0 22px 6px; } .pad-x { padding: 0 22px; }
+.card.chart { padding: 20px 24px 16px; }
+.blk { margin: 0 0 40px; scroll-margin-top: 16px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.kpis.top { margin-bottom: 40px; }
+.kpi { padding: 18px 20px 0; position: relative; overflow: hidden; --k: var(--c1); }
+.card.kpi { display: flex; flex-direction: column; } .card.kpi > .spark:last-child { margin-top: auto; }
+.kpi::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 75%; pointer-events: none;
+  background: radial-gradient(120% 100% at 50% 135%, var(--k), transparent 70%); opacity: var(--tint); }
+.kpi .label { display: flex; align-items: center; gap: 8px; color: var(--dim); font-size: 13px; }
+.kpi .label::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--k); box-shadow: 0 0 10px var(--k); }
+.kpi .note { color: var(--faint); font-size: 12px; padding-bottom: 16px; position: relative; z-index: 1; }
+.kpi .value { font-size: 28px; font-weight: 700; color: var(--strong); white-space: nowrap; margin-top: 4px; }
+.kpi .value.small { font-size: 18px; padding: 8px 0 4px; white-space: normal; }
+.kpi .value small, .big small { font-size: 15px; font-weight: 400; color: var(--dim); }
+.kpi .value.ok { color: var(--ok); } .kpi .value.bad, b.bad { color: var(--bad); }
+.kpi .note + .spark { margin-top: -10px; }
+.delta { font-size: 12px; font-weight: 600; margin-left: 8px; vertical-align: 6px; } .up { color: var(--ok); } .down { color: var(--bad); }
+.spark { display: block; width: calc(100% + 40px); height: 52px; margin: 0 -20px; position: relative; z-index: 1; }
+.glow-line { opacity: calc(var(--glow) * .8); } .glow { opacity: calc(var(--glow) * .14); }
+.kpis.inner { margin: 8px 0 16px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.kpis.inner .kpi { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.kpis.inner .kpi::after { display: none; } .kpis.inner .kpi .note { padding-bottom: 0; }
+.label { color: var(--dim); font-size: 13px; }
+.big { font-size: 36px; font-weight: 700; color: var(--strong); line-height: 1.2; margin: 2px 0 10px; }
+svg.area { display: block; width: 100%; height: 200px; overflow: visible; }
+.base { stroke: var(--line2); }
+.spark-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--faint); margin-top: 6px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 0 14px; align-items: start; }
+.card .grid2 + .grid2 { margin-top: 24px; }
+.bar { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: var(--track); gap: 2px; min-width: 100px; }
 .seg { min-width: 2px; }
 .s-done { background: var(--s-done); } .s-review { background: var(--s-review); } .s-partial { background: var(--s-partial); }
 .s-started { background: var(--s-started); } .s-missing { background: var(--s-missing); }
-.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; margin: 8px 0 0; font-size: 13px; color: var(--dim); }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; margin: 10px 0 0; font-size: 13px; color: var(--dim); }
 .legend b { color: var(--strong); }
-.key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
-.tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 12px; }
-.scroll { overflow-x: auto; } .box { max-height: 520px; overflow-y: auto; }
+.key { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.track { margin-top: 16px; } .track-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+.scroll { overflow-x: auto; } .box { max-height: 560px; overflow-y: auto; }
 .dk table { border-collapse: collapse; width: 100%; font-size: 14px; }
-.dk th { text-align: left; color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: .03em;
-  padding: 6px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-.dk td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
-.dk td.n, .dk th.n { text-align: right; } .dk td.id { font-weight: 700; color: var(--strong); white-space: nowrap; }
-.dk td.wide { min-width: 200px; } .dk .sub { color: var(--dim); font-size: 13px; }
-.pill { display: inline-block; border-radius: 99px; padding: 1px 10px; font-size: 12px; font-weight: 600; white-space: nowrap;
-  border: 1px solid var(--border); color: var(--dim); }
-.pill.in-progress, .pill.open { color: var(--accent); border-color: currentColor; }
-.pill.done, .pill.merged { color: var(--ok); border-color: currentColor; } .pill.closed { color: var(--bad); border-color: currentColor; }
-.plain { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
-.next + .next { border-top: 1px solid var(--border); margin-top: 14px; }
-.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
-.filters select, .filters input { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
-  background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+.dk th { text-align: left; color: var(--faint); font-size: 12px; font-weight: 400; padding: 8px 10px; white-space: nowrap; }
+.dk td { padding: 11px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+.card.list th:first-child, .card.list td:first-child { padding-left: 22px; }
+.card.list th:last-child, .card.list td:last-child { padding-right: 22px; }
+.dk td.n, .dk th.n { text-align: right; white-space: nowrap; } .dk td.id { font-weight: 700; color: var(--strong); white-space: nowrap; }
+.dk td.wide { min-width: 200px; } .dk .sub { color: var(--faint); font-size: 12px; }
+.meter { height: 3px; border-radius: 2px; margin-top: 6px; background: linear-gradient(90deg, var(--c2), transparent); }
+.pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 10px; font-size: 12px;
+  white-space: nowrap; background: var(--nonebg); color: var(--dim); }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill .key { display: none; }
+.pill.done, .pill.merged { background: var(--okbg); color: var(--ok); }
+.pill.closed { background: var(--badbg); color: var(--bad); }
+.pill.open, .pill.in-progress { background: var(--warnbg); color: var(--warn); }
+.sev { font-weight: 600; } .sev.critical, .sev.high { color: var(--bad); } .sev.medium, .sev.nv { color: var(--warn); }
+.plain { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.next + .next { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+.filters select, .filters input { font: inherit; font-size: 14px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line2);
+  background: var(--track); color: var(--fg); min-width: 0; max-width: 100%; }
 .filters input { flex: 1 1 160px; } .filters .count { color: var(--dim); font-size: 13px; margin-left: auto; }
-.spark { width: 100%; height: 110px; display: block; margin-top: 8px; }
-.kpis.inner { margin: 8px 0 4px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-.kpis.inner .kpi { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-.kpi .value.ok { color: var(--ok); } .kpi .value.bad, b.bad { color: var(--bad); }
-.cols { display: flex; align-items: flex-end; gap: 2px; height: 110px; margin-top: 8px; border-bottom: 1px solid var(--border); }
+.hexes { display: block; width: 100%; height: auto; margin-top: 8px; }
+.cell-empty { fill: var(--empty); } .heat0 { fill: var(--heat0); } .heat1 { fill: var(--heat1); } .heat2 { fill: var(--heat2); }
+.heat3 { fill: var(--heat3); } .heat4 { fill: var(--heat4); }
+.heroes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0 8px; }
+.heroes .value { font-size: 28px; font-weight: 700; color: var(--strong); } .heroes .note { font-size: 12px; color: var(--faint); }
+.fact { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); color: var(--dim); font-size: 14px; }
+.fact b { color: var(--strong); }
+.cols { display: flex; align-items: flex-end; gap: 4px; height: 110px; margin-top: 8px; border-bottom: 1px solid var(--line2); }
 .cols .col { flex: 1; height: 100%; display: flex; align-items: flex-end; }
-.cols .col span { display: block; width: 100%; background: var(--s-started); border-radius: 4px 4px 0 0; }
-.cols .col:hover span { background: var(--accent); }
-.spark-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); }
-.s-critical { background: #a51d2d; } .s-high { background: var(--bad); } .s-medium { background: var(--s-partial); }
-.s-low, .s-info { background: var(--s-missing); } .s-nv { background: var(--s-started); }
-.o-fixed { background: var(--s-done); } .o-deferred { background: var(--s-started); }
-.o-dismissed { background: var(--s-missing); } .o-open { background: var(--bad); }
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px 24px; }
+.cols .col span { display: block; width: 100%; background: var(--c1); border-radius: 4px 4px 0 0; }
 .cols .col.stack { flex-direction: column-reverse; justify-content: flex-start; }
-.cols .col.stack span { border-radius: 0; }
-.cols .col.stack span.s-critical { background: #a51d2d; } .cols .col.stack span.s-high { background: var(--bad); }
-.cols .col.stack span.s-medium { background: var(--s-partial); } .cols .col.stack span.s-low { background: var(--s-missing); }
+.cols .col.stack span { border-radius: 2px; margin-top: 1px; }
+.s-critical { background: #e5484d; } .s-high { background: #ff8a3d; } .s-medium { background: var(--s-partial); }
+.s-low, .s-info { background: var(--faint); } .s-nv { background: var(--s-started); }
+.cols .col.stack span.s-critical { background: #e5484d; } .cols .col.stack span.s-high { background: #ff8a3d; }
+.cols .col.stack span.s-medium { background: var(--s-partial); } .cols .col.stack span.s-low { background: var(--faint); }
+.o-fixed { background: var(--s-done); } .o-deferred { background: var(--s-started); }
+.o-dismissed { background: var(--faint); } .o-open { background: var(--bad); }
+footer { margin-top: 8px; } .foot { color: var(--faint); font-size: 12px; max-width: 120ch; }
+.foot a { color: var(--dim); }
+@media (max-width: 860px) {
+  .dk { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px;
+    border-right: 0; border-bottom: 1px solid var(--line); padding: 12px; }
+  .side nav { display: flex; flex-wrap: wrap; gap: 2px; } .brand { padding: 4px 10px; width: 100%; }
+  .side-foot { margin: 0; border: 0; padding: 4px 10px; width: 100%; }
+  main { padding: 18px 16px 40px; } .grid2 { grid-template-columns: minmax(0, 1fr); } .big { font-size: 30px; }
+}
 """
 
 JS = """
 (function () {
-  var a = document.getElementById('dk-theme'), root = document.documentElement, order = ['auto', 'light', 'dark'];
-  function get() { try { return localStorage.getItem('dk-theme') || 'auto'; } catch (e) { return 'auto'; } }
-  // On load, "automatic" leaves the theme to the system or to the page that hosts the dashboard.
-  function show(v, load) {
-    if (v !== 'auto') root.setAttribute('data-theme', v); else if (!load) root.removeAttribute('data-theme');
+  var a = document.getElementById('dk-theme'), root = document.documentElement, order = ['dark', 'light', 'auto'];
+  function get() { try { return localStorage.getItem('dk-theme') || 'dark'; } catch (e) { return 'dark'; } }
+  // Dark is the default; "automatic" follows the system.
+  function show(v) {
+    root.setAttribute('data-theme', v);
     if (a) a.textContent = a.dataset.label + ': ' + a.dataset[v];
   }
-  show(get(), true);
+  show(get());
   if (a) a.addEventListener('click', function (e) {
     e.preventDefault();
     var v = order[(order.indexOf(get()) + 1) % 3];
@@ -1301,9 +1495,13 @@ def main():
     import ponytail
     import sessions
     work = work_section(cfg, t, sessions.read_rows(HERE / 'sessions.tsv'), ponytail.shortcuts(ROOT), today, tz)
+    reviews = read_tsv(HERE / 'reviews.tsv') if (HERE / 'reviews.tsv').exists() else []
+    try:                            # a critical or high finding left open in the last review holds the merge
+        review_open = int(reviews[-1].get('open_blocking') or 0) if reviews else 0
+    except ValueError:
+        review_open = 0
     content = render(cfg, t, items, phases, backlog, prs, prs_source, history, changes, fc, today, commit,
-                     assumed_decisions(), work, security_data(today),
-                     review_section(t, read_tsv(HERE / 'reviews.tsv') if (HERE / 'reviews.tsv').exists() else [], today))
+                     assumed_decisions(), work, security_data(today), review_section(t, reviews, today), review_open)
     head = f'<title>{esc(cfg["title"])}</title>\n<style>{CSS}</style>'
     if args.out:
         path = pathlib.Path(args.out)

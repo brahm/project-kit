@@ -317,6 +317,15 @@ ul, ol { padding: 0; margin: 0; list-style: none; }
 .sev--low { background: var(--sky); color: var(--ink); }
 .shot { margin: 0; }
 .shot img { border-radius: 12px; box-shadow: var(--shadow); border: 1px solid var(--line); }
+/* The screenshots follow the page: the light dashboard on the light page,
+   the dark one on the dark page. */
+.shot-dark { display: none; }
+:root[data-theme="dark"] .shot-light { display: none; }
+:root[data-theme="dark"] .shot-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .shot-light { display: none; }
+  :root:not([data-theme="light"]) .shot-dark { display: block; }
+}
 .shot figcaption { font-size: .85rem; color: var(--muted); font-style: italic; margin-top: 8px; }
 
 /* Security */

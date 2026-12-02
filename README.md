@@ -342,8 +342,11 @@ python3 scripts/dashboard.py --out dashboard.html
 - Code review and security.
 - Deliberate shortcuts and the backlog.
 
-It speaks English or Brazilian Portuguese (`docs/dashboard/config.toml`),
-and a link remembers the light or dark theme.
+It has the look of ponytail's board: a side menu, big numbers in cards
+with a sparkline, area charts and a hex map of the agent's activity,
+with `vivid` or `neutral` accents. It speaks English or Brazilian
+Portuguese (`docs/dashboard/config.toml`), opens dark, and a link
+remembers the light or dark theme.
 `.github/workflows/dashboard.yml` publishes it with GitHub Pages;
 `--artifact` writes a fragment for a hosted page such as a claude.ai
 Artifact.
@@ -518,7 +521,7 @@ skills and methods.
 
 | Source | Licence | What the kit takes from it |
 | --- | --- | --- |
-| [ponytail](https://github.com/DietrichGebert/ponytail) by Dietrich Gebert | MIT | The way of writing code, `ponytail-audit`, `ponytail-debt`, the review checklist and the session metrics of the dashboard |
+| [ponytail](https://github.com/DietrichGebert/ponytail) by Dietrich Gebert | MIT | The way of writing code, `ponytail-audit`, `ponytail-debt`, the review checklist, and the look and session metrics of the dashboard |
 | [open-code-review](https://github.com/alibaba/open-code-review) by Alibaba | Apache-2.0 | `open-code-review`: rules by file, metrics, and its `ocr` CLI when it is installed |
 | [security-audit](https://github.com/cloudflare/security-audit-skill) by Cloudflare, Inc. | MIT | `security-audit` and `security-review`: the method of every security review and audit. Its text is kept as written, with its licence, in the skill's folder |
 | [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock | MIT | `grilling`, `prototype`, `diagnosing-bugs` and `wizard` became `interview-owner`, `build-prototype`, `diagnose-bug` and `write-setup-wizard` |

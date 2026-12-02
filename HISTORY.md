@@ -5,6 +5,18 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.17.0 (2026-12-02)
+
+* Changed: The dashboard takes the look of ponytail's board: a side menu
+  of its blocks, dark by default with a light theme, big numbers in cards
+  with a soft gradient and a sparkline, area charts of progress and agent
+  time, and a hex map of the agent's activity. It keeps its type, its big
+  numbers and every metric of ponytail, and shows what needs the maker
+  first. `scheme` in `config.toml` picks `vivid` (the default) or
+  `neutral` accents.
+* Changed: The landing page shows the new dashboard, light on the light
+  page and dark on the dark one.
+
 ## Changes in 1.16.0 (2026-12-02)
 
 * Changed: Comments are written so that a person and an agent understand
