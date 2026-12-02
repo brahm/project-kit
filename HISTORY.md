@@ -5,6 +5,20 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.12.2 (2026-12-02)
+
+* Changed: `README.md` is rewritten from the kit's presentation, under its
+  name, Project Kit, with its logo (`assets/project-kit-logo.svg`, and a
+  PNG of 960 pixels): who it is for (hobbyists who do not code, solo
+  developers, Claude Pro and Max plans), why, how it is built, four
+  examples, the cycle of a task, the 21 skills by moment, what keeps the
+  quality, what it costs on a plan, the agents it works with, and the
+  credits, now with Google's "Agent distraction" and Anthropic's
+  claude-code-action. The English pages of the kit (`README.md`,
+  `INSTALL.md`, `INSTALL-AGENT.md`, `project-template/TEMPLATE.md`) call
+  the person who uses the kit the maker. The rules, the skills and the
+  `docs/` of the template are unchanged.
+
 ## Changes in 1.12.1 (2026-12-02)
 
 * Changed: The kit's repository is now github.com/brahm/project-kit (it was

@@ -2,10 +2,13 @@
 
 (Português: [INSTALACAO.md](INSTALACAO.md).)
 
-This manual covers the three cases: a new project, a project already under
-way, and keeping both the kit and your projects up to date. The simplest
-way is a prompt to your coding agent; underneath, everything is done by
-one script, `install.sh`, on your own computer.
+Project Kit is the starting point for projects built with coding agents.
+This manual is for the maker who installs it, and covers the three cases:
+a new project, a project already under way, and keeping both the kit and
+your projects up to date. The simplest way is a prompt to your coding
+agent; underneath, everything is done by one script, `install.sh`, on your
+own computer. Everything runs on your Claude Pro or Max plan, with no API
+key.
 
 ## What you need
 
@@ -104,8 +107,8 @@ install.sh new my-project
 In order, it:
 
 1. Copies the template to the folder `my-project` and runs
-   `init-project.sh` in it. The name, owner, languages, time zone and
-   licence come from your defaults (see "Your user" below) or the options
+   `init-project.sh` in it. The name, the maker's name, languages, time zone and
+   licence come from your defaults (see "Your rules for every project" below) or the options
    you give; whatever is still missing is asked.
 2. Makes the first commit, on `main`.
 3. Creates the GitHub repository `your-account/my-project`, private, and
@@ -114,8 +117,8 @@ In order, it:
    offers to run `claude setup-token`, asks you to paste the token
    without showing it, saves it as the secret `CLAUDE_CODE_OAUTH_TOKEN`,
    and protects `main`.
-5. Offers to install the kit's rules and skills for your user, if they are
-   not there yet.
+5. Offers to install the kit's rules and skills for all your projects, if
+   they are not there yet.
 
 Then open your agent in the folder and say what you want to build:
 
@@ -183,8 +186,8 @@ What it sets on the repository:
   `--replace-token`.
 - The ruleset `agent-kit: main` on the default branch: changes arrive by
   pull request; the checks `Review` and those of `checks.yml` must pass;
-  a change to `.github/` or to the review's script waits for the owner
-  (Code Owners). No approval count is asked for, because a personal
+  a change to `.github/` or to the review's script waits for the maker,
+  as Code Owner. No approval count is asked for, because a personal
   account cannot approve its own pull request; when a change waits for
   you as Code Owner, you merge it with the bypass, which works only
   through a pull request, never by a direct push.
@@ -194,7 +197,7 @@ says so and goes on: the review still comments on every pull request, but
 cannot stop a merge. Make the repository public, or move to GitHub Pro,
 and run it again.
 
-## Your user
+## Your rules for every project
 
 ```sh
 install.sh user
@@ -216,7 +219,7 @@ install.sh update                       # in a project, or: install.sh update pa
 
 1. Updates your copy of the kit (`git pull` in `~/.agent-kit`, or in your
    clone).
-2. If the kit is installed for your user, replaces its rules and its
+2. If the kit's rules are installed on your computer, replaces its rules and its
    skills with the new version, keeping your defaults.
 3. In a project, compares its kit version (`docs/kit.md`) with the
    newest, and says what to do.
