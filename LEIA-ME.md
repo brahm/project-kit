@@ -186,8 +186,10 @@ serve.
   (`scripts/check-backlog.py` confere os dois).
 - **Uma lição vira proteção**: uma verificação antes de uma regra, uma
   regra mais precisa antes de uma nova.
-- **Comentários e escrita**: só o porquê que o código não mostra, em uma
-  linha; palavras simples, resultado primeiro; todo texto que o agente
+- **Comentários e escrita**: código que uma pessoa e um agente entendem
+  lendo um arquivo só: um cabeçalho curto por arquivo, um contrato curto
+  por item público e, dentro do corpo, só o porquê que o código não
+  mostra; palavras simples, resultado primeiro; todo texto que o agente
   escreve passa pela `humanizer` antes do commit ou do envio.
 
 ## As skills

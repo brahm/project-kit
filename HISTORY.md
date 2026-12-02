@@ -5,6 +5,19 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.16.0 (2026-12-02)
+
+* Changed: Comments are written so that a person and an agent understand
+  a file on its own: a short header per source file (what it is for and
+  where it fits), a short contract on each public or exported item (what
+  it does, inputs and output, errors, side effects), and inside a body
+  only the why the code cannot show. None repeats the code. This is the
+  maker's decision and overrides ponytail's "only the why, in one line"
+  of 1.6.0. `CONTRIBUTING.md`, rule 12 of `AGENTS.md`,
+  `docs/writing-style.md`, `docs/goals.md` and the review checklist of
+  `docs/review.md` (a missing header or contract, or a comment that
+  repeats the code, is a low documentation finding) say so.
+
 ## Changes in 1.15.4 (2026-12-02)
 
 * Changed: The landing page's hero shows both ways to install at once:

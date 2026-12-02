@@ -457,8 +457,9 @@ of a session: it runs `python3 scripts/status.py` first, as rule 1 of
   (`scripts/check-backlog.py` checks both).
 - **A lesson becomes a guard**: a check before a rule, a sharper rule
   before a new one.
-- **Comments and writing**: only the why the code cannot show, in one
-  line; plain words, outcome first; every piece of prose the agent writes
+- **Comments and writing**: code a person and an agent understand from
+  one file: a short header per file, a short contract per public item,
+  inside a body only the why the code cannot show; plain words, outcome first; every piece of prose the agent writes
   goes through `humanizer` before it is committed or sent.
 
 The full text is `project-template/AGENTS.md`.

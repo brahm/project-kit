@@ -35,7 +35,8 @@ Languages, frameworks, minimum versions, how it is shipped.
 
 The project is documented for outside contributors, human or agent:
 architecture, decisions, roadmap and diagrams. Every source file is
-commented so that a person understands how it works by reading it.
+commented so that a person or an agent understands how it works by
+reading it alone ([CONTRIBUTING.md](../CONTRIBUTING.md#comments)).
 
 ## What is not done
 

@@ -139,9 +139,9 @@ owner's choice of level for the project is a decision.
     [docs/engineering.md](docs/engineering.md): logic apart from input and
     output, failures handled, no secret in the repository, a reason for
     every dependency. Read it before you design a part or add a dependency.
-12. **Comments** follow [CONTRIBUTING.md](CONTRIBUTING.md#comments): only
-    the why the code cannot show, in one line, with the id of the row or
-    decision that explains a behaviour.
+12. **Comments** follow [CONTRIBUTING.md](CONTRIBUTING.md#comments), for
+    a person or an agent reading one file: a short header, a contract per
+    public item, inside a body only the why. None repeats the code.
 13. **Tests.** Run the tests of what you changed while you work, and
     `scripts/check-all.sh` once before you finish. One good test for risky
     logic, not coverage. A bug is fixed with a test that fails first.

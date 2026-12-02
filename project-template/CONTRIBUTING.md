@@ -40,19 +40,29 @@ While you work, run the tests of what you changed; run
 
 ## Comments
 
-The code says what it does; a comment says only the why it cannot show,
-in one line.
+Code is read by people and by agents, often one file at a time, without
+the rest of the project at hand. Comment so that either one understands a
+file from the file itself, and never say what the code already says.
 
-- Comment a choice a reader would question: a limit, an order that
-  matters, a workaround, the reason for the less obvious way.
-- Cite the row or decision that explains a behaviour: `(F-104)`, `(D-003)`.
-  When the reason needs more than a line, point to the page of `docs`.
+- **Each source file** opens with a short header, one to three lines:
+  what the file is for and where it fits (what calls it, what it relies
+  on). A named pattern it uses is named there.
+- **Each public or exported item** (a function, class, type or endpoint
+  that other code calls) has a short doc comment in the form its language
+  expects: what it does, its inputs and output, the errors it raises and
+  any side effect. Leave out what the name and the types already say. A
+  private helper whose name says it all needs none.
+- **Inside a body**, a comment says only the why the code cannot show: a
+  limit, an order that matters, a workaround, the reason for the less
+  obvious way, in a line or two. Cite the row or decision that explains a
+  behaviour: `(F-104)`, `(D-003)`. When the reason needs more, point to
+  the page of `docs`.
 - A deliberate shortcut says its limit and when to upgrade:
   `shortcut: <the limit>, <when to upgrade>`.
-- A public interface others call (a library, an API) keeps the doc
-  comments its language expects.
-- Comments are in {{REPO_LANGUAGE}}. No commented-out code, and no notes
-  about the history of a change: that belongs in the commit message.
+- No comment that repeats the code, no commented-out code, and no notes
+  about the history of a change: that belongs in the commit message. A
+  comment the change makes false is fixed in the same change.
+- Comments are in {{REPO_LANGUAGE}}.
 
 ## Commits and pull requests
 

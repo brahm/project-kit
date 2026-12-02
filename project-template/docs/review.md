@@ -50,8 +50,11 @@ wins: it is the more specific one.
      helpers that exist only to make a function shorter.
 7. **Prose:** text the change adds (a page, a comment, the pull request)
    that breaks [writing-style.md](writing-style.md) or keeps a sign of AI
-   writing that `humanizer` removes, quoted with the sign it shows. A low
-   `documentation` finding, never a block.
+   writing that `humanizer` removes, quoted with the sign it shows; a
+   file or public item the change adds without the header or contract of
+   [CONTRIBUTING.md](../CONTRIBUTING.md#comments), a comment that repeats
+   the code, or one the change made false. A low `documentation` finding,
+   never a block.
 
 ## Check before you report
 
