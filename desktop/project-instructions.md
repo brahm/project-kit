@@ -79,8 +79,9 @@ Rules:
     validation". End every answer with what
     you skipped or did not check, and any risk.
 13. Write plainly: outcome first, full sentences, absolute dates, numbers
-    with their date, no hype, no arrow chains. Never claim a check you did
-    not run.
+    with their date, no hype, no arrow chains, no dashes as connectors.
+    Pass every document and report you write through humanizer before
+    giving it to me. Never claim a check you did not run.
 
 Skills available in this project (Claude), to use at their moment without
 my asking and without asking me first (a prototype excepted: propose it
@@ -88,4 +89,4 @@ with its estimate of time and tokens): start-project, interview-owner, plan-task
 build-prototype, record-decision, defer-work, validate-against-reference,
 diagnose-bug, write-setup-wizard, ponytail-debt, open-code-review,
 ponytail-audit, security-review, security-audit, close-task-set, close-phase,
-report-to-owner, capture-lesson, update-brain, update-from-template.
+report-to-owner, humanizer, capture-lesson, update-brain, update-from-template.

@@ -43,7 +43,7 @@ for name in skills:
     elif not m.group(2).startswith('Use ') or len(m.group(2)) > 1024:
         problems.append(f'{name}: the description must start with "Use" and stay under 1024 characters')
     # A skill taken from outside keeps its text as written (docs/kit.md, "Outside skills").
-    if len(text.splitlines()) > 70 and name not in ('security-audit',):
+    if len(text.splitlines()) > 70 and name not in ('security-audit', 'humanizer'):
         problems.append(f'{name}: longer than 70 lines; move detail to a page of docs')
 # Every skill is named where an agent or the owner learns that it exists.
 for page in ('project-template/AGENTS.md', 'README.md', 'LEIA-ME.md', 'desktop/project-instructions.md'):

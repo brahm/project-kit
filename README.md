@@ -19,11 +19,11 @@ Project Kit is a project template and a set of rules for building
 software with a coding agent. It brings the process of a team to one
 maker working with an agent: plans, decisions on the record, two code
 reviews of every pull request, security audits, a progress dashboard and
-a memory of what the project learned. All of it runs by itself.
+a memory of what the project learned, all of which runs by itself.
 
-It does not tell the agent how to code. It names what must not be
-forgotten, and makes sure it is not. The maker decides and approves; the
-agent plans, writes, tests and documents.
+The kit leaves the how of coding to the agent and names only what must
+not be forgotten, with a check or a skill that makes sure it is not. The
+maker decides and approves; the agent plans, writes, tests and documents.
 
 It works with Claude Code, Codex CLI, Gemini CLI, GitHub Copilot, Cursor,
 Pi, any other agent that reads `AGENTS.md`, and the Claude and ChatGPT
@@ -50,8 +50,8 @@ Alone with an agent, a lot gets lost:
 4. **Security gaps slip through.** An exposed key or an open route passes
    without anyone seeing it.
 
-And every session starts from zero, rereading everything just to find
-where it stopped.
+Every session also starts from zero and rereads everything to find where
+the last one stopped.
 
 ## How it is built
 
@@ -59,7 +59,7 @@ Each piece goes in only when the one below it cannot do the job:
 
 1. **Automatic checks**, the base. `scripts/check-all.sh`, hooks and the
    CI fail by themselves when something is forgotten.
-2. **A short skill at the right moment.** 21 skills, each with its moment.
+2. **A short skill at the right moment.** 22 skills, each with its moment.
    You never invoke one.
 3. **A rule**, in `AGENTS.md`, only when nothing else will do.
 
@@ -67,7 +67,7 @@ Each piece goes in only when the one below it cannot do the job:
 
 | Folder | What it is | Where it goes |
 | --- | --- | --- |
-| `project-template/` | The repository model: `AGENTS.md`, `docs/`, 21 skills, hooks, scripts, and CI with an automatic review | Each project |
+| `project-template/` | The repository model: `AGENTS.md`, `docs/`, 22 skills, hooks, scripts, and CI with an automatic review | Each project |
 | `user-level/` | Your rules and defaults for every project, such as "ask me before a prototype" | Your computer |
 | `install.sh` | One command for a new project, a project under way, and updates | Each project |
 | `desktop/` | Instructions and zipped skills for the Claude and ChatGPT desktop apps | No repository |
@@ -146,8 +146,8 @@ goals, the roadmap, and the decisions it assumed.
 >
 > | | Prototype | Build it for real |
 > | --- | --- | --- |
-> | Agent time | 20–40 min | 1–2 h |
-> | Tokens | 100–200 thousand | 400–700 thousand |
+> | Agent time | 20 to 40 min | 1 to 2 h |
+> | Tokens | 100 to 200 thousand | 400 to 700 thousand |
 >
 > I recommend the prototype: the screen will change a lot with what you
 > see. Shall I?
@@ -173,7 +173,7 @@ repository: `ponytail-audit` and a standard `security-audit` become
 backlog items, ranked by importance. One step stays with you:
 `scripts/setup-github.sh`, in a terminal of your own.
 
-### Day to day is a conversation
+### Day to day: what you say, what the agent does
 
 | You say | The agent does |
 | --- | --- |
@@ -198,7 +198,7 @@ backlog items, ranked by importance. One step stays with you:
   `gh pr create` while the change has no recorded review, or has an open
   critical or high finding.
 
-## 21 skills, and all of them run by themselves
+## The 22 skills, and when they run
 
 You never invoke a skill. Each reaches the agent three ways: the table of
 rule 2 of `AGENTS.md`, which every agent reads; the description of each
@@ -217,6 +217,7 @@ estimate of time and tokens.
 | `specify-work` | `write-setup-wizard` | `ponytail-audit` | `capture-lesson` | `update-from-template` |
 | `interview-owner` | `ponytail-debt` | `security-audit` | `update-brain` | |
 | `build-prototype` (asks) | | | `report-to-owner` | |
+| | | | `humanizer` | |
 
 <details>
 <summary>When each skill runs</summary>
@@ -241,6 +242,7 @@ estimate of time and tokens.
 | `capture-lesson` | The maker corrects the agent, or a mistake repeats: the lesson and its guard |
 | `update-brain` | The agent learned something the next session will need: the note of its subject in the Second Brain |
 | `report-to-owner` | Any report or pull request description |
+| `humanizer` | Before any prose the agent wrote is committed or sent (a page, the README, a HISTORY line, a commit message, a pull request, a report): the last pass, which removes the signs of AI writing without changing what the text says |
 | `close-task-set` | End of a pull request, phase or thread: review, records, checks and report |
 | `close-phase` | End of a phase: backlog to zero, checks, forecast, assumed decisions, lessons |
 | `update-from-template` | The template changed, or a lesson is worth taking to it |
@@ -263,9 +265,9 @@ only what the project's technology needs.
 | The goal, the scope, and what cannot be undone. *"Audience: home use."* | What was left open becomes an assumed decision, with an id, in the report and on the dashboard. *D-005 · CSV in phase 1 (assumed)* | The how: design, code and tests, following `docs/engineering.md`. *Logic apart from input and output* |
 
 When a task conflicts with a decision of the maker, the agent stops and
-asks. It never picks a side in silence.
+asks instead of picking a side in silence.
 
-### Less code, never less care
+### Less code, with the safeguards kept
 
 Before writing, the agent stops at the first rung that holds:
 
@@ -299,7 +301,7 @@ on your Pro or Max plan: `scripts/setup-github.sh` saves the
 required on `main`, with "Require review from Code Owners", so that a
 pull request cannot switch the review off for itself.
 
-### Security has its own method, and it wins
+### Security has its own method, which prevails
 
 | When | What runs |
 | --- | --- |
@@ -320,7 +322,7 @@ What counts as a finding:
 A full report goes to a private HTML file outside the repository, linked
 from the dashboard.
 
-### The dashboard shows everything, light or dark
+### The dashboard, in a light or dark theme
 
 ```sh
 python3 scripts/dashboard.py --out dashboard.html
@@ -340,7 +342,7 @@ and a link remembers the light or dark theme.
 `--artifact` writes a fragment for a hosted page such as a claude.ai
 Artifact.
 
-### What the project learns stays, and nothing vanishes
+### What the project learns, and what it leaves for later
 
 ```console
 $ python3 scripts/brain.py find statement
@@ -450,11 +452,12 @@ of a session: it runs `python3 scripts/status.py` first, as rule 1 of
 - **A lesson becomes a guard**: a check before a rule, a sharper rule
   before a new one.
 - **Comments and writing**: only the why the code cannot show, in one
-  line; plain words, outcome first.
+  line; plain words, outcome first; every piece of prose the agent writes
+  goes through `humanizer` before it is committed or sent.
 
 The full text is `project-template/AGENTS.md`.
 
-## Start today
+## Getting started
 
 1. **Install**: `curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh`
 2. **Create the project**: `agent-kit new my-project`
@@ -494,12 +497,18 @@ its CONTRIBUTING.md.
 
 ## Credits
 
+Project Kit was conceived by [Brahm](https://github.com/brahm), who
+also wrote its core set of rules, drawn from the practices of a career in
+software development. The sources below gave the kit its skills and
+methods.
+
 | Source | Licence | What the kit takes from it |
 | --- | --- | --- |
 | [ponytail](https://github.com/DietrichGebert/ponytail) by Dietrich Gebert | MIT | The way of writing code, `ponytail-audit`, `ponytail-debt`, the review checklist and the session metrics of the dashboard |
 | [open-code-review](https://github.com/alibaba/open-code-review) by Alibaba | Apache-2.0 | `open-code-review`: rules by file, metrics, and its `ocr` CLI when it is installed |
 | [security-audit](https://github.com/cloudflare/security-audit-skill) by Cloudflare, Inc. | MIT | `security-audit` and `security-review`: the method of every security review and audit. Its text is kept as written, with its licence, in the skill's folder |
 | [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock | MIT | `grilling`, `prototype`, `diagnosing-bugs` and `wizard` became `interview-owner`, `build-prototype`, `diagnose-bug` and `write-setup-wizard` |
+| [humanizer](https://github.com/blader/humanizer) by Siqi Chen (blader) | MIT | `humanizer`: the last pass on every piece of prose an agent writes, built on Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing). Its text is kept as written, with its licence, in the skill's folder; the kit's own pages went through it in version 1.13.0 |
 | ["Agent distraction"](https://developers.googleblog.com/agent-distraction/), Google | Article | The rules against stale `TODO`s and work outside the task |
 | [claude-code-action](https://github.com/anthropics/claude-code-action) by Anthropic | MIT | The automatic review of each pull request in the CI |
 
@@ -509,8 +518,8 @@ and [anthropics/skills](https://github.com/anthropics/skills) and
 [obra/superpowers](https://github.com/obra/superpowers) as recommended
 sources of skills.
 
-The dashboard names ponytail, open-code-review, security-audit and
-mattpocock/skills in its footer.
+The dashboard names ponytail, open-code-review, security-audit,
+mattpocock/skills, humanizer and the kit's creator in its footer.
 
 ## License
 

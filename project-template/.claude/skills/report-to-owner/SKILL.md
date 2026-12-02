@@ -28,4 +28,5 @@ owner's language (see `AGENTS.md`) and by `docs/writing-style.md`.
 
 Style: full sentences, plain words, no arrow or dash chains, absolute
 dates, numbers with their date, ids cited (F-001, D-003, B-007, #42).
-Short. No replay of the work behind the result.
+Short. No replay of the work behind the result. Before sending, pass the
+text through `humanizer`.

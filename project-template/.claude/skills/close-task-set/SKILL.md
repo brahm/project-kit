@@ -51,3 +51,6 @@ whole life of the project.
     high or medium, or answer in the pull request why a finding is wrong;
     a low one not taken that is worth keeping goes to `defer-work`.
 12. **Report** with `report-to-owner`, with the verdict of both reviews.
+
+The prose of steps 6, 8 and 9, the commit messages and the pull request
+description go through `humanizer` before they are committed or sent.

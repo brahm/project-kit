@@ -4,6 +4,12 @@ How documentation, comments, commit messages, history lines and reports to
 the owner are written in {{PROJECT_NAME}}. The aim is text that a person
 reads once and understands, and that is still true a month later.
 
+Every piece of prose an agent writes ends with a pass of the
+[humanizer](../.claude/skills/humanizer/SKILL.md) skill, before it is
+committed or sent. That skill lists the signs of AI writing and how to
+remove them; this page is the project's own voice, and where the two
+differ, this page wins.
+
 ## Voice
 
 - **Plain words, full sentences.** Write as you would explain the thing to
@@ -26,8 +32,11 @@ reads once and understands, and that is still true a month later.
 - **Lead with the result or the ask.** The first sentence of a report, a
   pull request or a log entry says what happened or what is needed.
 - **Short paragraphs, short lists.** A list is for things that are really
-  parallel; an argument is prose.
-- **No dash chains and no arrow chains** ("A → B → C"). Write the sentence.
+  parallel; an argument is prose. Bold marks the name of an item (a
+  numbered rule, a step, a term), not emphasis in a sentence.
+- **No dashes as connectors and no arrow chains** ("A → B → C"). An em
+  dash or an en dash between clauses becomes a comma, a colon, a period
+  or parentheses; a range is written "20 to 40". Write the sentence.
 - **Headings in sentence case**, short, and saying what the section holds.
 - **Dates are absolute** (2026-11-16 or 16 November 2026), never
   "yesterday" or "last week". **Numbers are dated**: a count without its
@@ -53,4 +62,6 @@ reads once and understands, and that is still true a month later.
 
 Vague intensifiers (very, really, extremely), filler openings ("It is
 worth noting that", "In order to"), hedges stacked on hedges, and jargon a
-newcomer would have to look up when a plain word exists.
+newcomer would have to look up when a plain word exists. `humanizer`
+lists the rest: the stock words of AI text (§12), sales language (§16)
+and chatbot residue (§22).

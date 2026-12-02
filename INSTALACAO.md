@@ -108,8 +108,8 @@ install.sh new meu-projeto
 Na ordem, ele:
 
 1. Copia o modelo para a pasta `meu-projeto` e roda nela o
-   `init-project.sh`. Nome, dono, idiomas, fuso horário e licença vêm dos
-   seus padrões (veja "O seu usuário", abaixo) ou das opções que você der;
+   `init-project.sh`. O seu nome, idiomas, fuso horário e licença vêm dos
+   seus padrões (veja "As suas regras para todos os projetos", abaixo) ou das opções que você der;
    o que ainda faltar, ele pergunta.
 2. Faz o primeiro commit, na `main`.
 3. Cria o repositório `sua-conta/meu-projeto` no GitHub, privado, e envia
@@ -118,7 +118,7 @@ Na ordem, ele:
    rodar o `claude setup-token`, pede para você colar o token sem
    mostrá-lo na tela, salva como o segredo `CLAUDE_CODE_OAUTH_TOKEN` e
    protege a `main`.
-5. Oferece instalar as regras e as skills do kit para o seu usuário, se
+5. Oferece instalar as regras e as skills do kit para todos os seus projetos, se
    ainda não estiverem lá.
 
 Depois abra o agente na pasta e diga o que você quer construir:
@@ -189,7 +189,7 @@ O que ele configura no repositório:
 - O ruleset `agent-kit: main` no branch padrão: as mudanças chegam por
   pull request; as verificações `Review` e as do `checks.yml` precisam
   passar; uma mudança em `.github/` ou no script da revisão espera pelo
-  dono (Code Owners). Nenhuma aprovação mínima é exigida, porque uma conta
+  responsável (Code Owners), que é você. Nenhuma aprovação mínima é exigida, porque uma conta
   pessoal não consegue aprovar o próprio pull request; quando uma mudança
   espera por você como Code Owner, você faz o merge com o bypass, que só
   funciona por pull request, nunca com um push direto.
@@ -199,7 +199,7 @@ script avisa e segue: a revisão continua comentando em cada pull request,
 mas não consegue impedir um merge. Torne o repositório público, ou passe
 para o GitHub Pro, e rode de novo.
 
-## O seu usuário
+## As suas regras para todos os projetos
 
 ```sh
 install.sh user
@@ -221,7 +221,7 @@ install.sh update                       # num projeto, ou: install.sh update cam
 
 1. Atualiza a sua cópia do kit (`git pull` em `~/.agent-kit`, ou na sua
    cópia).
-2. Se o kit está instalado para o seu usuário, troca as regras e as
+2. Se o kit está instalado para todos os seus projetos, troca as regras e as
    skills dele pela versão nova, mantendo os seus padrões.
 3. Num projeto, compara a versão do kit dele (`docs/kit.md`) com a mais
    nova e diz o que fazer.

@@ -71,6 +71,11 @@ organise.
     you assumed, then what was left undone and where it went. Plain
     words, full sentences, absolute dates, no claim of a check that was
     not run. End with what you skipped or did not check, and any risk.
+    Before prose you wrote is committed or sent (a page, a commit, a pull
+    request, a report), pass it through the `humanizer` skill when you
+    have it, or remove the signs of AI writing yourself: not-X-but-Y
+    contrasts, one-line closers, staged openers, forced triads, dashes
+    as connectors, inflated claims and decorative bold.
 15. **The skills apply by themselves.** The owner does not invoke them,
     and you do not ask before one, except a prototype, which you propose
     with its estimate of time and tokens: run each when its description

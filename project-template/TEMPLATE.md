@@ -3,14 +3,14 @@
 This repository is a starting point for a project developed by a maker
 who decides and approves, with coding agents that plan, write and document.
 It carries the rules (`AGENTS.md`), the documents they rely on (`docs/`),
-twenty-one skills (`.claude/skills/`), a Second Brain of notes (`docs/brain/`), a backlog register, a progress dashboard
-generated from the repository, and checks that keep them honest.
+twenty-two skills (`.claude/skills/`), a Second Brain of notes (`docs/brain/`), a backlog register, a progress dashboard
+generated from the repository, and checks that fail when a record falls behind.
 
 1. Create the new repository from this one (GitHub: "Use this template"),
    or copy the folder.
 2. Open your coding agent in it and say what you want to build.
 
-That is all. The agent sees that the project has not been started
+The agent sees that the project has not been started
 (`AGENTS.md` says so, and `scripts/status.py` prints it when a Claude Code
 session starts) and follows the `start-project` skill by itself: it runs
 `./init-project.sh` to fill the placeholders, asks only what blocks the

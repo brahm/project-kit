@@ -1,12 +1,12 @@
 # Kit de projeto para agentes
 
 Um modelo de projeto e um conjunto de regras para desenvolver software com
-agentes de código, tirados de um projeto real em que o dono decide e aprova
+agentes de código, tirados de um projeto real em que o maker decide e aprova
 e um modelo de IA planeja, escreve o código, os testes e a documentação.
 Funciona com Claude Code, Claude desktop, Codex CLI, ChatGPT desktop, Pi e
 outros agentes que leem `AGENTS.md`.
 
-O conteúdo do modelo está em inglês. Os relatórios ao dono e o painel
+O conteúdo do modelo está em inglês. Os relatórios ao maker e o painel
 saem no idioma que você escolher ao iniciar o projeto (o painel tem inglês
 e português do Brasil).
 
@@ -52,20 +52,20 @@ como atualizar.
 
 | Pasta | O que é | Para quê |
 | --- | --- | --- |
-| `project-template/` | Um repositório para começar projetos novos: `AGENTS.md` (a fonte única das regras), `CLAUDE.md` apontando para ele, `docs/` (objetivos, decisões, arquitetura, roteiro, verificação, padrões de engenharia, especificações, inventário, pendências, log do projeto, lições, estilo de escrita, painel e o Second Brain), `HISTORY.md`, `CONTRIBUTING.md`, quinze skills, hooks de sessão, scripts, modelos de PR e de issue, CI com revisão automática de cada pull request, `REUSE.toml` e `init-project.sh` | Cada repositório novo |
-| `user-level/` | As regras de trabalho para o seu usuário (todos os projetos), os seus padrões para projetos novos e `install-user.sh`, que os instala com as skills no Claude Code, no Codex e no Pi sem sobrescrever seus arquivos | Seu computador, uma vez |
+| `project-template/` | Um repositório para começar projetos novos: `AGENTS.md` (a fonte única das regras), `CLAUDE.md` apontando para ele, `docs/` (objetivos, decisões, arquitetura, roteiro, verificação, padrões de engenharia, especificações, inventário, pendências, log do projeto, lições, estilo de escrita, painel e o Second Brain), `HISTORY.md`, `CONTRIBUTING.md`, 22 skills, hooks de sessão, scripts, modelos de PR e de issue, CI com revisão automática de cada pull request, `REUSE.toml` e `init-project.sh` | Cada repositório novo |
+| `user-level/` | As suas regras de trabalho para todos os projetos, os seus padrões para projetos novos e `install-user.sh`, que os instala com as skills no Claude Code, no Codex e no Pi sem sobrescrever seus arquivos | Seu computador, uma vez |
 | `install.sh`, `INSTALL-AGENT.md` | O instalador, e o procedimento que um agente segue para rodá-lo a partir de um prompt: um projeto novo com o repositório no GitHub e a revisão automática, o kit num projeto em andamento, as atualizações ([INSTALACAO.md](INSTALACAO.md)) | O seu computador, cada projeto |
 | `desktop/` | Texto para colar nas instruções de um Projeto do Claude ou do ChatGPT, e cada skill em .zip para enviar ao Claude | Apps de conversa, sem repositório |
 | `tools/`, `AGENTS.md`, `HISTORY.md` | Para trabalhar no próprio kit: as regras, o script que refaz os .zip, o teste que cria um projeto a partir do modelo e as versões do kit | Quem altera o kit |
 
 ## Como ele funciona
 
-O kit não é um harness. Ele não diz ao agente como planejar nem como
-programar: um bom modelo faz isso bem sozinho, e um método imposto tira
-dele justamente o julgamento. O kit diz o que não pode ser esquecido
-quando uma pessoa trabalha com um agente, e garante que não seja: com uma
-verificação automática onde ela resolve, com uma skill curta no momento
-certo, e com uma regra só quando nada mais serve.
+O kit deixa ao agente o como planejar e programar, que um bom modelo faz
+bem sozinho, e um método imposto tiraria dele o julgamento. O kit nomeia
+o que não pode ser esquecido quando uma pessoa trabalha com um agente e
+confere que não seja: com uma verificação automática onde ela resolve,
+com uma skill curta no momento certo, e com uma regra só quando nada mais
+serve.
 
 - **Você nunca invoca uma skill.** O `AGENTS.md` lista o momento de cada
   uma, e o agente abre a skill quando o momento chega. Um repositório
@@ -75,13 +75,13 @@ certo, e com uma regra só quando nada mais serve.
   escopo e o que não tem volta são seus. O que você não especificou, o
   agente resolve, registra como decisão assumida e lista no relatório e
   no painel, para você confirmar ou substituir.
-- **A sessão começa pelo estado, não por leitura.** O `scripts/status.py`
+- **A sessão começa pelo estado.** O `scripts/status.py`
   mostra em umas vinte linhas a fase, o que vem a seguir, as pendências e
   o que espera por você; o Claude Code roda sozinho.
-- **O que vive sendo esquecido vira verificação.** Link quebrado, id que
+- **O que costuma ser esquecido vira verificação.** Link quebrado, id que
   não existe, painel sem registro, mudança sem linha no HISTORY: o
   `scripts/check-all.sh` e o CI falham.
-- **Menos código, nunca menos cuidado.** O agente escreve a menor mudança
+- **A menor mudança, com as proteções mantidas.** O agente escreve a menor mudança
   que resolve a tarefa inteira, revisa como o desenvolvedor sênior que é
   chamado de madrugada quando quebra, e audita o repositório inteiro ao
   fechar cada fase, do jeito do
@@ -118,7 +118,7 @@ certo, e com uma regra só quando nada mais serve.
   com um teste que o reproduz antes de qualquer teoria. Contas, chaves e
   segredos que só você pode criar passam por um roteiro guiado no seu
   terminal, nunca coladas no chat.
-- **O que o projeto aprende fica guardado e é achado em segundos.** O
+- **O que o projeto aprende fica guardado e é fácil de achar.** O
   Second Brain (`docs/brain/`) tem uma nota em Markdown por assunto: como
   uma parte funciona, os fatos do domínio, as manias de um serviço, a
   causa de um problema. O agente escreve enquanto aprende, um hook
@@ -128,6 +128,10 @@ certo, e com uma regra só quando nada mais serve.
 - **Suas correções viram proteções.** Quando você precisa corrigir o
   agente, ele registra a lição, cria o que a evita e propõe levar ao
   modelo quando serve para qualquer projeto.
+- **Os textos passam por uma revisão de estilo.** Antes de entrar num
+  commit ou de chegar a você, todo texto que o agente escreve (páginas,
+  README, HISTORY, descrição de PR, relatório) passa pela skill
+  `humanizer`, que tira os sinais de texto de IA sem mudar o que ele diz.
 
 ## As regras, em resumo
 
@@ -135,13 +139,13 @@ certo, e com uma regra só quando nada mais serve.
   (`scripts/brain.py find`); **as skills se aplicam sozinhas**.
 - **Anotar o que foi aprendido** na nota do assunto no Second Brain,
   citando os registros em vez de copiá-los.
-- **Quem decide**: o dono, o objetivo e o escopo; o agente, com registro,
+- **Quem decide**: o maker, o objetivo e o escopo; o agente, com registro,
   o que ficou em aberto; o agente, o como.
 - **Priorizar antes de executar**, e dizer a ordem.
-- **Consultar antes de conflitar** com uma decisão do dono; nunca escolher
+- **Consultar antes de conflitar** com uma decisão do maker; nunca escolher
   um lado em silêncio.
 - **Especificar antes de construir**, na medida do trabalho: critérios de
-  aceitação que um teste confere, e o que o dono costuma deixar de fora.
+  aceitação que um teste confere, e o que o maker costuma deixar de fora.
 - **A menor mudança completa** (o jeito do
   [ponytail](https://github.com/DietrichGebert/ponytail)): antes de
   escrever, parar no primeiro degrau que resolve: não precisa existir, já
@@ -164,12 +168,12 @@ certo, e com uma regra só quando nada mais serve.
   painel (`scripts/dashboard.py --record`), o log do projeto (o quê, por
   quê, desdobramentos, consequências) e o `HISTORY.md` (uma linha por
   mudança, no estilo do HISTORY do Textpattern).
-- **As decisões são do dono**, registradas com id, nunca apagadas.
+- **As decisões são do maker**, registradas com id, nunca apagadas.
 - **Testes**: os da mudança durante o trabalho, todos uma vez no fim; um
-  bom teste para a lógica arriscada, não cobertura; um bug se corrige com um teste que falha primeiro; nunca afrouxados para
-  passar.
+  bom teste para a lógica arriscada, não cobertura; um bug se corrige
+  com um teste que falha primeiro; nunca afrouxados para passar.
 - **Trabalhar enxuto, na tarefa**: ler só o que a tarefa toca; tokens e a
-  atenção do dono fazem parte do custo. Um `TODO` encontrado no caminho é
+  atenção do maker fazem parte do custo. Um `TODO` encontrado no caminho é
   informação, não tarefa.
 - **Nenhuma nota velha**: todo `TODO`, `FIXME`, `XXX` ou `HACK` cita uma
   pendência aberta, `TODO(B-012)`, e sai quando ela fecha; um atalho
@@ -178,12 +182,14 @@ certo, e com uma regra só quando nada mais serve.
 - **Uma lição vira proteção**: uma verificação antes de uma regra, uma
   regra mais precisa antes de uma nova.
 - **Comentários e escrita**: só o porquê que o código não mostra, em uma
-  linha; palavras simples, resultado primeiro.
+  linha; palavras simples, resultado primeiro; todo texto que o agente
+  escreve passa pela `humanizer` antes do commit ou do envio.
 
 ## As skills
 
 O agente aplica cada uma no seu momento, sem perguntar antes; você não
-precisa chamá-las. A única exceção é a `build-prototype`, que pergunta. Cada uma chega ao agente por três caminhos: a tabela
+precisa chamá-las. A única exceção é a `build-prototype`, que pergunta.
+Cada uma chega ao agente por três caminhos: a tabela
 da regra 2 do `AGENTS.md`, que todo agente lê; a descrição de cada skill,
 pela qual Claude Code, Codex, Gemini CLI, Copilot, Cursor e Pi a
 escolhem; e o relatório de estado no início da sessão, que diz a skill
@@ -208,7 +214,7 @@ perguntar" ou "nenhum".
 | `start-project` | Repositório recém-criado a partir do modelo, ou briefing de projeto novo: marcadores, objetivos, decisões, inventário, roteiro, verificação, e as regras, skills e verificações ajustadas à tecnologia |
 | `plan-task-set` | Antes de qualquer trabalho: achar no plano, ver as decisões, achar o que não foi dito, priorizar |
 | `specify-work` | Item cujo comportamento nenhuma referência define: critérios de aceitação, lacunas, suposições |
-| `record-decision` | O dono decidiu, uma tarefa conflita com uma decisão, ou o agente resolveu o que ficou em aberto |
+| `record-decision` | O maker decidiu, uma tarefa conflita com uma decisão, ou o agente resolveu o que ficou em aberto |
 | `defer-work` | Algo ficou sem fazer ou mudou de fase |
 | `validate-against-reference` | Antes de dar um comportamento por pronto |
 | `ponytail-debt` | Um atalho deliberado no código: o comentário `shortcut:` com seu gatilho, e a lista deles |
@@ -223,7 +229,8 @@ perguntar" ou "nenhum".
 | `close-task-set` | Fim de um PR, fase ou conversa: revisão, registros, verificações e relatório |
 | `close-phase` | Fim de fase: pendências zeradas, verificações, previsão, decisões assumidas, lições |
 | `report-to-owner` | Qualquer relatório ou descrição de PR |
-| `capture-lesson` | O dono corrigiu o agente, ou um erro se repetiu: a lição e a proteção |
+| `humanizer` | Antes de um texto que o agente escreveu entrar num commit ou ser enviado (uma página, o README, uma linha do HISTORY, uma mensagem de commit, um PR, um relatório): a última revisão, que tira os sinais de texto de IA sem mudar o que ele diz |
+| `capture-lesson` | O maker corrigiu o agente, ou um erro se repetiu: a lição e a proteção |
 | `update-brain` | O agente aprendeu algo que a próxima sessão vai precisar: a nota do assunto no Second Brain |
 | `update-from-template` | O modelo mudou, ou uma lição merece ir para ele |
 
@@ -244,9 +251,9 @@ resumo:
 | --- | --- |
 | `install.sh new NOME` | Um projeto novo na pasta `NOME`: o modelo preenchido com os seus padrões, um repositório privado no GitHub (`--public`, `--no-github`), o primeiro commit enviado, a revisão automática ligada |
 | `install.sh existing [PASTA]` | O kit num projeto em andamento, num branch `agent-kit`, sem sobrescrever nenhum arquivo: o seu `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `.gitignore` e `CODEOWNERS` recebem a parte do kit; um workflow de mesmo nome chega como `kit-NOME.yml`; depois o agente adota o kit (`start-project`) |
-| `install.sh update [PASTA]` | O kit mais novo (`git pull`), as regras e skills dele para o seu usuário, e a versão do kit do projeto `PASTA` comparada com a mais nova |
+| `install.sh update [PASTA]` | O kit mais novo (`git pull`), as regras e skills dele para todos os seus projetos, e a versão do kit do projeto `PASTA` comparada com a mais nova |
 | `install.sh github [PASTA]` | Só a parte do GitHub, `scripts/setup-github.sh`: o segredo `CLAUDE_CODE_OAUTH_TOKEN` e o ruleset da `main` |
-| `install.sh user` | Só as regras e skills para o seu usuário, `user-level/install-user.sh` |
+| `install.sh user` | Só as regras e skills para todos os seus projetos, `user-level/install-user.sh` |
 
 Rode com a linha do começo rápido, que guarda o kit em `~/.agent-kit` e
 cria o comando `agent-kit` (`curl ... | sh -s -- new meu-projeto` já dá o
@@ -288,8 +295,8 @@ como diz a regra 1 do `AGENTS.md`.
 
 ## Uso
 
-Você conversa com o agente como faria com um colega. O kit garante que o
-que uma pessoa sozinha costuma esquecer não seja esquecido.
+Você conversa com o agente como faria com um colega, e o kit cuida do
+que uma pessoa sozinha costuma esquecer.
 
 | Você | O agente |
 | --- | --- |
@@ -374,6 +381,11 @@ modelos de PR e de issue: os daqui seguem o CONTRIBUTING.md dele.
 
 ## Créditos
 
+O Project Kit foi idealizado por [Brahm](https://github.com/brahm), que
+também escreveu o conjunto de regras em que ele se apoia, vindo das boas
+práticas de uma carreira em desenvolvimento de software. As fontes abaixo
+deram ao kit as suas skills e os seus métodos.
+
 O jeito de escrever código, a auditoria, a lista de atalhos, o checklist
 da revisão e as métricas de sessão do painel adaptam o
 [ponytail](https://github.com/DietrichGebert/ponytail), de Dietrich
@@ -388,12 +400,20 @@ adaptam o [security-audit](https://github.com/cloudflare/security-audit-skill),
 da Cloudflare, Inc., sob a licença MIT; o texto original fica como está,
 com a licença, na pasta da skill. O painel o cita no rodapé.
 
-A entrevista com o dono, o protótipo, o diagnóstico de bugs e o roteiro
+A entrevista com o maker, o protótipo, o diagnóstico de bugs e o roteiro
 de configuração (`interview-owner`, `build-prototype`, `diagnose-bug`,
 `write-setup-wizard`) adaptam as skills `grilling`, `prototype`,
 `diagnosing-bugs` e `wizard` do
 [mattpocock/skills](https://github.com/mattpocock/skills), de Matt Pocock,
 sob a licença MIT. O painel o cita no rodapé.
+
+A última revisão de todo texto que o agente escreve (`humanizer`) é o
+[humanizer](https://github.com/blader/humanizer), de Siqi Chen (blader),
+sob a licença MIT, feito a partir do guia
+[Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
+da Wikipédia. O texto original fica como está, com a licença, na pasta da
+skill, e as páginas do próprio kit passaram por ela na versão 1.13.0. O
+painel o cita no rodapé, ao lado do criador do kit.
 
 ## Licença
 

@@ -5,6 +5,33 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.13.0 (2026-12-02)
+
+* Added: The skill `humanizer`, from [blader/humanizer](https://github.com/blader/humanizer)
+  by Siqi Chen (version 4.0.0, MIT licence, its text kept as written with
+  its licence). It runs by itself as the last pass on every piece of
+  prose an agent writes, before it is committed or sent: pages, README,
+  HISTORY lines, the project log, commit messages, pull request
+  descriptions and reports. Its section "In this kit" says what it never
+  edits (code, ids, records, the owner's words), that
+  `docs/writing-style.md` wins where the two differ, and how it applies
+  to reports in another language. Rule 2 of `AGENTS.md`,
+  `report-to-owner`, `close-task-set`, `docs/writing-style.md`,
+  `docs/review.md` (a low `documentation` finding for a sign of AI
+  writing), `user-level/AGENTS.global.md` and
+  `desktop/project-instructions.md` name it.
+* Changed: `docs/writing-style.md` forbids dashes as connectors, not
+  only dash chains, writes ranges as "20 to 40", and keeps bold for the
+  name of an item.
+* Changed: The kit's own pages went through `humanizer`: `README.md`,
+  `LEIA-ME.md`, `INSTALACAO.md`, `TEMPLATE.md` and `AGENTS.md` of the
+  template lose their slogan headings, split contrasts and closers.
+  `LEIA-ME.md` and `INSTALACAO.md` call the person who uses the kit the
+  maker, and `LEIA-ME.md` counts 22 skills (it still said fifteen).
+* Added: The credits of `README.md`, `LEIA-ME.md` and the dashboard's
+  footer name Brahm, who conceived the kit and wrote its core set of
+  rules, and humanizer.
+
 ## Changes in 1.12.2 (2026-12-02)
 
 * Changed: `README.md` is rewritten from the kit's presentation, under its

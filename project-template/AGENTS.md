@@ -54,6 +54,7 @@ was not specified, and to keep the records.
    | A phase ends, the kit is adopted, or an audit is asked | `ponytail-audit`, `security-audit` |
    | A pull request, a thread of work or a phase ends | `close-task-set`, `close-phase` |
    | Any report to the owner | `report-to-owner` |
+   | Before prose you wrote is committed or sent | `humanizer` |
    | The owner corrects you, or a mistake repeats | `capture-lesson` |
    | You learn something the next session will need | `update-brain` |
    | The template has a newer version | `update-from-template` |
@@ -143,12 +144,13 @@ owner's choice of level for the project is a decision.
     decision that explains a behaviour.
 13. **Tests.** Run the tests of what you changed while you work, and
     `scripts/check-all.sh` once before you finish. One good test for risky
-    logic, not coverage. A bug is fixed with a test that fails first. Never skip, disable or loosen a test to make it
-    pass. Report a failure as it is, with its output.
+    logic, not coverage. A bug is fixed with a test that fails first.
+    Never skip, disable or loosen a test to make it pass. Report a
+    failure as it is, with its output.
 14. **Validate against the reference.** Behaviour that a reference defines
     (a specification, a product, an older version) is checked against it,
     as [docs/verification.md](docs/verification.md) says, and the result is
-    recorded. "It looks right" is not a check.
+    recorded.
 15. **Third-party material.** Do not copy code, assets, skills or
     definitions whose licence does not allow it. Every file has an SPDX
     header or is covered by `REUSE.toml`.
@@ -200,7 +202,7 @@ them lags.
     or a review catches what a rule should have prevented, or when a
     mistake repeats, record it in [docs/lessons.md](docs/lessons.md) and
     add the guard in the same change: a check before a rule, a sharper
-    rule before a new one. The owner should not have to say it twice.
+    rule before a new one.
 
 ## Reporting
 
