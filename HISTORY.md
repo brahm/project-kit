@@ -5,7 +5,7 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
-## Changes in 1.14.1 (2026-12-02)
+## Changes in 1.15.1 (2026-12-02)
 
 * Changed: The prompt that installs the kit works in any supported agent
   (Claude Code, Codex, Gemini CLI, Copilot, Cursor and Pi, in a terminal
@@ -18,6 +18,13 @@ skill).
   the GitHub part to the maker. `README.md`, `LEIA-ME.md`, `INSTALL.md`
   and `INSTALACAO.md` give the new prompt, and `tools/test-kit.sh` checks
   that they point to the procedure. The template is unchanged.
+
+## Changes in 1.14.1 (2026-12-02)
+
+* Changed: The green Kit brick of the logo (`assets/project-kit-logo.svg`)
+  has its three studs, two of them under the blue Project brick, so that
+  the landing page's opening animation drops Project onto studs it fits.
+  The logo looks the same at rest.
 
 ## Changes in 1.14.0 (2026-12-02)
 

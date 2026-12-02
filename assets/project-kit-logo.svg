@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="3 -8 263 155" width="263" height="155" role="img" aria-labelledby="pk3-name pk3-desc">
 <title id="pk3-name">Project Kit</title>
-<desc id="pk3-desc">Two building bricks in perspective. The blue brick with four studs reads Project and rests on the green brick that reads Kit.</desc>
+<desc id="pk3-desc">Two building bricks in perspective. The blue brick with four studs reads Project and sits on the studs of the green brick that reads Kit.</desc>
 <defs><linearGradient id="azulfront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4268BF"/><stop offset="1" stop-color="#3356A9"/></linearGradient>
 <linearGradient id="azulside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#304E96"/><stop offset="1" stop-color="#263E7E"/></linearGradient>
 <linearGradient id="azultop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A0BEF9"/><stop offset="1" stop-color="#7699E3"/></linearGradient>
@@ -18,6 +18,18 @@
     <path d="M100 72H235V120H101.6q-1.6 0 -1.6 -1.6Z" fill="url(#verdefront)"/>
     <path d="M100.7 72.4H234.7L258.2 54.8" stroke="#C9F7E7" stroke-opacity=".54" fill="none" stroke-width=".7"/>
     <path d="M100 72h90l-2.6 2.2H100Z" fill="#184E59" opacity=".17"/>
+<g transform="translate(134.5 63)">
+    <ellipse cx="0.9" cy="0.4" rx="14.7" ry="5.1" fill="#4CA88B" opacity=".30"/>
+    <path d="M-13.6 -8.2H13.6V0C13.6 2.65 7.5 4.8 0 4.8S-13.6 2.65 -13.6 0Z" fill="url(#verdepin)"/>
+    <ellipse cy="-8.2" rx="13.6" ry="4.8" fill="url(#verdelid)"/>
+    <path d="M-12.6 -6.45C-10.6 -4.75 -6.3 -3.4 0 -3.4C4.4 -3.4 8.8 -4.1 11.4 -5.35" fill="none" stroke="#C9F7E7" stroke-opacity=".56" stroke-width=".48" stroke-linecap="round"/>
+  </g>
+<g transform="translate(179.5 63)">
+    <ellipse cx="0.9" cy="0.4" rx="14.7" ry="5.1" fill="#4CA88B" opacity=".30"/>
+    <path d="M-13.6 -8.2H13.6V0C13.6 2.65 7.5 4.8 0 4.8S-13.6 2.65 -13.6 0Z" fill="url(#verdepin)"/>
+    <ellipse cy="-8.2" rx="13.6" ry="4.8" fill="url(#verdelid)"/>
+    <path d="M-12.6 -6.45C-10.6 -4.75 -6.3 -3.4 0 -3.4C4.4 -3.4 8.8 -4.1 11.4 -5.35" fill="none" stroke="#C9F7E7" stroke-opacity=".56" stroke-width=".48" stroke-linecap="round"/>
+  </g>
 <g transform="translate(224.5 63)">
     <ellipse cx="0.9" cy="0.4" rx="14.7" ry="5.1" fill="#4CA88B" opacity=".30"/>
     <path d="M-13.6 -8.2H13.6V0C13.6 2.65 7.5 4.8 0 4.8S-13.6 2.65 -13.6 0Z" fill="url(#verdepin)"/>
