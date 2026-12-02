@@ -74,14 +74,14 @@ TEXT = {
         'creator': ('criador do kit',
                     'Idealizou o kit e escreveu o conjunto de regras em que ele se apoia, '
                     'vindo das boas práticas de uma carreira em desenvolvimento de software.'),
-        'other_name': 'English', 'other_code': 'en', 'other_hreflang': 'en',
+        'other_name': 'English version', 'other_code': 'en', 'other_hreflang': 'en',
         'to_dark': 'Usar o tema escuro', 'to_light': 'Usar o tema claro',
     },
     'en': {
         'creator': ('creator of the kit',
                     'Conceived the kit and wrote its core set of rules, drawn from the '
                     'practices of a career in software development.'),
-        'other_name': 'Português', 'other_code': 'pt', 'other_hreflang': 'pt-BR',
+        'other_name': 'Versão em português', 'other_code': 'pt', 'other_hreflang': 'pt-BR',
         'to_dark': 'Use the dark theme', 'to_light': 'Use the light theme',
     },
 }

@@ -8,7 +8,8 @@ skill).
 ## Changes in 1.15.3 (2026-12-02)
 
 * Changed: The landing page's footer is aligned to the left, on the
-  margin of the menu. The template is unchanged.
+  margin of the menu, and its language link reads "English version" or
+  "Versão em português". The template is unchanged.
 
 ## Changes in 1.15.2 (2026-12-02)
 
