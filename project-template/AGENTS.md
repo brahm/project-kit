@@ -29,9 +29,9 @@ was not specified, and to keep the records.
    scripts/status.py` says in a few lines where the project stands: the
    phase in progress, what comes next, the open backlog, the decisions
    waiting for the owner, the skill the state calls for. A hook runs it
-   when a session starts; if none did, run it first. Before a task, and before asking the
-   owner anything, `python3 scripts/brain.py find WORDS` finds what the
-   project already knows about it: the notes of the
+   when a session starts; if none did, run it first. Before a task, and
+   before asking the owner anything, `python3 scripts/brain.py find WORDS`
+   finds what the project already knows about it: the notes of the
    [Second Brain](docs/brain/README.md), then the records.
 2. **The skills apply by themselves.** The owner never names one and you
    never ask before one. When a moment comes, open

@@ -7,7 +7,7 @@ skill).
 
 ## Changes in 1.11.0 (2026-12-02)
 
-* Changed: Every skill runs by itself, without the agent asking first.
+* Changed: Every skill runs by itself, without the agent asking first (#17).
   `build-prototype` is no longer offered and waited on: at the end of
   `start-project`, and in `specify-work` when the open question is how
   something looks or behaves, the agent builds the prototype, says in one
