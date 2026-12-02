@@ -392,12 +392,13 @@ ul, ol { padding: 0; margin: 0; list-style: none; }
 
 /* Footer */
 .footer { border-top: 1px solid var(--line); padding: 36px 0 44px; font-size: .92rem; }
-.footer__grid { display: flex; justify-content: center; }
+.footer__grid { display: flex; justify-content: flex-start; }
 .footer__brand { display: flex; gap: 16px; align-items: center; }
 .footer__brand img { flex: none; width: 48px; }
 .footer__brand p { margin: .15em 0 0; color: var(--muted); }
 .footer__lang { font-weight: 600; }
-@media (max-width: 560px) { .footer__brand { flex-direction: column; text-align: center; gap: 10px; } }
+.footer__brand { align-items: flex-start; }
+.footer__brand img { margin-top: 2px; }
 
 /* Motion. Everything above is the final state; the rules below only run
    when the visitor has not asked for reduced motion and the script ran. */

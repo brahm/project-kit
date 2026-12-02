@@ -5,6 +5,11 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.15.3 (2026-12-02)
+
+* Changed: The landing page's footer is aligned to the left, on the
+  margin of the menu. The template is unchanged.
+
 ## Changes in 1.15.2 (2026-12-02)
 
 * Changed: On the landing page, the theme button sits in the menu as one
