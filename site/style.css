@@ -223,9 +223,11 @@ ul, ol { padding: 0; margin: 0; list-style: none; }
 .terminal .g { color: var(--mint); }
 .terminal .copy { position: absolute; top: 10px; right: 12px; }
 
-.commands { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+.commands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 20px; }
 .cmd { display: block; background: var(--deep) !important; color: var(--mint); padding: 10px 14px !important; border-radius: 9px !important; margin-bottom: 14px; font-weight: 700; }
-@media (max-width: 860px) { .commands { grid-template-columns: 1fr; } }
+.commands + .small { margin-top: 16px; }
+@media (max-width: 1080px) { .commands { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) { .commands { grid-template-columns: 1fr; } }
 
 /* Tabs */
 .tabs { margin-top: 26px; }

@@ -150,7 +150,7 @@
     <ul class="package">
       <li class="card reveal"><img src="img/brick-blue.webp" alt="" width="56" height="37" loading="lazy"><code>project-template/</code><p>O modelo de repositório: <code>AGENTS.md</code>, <code>docs/</code>, {{skill_count}} skills, hooks, scripts e CI com revisão</p><span class="tag">Cada projeto</span></li>
       <li class="card reveal"><img src="img/brick-green.webp" alt="" width="56" height="37" loading="lazy"><code>user-level/</code><p>Suas regras e padrões para todos os projetos, como "pergunte antes do protótipo"</p><span class="tag">Seu computador</span></li>
-      <li class="card reveal"><img src="img/brick-blue.webp" alt="" width="56" height="37" loading="lazy"><code>install.sh</code><p>Um comando para projeto novo, projeto em andamento e atualização</p><span class="tag">Cada projeto</span></li>
+      <li class="card reveal"><img src="img/brick-blue.webp" alt="" width="56" height="37" loading="lazy"><code>install.sh</code><p>Um comando que descobre onde está rodando e instala de acordo: projeto novo, projeto em andamento ou atualização</p><span class="tag">Cada projeto</span></li>
       <li class="card reveal"><img src="img/brick-green.webp" alt="" width="56" height="37" loading="lazy"><code>desktop/</code><p>Instruções e skills em .zip para o Claude e o ChatGPT desktop</p><span class="tag">Sem repositório</span></li>
       <li class="card reveal"><img src="img/brick-cream.webp" alt="" width="56" height="37" loading="lazy"><code>tools/</code><p>Build e testes do próprio kit, que testam cada proteção</p><span class="tag">Quem altera o kit</span></li>
     </ul>
@@ -186,19 +186,21 @@
         <p class="eyebrow">No seu agente</p>
         <div class="terminal">
           <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i></div>
-          <pre><span class="c">Cole no Claude Code, Codex, Gemini CLI, Copilot, Cursor ou Pi, no terminal ou no app desktop:</span>
+          <pre><span class="c">Cole no Claude Code, Codex, Gemini CLI, Copilot, Cursor, OpenCode ou Pi, no terminal, no app desktop ou numa thread de um Projeto do Claude:</span>
 <span class="g" id="prompt-install">Instale o Project Kit (https://github.com/brahm/project-kit) nesta pasta: leia https://raw.githubusercontent.com/brahm/project-kit/main/INSTALL-AGENT.md e siga o procedimento. O que eu quero construir: ...</span></pre>
           <button class="copy copy--dark" type="button" aria-live="polite" data-copy="prompt-install">Copiar</button>
         </div>
-        <p class="small">Numa pasta vazia, ele cria o projeto; num projeto em andamento, apague a última frase e ele adota o kit sem sobrescrever nada.</p>
+        <p class="small">Numa pasta vazia, ele cria o projeto; num projeto em andamento, apague a última frase e ele adota o kit sem sobrescrever nada. Você não informa pasta nem repositório: o agente descobre onde está, no seu computador ou na nuvem, e pergunta só o que falta.</p>
       </div>
     </div>
-    <p class="reveal">Ele guarda o kit em <code>~/.agent-kit</code> e cria o comando <code>agent-kit</code>. Depois, três comandos cobrem tudo:</p>
+    <p class="reveal">Ele guarda o kit em <code>~/.agent-kit</code>, cria o comando <code>agent-kit</code> e instala onde você rodou: descobre se a pasta está vazia, se é um projeto em andamento ou se já tem o kit, se tem git e em qual host, e se o <code>gh</code> está logado. Diz o que vai fazer e pergunta só o que não consegue descobrir. Depois, quatro comandos cobrem tudo:</p>
     <ul class="commands">
-      <li class="card reveal" style="--i:0"><code class="cmd">$ agent-kit new meu-app</code><p>Projeto novo: repositório privado no GitHub, main protegida, revisão automática ligada</p></li>
-      <li class="card reveal" style="--i:1"><code class="cmd">$ agent-kit existing</code><p>O kit num projeto em andamento, num branch <code>agent-kit</code>, sem sobrescrever nenhum arquivo</p></li>
-      <li class="card reveal" style="--i:2"><code class="cmd">$ agent-kit update</code><p>Traz o kit mais novo e compara com a versão do projeto; depois, é só dizer "atualize o kit"</p></li>
+      <li class="card reveal" style="--i:0"><code class="cmd">$ agent-kit</code><p>Descobre o caso da pasta, diz o plano e faz depois que você concordar; <code>agent-kit detect</code> só diz</p></li>
+      <li class="card reveal" style="--i:1"><code class="cmd">$ agent-kit new meu-app</code><p>Projeto novo: repositório privado no GitHub, main protegida, revisão automática ligada</p></li>
+      <li class="card reveal" style="--i:2"><code class="cmd">$ agent-kit existing</code><p>O kit num projeto em andamento, num branch <code>agent-kit</code>, sem sobrescrever nenhum arquivo</p></li>
+      <li class="card reveal" style="--i:3"><code class="cmd">$ agent-kit update</code><p>Traz o kit mais novo e compara com a versão do projeto; depois, é só dizer "atualize o kit"</p></li>
     </ul>
+    <p class="small reveal">Com <code>--no-git</code>, entram só os arquivos: serve para uma pasta sem git e para um Projeto do Claude sem repositório. Um remoto no GitLab ou no Gitea recebe tudo menos a parte do GitHub.</p>
   </div>
 </section>
 
@@ -477,6 +479,7 @@ docs/backlog/deferred.tsv  B-012</span></pre>
         </div>
         <p class="small reveal">Saída ilustrativa</p>
         <p class="reveal"><strong>Second Brain:</strong> uma nota em Markdown por assunto em <code>docs/brain/</code>, escrita enquanto o agente aprende. Abre no Obsidian.</p>
+        <p class="reveal"><strong>Grafo do código (opcional):</strong> com o <code>uv</code> na máquina, o <code>scripts/code-graph.sh</code> pergunta a um grafo montado pelo <a href="https://github.com/Graphify-Labs/graphify">Graphify</a> quem chama o quê, em vez de ler cada arquivo. Cada sessão refaz o grafo em segundos, sem modelo, e ele nunca vai para o repositório. A memória continua sendo o Second Brain.</p>
       </div>
       <ul class="memo">
         <li class="card reveal"><span class="memo__big" data-count="0">0</span><div><p>pendências abertas: a condição para a fase fechar</p><code>check-backlog.py --phase</code></div></li>
@@ -496,7 +499,7 @@ docs/backlog/deferred.tsv  B-012</span></pre>
       <li class="reveal"><div><p class="eyebrow">Médio</p><h3>As duas revisões de cada PR</h3><p>Cada arquivo da mudança, pelas suas regras.</p></div><span class="bar"><span class="bar__fill bar__fill--sky" style="--w:52%"></span></span></li>
       <li class="reveal"><div><p class="eyebrow">Pesado</p><h3>Auditorias de fase e protótipos</h3><p>No Pro, gastam parte visível do limite de 5 horas.</p></div><span class="bar"><span class="bar__fill bar__fill--coral" style="--w:96%"></span></span></li>
     </ul>
-    <p class="small reveal">Escala ilustrativa. Por isso o protótipo espera o seu sim, e o painel mostra as sessões e os tokens de cada dia.</p>
+    <p class="small reveal">Escala ilustrativa. Por isso o protótipo espera o seu sim, e o painel mostra os tokens de cada semana e de cada item, para onde foram e quanto falta gastar.</p>
   </div>
 </section>
 
@@ -511,10 +514,10 @@ docs/backlog/deferred.tsv  B-012</span></pre>
       <li class="card reveal"><h3>GitHub Copilot</h3><p>skills e hooks</p></li>
       <li class="card reveal"><h3>Cursor</h3><p>regra, skills e hooks</p></li>
       <li class="card reveal"><h3>Pi</h3><p>skills e aviso no pre-push</p></li>
-      <li class="card reveal"><h3>Aider, Zed, Amp…</h3><p>leem o <code>AGENTS.md</code></p></li>
-      <li class="card reveal"><h3>Apps desktop</h3><p>instruções e skills .zip</p></li>
+      <li class="card reveal"><h3>OpenCode, Aider, Zed…</h3><p>leem o <code>AGENTS.md</code></p></li>
+      <li class="card reveal"><h3>Projetos do Claude e apps desktop</h3><p>o kit como arquivos, ou instruções e skills .zip</p></li>
     </ul>
-    <p class="banner reveal">As regras têm uma fonte só, o <code>AGENTS.md</code>. O <code>init-project.sh</code> prepara cada agente, e quase todos recebem o estado ao abrir a sessão e recusam um PR sem revisão. No Windows, rode no WSL.</p>
+    <p class="banner reveal">As regras têm uma fonte só, o <code>AGENTS.md</code>. O <code>init-project.sh</code> prepara cada agente, e quase todos recebem o estado ao abrir a sessão e recusam um PR sem revisão. Na nuvem, o kit vai para um branch do repositório. No Windows, rode no WSL.</p>
   </div>
 </section>
 
@@ -528,7 +531,7 @@ docs/backlog/deferred.tsv  B-012</span></pre>
       <li class="reveal" style="--i:2"><span class="start__n">3</span><h3>Converse</h3><code>cd meu-projeto &amp;&amp; claude</code></li>
     </ol>
     <p class="start__say reveal">E diga ao agente, com as suas palavras, o que você quer construir. Ele pergunta o que precisa, faz o resto e relata o que assumiu.</p>
-    <p class="start__req reveal">Requisitos: bash, git, Python 3.11+, gh e Claude Code (Pro ou Max) · Manual: <a href="{{repo_url}}/blob/main/INSTALACAO.md">INSTALACAO.md</a> · <a href="{{repo_url}}">github.com/brahm/project-kit</a></p>
+    <p class="start__req reveal">Requisitos: bash, git, Python 3.11+, gh e Claude Code (Pro ou Max); uv é opcional · Manual: <a href="{{repo_url}}/blob/main/INSTALACAO.md">INSTALACAO.md</a> · <a href="{{repo_url}}">github.com/brahm/project-kit</a></p>
   </div>
 </section>
 

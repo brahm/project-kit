@@ -2,10 +2,13 @@
 
 (English: [INSTALL.md](INSTALL.md).)
 
-Este manual cobre os três casos: um projeto novo, um projeto que já está
-em andamento, e manter o kit e os seus projetos atualizados. O jeito mais
-simples é um prompt para o seu agente de código; por baixo, tudo é feito
-por um script só, o `install.sh`, no seu próprio computador.
+O Project Kit é o ponto de partida para projetos feitos com agentes de
+código. Este manual é para o maker que instala o kit, e cobre os três
+casos: um projeto novo, um projeto que já está em andamento, e manter o
+kit e os seus projetos atualizados. O jeito mais simples é um prompt para
+o seu agente de código; por baixo, tudo é feito por um script só, o
+`install.sh`, no seu próprio computador. Tudo roda no seu plano Claude
+Pro ou Max, sem chave de API.
 
 ## O que é preciso
 
@@ -54,9 +57,10 @@ agente, se ele roda no seu computador ou na nuvem, a pasta ou o
 repositório em que foi aberto (num Projeto do Claude sem repositório, os
 arquivos do Projeto), o git e o remoto, e o seu login no GitHub. Ele
 pergunta uma vez só o que não consegue descobrir, roda o
-`install.sh auto` com todos os valores e, na mesma conversa, começa o projeto a partir do seu briefing ou adota o kit
-no seu código. Para atualizar, cole o mesmo prompt num projeto que já tem
-o kit: ele roda o `install.sh update` e a skill `update-from-template`.
+`install.sh auto` com todos os valores e, na mesma conversa, começa o
+projeto a partir do seu briefing ou adota o kit no seu código. Para
+atualizar, cole o mesmo prompt num projeto que já tem o kit: ele roda o
+`install.sh update` e a skill `update-from-template`.
 
 Antes de tudo, o agente confere onde está rodando:
 
@@ -121,6 +125,38 @@ Daqui em diante, `install.sh` quer dizer o comando `agent-kit`, ou o
 `install.sh` de uma cópia do kit (`git clone
 https://github.com/brahm/project-kit agent-kit`), se você preferir
 uma.
+
+## O que o instalador descobre
+
+Sem nenhum comando, o `install.sh` olha antes de perguntar (o
+`install.sh auto` é a mesma coisa). O `install.sh detect` mostra o que
+encontrou e o comando que rodaria, e não muda nada. Uma saída
+ilustrativa:
+
+```console
+$ agent-kit detect
+Agent:        you, at a terminal
+Where:        on this computer
+Folder:       /home/ana/projetos/meu-site (has files)
+Git:          repository, remote on github (ana/meu-site)
+GitHub CLI:   signed in
+Plan:         install.sh existing /home/ana/projetos/meu-site
+```
+
+Uma linha `Note:` diz o que ficou de fora e por quê, e uma linha
+`To ask:` o que só você pode dizer, como o nome de um projeto criado nos
+arquivos de um Projeto do Claude.
+
+| Ele encontra | Ele faz |
+| --- | --- |
+| Uma pasta vazia, ou um nome que ainda não é pasta | Um projeto novo (`install.sh new`, abaixo) |
+| Uma pasta com arquivos | O kit num projeto em andamento (`install.sh existing`, abaixo) |
+| Uma pasta com `docs/kit.md` | Uma atualização (`install.sh update`, abaixo) |
+| Uma pasta com arquivos e sem git, no seu computador | Pergunta se pode transformá-la em repositório (`git init`); se você disser não, só os arquivos (`--no-git`) |
+| Uma thread de um Projeto do Claude sem repositório | Só os arquivos, nos arquivos do Projeto, e a linha para acrescentar às instruções do Projeto |
+| A nuvem, ou o Cowork | O mesmo, no repositório clonado lá, ou só os arquivos quando não há git. Sem a parte do GitHub: rode `install.sh github` depois, num terminal seu |
+| Um remoto no GitLab, no Gitea ou em outro host | Tudo menos a parte do GitHub |
+| O `gh` ausente ou sem login | A parte do GitHub é pulada: `gh auth login -h github.com -s workflow`, depois `install.sh github` |
 
 ## Windows
 
@@ -213,8 +249,9 @@ código e abre um pull request.
 
 ## Só a parte do GitHub
 
-Para um projeto feito de outro jeito, ou para trocar o token quando ele
-vencer (cerca de um ano):
+Para um projeto feito de outro jeito, para um instalado na nuvem ou com
+o `gh` sem login, ou para trocar o token quando ele vencer (cerca de um
+ano):
 
 ```sh
 install.sh github                       # no projeto: o que estiver faltando
@@ -259,6 +296,9 @@ gravou. `install.sh user --help` lista as opções.
 ```sh
 install.sh update                       # num projeto, ou: install.sh update caminho/do/projeto
 ```
+
+O `agent-kit` sem nenhum comando, num projeto que já tem o kit, faz o
+mesmo.
 
 1. Atualiza a sua cópia do kit (`git pull` em `~/.agent-kit`, ou na sua
    cópia).

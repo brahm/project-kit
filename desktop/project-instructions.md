@@ -7,6 +7,12 @@ brackets. Then add as project files the pages of `project-template/docs`
 you use (at least `writing-style.md`, `engineering.md`, `specs/README.md`,
 `backlog/README.md` and `brain/README.md`), or the real pages of your repository.
 
+The install prompt of [INSTALL.md](../INSTALL.md) does this for you:
+pasted in a chat with no terminal, it asks what the project is and gives
+you this text filled in. A Claude Project whose threads have a terminal
+does not need this page: the same prompt installs the whole kit there,
+in the repository or, with none, in the Project's files.
+
 ---
 
 This project is [NAME], [ONE-LINE SUMMARY]. I am the owner: I decide,

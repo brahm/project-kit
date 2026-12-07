@@ -59,6 +59,8 @@ CREDITS_PT = {
         'As regras contra TODOs esquecidos e trabalho fora da tarefa.',
     'https://github.com/anthropics/claude-code-action':
         'A revisão automática de cada pull request no CI.',
+    'https://github.com/Graphify-Labs/graphify':
+        'O grafo do código, opcional: o <code>scripts/code-graph.sh</code> roda uma versão fixa dele pelo <code>uvx</code>, só a partir do código, sem modelo. Nada dele é copiado para o kit.',
 }
 LICENCE_PT = {'Article': 'artigo'}
 BRICKS = ['brick-blue', 'brick-green', 'brick-cream']

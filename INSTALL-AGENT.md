@@ -91,6 +91,7 @@ What the plan means, by case:
 | A folder with files and no git, on the computer | The installer makes it a repository (`git init`) unless the maker says `--no-git` |
 | A thread of a Claude Project, with no repository | The kit goes in as files (`--no-git`) in the Project's files; the maker adds one line to the Project instructions, which the installer prints |
 | The cloud (a Claude Project thread or a cloud session) with a repository | The kit goes on a branch of it; the GitHub part is left for the maker's own terminal |
+| Cowork, on a folder of the maker's computer | As in the cloud: a branch when the folder is a repository, the files only (`--no-git`) when it is not; the GitHub part is left for the maker's own terminal |
 | A remote that is not GitHub (GitLab, Gitea, another host) | Everything but the automatic review and the rules of `main`, which are made for GitHub |
 | `gh` missing or not signed in | The GitHub part is skipped: ask the maker to run `gh auth login -h github.com -s workflow` in their own terminal, then `install.sh github` |
 
@@ -151,7 +152,8 @@ which offers to run `claude setup-token` and reads the token without
 showing it. If the maker pastes a token in the chat anyway, do not repeat
 it or write it anywhere; tell them to make a new one with
 `claude setup-token`, since the one they pasted is now in a conversation.
-If you ran in the cloud, the GitHub part also waits for their terminal:
+If you ran in the cloud or in Cowork, the GitHub part also waits for
+their terminal:
 `curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh -s -- github`,
 at the root of their copy of the project.
 

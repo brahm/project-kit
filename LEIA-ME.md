@@ -1,14 +1,29 @@
-# Kit de projeto para agentes
+# Project Kit
 
-Um modelo de projeto e um conjunto de regras para desenvolver software com
-agentes de código, tirados de um projeto real em que o maker decide e aprova
-e um modelo de IA planeja, escreve o código, os testes e a documentação.
-Funciona com Claude Code, Claude desktop, Codex CLI, ChatGPT desktop, Pi e
-outros agentes que leem `AGENTS.md`.
+[Site](https://brahm.github.io/project-kit/) ·
+[English](README.md) ·
+[Manual de instalação](INSTALACAO.md) ·
+[Histórico](HISTORY.md)
+
+O Project Kit é um modelo de projeto e um conjunto de regras para
+desenvolver software com agentes de código, tirados de um projeto real em
+que o maker decide e aprova e um modelo de IA planeja, escreve o código,
+os testes e a documentação. Funciona com Claude Code, Codex CLI, Gemini
+CLI, GitHub Copilot, Cursor, Pi, OpenCode e qualquer outro agente que lê o
+`AGENTS.md`, no seu computador ou na nuvem, e com os Projetos do Claude e
+os apps desktop do Claude e do ChatGPT.
 
 O conteúdo do modelo está em inglês. Os relatórios ao maker e o painel
 saem no idioma que você escolher ao iniciar o projeto (o painel tem inglês
 e português do Brasil).
+
+## Para quem é
+
+| Maker | O que o kit entrega |
+| --- | --- |
+| **Hobbistas que não programam** | Você descreve o que quer com as suas palavras. O kit pergunta o que precisa, decide o que ficou em aberto e avisa o que assumiu. |
+| **Devs solo** | O processo de um time, sem montar nada: revisão, auditoria, registros e painel. |
+| **Planos Claude Pro e Max** | Tudo roda na sua assinatura, com o `claude setup-token`. Nenhuma chave de API. |
 
 ## Começo rápido
 
@@ -19,17 +34,25 @@ você guarda os seus projetos, ou no projeto que você já tem:
 curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh
 ```
 
-Ele guarda o kit em `~/.agent-kit`, cria o comando `agent-kit` e descobre
-o caso da pasta (vazia, projeto em andamento ou já com o kit; com ou sem
-git, em qual host, com o `gh` logado ou não), diz o que vai fazer e
-pergunta só o que não consegue descobrir: começar um projeto novo (preenche o modelo com os seus
-padrões, cria um repositório privado no GitHub, envia o primeiro commit,
-salva o token do seu plano Claude Pro ou Max para a revisão automática e
-protege a `main`), colocar o kit no projeto daquela pasta sem sobrescrever
-nada, ou atualizar. Da próxima vez, digite `agent-kit` (ou
-`agent-kit detect`, que só diz o que faria), `agent-kit new meu-projeto`,
-`agent-kit existing` ou `agent-kit update`; com `--no-git`, só os
-arquivos, sem repositório. Depois:
+Ele guarda o kit em `~/.agent-kit`, cria o comando `agent-kit` e instala
+onde você rodou. Antes de mudar qualquer coisa, descobre o caso da pasta
+(vazia, projeto em andamento ou já com o kit; com ou sem git, em qual
+host, com o `gh` logado ou não), diz o que vai fazer e pergunta só o que
+não consegue descobrir:
+
+- **Pasta vazia**: começa um projeto novo. Preenche o modelo com os seus
+  padrões, cria um repositório privado no GitHub, envia o primeiro
+  commit, salva o token do seu plano Claude Pro ou Max para a revisão
+  automática e protege a `main`.
+- **Projeto em andamento**: coloca o kit nele, num branch `agent-kit`,
+  sem sobrescrever nada.
+- **Projeto que já tem o kit**: atualiza.
+
+Um remoto no GitLab, no Gitea ou em outro host recebe tudo menos a parte
+do GitHub (a revisão automática e as regras da `main`). Da próxima vez,
+digite `agent-kit` (ou `agent-kit detect`, que só diz o que faria),
+`agent-kit new meu-projeto`, `agent-kit existing` ou `agent-kit update`;
+com `--no-git`, só os arquivos, sem repositório. Depois:
 
 ```sh
 cd meu-projeto && claude                       # ou codex, pi, gemini...
@@ -55,10 +78,14 @@ agente é, se roda no seu computador ou na nuvem, a pasta ou o repositório
 em que foi aberto (ou os arquivos de um Projeto do Claude sem nenhum) e
 se está no Windows; pergunta só o que não consegue descobrir, roda o
 instalador e começa o projeto na mesma conversa. Num chat sem terminal,
-ele entrega as instruções de Projeto do kit para você colar; o único passo que fica
-com você é rodar `scripts/setup-github.sh` num terminal seu, para que o
-token nunca passe pelo chat. O manual, [INSTALACAO.md](INSTALACAO.md),
-tem todos os casos, as opções, o Windows e como atualizar.
+ele entrega as instruções de Projeto do kit para você colar. O único
+passo que fica com você é rodar `scripts/setup-github.sh` num terminal
+seu, para que o token nunca passe pelo chat.
+
+Você precisa de `bash`, `git`, Python 3.11 ou mais novo, do `gh` e do
+Claude Code num plano Pro ou Max; opcionalmente do `uv`, para o grafo do
+código. O manual, [INSTALACAO.md](INSTALACAO.md), tem todos os casos, as
+opções, o Windows e como atualizar.
 
 ## O que vem no pacote
 
@@ -66,7 +93,7 @@ tem todos os casos, as opções, o Windows e como atualizar.
 | --- | --- | --- |
 | `project-template/` | Um repositório para começar projetos novos: `AGENTS.md` (a fonte única das regras), `CLAUDE.md` apontando para ele, `docs/` (objetivos, decisões, arquitetura, roteiro, verificação, padrões de engenharia, especificações, inventário, pendências, log do projeto, lições, estilo de escrita, painel e o Second Brain), `HISTORY.md`, `CONTRIBUTING.md`, 22 skills, hooks de sessão, scripts, modelos de PR e de issue, CI com revisão automática de cada pull request, `REUSE.toml` e `init-project.sh` | Cada repositório novo |
 | `user-level/` | As suas regras de trabalho para todos os projetos, os seus padrões para projetos novos e `install-user.sh`, que os instala com as skills no Claude Code, no Codex e no Pi sem sobrescrever seus arquivos | Seu computador, uma vez |
-| `install.sh`, `INSTALL-AGENT.md` | O instalador, e o procedimento que um agente segue para rodá-lo a partir de um prompt: um projeto novo com o repositório no GitHub e a revisão automática, o kit num projeto em andamento, as atualizações ([INSTALACAO.md](INSTALACAO.md)) | O seu computador, cada projeto |
+| `install.sh`, `INSTALL-AGENT.md` | O instalador, que descobre onde está rodando e instala de acordo, e o procedimento que um agente segue para rodá-lo a partir de um prompt: um projeto novo com o repositório no GitHub e a revisão automática, o kit num projeto em andamento, as atualizações ([INSTALACAO.md](INSTALACAO.md)) | O seu computador, cada projeto |
 | `desktop/` | Texto para colar nas instruções de um Projeto do Claude ou do ChatGPT, e cada skill em .zip para enviar ao Claude | Apps de conversa, sem repositório |
 | `tools/`, `AGENTS.md`, `HISTORY.md` | Para trabalhar no próprio kit: as regras, o script que refaz os .zip, o teste que cria um projeto a partir do modelo e as versões do kit | Quem altera o kit |
 | `site/` | A página do kit, [brahm.github.io/project-kit](https://brahm.github.io/project-kit/), em português do Brasil e em inglês, com tema claro e escuro | O GitHub Pages do kit |
@@ -90,7 +117,8 @@ serve.
   no painel, para você confirmar ou substituir.
 - **A sessão começa pelo estado.** O `scripts/status.py`
   mostra em umas vinte linhas a fase, o que vem a seguir, as pendências e
-  o que espera por você; o Claude Code roda sozinho.
+  o que espera por você; o Claude Code, o Codex, o Gemini CLI, o Copilot
+  e o Cursor rodam o script sozinhos ao abrir a sessão.
 - **O que costuma ser esquecido vira verificação.** Link quebrado, id que
   não existe, painel sem registro, mudança sem linha no HISTORY: o
   `scripts/check-all.sh` e o CI falham.
@@ -270,11 +298,17 @@ resumo:
 
 | Comando | O que faz |
 | --- | --- |
+| `install.sh [PASTA]` | Descobre o agente, se roda no seu computador ou na nuvem, a pasta, o git, o host do remoto e o login no GitHub, diz o plano e faz depois que você concordar; pergunta só o que não consegue descobrir. É o que o `agent-kit` faz sem nenhum comando |
+| `install.sh detect [PASTA]` | Só diz o que encontrou e o comando que rodaria |
 | `install.sh new NOME` | Um projeto novo na pasta `NOME`: o modelo preenchido com os seus padrões, um repositório privado no GitHub (`--public`, `--no-github`), o primeiro commit enviado, a revisão automática ligada |
 | `install.sh existing [PASTA]` | O kit num projeto em andamento, num branch `agent-kit`, sem sobrescrever nenhum arquivo: o seu `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `.gitignore` e `CODEOWNERS` recebem a parte do kit; um workflow de mesmo nome chega como `kit-NOME.yml`; depois o agente adota o kit (`start-project`) |
 | `install.sh update [PASTA]` | O kit mais novo (`git pull`), as regras e skills dele para todos os seus projetos, e a versão do kit do projeto `PASTA` comparada com a mais nova |
 | `install.sh github [PASTA]` | Só a parte do GitHub, `scripts/setup-github.sh`: o segredo `CLAUDE_CODE_OAUTH_TOKEN` e o ruleset da `main` |
 | `install.sh user` | Só as regras e skills para todos os seus projetos, `user-level/install-user.sh` |
+
+Com `--no-git`, o `new` e o `existing` instalam só os arquivos, sem
+repositório: serve para uma pasta que você mantém sem git e para um
+Projeto do Claude sem repositório.
 
 Rode com a linha do começo rápido, que guarda o kit em `~/.agent-kit` e
 cria o comando `agent-kit` (`curl ... | sh -s -- new meu-projeto` já dá o
@@ -296,13 +330,21 @@ O `init-project.sh`, que o instalador roda, prepara cada agente
 | Gemini CLI | `GEMINI.md` por padrão; skills em `.agents/skills/` | Liga `.agents/skills`; cria `.gemini/settings.json` para ele ler o `AGENTS.md`, com os hooks que mostram o estado no início da sessão e recusam um pull request sem revisão de código. O Gemini pede sua confirmação antes de carregar uma skill |
 | GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md`, skills em `.claude/skills/` e `.github/hooks/` | Cria um apontador e os hooks que mostram o estado no início da sessão e recusam um pull request sem revisão de código |
 | Cursor | `AGENTS.md`, `.cursor/rules/`, skills em `.agents/skills/` e `.cursor/hooks.json` | Liga `.agents/skills`; cria uma regra apontando para o `AGENTS.md` e os hooks que mostram o estado no início da sessão e recusam um pull request sem revisão de código |
-| Outros (Aider, Zed, Amp, Jules...) | Em geral `AGENTS.md`; se não, aponte para ele (Aider: `--read AGENTS.md`) | Nada |
+| Outros (OpenCode, Aider, Zed, Amp, Jules...) | Em geral `AGENTS.md`; se não, aponte para ele (Aider: `--read AGENTS.md`) | Nada |
 
 No Windows, rode no WSL ([INSTALACAO.md](INSTALACAO.md#windows)). O
 Claude Code pergunta uma vez se você confia na pasta; aceite, senão os
 scripts liberados do projeto continuam pedindo permissão. O Pi não tem
 hook de início de sessão: ele roda `python3 scripts/status.py` primeiro,
 como diz a regra 1 do `AGENTS.md`.
+
+Na nuvem (uma sessão do Claude Code na nuvem ou uma thread de um Projeto
+do Claude), o instalador coloca o kit num branch do repositório clonado
+lá e deixa a parte do GitHub para um terminal seu. Um Projeto do Claude
+sem repositório recebe o kit como arquivos, sem git, e uma linha para
+acrescentar às instruções do Projeto, para que toda thread siga o kit.
+Uma thread de Projeto não roda hooks: ela mesma roda
+`python3 scripts/status.py` e `scripts/check-all.sh`.
 
 ### Claude desktop e ChatGPT desktop (sem repositório)
 
@@ -313,6 +355,9 @@ como diz a regra 1 do `AGENTS.md`.
    nas instruções e adicione como arquivos as páginas de `docs` que usar.
 3. A aba Claude Code do Claude desktop, e o Codex, trabalham num
    repositório: use o modelo como acima.
+
+Num chat sem terminal, o prompt de instalação faz o passo 2 por você:
+pergunta o que é o projeto e preenche as instruções para você colar.
 
 ## Uso
 
@@ -345,7 +390,9 @@ O que você vai olhar, além dos relatórios:
   motivo (`scripts/dashboard.py --scope`), e as verificações falham
   enquanto faltar uma. Sai em inglês ou português
   (`docs/dashboard/config.toml`), abre no tema claro, e um link guarda a
-  escolha entre claro, escuro e automático. O `.github/workflows/dashboard.yml`
+  escolha entre claro, escuro e automático. Com `web_fonts = false` no
+  mesmo arquivo, ele usa as fontes do sistema em vez do Google Fonts. O
+  `.github/workflows/dashboard.yml`
   publica no GitHub Pages; `--artifact` gera um fragmento para uma página
   hospedada, como um Artifact do claude.ai.
 - **O estado em poucas linhas**: `python3 scripts/status.py`, o mesmo
@@ -448,6 +495,18 @@ sob a licença MIT, feito a partir do guia
 da Wikipédia. O texto original fica como está, com a licença, na pasta da
 skill, e as páginas do próprio kit passaram por ela na versão 1.13.0. O
 painel o cita no rodapé, ao lado do criador do kit.
+
+As regras contra `TODO`s esquecidos e trabalho fora da tarefa vêm do
+artigo ["Agent distraction"](https://developers.googleblog.com/agent-distraction/),
+do Google. A revisão automática de cada pull request no CI roda o
+[claude-code-action](https://github.com/anthropics/claude-code-action),
+da Anthropic, sob a licença MIT.
+
+O grafo do código, opcional, é montado pelo
+[Graphify](https://github.com/Graphify-Labs/graphify), da Graphify Labs,
+sob a licença Apache 2.0: o `scripts/code-graph.sh` roda uma versão fixa
+dele pelo `uvx`, só a partir do código, sem modelo. Nada dele é copiado
+para o kit.
 
 ## Licença
 

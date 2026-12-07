@@ -122,6 +122,37 @@ Below, `install.sh` stands for the command `agent-kit`, or for
 `install.sh` in a clone of the kit (`git clone
 https://github.com/brahm/project-kit agent-kit`) if you prefer one.
 
+## What the installer finds
+
+With no command, `install.sh` looks before it asks (`install.sh auto` is
+the same). `install.sh detect` prints what it found and the command it
+would run, and changes nothing. An illustrative output:
+
+```console
+$ agent-kit detect
+Agent:        you, at a terminal
+Where:        on this computer
+Folder:       /home/ana/projects/my-site (has files)
+Git:          repository, remote on github (ana/my-site)
+GitHub CLI:   signed in
+Plan:         install.sh existing /home/ana/projects/my-site
+```
+
+A line `Note:` says what was left out and why, and a line `To ask:` what
+only you can say, such as the name of a project made in the files of a
+Claude Project.
+
+| It finds | It does |
+| --- | --- |
+| An empty folder, or a name with no folder yet | A new project (`install.sh new`, below) |
+| A folder with files | The kit in a project under way (`install.sh existing`, below) |
+| A folder with `docs/kit.md` | An update (`install.sh update`, below) |
+| A folder with files and no git, on your computer | Asks whether to make it a repository (`git init`); if you say no, the files only (`--no-git`) |
+| A thread of a Claude Project with no repository | The files only, in the Project's files, and the line to add to the Project instructions |
+| The cloud, or Cowork | The same, in the repository cloned there, or the files only when there is no git. No GitHub part: run `install.sh github` later, in a terminal of your own |
+| A remote on GitLab, Gitea or another host | Everything but the GitHub part |
+| `gh` missing or not signed in | The GitHub part is skipped: `gh auth login -h github.com -s workflow`, then `install.sh github` |
+
 ## Windows
 
 The kit runs in WSL, the Linux inside Windows. Once, in PowerShell:
@@ -212,8 +243,9 @@ opens a pull request.
 
 ## The GitHub part alone
 
-For a project made otherwise, or to replace the token when it expires
-(about a year):
+For a project made otherwise, for one installed in the cloud or while
+`gh` was not signed in, or to replace the token when it expires (about a
+year):
 
 ```sh
 install.sh github                       # in the project: what is missing
@@ -258,6 +290,9 @@ options.
 ```sh
 install.sh update                       # in a project, or: install.sh update path/to/project
 ```
+
+`agent-kit` with no command, in a project that has the kit, does the
+same.
 
 1. Updates your copy of the kit (`git pull` in `~/.agent-kit`, or in your
    clone).
