@@ -5,6 +5,38 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.19.0 (2026-12-07)
+
+* Changed: The dashboard is a new page, made for a maker who does not
+  read code. It has three views. "Today" says in one sentence how the
+  project is, shows the deadline, the scope, the cost and the trust, what
+  the agent is doing now (the item in progress and where it stands, the
+  one finished before it and the one that follows), what waits for the
+  maker, each point with a sentence to paste to the agent, and the work
+  done and to come. "Scope and decisions" quotes `docs/goals.md`, maps
+  every item under its phase and lists each change of the scope with its
+  price. "Cost and trust" shows the tokens per week and per item, what is
+  left to spend, the tests, the code review, security and the risks the
+  records show. The page opens light and has a dark theme. `scheme` in
+  `config.toml` is no longer read, and `web_fonts = false` uses the fonts
+  of the system instead of Google Fonts.
+* Added: The scope ledger, `docs/dashboard/scope.tsv`. `python3
+  scripts/dashboard.py --scope "what changed and why" [--decision D-nnn]
+  [--days N]` records a change of scope with its decision, the days it
+  adds or saves, an estimate in tokens and who proposed it. `--check` and
+  `--record` stop while the inventory and the ledger disagree, and
+  `scripts/status.py` says so when a session starts. `record-decision`,
+  `plan-task-set` and `close-task-set` name the command. A project
+  updating from the template gets its past changes of scope from
+  `history.tsv`, without their reasons, and its next `--record` writes
+  the file.
+* Added: `scripts/sessions.py` records where the tokens of a Claude Code
+  session went: building, checking and fixing, in three new columns of
+  `sessions.tsv`. Older rows and Codex sessions stay out of the split.
+* Fixed: `scripts/sessions.py` did not load on Python 3.11, which the kit
+  supports: an f-string held a backslash.
+* Changed: The landing page shows the new dashboard.
+
 ## Changes in 1.18.0 (2026-12-02)
 
 * Changed: The dashboard shows by default what the agent's tokens would

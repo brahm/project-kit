@@ -317,19 +317,21 @@ que uma pessoa sozinha costuma esquecer.
 O que você vai olhar, além dos relatórios:
 
 - **O painel**: `python3 scripts/dashboard.py --out painel.html` e abra o
-  arquivo. Itens prontos por frente e por fase, o que acabou de ser feito,
-  o que vem a seguir, as pendências, as decisões aguardando você, a
-  previsão, o histórico, como o agente trabalhou (sessões, tempo do
-  agente, tokens e quanto custariam a preço de API, reuso de código, o
-  último teste, registrados por um hook do Claude Code e do
-  Codex), as revisões de código (cobertura,
-  apontamentos por severidade e categoria, o que foi feito com eles,
-  mudanças de comportamento), os atalhos deliberados no código e uma
-  lista com filtros, em inglês ou português (`docs/dashboard/config.toml`),
-  com um link que guarda a escolha de tema claro ou escuro. O visual é o
-  do quadro do ponytail: menu lateral, números grandes em cartões com
-  minigráfico, gráficos de área e um mapa hexagonal da atividade do
-  agente, escuro por padrão, com cores `vivid` ou `neutral`. O `.github/workflows/dashboard.yml`
+  arquivo. Ele tem três visões. **Hoje** diz em uma frase como o projeto
+  está, mostra o prazo, o escopo, o custo e a confiança, o que o agente
+  faz agora, o que espera por você (cada ponto com a frase pronta para
+  responder ao agente) e o trabalho feito e por vir. **Escopo e
+  decisões** traz o combinado, cada item na sua fase, cada mudança de
+  escopo com o preço em itens, prazo e tokens, e as pendências. **Custo e
+  confiança** traz os tokens, quanto custariam a preço de API e para
+  onde foram, quanto falta gastar, os testes, as revisões de código, a
+  segurança, os riscos e os atalhos deliberados no código. O painel é
+  escrito para quem não lê código, com um glossário e, ao lado de cada
+  número, o que fazer com ele. Uma mudança de escopo é registrada com o
+  motivo (`scripts/dashboard.py --scope`), e as verificações falham
+  enquanto faltar uma. Sai em inglês ou português
+  (`docs/dashboard/config.toml`), abre no tema claro, e um link guarda a
+  escolha entre claro, escuro e automático. O `.github/workflows/dashboard.yml`
   publica no GitHub Pages; `--artifact` gera um fragmento para uma página
   hospedada, como um Artifact do claude.ai.
 - **O estado em poucas linhas**: `python3 scripts/status.py`, o mesmo
@@ -405,7 +407,7 @@ desenvolvimento de software. As fontes abaixo deram ao kit as suas skills
 e os seus métodos.
 
 O jeito de escrever código, a auditoria, a lista de atalhos, o checklist
-da revisão, o visual e as métricas de sessão do painel adaptam o
+da revisão e as métricas de sessão do painel adaptam o
 [ponytail](https://github.com/DietrichGebert/ponytail), de Dietrich
 Gebert, sob a licença MIT. A revisão de código, suas regras por arquivo e
 suas métricas adaptam o

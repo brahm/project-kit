@@ -31,7 +31,9 @@ whole life of the project.
    truth, and what this work taught is written (`update-brain`).
 7. **Dashboard**: run
    `python3 scripts/dashboard.py --record --artifact _site/dashboard.html`,
-   commit `docs/dashboard/history.tsv`, `changes.tsv` and `snapshot.tsv`.
+   commit `docs/dashboard/history.tsv`, `changes.tsv`, `snapshot.tsv` and
+   `scope.tsv`. If it stops because the scope changed, record the change
+   first with the `--scope` command it names.
    If the owner has a hosted page (see `docs/dashboard/README.md`),
    republish the file **at the same address**; never create a second page.
 8. **Project log** (`docs/project-log.md`): a dated timeline entry: what

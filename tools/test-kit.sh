@@ -31,7 +31,7 @@ has() { grep -qF -- "$2" <<<"$1" || fail "expected \"$2\" in: $1"; }
 step 'The copies of the skills and the rules are in step'
 python3 "$KIT/tools/build-kit.py" --check
 python3 - "$KIT" <<'PY'
-import json, pathlib, re, sys
+import json, pathlib, re, runpy, sys
 kit = pathlib.Path(sys.argv[1])
 skills = sorted(p.name for p in (kit / 'project-template/.claude/skills').iterdir() if (p / 'SKILL.md').is_file())
 problems = []
@@ -69,6 +69,11 @@ init = (kit / 'project-template/init-project.sh').read_text(encoding='utf-8')
 message = re.search(r'cat <<MSG\n(.*?)\nMSG\n', init, re.S)
 if not message or '`' in message.group(1) or '$(' in message.group(1):
     problems.append('init-project.sh: its closing message must hold no backquote or $( ), which would run')
+# The dashboard says every sentence in every language it offers.
+labels = runpy.run_path(str(kit / 'project-template/scripts/dashboard.py'), run_name='kit')['LABELS']
+for lang, words in labels.items():
+    if set(words) != set(labels['en']):
+        problems.append(f'dashboard.py: the labels of {lang} and en differ in {sorted(set(words) ^ set(labels["en"]))}')
 if problems:
     sys.exit('\n'.join(problems))
 print(f'{len(skills)} skills named everywhere; kit version {version.group(1)}; AGENTS.md {size} bytes')
@@ -207,6 +212,27 @@ cp "$WORK/deferred.tsv" docs/backlog/deferred.tsv
 git rm -qf notes.py
 python3 scripts/check-backlog.py >/dev/null
 
+step 'A change of scope is recorded with its reason and its price'
+has "$(tail -n 1 docs/dashboard/scope.tsv)" "$(printf -- '-\t6\t-')"            # the first record wrote where the scope started
+cp docs/inventory/main.tsv "$WORK/main.tsv"
+printf 'F-008\tCore\tA late addition\tIn\tMissing\t-\tP1\t-\n' >>docs/inventory/main.tsv
+must_fail 'a change of scope with no row in the ledger' 'docs/dashboard/scope.tsv does not say why' python3 scripts/dashboard.py --check
+must_fail 'a record made over a change of scope with no reason' 'dashboard.py --scope' python3 scripts/dashboard.py --record --no-prs
+has "$(python3 scripts/status.py 2>/dev/null)" 'The scope went from 6 to 7 items'
+python3 scripts/dashboard.py --no-prs --out "$WORK/site/scope.html" >/dev/null 2>&1    # the page still builds, and says so
+has "$(cat "$WORK/site/scope.html")" 'O escopo mudou e o motivo ainda não foi registrado'
+must_fail 'a change of scope with no sentence' 'needs a sentence' python3 scripts/dashboard.py --scope ' '
+must_fail 'a change of scope that cites a decision nobody recorded' 'has no such decision' python3 scripts/dashboard.py --scope 'A late addition' --decision D-999
+python3 scripts/dashboard.py --scope 'A late addition: "asked" on the call' --decision D-001 --days 2 >/dev/null 2>&1
+has "$(tail -n 1 docs/dashboard/scope.tsv)" "$(printf 'D-001\t7\t2\t-\tmaker\tA late addition: "asked" on the call')"
+python3 scripts/dashboard.py --check >/dev/null 2>&1
+python3 scripts/dashboard.py --no-prs --out "$WORK/site/scope.html" >/dev/null 2>&1
+page=$(cat "$WORK/site/scope.html")
+has "$page" 'A late addition: &quot;asked&quot; on the call'
+has "$page" 'Começou com 6 e mudou 1 vez.'
+cp "$WORK/main.tsv" docs/inventory/main.tsv && git checkout -q docs/dashboard/scope.tsv
+python3 scripts/dashboard.py --check >/dev/null
+
 step 'Deliberate shortcuts: a trigger is required, and the ledger counts them'
 echo 'rows = []  # shortcut: kept in memory, move to SQLite past 10,000 rows' >fast.py && git add fast.py
 python3 scripts/check-backlog.py >/dev/null
@@ -238,7 +264,8 @@ if command -v node >/dev/null; then
     sed -i 's/\tyes\t-$/\tyes\thttps:\/\/example.invalid\/report/' docs/security/audits.tsv
     python3 scripts/dashboard.py --no-prs --out "$WORK/sec.html" >/dev/null
     page=$(cat "$WORK/sec.html")
-    has "$page" '<div class="value bad">1 <small>alto aberto</small>'
+    has "$page" '1 alto aberto'
+    has "$page" '<div class="value bad">1</div>'
     has "$page" 'Access control<div class="sub">src/api</div>'
     has "$page" '<a href="https://example.invalid/report">Abrir o relatório</a>'
     has "$(python3 scripts/status.py)" 'Security: 1 high open; last audit 0 days ago (phase P1, quick)'
@@ -298,23 +325,41 @@ codex = [
     {'timestamp': '2026-11-16T11:00:51Z', 'type': 'event_msg', 'payload': {'type': 'token_count',
      'info': {'total_token_usage': {'input_tokens': 9000, 'output_tokens': 700, 'total_tokens': 9700}}}},
 ]
-for name, recs in (('claude', claude), ('codex', codex)):
+# A test run that fails, then an edit: the edit is a fix.
+fix = [
+    {'type': 'user', 'timestamp': '2026-11-16T09:00:00Z', 'message': {'content': 'mend it'}},
+    {'type': 'assistant', 'timestamp': '2026-11-16T09:00:20Z', 'message': {'id': 'f1', 'model': 'claude-opus-5-5', 'usage': use,
+     'content': [{'type': 'tool_use', 'id': 'u1', 'name': 'Bash', 'input': {'command': 'python3 -m pytest -q'}}]}},
+    {'type': 'user', 'timestamp': '2026-11-16T09:00:30Z', 'message': {'content': [{'type': 'tool_result', 'tool_use_id': 'u1',
+     'is_error': True, 'content': '1 failed, 2 passed'}]}},
+    {'type': 'assistant', 'timestamp': '2026-11-16T09:01:00Z', 'message': {'id': 'f2', 'model': 'claude-opus-5-5', 'usage': use,
+     'content': [{'type': 'tool_use', 'id': 'u2', 'name': 'Edit', 'input': {'file_path': os.path.abspath('notes.txt'),
+                  'old_string': 'a', 'new_string': 'b'}}]}},
+    {'type': 'assistant', 'timestamp': '2026-11-16T09:01:30Z', 'message': {'id': 'f3', 'model': 'claude-opus-5-5', 'usage': use,
+     'content': [{'type': 'text', 'text': 'Mended.'}]}},
+]
+for name, recs in (('claude', claude), ('codex', codex), ('fix', fix)):
     with open(f'{d}/{name}.jsonl', 'w') as f:
         f.write('\n'.join(json.dumps(r) for r in recs) + '\n')
 PY
 echo "{\"session_id\": \"abc-123\", \"transcript_path\": \"$WORK/fx/claude.jsonl\"}" | python3 scripts/sessions.py record
 echo "{\"session_id\": \"abc-123\", \"transcript_path\": \"$WORK/fx/claude.jsonl\"}" | python3 scripts/sessions.py record
 echo "{\"session_id\": \"cx-9\", \"transcript_path\": \"$WORK/fx/codex.jsonl\"}" | python3 scripts/sessions.py record
+echo "{\"session_id\": \"fix-1\", \"transcript_path\": \"$WORK/fx/fix.jsonl\"}" | python3 scripts/sessions.py record
 echo '{"transcript_path": "/nowhere.jsonl"}' | python3 scripts/sessions.py record     # never fails
 echo 'not json' | python3 scripts/sessions.py record
 python3 - <<'PY'
 import csv
 rows = list(csv.DictReader([l for l in open('docs/dashboard/sessions.tsv') if not l.startswith('#')], delimiter='\t'))
-assert len(rows) == 2, rows                       # one row per session, replaced on every turn
-c, x = rows
+assert len(rows) == 3, rows                       # one row per session, replaced on every turn
+f, c, x = rows
 assert (c['agent'], c['turns'], c['tests'], c['reused'], c['new']) == ('claude', '1', 'pass 3', '1', '1'), c
 assert c['tokens'] == '12400' and c['cost_usd'] != '-', c
 assert (x['agent'], x['tokens'], x['tests'], x['cost_usd']) == ('codex', '9700', 'fail 1', '-'), x
+# Where the tokens went: the step that wrote a file, the step that ran the tests, the edit after a failure.
+assert (c['build'], c['check'], c['fix']) == ('6200', '6200', '0'), c
+assert (f['tokens'], f['build'], f['check'], f['fix'], f['tests']) == ('18600', '0', '6200', '6200', 'fail 1'), f
+assert (x['build'], x['check'], x['fix']) == ('-', '-', '-'), x                # Codex does not log it
 assert 'add a total' not in open('docs/dashboard/sessions.tsv').read()   # no prompt text is kept
 PY
 printf '<<<<<<< HEAD\nnot-a-date\tclaude\tx\n' >>docs/dashboard/sessions.tsv   # a merge gone wrong
@@ -326,6 +371,14 @@ has "$page" 'id="dk-theme"'
 has "$page" 'localStorage'
 has "$page" 'github.com/DietrichGebert/ponytail'
 has "$page" 'a preço de API'
+has "$page" 'Para onde os tokens foram'
+has "$page" '1 sessão não tem essa divisão'                    # the session of Codex
+for view in dk-today dk-scope dk-cost dk-now dk-turn dk-ledger; do has "$page" "id=\"$view\""; done
+sed -i 's/^language = .*/language = "en"/; s/^web_fonts = true/web_fonts = false/' docs/dashboard/config.toml
+python3 scripts/dashboard.py --no-prs --date 2026-11-20 --out "$WORK/site/en.html" >/dev/null
+has "$(cat "$WORK/site/en.html")" 'How the agent worked'
+! grep -q 'fonts.googleapis.com' "$WORK/site/en.html" || fail 'the page asks for web fonts although web_fonts is off'
+git checkout -q docs/dashboard/config.toml
 sed -i 's/^show_cost = true/show_cost = false/' docs/dashboard/config.toml
 python3 scripts/dashboard.py --no-prs --date 2026-11-20 --out "$WORK/site/index.html" >/dev/null
 ! grep -q 'preço de API' "$WORK/site/index.html" || fail 'the API value shows although show_cost is off'
@@ -345,7 +398,9 @@ has "$state" 'Lessons without a guard yet: L-001'
 has "$state" 'capture-lesson'
 python3 scripts/check-docs.py
 python3 scripts/dashboard.py --no-prs --out "$WORK/site/index.html" >/dev/null
-has "$(cat "$WORK/site/index.html")" 'Decisões aguardando o dono (1)'
+page=$(cat "$WORK/site/index.html")
+has "$page" 'D-003, assumida pelo agente'
+has "$page" 'data-copy="Confirmo a decisão D-003."'
 # Without GitHub, the page lists the pull requests merged with a merge
 # commit and those squashed into one commit ("Title (#N)").
 git commit -qm 'Work on the plan' --allow-empty
@@ -513,7 +568,7 @@ python3 scripts/dashboard.py --no-prs --out "$WORK/site/review.html" >/dev/null
 python3 - "$WORK/site/review.html" <<'PYR'
 import re, sys
 page = open(sys.argv[1], encoding='utf-8').read()
-section = re.search(r'<h2>(Code review|Revisão de código).*?</section>', page, re.S)
+section = re.search(r'<h2 class="h2">(Code review|Revisão de código).*?</section>', page, re.S)
 assert section, 'the dashboard has no code review section'
 assert '1 / 1' in section[0] and '0·1·0·0' in section[0], 'the review recorded is not in the section'
 # The outside project is named only in the footer.
