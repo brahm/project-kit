@@ -307,8 +307,11 @@ def cross(args):
         return 0
     plan_path = ROOT / '.review/plan.json'
     head = git('rev-parse', 'HEAD').strip()
-    plan = json.loads(plan_path.read_text(encoding='utf-8')) if plan_path.exists() else {}
-    if plan.get('head') != head:
+    try:
+        plan = json.loads(plan_path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        plan = {}
+    if not isinstance(plan, dict) or plan.get('head') != head:
         print('review: no plan of this commit; run python3 scripts/review.py prepare first.', file=sys.stderr)
         return 1
     agent = current_agent()
@@ -326,7 +329,7 @@ def cross(args):
     try:
         raw = cross_run(reviewer, CROSS_PROMPT, work)
         data = report_module().parse(json.dumps(drop_nulls(json.loads(raw))))
-    except (RuntimeError, OSError, ValueError) as e:
+    except (RuntimeError, OSError, ValueError, AttributeError, TypeError) as e:   # an answer of another shape too
         print(f'review: cross review skipped: {e}', file=sys.stderr)
         return UNAVAILABLE
     data['reviewer'], data['head'] = reviewer, head
