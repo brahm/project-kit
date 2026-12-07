@@ -150,7 +150,7 @@
     <ul class="package">
       <li class="card reveal"><img src="../img/brick-blue.webp" alt="" width="56" height="37" loading="lazy"><code>project-template/</code><p>The repository model: <code>AGENTS.md</code>, <code>docs/</code>, {{skill_count}} skills, hooks, scripts, and CI with an automatic review</p><span class="tag">Each project</span></li>
       <li class="card reveal"><img src="../img/brick-green.webp" alt="" width="56" height="37" loading="lazy"><code>user-level/</code><p>Your rules and defaults for every project, such as "ask me before a prototype"</p><span class="tag">Your computer</span></li>
-      <li class="card reveal"><img src="../img/brick-blue.webp" alt="" width="56" height="37" loading="lazy"><code>install.sh</code><p>One command for a new project, a project under way, and updates</p><span class="tag">Each project</span></li>
+      <li class="card reveal"><img src="../img/brick-blue.webp" alt="" width="56" height="37" loading="lazy"><code>install.sh</code><p>One command that finds where it runs and installs accordingly: a new project, a project under way or an update</p><span class="tag">Each project</span></li>
       <li class="card reveal"><img src="../img/brick-green.webp" alt="" width="56" height="37" loading="lazy"><code>desktop/</code><p>Instructions and zipped skills for the Claude and ChatGPT desktop apps</p><span class="tag">No repository</span></li>
       <li class="card reveal"><img src="../img/brick-cream.webp" alt="" width="56" height="37" loading="lazy"><code>tools/</code><p>The build and the tests of the kit itself, which try every guard</p><span class="tag">Whoever changes the kit</span></li>
     </ul>
@@ -186,19 +186,21 @@
         <p class="eyebrow">In your agent</p>
         <div class="terminal">
           <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i></div>
-          <pre><span class="c">Paste it into Claude Code, Codex, Gemini CLI, Copilot, Cursor or Pi, in the terminal or the desktop app:</span>
+          <pre><span class="c">Paste it into Claude Code, Codex, Gemini CLI, Copilot, Cursor, OpenCode or Pi, in the terminal, the desktop app or a thread of a Claude Project:</span>
 <span class="g" id="prompt-install">Install Project Kit (https://github.com/brahm/project-kit) in this folder: read https://raw.githubusercontent.com/brahm/project-kit/main/INSTALL-AGENT.md and follow it. What I want to build: ...</span></pre>
           <button class="copy copy--dark" type="button" aria-live="polite" data-copy="prompt-install">Copy</button>
         </div>
-        <p class="small">In an empty folder it starts a new project; in a project under way, leave out the last sentence and it adopts the kit without overwriting your files.</p>
+        <p class="small">In an empty folder it starts a new project; in a project under way, leave out the last sentence and it adopts the kit without overwriting your files. You name no folder and no repository: the agent finds where it is, on your computer or in the cloud, and asks only what is missing.</p>
       </div>
     </div>
-    <p class="reveal">It keeps the kit in <code>~/.agent-kit</code> and creates the <code>agent-kit</code> command. From then on, three commands cover everything:</p>
+    <p class="reveal">It keeps the kit in <code>~/.agent-kit</code>, creates the <code>agent-kit</code> command and installs where you ran it: it finds whether the folder is empty, a project under way or one that has the kit, whether it has git and on which host, and whether <code>gh</code> is signed in. It says what it will do and asks only what it cannot find out. From then on, four commands cover everything:</p>
     <ul class="commands">
-      <li class="card reveal" style="--i:0"><code class="cmd">$ agent-kit new my-app</code><p>A new project: a private repository on GitHub, a protected main branch, the automatic review turned on</p></li>
-      <li class="card reveal" style="--i:1"><code class="cmd">$ agent-kit existing</code><p>The kit in a project under way, on an <code>agent-kit</code> branch, without overwriting any file</p></li>
-      <li class="card reveal" style="--i:2"><code class="cmd">$ agent-kit update</code><p>Fetches the newest kit and compares it with the project's version; then you just say "update the kit"</p></li>
+      <li class="card reveal" style="--i:0"><code class="cmd">$ agent-kit</code><p>Finds the case of the folder, says the plan and does it once you agree; <code>agent-kit detect</code> only says it</p></li>
+      <li class="card reveal" style="--i:1"><code class="cmd">$ agent-kit new my-app</code><p>A new project: a private repository on GitHub, a protected main branch, the automatic review turned on</p></li>
+      <li class="card reveal" style="--i:2"><code class="cmd">$ agent-kit existing</code><p>The kit in a project under way, on an <code>agent-kit</code> branch, without overwriting any file</p></li>
+      <li class="card reveal" style="--i:3"><code class="cmd">$ agent-kit update</code><p>Fetches the newest kit and compares it with the project's version; then you just say "update the kit"</p></li>
     </ul>
+    <p class="small reveal">With <code>--no-git</code>, only the files go in: for a folder kept without git and for a Claude Project with no repository. A remote on GitLab or Gitea gets everything but the GitHub part.</p>
   </div>
 </section>
 
@@ -477,6 +479,7 @@ docs/backlog/deferred.tsv  B-012</span></pre>
         </div>
         <p class="small reveal">Illustrative output</p>
         <p class="reveal"><strong>Second Brain:</strong> one Markdown note per subject in <code>docs/brain/</code>, written as the agent learns. It opens in Obsidian.</p>
+        <p class="reveal"><strong>Code graph (optional):</strong> with <code>uv</code> on the machine, <code>scripts/code-graph.sh</code> asks a graph built by <a href="https://github.com/Graphify-Labs/graphify">Graphify</a> who calls what, instead of reading every file. Each session rebuilds the graph in seconds, with no model, and it is never committed. The Second Brain stays the memory.</p>
       </div>
       <ul class="memo">
         <li class="card reveal"><span class="memo__big" data-count="0">0</span><div><p>open backlog items: the condition for a phase to close</p><code>check-backlog.py --phase</code></div></li>
@@ -496,7 +499,7 @@ docs/backlog/deferred.tsv  B-012</span></pre>
       <li class="reveal"><div><p class="eyebrow">Medium</p><h3>The two reviews of each pull request</h3><p>Every file of the change, by its rules.</p></div><span class="bar"><span class="bar__fill bar__fill--sky" style="--w:52%"></span></span></li>
       <li class="reveal"><div><p class="eyebrow">Heavy</p><h3>Phase audits and prototypes</h3><p>On Pro, they use a visible part of the 5-hour limit.</p></div><span class="bar"><span class="bar__fill bar__fill--coral" style="--w:96%"></span></span></li>
     </ul>
-    <p class="small reveal">An illustrative scale. That is why the prototype waits for your yes, and the dashboard shows the sessions and tokens of each day.</p>
+    <p class="small reveal">An illustrative scale. That is why the prototype waits for your yes, and the dashboard shows the tokens of each week and of each item, where they went and what is left to spend.</p>
   </div>
 </section>
 
@@ -511,10 +514,10 @@ docs/backlog/deferred.tsv  B-012</span></pre>
       <li class="card reveal"><h3>GitHub Copilot</h3><p>skills and hooks</p></li>
       <li class="card reveal"><h3>Cursor</h3><p>a rule, skills and hooks</p></li>
       <li class="card reveal"><h3>Pi</h3><p>skills and a pre-push warning</p></li>
-      <li class="card reveal"><h3>Aider, Zed, Amp…</h3><p>read <code>AGENTS.md</code></p></li>
-      <li class="card reveal"><h3>Desktop apps</h3><p>instructions and zipped skills</p></li>
+      <li class="card reveal"><h3>OpenCode, Aider, Zed…</h3><p>read <code>AGENTS.md</code></p></li>
+      <li class="card reveal"><h3>Claude Projects and desktop apps</h3><p>the kit as files, or instructions and zipped skills</p></li>
     </ul>
-    <p class="banner reveal">The rules have one source, <code>AGENTS.md</code>. <code>init-project.sh</code> prepares each agent, and nearly all of them get the state when a session opens and refuse a pull request without a review. On Windows, run it under WSL.</p>
+    <p class="banner reveal">The rules have one source, <code>AGENTS.md</code>. <code>init-project.sh</code> prepares each agent, and nearly all of them get the state when a session opens and refuse a pull request without a review. In the cloud, the kit goes on a branch of the repository. On Windows, run it under WSL.</p>
   </div>
 </section>
 
@@ -528,7 +531,7 @@ docs/backlog/deferred.tsv  B-012</span></pre>
       <li class="reveal" style="--i:2"><span class="start__n">3</span><h3>Talk</h3><code>cd my-project &amp;&amp; claude</code></li>
     </ol>
     <p class="start__say reveal">Then tell the agent, in your own words, what you want to build. It asks what it needs, does the rest, and reports what it assumed.</p>
-    <p class="start__req reveal">Requirements: bash, git, Python 3.11+, gh and Claude Code (Pro or Max) · Manual: <a href="{{repo_url}}/blob/main/INSTALL.md">INSTALL.md</a> · <a href="{{repo_url}}">github.com/brahm/project-kit</a></p>
+    <p class="start__req reveal">Requirements: bash, git, Python 3.11+, gh and Claude Code (Pro or Max); uv is optional · Manual: <a href="{{repo_url}}/blob/main/INSTALL.md">INSTALL.md</a> · <a href="{{repo_url}}">github.com/brahm/project-kit</a></p>
   </div>
 </section>
 

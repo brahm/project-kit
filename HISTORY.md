@@ -5,6 +5,27 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.20.1 (2026-12-07)
+
+* Changed: The kit's pages follow versions 1.19.0 and 1.20.0. `README.md`
+  and `LEIA-ME.md` name OpenCode, the cloud and Claude Projects among the
+  places where the kit works, show what `agent-kit detect` prints, say
+  what a remote outside GitHub gets, name `web_fonts` and credit
+  Graphify. `LEIA-ME.md` also gets the table of who the kit is for, the
+  rows of `install.sh` with no command and of `detect`, and the credits
+  of Google's article and of claude-code-action.
+* Changed: `INSTALL.md` and `INSTALACAO.md` have a section, "What the
+  installer finds", with the output of `detect` and what the installer
+  does in each case; `INSTALL-AGENT.md` names Cowork; and
+  `desktop/project-instructions.md` says that the install prompt fills it
+  in.
+* Changed: The landing page shows the installer that finds where it runs
+  (`agent-kit` with no command, `--no-git`, a remote outside GitHub), the
+  code graph beside the Second Brain, and Graphify in the credits.
+* Changed: `docs/inventory/README.md` says that a row entering or leaving
+  the scope gets its line in the scope ledger. A project updating takes
+  that page.
+
 ## Changes in 1.20.0 (2026-12-07)
 
 * Added: The code graph, `scripts/code-graph.sh`. With `uv` on the

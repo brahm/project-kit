@@ -27,7 +27,8 @@ not be forgotten, with a check or a skill that makes sure it is not. The
 maker decides and approves; the agent plans, writes, tests and documents.
 
 It works with Claude Code, Codex CLI, Gemini CLI, GitHub Copilot, Cursor,
-Pi, any other agent that reads `AGENTS.md`, and the Claude and ChatGPT
+Pi, OpenCode and any other agent that reads `AGENTS.md`, on your computer
+or in the cloud, and with Claude Projects and the Claude and ChatGPT
 desktop apps.
 
 ## Who it is for
@@ -70,7 +71,7 @@ Each piece goes in only when the one below it cannot do the job:
 | --- | --- | --- |
 | `project-template/` | The repository model: `AGENTS.md`, `docs/`, 22 skills, hooks, scripts, and CI with an automatic review | Each project |
 | `user-level/` | Your rules and defaults for every project, such as "ask me before a prototype" | Your computer |
-| `install.sh` | One command for a new project, a project under way, and updates | Each project |
+| `install.sh` | One command that finds where it runs and installs accordingly: a new project, a project under way, or an update | Each project |
 | `desktop/` | Instructions and zipped skills for the Claude and ChatGPT desktop apps | No repository |
 | `tools/` | The build and the tests of the kit itself, which try every guard | Whoever changes the kit |
 | `site/` | The kit's landing page, [brahm.github.io/project-kit](https://brahm.github.io/project-kit/), in Brazilian Portuguese and English, with a light and a dark theme | The kit's GitHub Pages |
@@ -98,6 +99,24 @@ what it cannot find out. After that, these commands cover everything:
 | `agent-kit update` | The newest kit, and the project's kit version compared with it; then tell the agent "update the kit" |
 | `--no-git` | With `new` or `existing`: the files only, for a folder kept without git or a Claude Project with no repository |
 
+`agent-kit detect` shows what the installer found and the command it
+would run (an illustrative output):
+
+```console
+$ agent-kit detect
+Agent:        you, at a terminal
+Where:        on this computer
+Folder:       /home/ana/projects/my-site (has files)
+Git:          repository, remote on github (ana/my-site)
+GitHub CLI:   signed in
+Plan:         install.sh existing /home/ana/projects/my-site
+```
+
+A remote on GitLab, Gitea or another host gets everything but the GitHub
+part (the automatic review and the rules of `main`). With `gh` not signed
+in, that part is skipped too: sign in (`gh auth login`) and run
+`agent-kit github`.
+
 Then open your agent in the project and say what you want to build:
 
 ```sh
@@ -121,8 +140,9 @@ it is, whether it runs on your computer or in the cloud, the folder or
 repository it was opened in (or the files of a Claude Project with none),
 and whether it is on Windows; it asks only what it cannot find out, runs
 the installer and starts the project in the same conversation. In a chat
-with no terminal it gives you the kit's Project instructions to paste. One step stays with you: `scripts/setup-github.sh`, in a
-terminal of your own, so that the token never passes through the chat.
+with no terminal it gives you the kit's Project instructions to paste.
+One step stays with you: `scripts/setup-github.sh`, in a terminal of your
+own, so that the token never passes through the chat.
 
 You need `bash`, `git`, Python 3.11 or later, `gh`, and Claude Code on a
 Pro or Max plan; optionally `uv`, for the code graph.
@@ -359,7 +379,8 @@ glossary, and next to each number what to do about it. A change of scope
 is recorded with its reason (`scripts/dashboard.py --scope`), and the
 checks fail while one is missing. The page speaks English or Brazilian
 Portuguese (`docs/dashboard/config.toml`), opens light, and a link
-remembers the light, dark or automatic theme.
+remembers the light, dark or automatic theme. `web_fonts = false` in the
+same file uses the fonts of the system instead of Google Fonts.
 `.github/workflows/dashboard.yml` publishes it with GitHub Pages;
 `--artifact` writes a fragment for a hosted page such as a claude.ai
 Artifact.
@@ -397,7 +418,8 @@ docs/backlog/deferred.tsv B-012
 | Heavy | Phase audits and prototypes | On Pro, a visible share of the five-hour limit |
 
 That is why the prototype waits for your yes, and why the dashboard
-shows the sessions and tokens of each day.
+shows the tokens of each week and of each item, where they went, and what
+is left to spend.
 
 ## Works with the agent you already use
 
@@ -414,13 +436,21 @@ session opens and refuse a pull request without a review.
 | GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md`, skills in `.claude/skills/`, `.github/hooks/` | Writes a pointer, and the hooks that print the state when a session starts and refuse a pull request without a code review |
 | Cursor | `AGENTS.md`, `.cursor/rules/`, skills in `.agents/skills/`, `.cursor/hooks.json` | Links `.agents/skills`; writes a rule pointing to `AGENTS.md`, and the hooks that print the state when a session starts and refuse a pull request without a code review |
 | Pi | `AGENTS.md`; skills in `.pi/skills/` | Links `.pi/skills` to `.claude/skills`; the git `pre-push` hook warns of a change without a code review |
-| Others (Aider, Zed, Amp, Jules...) | Usually `AGENTS.md`; otherwise point them to it (Aider: `--read AGENTS.md`) | Nothing needed |
+| Others (OpenCode, Aider, Zed, Amp, Jules...) | Usually `AGENTS.md`; otherwise point them to it (Aider: `--read AGENTS.md`) | Nothing needed |
 
 On Windows, run it in WSL ([INSTALL.md](INSTALL.md#windows)). Claude Code
 asks once whether you trust the folder; accept it, or the project's
 allowed scripts keep asking for permission. Pi has no hook for the start
 of a session: it runs `python3 scripts/status.py` first, as rule 1 of
 `AGENTS.md` says.
+
+In the cloud (a cloud session of Claude Code, or a thread of a Claude
+Project) the installer puts the kit on a branch of the repository cloned
+there and leaves the GitHub part for a terminal of your own. A Claude
+Project with no repository gets the kit as files, without git, and one
+line to add to its Project instructions, so that every thread follows the
+kit. A Project thread runs no hooks: it runs `python3 scripts/status.py`
+and `scripts/check-all.sh` itself.
 
 ### Claude desktop and ChatGPT desktop (no repository)
 
@@ -431,6 +461,9 @@ of a session: it runs `python3 scripts/status.py` first, as rule 1 of
    into the instructions, and add as files the `docs` pages you use.
 3. The Claude Code tab of Claude desktop, and Codex, work on a
    repository: use the template as above.
+
+The install prompt does step 2 for you in a chat with no terminal: it
+asks what the project is and fills in the instructions for you to paste.
 
 ## The rules, in short
 
@@ -492,7 +525,9 @@ The full text is `project-template/AGENTS.md`.
 3. **Talk**: `cd my-project && claude`
 
 Tell the agent, in your own words, what you want to build. It asks what
-it needs, does the rest, and reports what it assumed.
+it needs, does the rest, and reports what it assumed. In a folder you
+already have, run `agent-kit` alone: it finds the case and says the plan
+before it changes anything.
 
 ## Changing the kit
 
@@ -546,6 +581,7 @@ skills and methods.
 | [humanizer](https://github.com/blader/humanizer) by Siqi Chen (blader) | MIT | `humanizer`: the last pass on every piece of prose an agent writes, built on Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing). Its text is kept as written, with its licence, in the skill's folder; the kit's own pages went through it in version 1.13.0 |
 | ["Agent distraction"](https://developers.googleblog.com/agent-distraction/), Google | Article | The rules against stale `TODO`s and work outside the task |
 | [claude-code-action](https://github.com/anthropics/claude-code-action) by Anthropic | MIT | The automatic review of each pull request in the CI |
+| [Graphify](https://github.com/Graphify-Labs/graphify) by Graphify Labs | Apache-2.0 | The optional code graph: `scripts/code-graph.sh` runs a pinned version of it through `uvx`, from the code alone, with no model. Nothing of it is copied into the kit |
 
 Inspiration: Desk, where the rules, the dashboard and the records came
 from; the HISTORY file of [Textpattern](https://github.com/textpattern/textpattern);
