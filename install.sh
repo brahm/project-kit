@@ -249,13 +249,30 @@ user_step() {
 # CLIs of two providers signed in where the agent runs: the maker's computer.
 # How to prepare it: INSTALL.md, "Preparing for the cross review".
 on_computer() { [ "${CLAUDE_CODE_REMOTE:-}" != true ] && [ -z "${CLAUDE_CODE_IS_COWORK:-}" ]; }
+# What points the CLIs to another provider or to a key billed by use; the
+# cross review leaves them out (scripts/review.py), and so does the check.
+OTHER_PROVIDER=(ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_BASE_URL ANTHROPIC_MODEL CLAUDE_CODE_USE_BEDROCK
+    CLAUDE_CODE_USE_VERTEX CLAUDE_CODE_USE_FOUNDRY OPENAI_API_KEY OPENAI_BASE_URL CODEX_API_KEY)
+plan_env() { local a=() v; for v in "${OTHER_PROVIDER[@]}"; do a+=(-u "$v"); done; env "${a[@]}" "$@"; }
 claude_ready() {  # signed in with an account, not only an API key in the shell
-    command -v claude >/dev/null && env -u ANTHROPIC_API_KEY claude auth status 2>/dev/null | grep -q '"loggedIn": *true'
+    command -v claude >/dev/null && plan_env claude auth status 2>/dev/null | grep -q '"loggedIn": *true'
 }
 codex_ready() {   # signed in with ChatGPT, not with an API key
-    command -v codex >/dev/null && env -u OPENAI_API_KEY -u CODEX_API_KEY codex login status 2>&1 | grep -qi chatgpt
+    command -v codex >/dev/null && plan_env codex login status 2>&1 | grep -qi chatgpt
 }
 both_clis() { claude_ready && codex_ready; }
+# Where the models come from when the shell points Claude Code to another
+# provider or to a model on this computer (OTHER-MODELS.md); nothing for Claude's own.
+models_note() {
+    local url=${ANTHROPIC_BASE_URL:-} host
+    host=$(sed -nE 's#^[a-zA-Z]+://([^/:@]+@)?(\[[^]]*\]|[^/:]+).*#\2#p' <<<"$url" | tr 'A-Z' 'a-z')
+    case "$host" in
+        ''|anthropic.com|*.anthropic.com) ;;
+        localhost|127.*|'[::1]'|0.0.0.0|host.docker.internal)
+            echo "a model on this computer ($host), through ANTHROPIC_BASE_URL (OTHER-MODELS.md)" ;;
+        *) echo "$host, through ANTHROPIC_BASE_URL: billed by that provider, not your Claude plan (OTHER-MODELS.md)" ;;
+    esac
+}
 cross_note() {
     local missing=
     if ! on_computer; then echo 'not here: it needs the CLIs of two providers on your own computer'; return; fi
@@ -575,7 +592,7 @@ cmd_update() {
         fi
     fi
     if grep -qs 'agent-project-kit: working rules, begin' "$HOME/.claude/CLAUDE.md" \
-        "${CODEX_HOME:-$HOME/.codex}/AGENTS.md" "$HOME/.pi/agent/AGENTS.md"; then
+        "${CODEX_HOME:-$HOME/.codex}/AGENTS.md" "$HOME/.pi/agent/AGENTS.md" "$HOME/.config/opencode/AGENTS.md"; then
         step 'The rules and skills for your user'
         "$KIT/user-level/install-user.sh" --replace-skills
     fi
@@ -632,7 +649,7 @@ MSG
 # folder, git, the remote and the GitHub sign-in. Sets the variables below
 # and PLAN, the options auto adds, and ASK, what only the maker can say.
 PROJECT_FILES=${AGENT_KIT_PROJECT_FILES:-/mnt/project-files}
-AGENT= WHERE= DIR= STATE= GIT= REMOTE= HOST= GH= CROSS_NOTE= PLAN=() ASK=() NOTES=()
+AGENT= WHERE= DIR= STATE= GIT= REMOTE= HOST= GH= CROSS_NOTE= MODELS_NOTE= PLAN=() ASK=() NOTES=()
 detect() {
     if [ -n "${CLAUDECODE:-}${CLAUDE_CODE_SESSION_ID:-}" ]; then
         if [ -n "${CLAUDE_CODE_IS_COWORK:-}" ]; then AGENT='Claude Cowork'
@@ -685,6 +702,8 @@ detect() {
     elif gh auth status >/dev/null 2>&1; then GH='signed in'
     else GH='not signed in'; fi
     CROSS_NOTE=$(cross_note)
+    MODELS_NOTE=$(models_note)
+    [ "$AGENT" != Pi ] || NOTES+=("Pi loads the kit's skills and extension once you trust the project when it asks")
 
     # The plan.
     case "$STATE" in
@@ -729,6 +748,7 @@ report() {
     say "Git:          $GIT${HOST:+, remote on $HOST}${REMOTE:+ ($REMOTE)}"
     say "GitHub CLI:   $GH"
     say "Cross review: $CROSS_NOTE"
+    [ -z "$MODELS_NOTE" ] || say "Models:       $MODELS_NOTE"
     say "Plan:         install.sh ${PLAN[*]} $DIR"
     for n in ${NOTES[@]+"${NOTES[@]}"}; do say "Note:         $n"; done
     for n in ${ASK[@]+"${ASK[@]}"}; do say "To ask:       $n"; done

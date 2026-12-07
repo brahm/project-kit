@@ -4,7 +4,7 @@
 # writes your defaults for new projects, so that an agent starting a
 # project does not ask what it could already know.
 #
-# Usage: user-level/install-user.sh [--tools all|claude,codex,pi] [--dry-run]
+# Usage: user-level/install-user.sh [--tools all|claude,codex,pi,opencode] [--dry-run]
 #            [--owner NAME] [--owner-lang LANGUAGE] [--dashboard-lang en|pt-BR]
 #            [--repo-lang LANGUAGE] [--timezone ZONE] [--license SPDX]
 #            [--github ACCOUNT] [--replace-skills]
@@ -122,5 +122,18 @@ install_for() {  # install_for INSTRUCTIONS_FILE SKILLS_DIR
 if want claude; then install_for "$HOME/.claude/CLAUDE.md" "$HOME/.claude/skills"; fi
 if want codex; then install_for "${CODEX_HOME:-$HOME/.codex}/AGENTS.md" "${CODEX_HOME:-$HOME/.codex}/skills"; fi
 if want pi; then install_for "$HOME/.pi/agent/AGENTS.md" "$HOME/.pi/agent/skills"; fi
+# OpenCode reads ~/.claude/CLAUDE.md while it has no AGENTS.md of its own, and
+# ~/.claude/skills always: with Claude's files installed, it needs nothing
+# more. With "all", only when OpenCode is on this computer.
+OPENCODE_DIR=$HOME/.config/opencode
+if want opencode && { [ "$TOOLS" != all ] || command -v opencode >/dev/null || [ -d "$OPENCODE_DIR" ]; }; then
+    if want claude && [ ! -e "$OPENCODE_DIR/AGENTS.md" ]; then
+        echo "opencode -> reads $HOME/.claude/CLAUDE.md and $HOME/.claude/skills"
+    else
+        add_rules "$OPENCODE_DIR/AGENTS.md"
+        add_defaults "$OPENCODE_DIR/AGENTS.md"
+        want claude || add_skills "$OPENCODE_DIR/skills"
+    fi
+fi
 echo 'Done. Restart the agents so they read the new files.'
 [ "$REPLACE" = 1 ] || echo 'Skills you already had were kept; run again with --replace-skills to take the new version of the kit'"'"'s.'

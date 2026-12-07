@@ -5,6 +5,39 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.22.0 (2026-12-07)
+
+* Added: The kit runs on other models. `OTHER-MODELS.md` and
+  `OUTROS-MODELOS.md` show each way, with what it leaves out: Claude Code
+  pointed to OpenRouter, DeepSeek, Z.ai (GLM), Kimi or MiniMax by
+  `ANTHROPIC_BASE_URL`, Claude Code on a local model (`ollama launch
+  claude`), Pi and OpenCode with any provider or a local model, and
+  Codex with Ollama. `docs/kit.md` has a section, "Other models".
+* Added: Pi and OpenCode get the state at the start of a session and the
+  gate that refuses a pull request without a code review, as Claude
+  Code's hooks do: `.pi/extensions/project-kit.js` (loaded once the maker
+  trusts the project) and `.opencode/plugins/project-kit.js`.
+  `init-project.sh --tools` takes `opencode`, and `all` includes it. A
+  project updating takes both files, and the rows of `docs/kit.md` that
+  name them.
+* Changed: `scripts/review.py cross` leaves the addresses and keys of
+  other providers out of the reviewer's environment, so the second
+  opinion always comes from Claude or Codex on their own plans; Codex is
+  run with `model_provider="openai"`. Claude Code pointed to another
+  provider is not taken for Claude, so Claude reviews its changes first.
+* Changed: `install.sh detect` prints a line `Models:` when Claude Code
+  is pointed to another provider or to a model on the maker's computer,
+  and checks the sign-ins of the cross review without those variables.
+  `install.sh user --tools opencode` installs the rules for OpenCode when
+  it does not already read Claude Code's.
+* Added: The landing page has a page of guides, in both languages
+  (`site/guias/`, `site/en/guides/`): a tutorial for each way of setting
+  the kit up (Claude Code, the desktop apps and the cloud, Codex and the
+  other agents, GitHub, the cross review, other models and local AI) and
+  guides to using it, with the commands to copy, animated terminals and
+  conversations, and an illustration of each screen where the maker
+  acts. The landing page, `README.md` and `LEIA-ME.md` link it.
+
 ## Changes in 1.21.1 (2026-12-07)
 
 * Added: `INSTALL.md` and `INSTALACAO.md` have a section, "Preparing for

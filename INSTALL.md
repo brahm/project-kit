@@ -8,7 +8,11 @@ a new project, a project already under way, and keeping both the kit and
 your projects up to date. The simplest way is a prompt to your coding
 agent; underneath, everything is done by one script, `install.sh`, on your
 own computer. Everything runs on your Claude Pro or Max plan, with no API
-key.
+key. To run it on another provider's models or on a model on your
+computer, see [OTHER-MODELS.md](OTHER-MODELS.md). The
+[Guides](https://brahm.github.io/project-kit/en/guides/) page shows every
+case step by step, with the commands to copy and a picture of each
+screen where you act.
 
 What gets installed is a harness for the agent, with the hooks, checks and
 review that hold it, and the records that ground it in what the project
@@ -44,6 +48,10 @@ and on a repository on GitHub the CI still checks each pull request.
   each pull request the other provider also reviews the change. How to
   prepare them is in [Preparing for the cross review](#preparing-for-the-cross-review);
   the installer asks about it only when it finds both ready.
+- Optional, instead of a Claude plan or beside it: another provider's
+  models (OpenRouter, DeepSeek, GLM, Kimi, MiniMax) or a model on your
+  computer (Ollama), with Claude Code, Pi or OpenCode. What each runs of
+  the kit, and what it leaves out, is in [OTHER-MODELS.md](OTHER-MODELS.md).
 
 ## From a prompt (the simplest)
 
@@ -204,7 +212,9 @@ Plan:         install.sh existing /home/ana/projects/my-site
 
 A line `Note:` says what was left out and why, and a line `To ask:` what
 only you can say, such as the name of a project made in the files of a
-Claude Project.
+Claude Project. A line `Models:` appears when Claude Code is pointed to
+another provider or to a model on your computer
+([OTHER-MODELS.md](OTHER-MODELS.md)).
 
 | It finds | It does |
 | --- | --- |
@@ -267,7 +277,8 @@ Useful options: `--public` for a public repository, `--github-owner ORG`
 to create it under an organisation, `--no-github` to stay on your computer,
 `--no-git` to keep the files without a git repository, `--cross-review on`
 for a second review by the other provider, `--summary "a tool
-that ..."`, `--tools claude,codex` for the agents you use, `--copy` if
+that ..."`, `--tools claude,codex` for the agents you use (`claude`,
+`codex`, `pi`, `opencode`, `gemini`, `copilot`, `cursor`; all by default), `--copy` if
 links are a problem. `install.sh --help` lists them all.
 
 If something fails halfway (no network, a typo in the token), fix it and
@@ -348,7 +359,9 @@ asks once for your defaults for new projects: your name, languages, time
 zone, licence and GitHub account. `install.sh new` and `existing` use
 those defaults, so they ask less. It never overwrites a file of yours;
 edit the defaults where it wrote them. `install.sh user --help` lists the
-options.
+options. OpenCode reads Claude Code's files while it has no
+`~/.config/opencode/AGENTS.md` of its own; with one, `install.sh user
+--tools opencode` adds the rules there too.
 
 ## Update
 

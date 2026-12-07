@@ -10,7 +10,7 @@
 #       --owner "Ana" [--repo owner/acme] [--repo-lang English] \
 #       [--owner-lang "Brazilian Portuguese"] [--dashboard-lang pt-BR] \
 #       [--timezone America/Sao_Paulo] [--license MIT] \
-#       [--dashboard-url URL] [--tools all|claude,codex,pi,gemini,copilot,cursor] \
+#       [--dashboard-url URL] [--tools all|claude,codex,pi,opencode,gemini,copilot,cursor] \
 #       [--copy] [--keep]
 #
 # Values not given are asked for at a terminal, and otherwise take their
@@ -152,7 +152,12 @@ if want codex; then                               # Codex reads AGENTS.md itself
         '          "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/sessions.py\" record 2>/dev/null || true" } ] }' \
         '    ]' '  }' '}' > .codex/hooks.json
 fi
-want pi && link_skills .pi/skills                 # Pi reads AGENTS.md itself
+# Pi reads AGENTS.md itself, and its extension (.pi/extensions, loaded once
+# the project is trusted) prints the state and refuses a pull request
+# without a code review. OpenCode reads AGENTS.md and .claude/skills itself,
+# and its plugin (.opencode/plugins) does the same as Pi's extension.
+if want pi; then link_skills .pi/skills; else rm -rf .pi; fi
+want opencode || rm -rf .opencode
 if want gemini; then
     mkdir -p .gemini
     # Reads AGENTS.md, and refuses a pull request without a code review.

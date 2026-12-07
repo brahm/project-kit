@@ -76,7 +76,10 @@ has and writes each agent's settings, and a copy by hand gets that wrong.
   cloud, the repository cloned there or else the files of the Claude
   Project), whether it has git and a remote (GitHub, GitLab, Gitea,
   another host), the GitHub sign-in, and the plan: the command it would
-  run, with its notes and what only the maker can say (`To ask`).
+  run, with its notes and what only the maker can say (`To ask`). A line
+  `Models:` says that you run on another provider's models or on the
+  maker's computer: tell the maker, in your summary, what that leaves
+  out ([OTHER-MODELS.md](OTHER-MODELS.md)).
 - **The maker's defaults.** The section between the lines
   `agent-project-kit: owner defaults` in `~/.claude/CLAUDE.md`, when it
   is there: the maker's name, languages, time zone, licence, GitHub account.

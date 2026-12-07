@@ -3,6 +3,7 @@
 [Site](https://brahm.github.io/project-kit/) ·
 [English](README.md) ·
 [Manual de instalação](INSTALACAO.md) ·
+[Guias](https://brahm.github.io/project-kit/guias/) ·
 [Histórico](HISTORY.md)
 
 O Project Kit é um modelo de projeto e um conjunto de regras para
@@ -11,7 +12,11 @@ que o maker decide e aprova e um modelo de IA planeja, escreve o código,
 os testes e a documentação. Funciona com Claude Code, Codex CLI, Gemini
 CLI, GitHub Copilot, Cursor, Pi, OpenCode e qualquer outro agente que lê o
 `AGENTS.md`, no seu computador ou na nuvem, e com os Projetos do Claude e
-os apps desktop do Claude e do ChatGPT. Nos termos usados para agentes, o
+os apps desktop do Claude e do ChatGPT. Também roda em outros modelos:
+OpenRouter, DeepSeek, GLM, Kimi, MiniMax ou um modelo no seu próprio
+computador ([Outros modelos](#outros-modelos-e-ia-local)). Os guias passo
+a passo, com os comandos para copiar e uma ilustração de cada tela, estão
+na página [Guias](https://brahm.github.io/project-kit/guias/). Nos termos usados para agentes, o
 kit é um harness, e boa parte dele faz o grounding do agente nos
 registros do próprio projeto ([Harness e grounding](#harness-e-grounding)).
 
@@ -26,6 +31,7 @@ e português do Brasil).
 | **Hobbistas que não programam** | Você descreve o que quer com as suas palavras. O kit pergunta o que precisa, decide o que ficou em aberto e avisa o que assumiu. |
 | **Devs solo** | O processo de um time, sem montar nada: revisão, auditoria, registros e painel. |
 | **Planos Claude Pro e Max** | Tudo roda na sua assinatura, com o `claude setup-token`. Nenhuma chave de API. |
+| **Outros planos e modelos** | Os planos do ChatGPT (Codex) e do Copilot, os planos de programação de outros fornecedores ou um modelo no seu computador, com o que cada um deixa de fora dito de antemão ([Outros modelos](#outros-modelos-e-ia-local)). |
 
 ## Começo rápido
 
@@ -87,7 +93,10 @@ seu, para que o token nunca passe pelo chat.
 Você precisa de `bash`, `git`, Python 3.11 ou mais novo, do `gh` e do
 Claude Code num plano Pro ou Max; opcionalmente do `uv`, para o grafo do
 código. O manual, [INSTALACAO.md](INSTALACAO.md), tem todos os casos, as
-opções, o Windows e como atualizar.
+opções, o Windows e como atualizar. A página
+[Guias](https://brahm.github.io/project-kit/guias/) mostra cada caso com
+os comandos para copiar e uma ilustração de cada tela, e o
+[OUTROS-MODELOS.md](OUTROS-MODELOS.md) cobre outros modelos e IA local.
 
 ## O que vem no pacote
 
@@ -376,17 +385,18 @@ O `init-project.sh`, que o instalador roda, prepara cada agente
 | --- | --- | --- |
 | Claude Code | `CLAUDE.md` (que importa o `AGENTS.md`), `.claude/skills/` e `.claude/settings.json` (os hooks que mostram o estado no início da sessão, passam as regras a cada subagente, lembram do Second Brain e registram a sessão para o painel quando o agente para, recusam um pull request sem revisão de código, e os scripts de verificação liberados) | Mantém |
 | Codex CLI (e o Codex no ChatGPT) | `AGENTS.md`; skills em `.agents/skills/`; hooks em `.codex/hooks.json` | Liga `.agents/skills` a `.claude/skills`; escreve os hooks que mostram o estado no início da sessão, registram cada sessão para o painel e recusam um pull request sem revisão de código (confie neles uma vez em `/hooks`) |
-| Pi | `AGENTS.md`; skills em `.pi/skills/` | Liga `.pi/skills` a `.claude/skills`; o hook `pre-push` do git avisa de uma mudança sem revisão de código |
+| Pi | `AGENTS.md`; skills em `.pi/skills/`; extensões em `.pi/extensions/` | Liga `.pi/skills` a `.claude/skills`; escreve a extensão que mostra o estado no início da sessão e recusa um pull request sem revisão de código (o Pi carrega as skills e a extensão depois que você confia no projeto) |
+| OpenCode | `AGENTS.md`, skills em `.claude/skills/`, plugins em `.opencode/plugins/` | Escreve o plugin que dá o estado em cada sessão e recusa um pull request sem revisão de código |
 | Gemini CLI | `GEMINI.md` por padrão; skills em `.agents/skills/` | Liga `.agents/skills`; cria `.gemini/settings.json` para ele ler o `AGENTS.md`, com os hooks que mostram o estado no início da sessão e recusam um pull request sem revisão de código. O Gemini pede sua confirmação antes de carregar uma skill |
 | GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md`, skills em `.claude/skills/` e `.github/hooks/` | Cria um apontador e os hooks que mostram o estado no início da sessão e recusam um pull request sem revisão de código |
 | Cursor | `AGENTS.md`, `.cursor/rules/`, skills em `.agents/skills/` e `.cursor/hooks.json` | Liga `.agents/skills`; cria uma regra apontando para o `AGENTS.md` e os hooks que mostram o estado no início da sessão e recusam um pull request sem revisão de código |
-| Outros (OpenCode, Aider, Zed, Amp, Jules...) | Em geral `AGENTS.md`; se não, aponte para ele (Aider: `--read AGENTS.md`) | Nada |
+| Outros (Aider, Zed, Amp, Jules...) | Em geral `AGENTS.md`; se não, aponte para ele (Aider: `--read AGENTS.md`) | Nada; o hook `pre-push` do git avisa de uma mudança sem revisão de código |
 
 No Windows, rode no WSL ([INSTALACAO.md](INSTALACAO.md#windows)). O
 Claude Code pergunta uma vez se você confia na pasta; aceite, senão os
-scripts liberados do projeto continuam pedindo permissão. O Pi não tem
-hook de início de sessão: ele roda `python3 scripts/status.py` primeiro,
-como diz a regra 1 do `AGENTS.md`.
+scripts liberados do projeto continuam pedindo permissão. Um agente sem
+hook de início de sessão roda `python3 scripts/status.py` primeiro, como
+diz a regra 1 do `AGENTS.md`.
 
 Na nuvem (uma sessão do Claude Code na nuvem ou uma thread de um Projeto
 do Claude), o instalador coloca o kit num branch do repositório clonado
@@ -395,6 +405,24 @@ sem repositório recebe o kit como arquivos, sem git, e uma linha para
 acrescentar às instruções do Projeto, para que toda thread siga o kit.
 Uma thread de Projeto não roda hooks: ela mesma roda
 `python3 scripts/status.py` e `scripts/check-all.sh`.
+
+### Outros modelos e IA local
+
+O kit também roda nos modelos de outros fornecedores e num modelo servido
+no seu próprio computador. Quanto dele roda depende do agente:
+
+| O caminho | O que do kit roda | O que fica de fora |
+| --- | --- | --- |
+| Claude Code apontado para OpenRouter, DeepSeek, Z.ai (GLM), Kimi ou MiniMax (`ANTHROPIC_BASE_URL`) | Tudo, inclusive todos os hooks | O Claude Code é feito para os modelos do Claude; o fornecedor cobra o plano ou os tokens dele |
+| Claude Code num modelo local (`ollama launch claude`) | Tudo | Um modelo que use ferramentas, com pelo menos 64 mil tokens de contexto; o ritmo do seu hardware |
+| Pi ou OpenCode, com qualquer fornecedor ou um modelo local | As regras, as skills, o estado e a trava, pela extensão ou pelo plugin do kit | O registro de cada sessão no painel |
+
+Em todos os casos a revisão automática no CI roda no Claude, com o token
+de um plano do Claude (sem ele, é pulada com um aviso), e a revisão
+cruzada pede ao Claude ou ao Codex, nos planos deles, nunca ao fornecedor
+para o qual o agente aponta. O [OUTROS-MODELOS.md](OUTROS-MODELOS.md) é o
+guia: o endereço e a chave de cada fornecedor, os modelos locais e uma
+tabela do que cada caso deixa de fora.
 
 ### Claude desktop e ChatGPT desktop (sem repositório)
 

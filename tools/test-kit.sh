@@ -91,6 +91,29 @@ grep -q '{{' <<<"$page" && fail 'the landing page kept a {{placeholder}}'
 for ref in $(grep -oE '(src|href)="(img|fonts)/[^"]+"' <<<"$page" | sed -E 's/^[a-z]+="//; s/"$//' | sort -u); do
     [ -f "$WORK/site/$ref" ] || fail "the landing page links to $ref, which the build did not copy"
 done
+# The guides: built in both languages, every local link and anchor resolves.
+python3 - "$WORK/site" <<'PYG' || fail 'the guides'
+import pathlib, re, sys
+site = pathlib.Path(sys.argv[1])
+for page in ('guias/index.html', 'en/guides/index.html', 'index.html', 'en/index.html'):
+    path = site / page
+    text = path.read_text(encoding='utf-8')
+    assert '{{' not in text, f'{page} kept a placeholder'
+    ids = set(re.findall(r'\sid="([^"]+)"', text))
+    for ref in re.findall(r'(?:src|href|srcset)="([^"#:?]*)(?:#([^"]*))?"', text):
+        target, anchor = ref
+        if target.startswith(('http', 'mailto')) or target.startswith('{{'):
+            continue
+        dest = (path.parent / target).resolve()
+        if dest.is_dir():
+            dest = dest / 'index.html'
+        assert dest.exists(), f'{page} links to {target}, which the build did not make'
+        if anchor:
+            other = ids if dest == path.resolve() else set(re.findall(r'\sid="([^"]+)"', dest.read_text(encoding='utf-8')))
+            assert anchor in other, f'{page} links to #{anchor} in {target or page}, which has no such id'
+    for copy in re.findall(r'data-copy="([^"]+)"', text):
+        assert copy in ids, f'{page}: a copy button names {copy}, which is not on the page'
+PYG
 echo "landing page built"
 
 step 'Before it is initialised, the template says so and its pages agree'
@@ -120,7 +143,8 @@ has "$(cat README.md)" '# acme'                             # the name of the fo
 has "$(cat docs/dashboard/config.toml)" 'repo = "ana/acme"'   # the origin remote
 [ -L .agents/skills ] && [ -f .agents/skills/start-project/SKILL.md ] || fail 'the Codex skills link'
 [ -L .pi/skills ] && [ -f .gemini/settings.json ] && [ -f .cursor/rules/project.mdc ] \
-    && [ -f .github/copilot-instructions.md ] || fail 'the files of the other agents'
+    && [ -f .github/copilot-instructions.md ] && [ -f .pi/extensions/project-kit.js ] \
+    && [ -f .opencode/plugins/project-kit.js ] || fail 'the files of the other agents'
 has "$(cat .github/CODEOWNERS)" '/.github/ @ana'                # the review guarded by the owner
 has "$(cat .github/CODEOWNERS)" '/scripts/review-report.py @ana'
 has "$(cat .github/CODEOWNERS)" '/docs/review.md @ana'                 # what the review follows
@@ -540,6 +564,29 @@ mv "$WORK/review.py.bak" scripts/review.py
 echo '{"tool_input": {"command": "gh pr create"}}' | CLAUDE_PROJECT_DIR=$PWD sh -c "$hook" 2>/dev/null \
     && fail 'the hook of Claude Code let an unreviewed pull request through'
 must_fail 'a pull request without a review' 'no code review recorded' gate 'gh pr create --fill'
+# Pi's extension and OpenCode's plugin give the state and refuse the same pull request.
+if command -v node >/dev/null; then
+    PROJECT=$PWD node --input-type=module >/dev/null <<'JS' || fail 'the extension of Pi or the plugin of OpenCode'
+import { pathToFileURL } from 'node:url';
+const dir = process.env.PROJECT, on = {}, ctx = { cwd: dir };
+const load = (f) => import(pathToFileURL(`${dir}/${f}`).href);
+(await load('.pi/extensions/project-kit.js')).default({ on: (e, f) => { on[e] = f; } });
+const no = on.tool_call({ toolName: 'bash', input: { command: 'gh pr create --fill' } }, ctx);
+if (!no?.block || !no.reason.includes('no code review recorded')) throw new Error(`pi let it through: ${JSON.stringify(no)}`);
+if (on.tool_call({ toolName: 'bash', input: { command: 'ls' } }, ctx)) throw new Error('pi blocked ls');
+on.session_start();
+if (!on.before_agent_start({}, ctx)?.message?.content) throw new Error('pi gave no state');
+if (on.before_agent_start({}, ctx)) throw new Error('pi gave the state twice');
+const oc = await (await load('.opencode/plugins/project-kit.js')).ProjectKit({ worktree: dir, directory: dir });
+await oc['tool.execute.before']({ tool: 'bash' }, { args: { command: 'ls' } });
+let refused = '';
+try { await oc['tool.execute.before']({ tool: 'bash' }, { args: { command: 'gh pr create' } }); } catch (e) { refused = e.message; }
+if (!refused.includes('no code review recorded')) throw new Error('opencode let it through');
+const out = { system: [] };
+await oc['experimental.chat.system.transform']({ sessionID: 's' }, out);
+if (!out.system.join('').trim()) throw new Error('opencode gave no state');
+JS
+fi
 printf '{"toolName": "bash", "toolArgs": "{\\"command\\": \\"gh pr ready 3\\"}"}' \
     | python3 scripts/review.py gate --format copilot >"$WORK/gate.json" 2>/dev/null && fail 'the Copilot gate let it through'
 has "$(cat "$WORK/gate.json")" '"permissionDecision": "deny"'
@@ -558,7 +605,7 @@ cat >"$WORK/cross/bin/codex" <<'SH'
 #!/bin/sh
 # A fake codex: signed in as FAKE_CODEX_LOGIN says; exec read-only, an answer of the schema, no API key in sight.
 if [ "$1 $2" = 'login status' ]; then echo "${FAKE_CODEX_LOGIN:-Logged in using ChatGPT}"; exit 0; fi
-case " $* " in *' exec --sandbox read-only '*) ;; *) echo "fake codex: unexpected: $*" >&2; exit 1 ;; esac
+case " $* " in *' exec --sandbox read-only '*' model_provider="openai" '*) ;; *) echo "fake codex: unexpected: $*" >&2; exit 1 ;; esac
 [ -z "${OPENAI_API_KEY:-}${CODEX_API_KEY:-}" ] || { echo 'fake codex: an API key reached the reviewer' >&2; exit 1; }
 cat >/dev/null
 while [ $# -gt 0 ]; do [ "$1" = --output-last-message ] && out=$2; shift; done
@@ -570,7 +617,8 @@ JSON
 SH
 cat >"$WORK/cross/bin/claude" <<'SH'
 #!/bin/sh
-[ -z "${ANTHROPIC_API_KEY:-}" ] || { echo 'fake claude: an API key reached the reviewer' >&2; exit 1; }
+[ -z "${ANTHROPIC_API_KEY:-}${ANTHROPIC_BASE_URL:-}${ANTHROPIC_AUTH_TOKEN:-}" ] \
+    || { echo 'fake claude: an API key or another provider reached the reviewer' >&2; exit 1; }
 if [ "$1 $2" = 'auth status' ]; then echo '{"loggedIn": true, "authMethod": "claude.ai"}'; exit 0; fi
 case " $* " in *' --allowedTools Read(./**),Grep,Glob '*) ;; *) echo "fake claude: not read-only: $*" >&2; exit 1 ;; esac
 cat >/dev/null
@@ -583,6 +631,9 @@ has "$out" 'codex found 1 findings'
 has "$out" 'src_review.py:1'
 has "$(PATH="$WORK/cross/bin:$PATH" ANTHROPIC_API_KEY=sk-test env -u CLAUDECODE -u CLAUDE_CODE_SESSION_ID CODEX_THREAD_ID=t \
     python3 scripts/review.py cross)" 'claude found 0 findings'              # under Codex, Claude reviews
+# Claude Code on another provider's models (a local one here): Claude's own models, on the plan, review.
+has "$(PATH="$WORK/cross/bin:$PATH" CLAUDECODE=1 ANTHROPIC_BASE_URL=http://localhost:11434 ANTHROPIC_AUTH_TOKEN=ollama \
+    python3 scripts/review.py cross)" 'claude found 0 findings'
 code=0; PATH="$WORK/cross/bin:$PATH" FAKE_CODEX_LOGIN='Logged in using an API key' \
     python3 scripts/review.py cross --by codex 2>"$WORK/cross.err" || code=$?
 [ "$code" = 3 ] && has "$(cat "$WORK/cross.err")" 'not signed in with ChatGPT' || fail 'a codex that would bill an API key'
@@ -626,7 +677,7 @@ git checkout -q docs/dashboard/phases.tsv
 step 'Another choice of agents, with copies instead of links'
 cp -R "$KIT/project-template" "$WORK/solo"
 (cd "$WORK/solo" && ./init-project.sh --name Solo --tools claude,codex --copy </dev/null >/dev/null \
-    && [ -d .agents/skills ] && [ ! -L .agents/skills ] && [ ! -e .pi ] && [ ! -e .cursor ] \
+    && [ -d .agents/skills ] && [ ! -L .agents/skills ] && [ ! -e .pi ] && [ ! -e .cursor ] && [ ! -e .opencode ] \
     && python3 scripts/check-docs.py >/dev/null) || fail 'init-project.sh --tools claude,codex --copy'
 # Gemini CLI and Cursor read the skills in .agents/skills too.
 cp -R "$KIT/project-template" "$WORK/gem"
@@ -649,6 +700,12 @@ done
 has "$(cat "$HOME/.claude/CLAUDE.md")" 'My own notes.'
 has "$(cat "$WORK/second.log")" 'kept yours'
 [ -f "$HOME/.claude/skills/capture-lesson/SKILL.md" ] || fail 'the skills were not copied'
+[ ! -e "$HOME/.config/opencode" ] || fail 'the files of OpenCode, which is not here'
+# OpenCode reads Claude's files while it has none of its own; alone, it gets its own.
+has "$("$KIT/user-level/install-user.sh" --tools claude,opencode </dev/null)" 'opencode -> reads'
+"$KIT/user-level/install-user.sh" --tools opencode </dev/null >/dev/null
+has "$(cat "$HOME/.config/opencode/AGENTS.md")" 'owner defaults, begin'
+[ -f "$HOME/.config/opencode/skills/capture-lesson/SKILL.md" ] || fail 'the skills of OpenCode'
 echo 'ok'
 
 step 'The installer makes a new project, puts it on GitHub and turns the review on'
@@ -833,6 +890,11 @@ has "$out" 'install.sh existing --no-github'
 # The agent is named from what it sets in the shell.
 has "$(computer env -u CLAUDECODE -u CLAUDE_CODE_SESSION_ID PI_CODING_AGENT=true "$KIT/install.sh" detect </dev/null)" 'Agent:        Pi'
 has "$(computer env -u CLAUDECODE -u CLAUDE_CODE_SESSION_ID CODEX_THREAD_ID=t "$KIT/install.sh" detect </dev/null)" 'Agent:        Codex'
+# Claude Code pointed to another provider, or to a model on this computer, is said so.
+has "$(computer ANTHROPIC_BASE_URL=https://openrouter.ai/api "$KIT/install.sh" detect </dev/null)" 'Models:       openrouter.ai'
+has "$(computer ANTHROPIC_BASE_URL=http://localhost:11434 "$KIT/install.sh" detect </dev/null)" 'a model on this computer'
+[[ "$(computer ANTHROPIC_BASE_URL=https://api.anthropic.com "$KIT/install.sh" detect </dev/null)" != *Models:* ]] \
+    || fail 'Claude'"'"'s own models taken for another provider'
 echo 'ok'
 
 step 'The code graph is optional: without uv it says so'
