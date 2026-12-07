@@ -156,7 +156,7 @@ arquivos de um Projeto do Claude.
 | Uma thread de um Projeto do Claude sem repositório | Só os arquivos, nos arquivos do Projeto, e a linha para acrescentar às instruções do Projeto |
 | A nuvem, ou o Cowork | O mesmo, no repositório clonado lá, ou só os arquivos quando não há git. Sem a parte do GitHub: rode `install.sh github` depois, num terminal seu |
 | Um remoto no GitLab, no Gitea ou em outro host | Tudo menos a parte do GitHub |
-| O `gh` ausente ou sem login | A parte do GitHub é pulada: `gh auth login -h github.com -s workflow`, depois `install.sh github` |
+| O `gh` ausente ou sem login | A parte do GitHub é pulada: `gh auth login -h github.com -s workflow`, depois `install.sh github`. (O `install.sh new` e o `existing`, quando você dá o comando num terminal, fazem o login para você) |
 
 ## Windows
 

@@ -151,7 +151,7 @@ Claude Project.
 | A thread of a Claude Project with no repository | The files only, in the Project's files, and the line to add to the Project instructions |
 | The cloud, or Cowork | The same, in the repository cloned there, or the files only when there is no git. No GitHub part: run `install.sh github` later, in a terminal of your own |
 | A remote on GitLab, Gitea or another host | Everything but the GitHub part |
-| `gh` missing or not signed in | The GitHub part is skipped: `gh auth login -h github.com -s workflow`, then `install.sh github` |
+| `gh` missing or not signed in | The GitHub part is skipped: `gh auth login -h github.com -s workflow`, then `install.sh github`. (`install.sh new` and `existing`, when you name the command at a terminal, sign in for you instead) |
 
 ## Windows
 
