@@ -11,7 +11,9 @@ que o maker decide e aprova e um modelo de IA planeja, escreve o código,
 os testes e a documentação. Funciona com Claude Code, Codex CLI, Gemini
 CLI, GitHub Copilot, Cursor, Pi, OpenCode e qualquer outro agente que lê o
 `AGENTS.md`, no seu computador ou na nuvem, e com os Projetos do Claude e
-os apps desktop do Claude e do ChatGPT.
+os apps desktop do Claude e do ChatGPT. Nos termos usados para agentes, o
+kit é um harness, e boa parte dele faz o grounding do agente nos
+registros do próprio projeto ([Harness e grounding](#harness-e-grounding)).
 
 O conteúdo do modelo está em inglês. Os relatórios ao maker e o painel
 saem no idioma que você escolher ao iniciar o projeto (o painel tem inglês
@@ -179,6 +181,41 @@ serve.
   commit ou de chegar a você, todo texto que o agente escreve (páginas,
   README, HISTORY, descrição de PR, relatório) passa pela skill
   `humanizer`, que tira os sinais de texto de IA sem mudar o que ele diz.
+
+## Harness e grounding
+
+Dois termos do trabalho com agentes ajudam a dizer o que o kit faz.
+
+**Harness** é a estrutura em volta do modelo que governa como ele
+trabalha: o que roda antes e depois de cada passo, o que ele não pode
+fazer e o que confere o resultado. **Grounding** é ligar o que o modelo
+diz e faz a fontes reais, atuais e verificáveis, como arquivos, registros
+e o próprio código, para que ele não responda com o que lembra do
+treinamento.
+
+O Project Kit é um harness, e boa parte dele existe para fazer o
+grounding do agente. É um harness leve: não diz ao agente como planejar
+nem como programar, e segura só os pontos em que um maker sozinho com um
+agente perde o fio.
+
+| | O que faz no kit |
+| --- | --- |
+| **Harness** | Hooks mostram o estado quando a sessão abre e recusam um pull request sem revisão de código. O `scripts/check-all.sh` e o CI falham quando falta um registro. A revisão de todo pull request falha com um achado crítico ou alto. Cada skill tem passos fixos para o seu momento |
+| **Grounding** | O `scripts/status.py` dá o estado antes do primeiro passo. O `scripts/brain.py find` traz o que o projeto já sabe, antes de uma tarefa e antes de qualquer pergunta ao maker. Os objetivos, as decisões e o escopo em `docs/` vêm antes de uma escolha. O grafo do código responde quem chama o quê a partir do código como ele está hoje. Um bug é reproduzido por um teste antes de qualquer teoria, um achado de segurança só conta com resultado concreto, e o comportamento é comparado com a sua referência antes de ser dado como pronto |
+
+Um precisa do outro. O harness faz o grounding acontecer: um hook mostra
+o estado, outro lembra o agente de anotar o que aprendeu, e uma
+verificação falha quando uma mudança vem sem registro. O grounding dá ao
+harness algo real para conferir: a revisão compara a mudança com as
+regras escritas para cada arquivo, e as verificações comparam os
+registros entre si.
+
+Onde nenhum hook roda, como nos apps desktop do Claude e do ChatGPT ou
+numa conversa de um Projeto do Claude, o harness fica mais fino. As
+regras continuam pedindo que o agente leia o estado e os registros, mas
+nada recusa um passo que ele pule, e o que sobra é quase só o grounding.
+Com um repositório no GitHub, a revisão e as verificações do CI continuam
+valendo a cada pull request.
 
 ## As regras, em resumo
 

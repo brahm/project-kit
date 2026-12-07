@@ -143,6 +143,40 @@
   </div>
 </section>
 
+<!-- Harness e grounding -->
+<section class="section section--tight" id="harness">
+  <div class="wrap">
+    <h2 class="reveal">Um harness que faz o grounding do agente</h2>
+    <p class="reveal">Dois termos do trabalho com agentes dizem o que o kit faz. O kit é um harness leve: não diz ao agente como programar, e boa parte dele existe para fazer o grounding.</p>
+    <div class="two">
+      <div class="card reveal">
+        <p class="eyebrow">Harness</p>
+        <h3>Governa como o agente trabalha</h3>
+        <p>A estrutura em volta do modelo: o que roda antes e depois de cada passo, o que ele não pode fazer e o que confere o resultado.</p>
+        <ul class="ticks ticks--ink">
+          <li>Hooks que mostram o estado e recusam um PR sem revisão</li>
+          <li><code>check-all.sh</code> e CI que falham quando falta um registro</li>
+          <li>Revisão de todo PR, que bloqueia um achado crítico ou alto</li>
+          <li>Skills com passos fixos para cada momento</li>
+        </ul>
+      </div>
+      <div class="card card--dark reveal">
+        <p class="eyebrow eyebrow--light">Grounding</p>
+        <h3>Liga o agente ao que é real</h3>
+        <p>Fontes atuais e verificáveis no lugar do que o modelo lembra do treinamento.</p>
+        <ul class="ticks">
+          <li>O estado do projeto antes do primeiro passo</li>
+          <li>O Second Brain e os registros, antes de uma tarefa ou de uma pergunta</li>
+          <li>Objetivos, decisões e escopo antes de uma escolha</li>
+          <li>O grafo do código como ele está hoje</li>
+          <li>Um teste que reproduz o bug, um achado de segurança com resultado concreto, uma referência para comparar</li>
+        </ul>
+      </div>
+    </div>
+    <p class="banner reveal">Um precisa do outro: o harness faz o grounding acontecer, e o grounding dá ao harness algo real para conferir. Onde nenhum hook roda, como nos apps desktop, o harness fica mais fino e sobra quase só o grounding.</p>
+  </div>
+</section>
+
 <!-- O pacote -->
 <section class="section section--tight">
   <div class="wrap">

@@ -10,6 +10,13 @@ agent; underneath, everything is done by one script, `install.sh`, on your
 own computer. Everything runs on your Claude Pro or Max plan, with no API
 key.
 
+What gets installed is a harness for the agent, with the hooks, checks and
+review that hold it, and the records that ground it in what the project
+already knows. The [README](README.md#harness-and-grounding) explains both
+terms. The hooks are part of what the installer sets up. In an agent or
+app that runs none, the rest depends on the agent following the rules,
+and on a repository on GitHub the CI still checks each pull request.
+
 ## What you need
 
 - `bash`, `git` and Python 3.11 or later, on Linux, macOS, or Windows in

@@ -10,6 +10,14 @@ o seu agente de código; por baixo, tudo é feito por um script só, o
 `install.sh`, no seu próprio computador. Tudo roda no seu plano Claude
 Pro ou Max, sem chave de API.
 
+O que se instala é um harness para o agente, com os hooks, as
+verificações e a revisão que o seguram, e os registros que fazem o
+grounding dele no que o projeto já sabe. O
+[LEIA-ME](LEIA-ME.md#harness-e-grounding) explica os dois termos. Os hooks
+fazem parte do que o instalador prepara. Num agente ou app que não roda
+nenhum, o resto depende de o agente seguir as regras, e num repositório
+no GitHub o CI continua conferindo cada pull request.
+
 ## O que é preciso
 
 - `bash`, `git` e Python 3.11 ou mais novo, no Linux, no macOS, ou no

@@ -25,6 +25,9 @@ a memory of what the project learned, all of which runs by itself.
 The kit leaves the how of coding to the agent and names only what must
 not be forgotten, with a check or a skill that makes sure it is not. The
 maker decides and approves; the agent plans, writes, tests and documents.
+In the terms used for agents, the kit is a harness, and much of it
+grounds the agent in the project's own records
+([Harness and grounding](#harness-and-grounding)).
 
 It works with Claude Code, Codex CLI, Gemini CLI, GitHub Copilot, Cursor,
 Pi, OpenCode and any other agent that reads `AGENTS.md`, on your computer
@@ -64,6 +67,40 @@ Each piece goes in only when the one below it cannot do the job:
 2. **A short skill at the right moment.** 22 skills, each with its moment.
    You never invoke one.
 3. **A rule**, in `AGENTS.md`, only when nothing else will do.
+
+## Harness and grounding
+
+Two terms from the work on agents describe what the kit does.
+
+A **harness** is the structure around a model that governs how it works:
+what runs before and after each step, what it may not do, and what checks
+the result. **Grounding** ties what the model says and does to real
+sources that are current and can be checked, such as files, records and
+the code itself, so that it does not answer from what it remembers of
+its training.
+
+Project Kit is a harness, and a good part of it is there to ground the
+agent. It is a light harness: it does not tell the agent how to plan or
+write code, and holds only the points where a maker alone with an agent
+loses track.
+
+| | What it does in the kit |
+| --- | --- |
+| **Harness** | Hooks print the state when a session opens and refuse a pull request with no code review. `scripts/check-all.sh` and the CI fail when a record is missing. The review of every pull request fails on a critical or high finding. Each skill has fixed steps for its moment |
+| **Grounding** | `scripts/status.py` gives the state before the first step. `scripts/brain.py find` returns what the project already knows, before a task and before any question to the maker. The goals, decisions and scope in `docs/` come before a choice. The code graph answers who calls what from the code as it is today. A bug is reproduced by a test before any theory, a security finding counts only with a concrete result, and behaviour is compared with its reference before it is called done |
+
+Each needs the other. The harness makes the grounding happen: a hook shows
+the state, another reminds the agent to write down what it learned, and a
+check fails when a change has no record. The grounding gives the harness
+something real to check against: the review compares a change with the
+rules written for each file, and the checks compare the records with
+each other.
+
+Where no hooks run, as in the Claude and ChatGPT desktop apps or a thread
+of a Claude Project, the harness thins out. The rules still ask the agent
+to read the state and the records, but nothing refuses a step it skips,
+so what remains is mostly the grounding. With a repository on GitHub, the
+review and the checks of the CI still hold at each pull request.
 
 ## What is in the package
 

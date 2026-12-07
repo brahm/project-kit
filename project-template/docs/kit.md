@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 1.20.3 |
+| Kit version | 1.20.4 |
 
 ## How the pieces fit
 
@@ -36,6 +36,27 @@ project, and how the project and the template stay in step.
 
 What a rule can say, a check says better: when something keeps being
 forgotten, it becomes a check ([lessons.md](lessons.md)).
+
+### Harness and grounding
+
+In the terms used for agents, these pieces are a harness, the structure
+that governs how the agent works, and much of the harness is there for
+grounding, which ties what the agent does to sources that are current and
+can be checked instead of what it remembers from training.
+
+- **Harness**: the hooks of each agent, the gate of the code review,
+  `check-all.sh` and the CI, the automatic review of every pull request,
+  and the fixed steps of each skill.
+- **Grounding**: the state from `status.py`, the Second Brain and the
+  records through `brain.py find`, the goals, decisions and scope in
+  `docs/`, the code graph, a test that reproduces a bug, the concrete
+  result a security finding needs, and the reference an item is compared
+  with.
+
+The harness makes the grounding happen, and the grounding gives the
+harness something real to check. Where an agent runs no hooks, the
+harness thins to the rules and the CI, and the grounding depends on the
+agent reading what the rules point to.
 
 ## The files that come from the kit
 

@@ -5,6 +5,19 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.20.4 (2026-12-07)
+
+* Changed: The kit's description says what a harness and grounding are
+  and how the kit combines them: the hooks, the gate of the code review,
+  the checks, the CI and the fixed steps of the skills govern how the
+  agent works, and the state, the Second Brain, the records, the code
+  graph and the references tie what it does to sources it can check.
+  Where no hooks run, what remains is mostly the grounding. `README.md`
+  and `LEIA-ME.md` have a section on it, `INSTALL.md` and `INSTALACAO.md`
+  a paragraph, `docs/kit.md` a subsection under "How the pieces fit" (a
+  project updating takes it), and the landing page, in both languages,
+  a section after the layers of the kit.
+
 ## Changes in 1.20.3 (2026-12-07)
 
 * Changed: The table "Outside skills in this project" of `docs/kit.md`
