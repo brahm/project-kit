@@ -50,8 +50,8 @@ import shutil
 import subprocess
 import sys
 import tomllib
-import zoneinfo
 import urllib.parse
+import zoneinfo
 
 ROOT = pathlib.Path(os.environ.get('REVIEW_ROOT') or pathlib.Path(__file__).resolve().parent.parent)  # the CI runs a copy
 LEDGER = ROOT / 'docs/dashboard/reviews.tsv'

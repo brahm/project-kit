@@ -142,7 +142,7 @@ Em troca, o código nunca sai do seu computador, e nada é cobrado.
 
 O [Pi](https://pi.dev) funciona com muitos fornecedores por chave de API
 (OpenRouter, DeepSeek, Kimi, Z.ai, MiniMax, entre outros), com os planos
-do Claude, do ChatGPT e do Copilot pelo `/login`, e com qualquer servidor
+do ChatGPT, do Copilot e do Kimi Code pelo `/login` (os do Claude não), e com qualquer servidor
 que fale a API da OpenAI, da Anthropic ou do Google, inclusive os locais,
 declarados em `~/.pi/agent/models.json`
 ([guia dele](https://github.com/earendil-works/pi/tree/main/packages/coding-agent/docs/models.md)).

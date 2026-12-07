@@ -139,8 +139,8 @@ In exchange, the code never leaves your computer, and nothing is billed.
 ## Pi
 
 [Pi](https://pi.dev) works with many providers by an API key (OpenRouter,
-DeepSeek, Kimi, Z.ai, MiniMax, among others), with the Claude, ChatGPT and
-Copilot plans by `/login`, and with any server that speaks OpenAI's,
+DeepSeek, Kimi, Z.ai, MiniMax, among others), with the ChatGPT, Copilot and
+Kimi Code plans by `/login` (not the Claude plans), and with any server that speaks OpenAI's,
 Anthropic's or Google's API, local ones included, declared in
 `~/.pi/agent/models.json` ([its guide](https://github.com/earendil-works/pi/tree/main/packages/coding-agent/docs/models.md)).
 For a local model, `ollama launch pi` does it all
