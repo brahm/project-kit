@@ -5,6 +5,35 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.20.0 (2026-12-07)
+
+* Added: The code graph, `scripts/code-graph.sh`. With `uv` on the
+  machine, `explain NAME`, `path A B` and `query WORDS` ask a graph of the
+  code built by Graphify (`graphifyy` 0.9.127, run through `uvx`, from the
+  code alone, with no model and no service) instead of reading files one
+  by one; `update` rebuilds it. It lives in `graphify-out/`, which is
+  ignored by git and by the checks, and each session rebuilds it; there is
+  no hook and nothing to install in the project. Without `uv` it says so
+  and the agent reads the code. `plan-task-set`, `diagnose-bug` and
+  `open-code-review` name it, `docs/kit.md` explains it, and
+  `docs/brain/README.md` says that the Second Brain, not the graph, is
+  the memory. A project updating takes the script, the line of
+  `.gitignore`, the permission of `.claude/settings.json` and the three
+  skills.
+* Added: The installer finds where it runs. `install.sh auto` (what
+  `agent-kit` does with no command, at a terminal) and `install.sh
+  detect` find the agent (Claude Code, the Code tab of the Claude app, a
+  Claude Project thread, Cowork, Codex, Gemini CLI, Cursor, Copilot, Pi,
+  OpenCode), whether it runs on the maker's computer or in the cloud, the
+  folder or repository (in the cloud, the repository cloned there or the
+  Project's files), git and the host of its remote, and the GitHub
+  sign-in; they say the plan and ask only what cannot be found out.
+  `--no-git` installs the files without a repository, for a Claude
+  Project with none or a folder kept without git. A remote on GitLab,
+  Gitea or another host gets everything but the GitHub part.
+  `INSTALL-AGENT.md` runs `detect` and `auto`, and a chat with no shell
+  gets the kit's Project instructions filled in.
+
 ## Changes in 1.19.0 (2026-12-07)
 
 * Changed: The dashboard is a new page, made for a maker who does not

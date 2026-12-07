@@ -689,7 +689,7 @@ sh -s -- new tool --no-github --no-user --summary 'a tool from one line' <"$KIT/
 [ -f tool/AGENTS.md ] && [ ! -e tool/init-project.sh ] || fail 'the project made from one line'
 has "$("$AGENT_KIT_BIN/agent-kit" --help)" 'install.sh new NAME'
 # Again, with nothing to do and no terminal: the kit is updated and it says what to type.
-has "$(sh <"$KIT/install.sh" 2>&1)" 'Run: agent-kit new my-project'
+has "$(sh <"$KIT/install.sh" 2>&1)" 'Run: agent-kit, in the project'
 must_fail 'Windows without WSL' 'run this in WSL' env AGENT_KIT_UNAME=MINGW64_NT-10.0 sh -s <"$KIT/install.sh"
 unset AGENT_KIT_URL AGENT_KIT_HOME AGENT_KIT_BIN
 echo 'ok'
@@ -752,6 +752,45 @@ has "$(cat "$FAKE_GH/ruleset.json")" 'Backlog, dashboard, pages, records and lic
 "$KIT/install.sh" existing --no-user </dev/null >"$WORK/existing2.log" 2>&1 || fail 'install.sh existing, again'
 has "$(cat "$WORK/existing2.log")" 'The kit is already in'
 [ "$(grep -c 'project rules, begin' AGENTS.md)" = 1 ] || fail 'the rules were added twice'
+echo 'ok'
+
+step 'With no command, the installer finds where it is and installs accordingly'
+# A thread of a Claude Project in the cloud, with no repository: the kit goes
+# in the Project's files, without git, and says what to add to the instructions.
+mkdir -p "$WORK/cloud/files/uploads" "$WORK/cloud/home" && echo note >"$WORK/cloud/files/uploads/a.txt"
+cd "$WORK/cloud/home"
+out=$(AGENT_KIT_PROJECT_FILES="$WORK/cloud/files" CLAUDECODE=1 CLAUDE_CODE_REMOTE=true "$KIT/install.sh" detect </dev/null)
+has "$out" 'a thread of a Claude Project in the cloud'
+has "$out" "install.sh existing --no-git --no-github --no-user $WORK/cloud/files"
+AGENT_KIT_PROJECT_FILES="$WORK/cloud/files" CLAUDECODE=1 CLAUDE_CODE_REMOTE=true "$KIT/install.sh" \
+    --summary 'a project with no repository' </dev/null >"$WORK/cloud.log" 2>&1 || { cat "$WORK/cloud.log"; fail 'install.sh in the files of a Project'; }
+cd "$WORK/cloud/files"
+[ ! -e .git ] && [ -f AGENTS.md ] && [ "$(cat uploads/a.txt)" = note ] || fail 'the kit in the files of a Project'
+[ ! -L .agents/skills ] && [ ! -e scripts/__pycache__ ] || fail 'links or caches in the files of a Project'
+has "$(cat "$WORK/cloud.log")" 'Add this line to the Project instructions'
+has "$(python3 scripts/status.py)" 'STATE: NOT STARTED'
+scripts/check-all.sh >/dev/null 2>&1 || fail 'the checks of a project without git'
+# On a computer (whatever runs these tests): an empty folder becomes a new
+# project; with no gh, no GitHub part.
+computer() { env -u CLAUDE_CODE_REMOTE -u CLAUDE_CODE_IS_COWORK AGENT_KIT_PROJECT_FILES="$WORK/none" "$@"; }
+mkdir -p "$WORK/auto" && cd "$WORK/auto"
+out=$(computer PATH="$(dirname "$(command -v git)"):/usr/bin:/bin" "$KIT/install.sh" detect </dev/null)
+has "$out" 'Plan:         install.sh new --no-github'
+# A remote on another platform: the kit, without the GitHub part.
+mkdir -p "$WORK/lab" && cd "$WORK/lab" && git init -q && git remote add origin git@gitlab.example.com:ana/lab.git && echo x >a.txt
+out=$(computer "$KIT/install.sh" detect </dev/null)
+has "$out" 'remote on gitlab.example.com'
+has "$out" 'install.sh existing --no-github'
+# The agent is named from what it sets in the shell.
+has "$(computer env -u CLAUDECODE -u CLAUDE_CODE_SESSION_ID PI_CODING_AGENT=true "$KIT/install.sh" detect </dev/null)" 'Agent:        Pi'
+has "$(computer env -u CLAUDECODE -u CLAUDE_CODE_SESSION_ID CODEX_THREAD_ID=t "$KIT/install.sh" detect </dev/null)" 'Agent:        Codex'
+echo 'ok'
+
+step 'The code graph is optional: without uv it says so'
+cd "$WORK/cloud/files"
+code=0; PATH=/usr/bin:/bin scripts/code-graph.sh query anything 2>"$WORK/graph.err" || code=$?
+[ "$code" = 3 ] && has "$(cat "$WORK/graph.err")" 'uv is not installed' || fail 'code-graph.sh without uv'
+has "$(cat "$KIT/project-template/.gitignore")" 'graphify-out/'
 echo 'ok'
 
 printf '\nThe kit works.\n'

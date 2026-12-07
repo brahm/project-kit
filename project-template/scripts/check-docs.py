@@ -32,7 +32,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SKIP_DIRS = {'.git', 'node_modules', 'target', 'dist', 'build', '_site', 'vendor', '.venv', 'venv',
+SKIP_DIRS = {'.git', 'graphify-out', 'node_modules', 'target', 'dist', 'build', '_site', 'vendor', '.venv', 'venv',
              '__pycache__', 'LICENSES'}
 ID_RECORDS = ['HISTORY.md', 'docs/goals.md', 'docs/roadmap.md', 'docs/architecture.md',
               'docs/verification.md', 'docs/project-log.md', 'docs/lessons.md', 'docs/decisions.md']

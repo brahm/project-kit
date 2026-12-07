@@ -84,14 +84,19 @@ Windows in WSL):
 curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh
 ```
 
-It keeps the kit in `~/.agent-kit` and adds the command `agent-kit`.
-After that, three commands cover everything:
+It keeps the kit in `~/.agent-kit`, adds the command `agent-kit`, and
+installs where you ran it: it finds whether the folder is empty, a
+project under way or one with the kit, whether it has git and on which
+host, and whether `gh` is signed in; says what it will do; and asks only
+what it cannot find out. After that, these commands cover everything:
 
 | Command | What it does |
 | --- | --- |
+| `agent-kit` | Finds the case here, says the plan, and does it once you agree (`agent-kit detect` only says it) |
 | `agent-kit new my-app` | A new project: a private GitHub repository, `main` protected, the automatic review turned on |
 | `agent-kit existing` | The kit in a project under way, on a branch `agent-kit`, without overwriting any file |
 | `agent-kit update` | The newest kit, and the project's kit version compared with it; then tell the agent "update the kit" |
+| `--no-git` | With `new` or `existing`: the files only, for a folder kept without git or a Claude Project with no repository |
 
 Then open your agent in the project and say what you want to build:
 
@@ -99,9 +104,9 @@ Then open your agent in the project and say what you want to build:
 cd my-app && claude                       # or codex, gemini, pi...
 ```
 
-Or install from a prompt. Open your coding agent in the folder of the
-project (Claude Code, Codex, Gemini CLI, Copilot, Cursor or Pi, in a
-terminal or a desktop app) and paste:
+Or install from a prompt. Open your coding agent where the project is
+(Claude Code, Codex, Gemini CLI, Copilot, Cursor, OpenCode or Pi, in a
+terminal or a desktop app, or a thread of a Claude Project) and paste:
 
 ```text
 Install Project Kit (https://github.com/brahm/project-kit) in this folder:
@@ -111,13 +116,17 @@ and follow it. What I want to build: ...
 
 In an empty folder it starts a new project; in a project under way, leave
 out the last sentence and it adopts the kit without overwriting your
-files. The agent works out which case it is (and whether it is on
-Windows), runs the installer and starts the project in the same
-conversation. One step stays with you: `scripts/setup-github.sh`, in a
+files. You name no folder and no repository: the agent finds which agent
+it is, whether it runs on your computer or in the cloud, the folder or
+repository it was opened in (or the files of a Claude Project with none),
+and whether it is on Windows; it asks only what it cannot find out, runs
+the installer and starts the project in the same conversation. In a chat
+with no terminal it gives you the kit's Project instructions to paste. One step stays with you: `scripts/setup-github.sh`, in a
 terminal of your own, so that the token never passes through the chat.
 
 You need `bash`, `git`, Python 3.11 or later, `gh`, and Claude Code on a
-Pro or Max plan. [INSTALL.md](INSTALL.md) is the manual: every case, the
+Pro or Max plan; optionally `uv`, for the code graph.
+[INSTALL.md](INSTALL.md) is the manual: every case, the
 options, Windows, the GitHub part and updating.
 
 ## Examples
@@ -367,6 +376,11 @@ docs/backlog/deferred.tsv B-012
 
 - **The Second Brain**: one Markdown note per subject in `docs/brain/`,
   written while the agent learns. It opens as a vault in Obsidian.
+- **The code graph**: with `uv` on the machine, `scripts/code-graph.sh
+  explain NAME` (or `path A B`, `query WORDS`) asks a graph of the code,
+  built by [Graphify](https://github.com/Graphify-Labs/graphify) on demand,
+  who calls what, instead of reading every file. It is rebuilt by each
+  session and never committed; the Second Brain stays the memory.
 - **Zero open loose ends** is the condition for a phase to close
   (`scripts/check-backlog.py --phase`).
 - **Every `TODO` cites a backlog item**, `# TODO(B-012): support XLSX`,

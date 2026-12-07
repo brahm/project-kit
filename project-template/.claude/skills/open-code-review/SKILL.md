@@ -27,7 +27,8 @@ how to rate it and how to write it are in [docs/review.md](../../../docs/review.
    <merge_base>..HEAD -- "<path>"`; a big one into a file outside the repository, read whole),
    apply its rule group and the checklist of docs/review.md, and read the
    context it needs: callers, callees, tests, the specs and decisions it
-   cites. A deleted file is context, not a file to review.
+   cites. `scripts/code-graph.sh explain NAME` lists the callers of a
+   changed function across the repository. A deleted file is context, not a file to review.
 3. **Behaviour.** Ask which caller or user workflow works differently now.
    A material change is reported even when intended: the workflow, before,
    now, and where.

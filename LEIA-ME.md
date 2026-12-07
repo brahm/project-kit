@@ -19,13 +19,17 @@ você guarda os seus projetos, ou no projeto que você já tem:
 curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh
 ```
 
-Ele guarda o kit em `~/.agent-kit`, cria o comando `agent-kit` e pergunta
-o que fazer: começar um projeto novo (preenche o modelo com os seus
+Ele guarda o kit em `~/.agent-kit`, cria o comando `agent-kit` e descobre
+o caso da pasta (vazia, projeto em andamento ou já com o kit; com ou sem
+git, em qual host, com o `gh` logado ou não), diz o que vai fazer e
+pergunta só o que não consegue descobrir: começar um projeto novo (preenche o modelo com os seus
 padrões, cria um repositório privado no GitHub, envia o primeiro commit,
 salva o token do seu plano Claude Pro ou Max para a revisão automática e
 protege a `main`), colocar o kit no projeto daquela pasta sem sobrescrever
-nada, ou atualizar. Da próxima vez, digite `agent-kit new meu-projeto`,
-`agent-kit existing` ou `agent-kit update`. Depois:
+nada, ou atualizar. Da próxima vez, digite `agent-kit` (ou
+`agent-kit detect`, que só diz o que faria), `agent-kit new meu-projeto`,
+`agent-kit existing` ou `agent-kit update`; com `--no-git`, só os
+arquivos, sem repositório. Depois:
 
 ```sh
 cd meu-projeto && claude                       # ou codex, pi, gemini...
@@ -34,9 +38,9 @@ cd meu-projeto && claude                       # ou codex, pi, gemini...
 e diga ao agente, com as suas palavras, o que você quer construir. Ele faz
 o resto e relata o que assumiu.
 
-Ou a partir de um prompt: abra o seu agente na pasta do projeto (Claude
-Code, Codex, Gemini CLI, Copilot, Cursor ou Pi, no terminal ou num app
-desktop) e cole
+Ou a partir de um prompt: abra o seu agente onde o projeto está (Claude
+Code, Codex, Gemini CLI, Copilot, Cursor, OpenCode ou Pi, no terminal ou
+num app desktop, ou uma thread de um Projeto do Claude) e cole
 
 ```text
 Instale o Project Kit (https://github.com/brahm/project-kit) nesta pasta:
@@ -46,8 +50,12 @@ e siga o procedimento. O que eu quero construir: ...
 
 Numa pasta vazia, ele começa um projeto novo; num projeto em andamento,
 apague a última frase e ele adota o kit sem sobrescrever os seus
-arquivos. O agente descobre qual é o caso (e se está no Windows), roda o
-instalador e começa o projeto na mesma conversa; o único passo que fica
+arquivos. Você não informa pasta nem repositório: o agente descobre qual
+agente é, se roda no seu computador ou na nuvem, a pasta ou o repositório
+em que foi aberto (ou os arquivos de um Projeto do Claude sem nenhum) e
+se está no Windows; pergunta só o que não consegue descobrir, roda o
+instalador e começa o projeto na mesma conversa. Num chat sem terminal,
+ele entrega as instruções de Projeto do kit para você colar; o único passo que fica
 com você é rodar `scripts/setup-github.sh` num terminal seu, para que o
 token nunca passe pelo chat. O manual, [INSTALACAO.md](INSTALACAO.md),
 tem todos os casos, as opções, o Windows e como atualizar.
@@ -130,6 +138,12 @@ serve.
   lembra, e `scripts/brain.py find PALAVRAS` busca nas notas e em todos
   os registros de uma vez. Decisões, datas e mudanças ficam nos seus
   logs; as notas citam o id em vez de copiar.
+- **O grafo do código economiza leitura.** Com o `uv` na máquina,
+  `scripts/code-graph.sh explain NOME` (ou `path A B`, `query PALAVRAS`)
+  pergunta a um grafo do código, montado pelo
+  [Graphify](https://github.com/Graphify-Labs/graphify) na hora, quem chama
+  o quê, em vez de ler cada arquivo. Cada sessão o refaz e ele nunca vai
+  para o repositório; a memória continua sendo o Second Brain.
 - **Suas correções viram proteções.** Quando você precisa corrigir o
   agente, ele registra a lição, cria o que a evita e propõe levar ao
   modelo quando serve para qualquer projeto.
