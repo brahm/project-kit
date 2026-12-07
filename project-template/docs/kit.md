@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 1.20.2 |
+| Kit version | 1.20.3 |
 
 ## How the pieces fit
 
@@ -247,6 +247,12 @@ Licences change: read the licence file of the version you take.
 | `security-audit` (and `security-review`, its guidance mode at the close of a set of tasks) | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) at `c1c8a8c`, without its tests; the description and "In this kit" are the kit's | MIT | Part of the kit: the method of every security review and audit |
 | `humanizer` | [blader/humanizer](https://github.com/blader/humanizer) by Siqi Chen, version 4.0.0 at `a32f244`, its `SKILL.md` only; the description and "In this kit" are the kit's. Its patterns come from Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) | MIT | Part of the kit: the last pass on every piece of prose an agent writes, under [writing-style.md](writing-style.md) |
 | `interview-owner`, `build-prototype`, `diagnose-bug`, `write-setup-wizard` | The skills `grilling`, `prototype`, `diagnosing-bugs` and `wizard` of [mattpocock/skills](https://github.com/mattpocock/skills) at `fe3b143`; renamed, with the moments, steps and records of the kit. `LOGIC.md`, `UI.md`, `DIAGNOSIS.md` and the two scripts keep the original text, with a few paths and names fitted to the kit | MIT | Part of the kit: the interview of a vague brief, the throwaway prototype proposed before building, the diagnosis of a hard bug, and the wizard for what only the owner can do |
+| `ponytail-audit`, `ponytail-debt` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) by Dietrich Gebert, taken in kit 1.6.0; run at the moments of the kit instead of on a command | MIT | Part of the kit: the audit of the repository when a phase closes, and the ledger of deliberate shortcuts |
+| `open-code-review` | The `open-code-review-delegate` skill of [alibaba/open-code-review](https://github.com/alibaba/open-code-review), taken in kit 1.7.0; it runs before every pull request, fixes without asking, falls back to git without the `ocr` CLI, and records the result | Apache-2.0 | Part of the kit: the code review of every change |
+
+Each of these skills keeps the licence file of its source, `LICENSE.txt`,
+in its folder. `LICENSES/` holds the texts of those licences and
+`REUSE.toml` gives each folder its copyright and licence.
 
 ## Keeping in step with the template
 
