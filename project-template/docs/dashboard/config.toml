@@ -7,7 +7,7 @@ repo = "{{REPO}}"                            # owner/name on GitHub, or "" for n
 site = ""                                    # link in the footer, or ""
 timezone = "{{TIMEZONE}}"
 language = "{{DASHBOARD_LANG}}"              # "en" or "pt-BR"; add others in LABELS
-scheme = "vivid"                             # colours of the accents: "vivid" or "neutral"
+web_fonts = true                             # Figtree and JetBrains Mono from Google Fonts; false uses the fonts of the system
 show_cost = true                             # what the agent's tokens would cost at API prices; false hides it
 
 # One file of docs/inventory per track: file stem = label on the page.

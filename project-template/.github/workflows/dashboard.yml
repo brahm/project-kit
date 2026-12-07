@@ -7,11 +7,13 @@ on:
   push:
     branches: [main]
     paths:
+      - docs/goals.md
       - docs/inventory/**
       - docs/roadmap.md
       - docs/backlog/**
       - docs/decisions.md
       - docs/dashboard/**
+      - docs/security/**
       - scripts/dashboard.py
   workflow_dispatch:
 

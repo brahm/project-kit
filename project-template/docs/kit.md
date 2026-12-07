@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 1.18.0 |
+| Kit version | 1.19.0 |
 
 ## How the pieces fit
 
@@ -22,7 +22,8 @@ project, and how the project and the template stay in step.
 | `scripts/review.py` and `.opencodereview/rule.json` | The code review's deterministic half: the files of the change and the rules of each (`prepare`), the record of the result in `docs/dashboard/reviews.tsv` (`record`), and the gate of the hooks (`gate`) ([below](#the-review-before-the-pull-request)) | Before every pull request, and in CI |
 | `scripts/ponytail.py` and `docs/review.md` | The ledger of deliberate `shortcut:` comments (`debt`), the rules for subagents (`context`), and how a change or the repository is reviewed | `debt` in the state report, the checks and the dashboard; the review at the end of every set of tasks and in CI; the audit when a phase closes |
 | `.claude/skills/security-audit/`, `security-review`, `docs/security/` and `scripts/security.py` | The security method of [security-audit](https://github.com/cloudflare/security-audit-skill) (Cloudflare, MIT), which prevails over every other rule on security: a finding needs a crossed trust boundary and a concrete result, and is checked by an agent that did not find it. `security.py` keeps the register of audits and findings, with no detail that shows how to exploit them ([security/README.md](security/README.md)) | The review of the security of every set of tasks; a full audit when a phase closes (`quick`, on what changed), in a phase named `Security audit` and when the kit is adopted (`standard`, the whole repository); the register in the state report, the checks and the dashboard |
-| `scripts/sessions.py` | Reads the transcript of a Claude Code or Codex session and writes its row of `docs/dashboard/sessions.tsv`: agent time, turns, tokens, code reuse, the last test run; no prompt text | At the end of every turn, by a hook |
+| `scripts/sessions.py` | Reads the transcript of a Claude Code or Codex session and writes its row of `docs/dashboard/sessions.tsv`: agent time, turns, tokens and what they were spent on (building, checking, fixing), code reuse, the last test run; no prompt text | At the end of every turn, by a hook |
+| `scripts/dashboard.py` and `docs/dashboard/` | The page the maker reads, in three views (today, scope and decisions, cost and trust), generated from the records: `--record` writes the records of the day, `--scope` a change of scope with its price, and `--check` stops while the sources disagree or a change of scope has no row ([dashboard/README.md](dashboard/README.md)) | `--record` when a set of tasks ends; `--scope` when a row enters or leaves the scope; `--check` in `check-all.sh`; the page on every push to `main` that changes a source |
 | `scripts/status.py` | The state of the project in a few lines, so that an agent does not read five pages to learn it, with the skill the state calls for (`start-project`, `close-phase`, `capture-lesson`) | At the start of a session, by a hook of each agent but Pi |
 | `docs/brain/` and `scripts/brain.py` | The Second Brain: what the project knows, one note per subject; `find` searches the notes and the records at once, `index` lists the notes, `check` keeps them well formed ([brain/README.md](brain/README.md)) | `find` before a task; the notes are written by `update-brain` as the agent learns |
 | `scripts/check-all.sh` | Every check: the language's, the backlog, the dashboard sources, the docs, the records, the licences | Once before a set of tasks ends, and in CI |
@@ -44,8 +45,9 @@ forgotten, it becomes a check ([lessons.md](lessons.md)).
 `python3 scripts/brain.py index` to list the project's notes in it). The
 notes of `docs/brain`, the other pages of `docs` and
 `HISTORY.md` hold the project's own content and are never replaced by the
-template's. `.opencodereview/rule.json` and `docs/dashboard/reviews.tsv`
-come once, when the project has none, and then are the project's.
+template's. `.opencodereview/rule.json`, `docs/dashboard/reviews.tsv` and
+`docs/dashboard/scope.tsv` come once, when the project has none, and then
+are the project's.
 
 ## The automatic review
 

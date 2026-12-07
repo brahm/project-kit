@@ -46,7 +46,7 @@ GROUPS_PT = {
 # README adds later shows the README's English text until it gets a line here.
 CREDITS_PT = {
     'https://github.com/DietrichGebert/ponytail':
-        'O jeito de escrever código, <code>ponytail-audit</code>, <code>ponytail-debt</code>, o checklist da revisão, o visual e as métricas de sessão do painel.',
+        'O jeito de escrever código, <code>ponytail-audit</code>, <code>ponytail-debt</code>, o checklist da revisão e as métricas de sessão do painel.',
     'https://github.com/alibaba/open-code-review':
         'A skill <code>open-code-review</code>: regras por arquivo, métricas e a CLI <code>ocr</code>, quando ela está instalada.',
     'https://github.com/cloudflare/security-audit-skill':
