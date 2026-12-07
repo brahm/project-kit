@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 1.22.0 |
+| Kit version | 1.23.0 |
 
 ## How the pieces fit
 
@@ -62,7 +62,7 @@ agent reading what the rules point to.
 ## The files that come from the kit
 
 `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `.claude/`, `scripts/`,
-`.github/`, `.pi/extensions/`, `.opencode/plugins/`, and in `docs`: `README.md`, `engineering.md`,
+`.github/`, `.gitattributes`, `.pi/extensions/`, `.opencode/plugins/`, and in `docs`: `README.md`, `engineering.md`,
 `writing-style.md`, `kit.md`, and the `README.md` of `backlog`, `brain`,
 `dashboard`, `inventory`, `security` and `specs` (after taking the one of `brain`, run
 `python3 scripts/brain.py index` to list the project's notes in it). The

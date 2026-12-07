@@ -12,10 +12,10 @@ Usage: scripts/dashboard.py [--out FILE] [--artifact FILE] [--record]
   --artifact FILE  write it as a fragment without <html>, <head> and
                    <body>, the form a hosted page such as a claude.ai
                    Artifact is published in
-  --record         add or replace today's row of docs/dashboard/history.tsv,
-                   log what changed status since the last record in
-                   changes.tsv, renew snapshot.tsv, and write scope.tsv
-                   (the first record says where the scope started)
+  --record         add or replace today's row of docs/dashboard/history.tsv
+                   and log what changed status since the last record in
+                   changes.tsv (the first record writes snapshot.tsv and
+                   scope.tsv: where the status and the scope started)
   --check          only check that the sources agree, and write nothing
   --date           the day the page is generated for (default: today in
                    the time zone of config.toml); for tests
@@ -45,8 +45,8 @@ Every number on the page is read from a file of the repository:
   docs/dashboard/phases.tsv     which phases started and ended
   docs/dashboard/forecast.tsv   the estimate of the plan, in days
   docs/dashboard/history.tsv    one row per day the dashboard was recorded
-  docs/dashboard/snapshot.tsv   the status of everything at the last record
-  docs/dashboard/changes.tsv    what changed status between two records
+  docs/dashboard/snapshot.tsv   the status of everything at the first record
+  docs/dashboard/changes.tsv    what changed status since, record by record
   docs/dashboard/scope.tsv      where the scope started and each change of
                                 it, with its price (--scope)
   docs/backlog/deferred.tsv     what was left undone
@@ -63,6 +63,13 @@ Every number on the page is read from a file of the repository:
 The recent pull requests come from GitHub (`gh api search/issues`), or
 from the merged pull requests of the git history when `gh` cannot answer. How the numbers
 are worked out is in docs/dashboard/README.md. Needs Python 3.11 or later.
+
+Pull requests open at the same time all write these records, so each
+change is written as one more row and no total is stored: the status of
+everything is the first snapshot with the changes after it, and the
+scope is its first row plus the items each later row adds or cuts. Two
+branches that both append merge without conflict (`merge=union` in
+.gitattributes), and the sums stay right.
 """
 import argparse
 import collections
@@ -88,7 +95,7 @@ STATES = ['done', 'review', 'partial', 'started', 'missing']
 STATUS_TO_STATE = {'Partial': 'partial', 'Started': 'started', 'Missing': 'missing'}
 PHASE_STATUSES = ['not-started', 'in-progress', 'done']
 HISTORY_COLUMNS = ['date', 'in_scope', *STATES, 'backlog_open', 'forecast']
-SCOPE_COLUMNS = ['date', 'decision', 'scope', 'days', 'tokens', 'by', 'what']
+SCOPE_COLUMNS = ['date', 'decision', 'items', 'days', 'tokens', 'by', 'what']
 
 # The words of the page, per language. Add a language by copying a block.
 # A pair is a phrase with a count: its singular and its plural.
@@ -675,6 +682,24 @@ def write_tsv(path, columns, rows):
         w.writerows(rows)
 
 
+def tsv_columns(path):
+    """The column names of a TSV file, or [] when it has none."""
+    if not path.exists():
+        return []
+    with open(path, encoding='utf-8') as f:
+        line = next((line for line in f if not line.startswith('#')), '')
+    return line.rstrip('\n').split('\t') if line.strip() else []
+
+
+def read_history():
+    """The rows of history.tsv, one per day and in order of days.
+
+    Two branches that recorded the same day both keep their row when they
+    merge; the later one in the file stands for the day.
+    """
+    return sorted({r['date']: r for r in read_tsv(HERE / 'history.tsv')}.values(), key=lambda r: r['date'])
+
+
 def to_num(value):
     """The number in a TSV cell; 0 for an empty, `-` or broken one."""
     try:
@@ -937,11 +962,15 @@ def snapshot_now(items, phases, backlog):
 def load_changes(snap, today):
     """The logged changes plus those since the last record (dated today).
 
-    An empty snapshot is the first record: the starting point, with nothing
+    The status at the last record is the first snapshot with every logged
+    change after it, so the changes of two merged branches both count. An
+    empty snapshot is the first record: the starting point, with nothing
     counted as a change. Returns (all the changes, the ones still to record).
     """
     logged = read_tsv(HERE / 'changes.tsv')
     old = {(r['kind'], r['id']): r['state'] for r in read_tsv(HERE / 'snapshot.tsv')}
+    if old:
+        old.update(((r['kind'], r['id']), r['to']) for r in logged)
     pending = []
     if old:
         for (kind, key), state in sorted(snap.items()):
@@ -954,24 +983,37 @@ def load_changes(snap, today):
 def load_scope(in_scope, today):
     """The ledger of the scope: where it started, then each change with its price.
 
-    These are the rows of docs/dashboard/scope.tsv. While the file has
-    none, the ledger is what the recorded history implies: the scope of the
-    first record, and one row without a reason for each day it changed.
+    These are the rows of docs/dashboard/scope.tsv: the first holds the
+    items the scope started with, each later one the items it added (+) or
+    cut (-). Each row gets `scope`, the items in scope after it, worked out
+    here and never stored, so two branches that both changed the scope sum
+    up right once merged. A file of kit 1.22.0 stored that total in a column
+    `scope`; it is read as such. While the file has no rows, the ledger is
+    what the recorded history implies: the scope of the first record, and
+    one row without a reason for each day it changed.
     """
     path = HERE / 'scope.tsv'
-    rows = read_tsv(path) if path.exists() else []
-    for r in rows:
-        if not (r.get('scope') or '').isdigit() or None in r.values():
-            sys.exit(f'docs/dashboard/scope.tsv: the row of {r.get("date")} needs its {len(SCOPE_COLUMNS)} columns, '
-                     'the scope as a number of items')
-    if rows:
-        return rows
+    rows = sorted(read_tsv(path), key=lambda r: r.get('date') or '') if path.exists() else []
+    totals = 'items' not in tsv_columns(path)
     blank = dict.fromkeys(SCOPE_COLUMNS, '-')
-    for h in read_tsv(HERE / 'history.tsv'):
-        if h['date'] < today.isoformat() and (h.get('in_scope') or '').isdigit() \
-                and (not rows or rows[-1]['scope'] != h['in_scope']):
-            rows.append(blank | {'date': h['date'], 'scope': h['in_scope']})
-    return rows or [blank | {'date': today.isoformat(), 'scope': str(in_scope)}]
+    if not rows:
+        totals = True
+        for h in read_history():
+            if h['date'] < today.isoformat() and (h.get('in_scope') or '').isdigit() \
+                    and (not rows or rows[-1]['scope'] != h['in_scope']):
+                rows.append(blank | {'date': h['date'], 'scope': h['in_scope']})
+        rows = rows or [blank | {'date': today.isoformat(), 'scope': str(in_scope)}]
+    scope = 0
+    for n, r in enumerate(rows):
+        cell = (r.get('scope' if totals else 'items') or '').strip()
+        if None in r.values() or not re.fullmatch(r'\d+' if totals or not n else r'[+-]?\d+', cell):
+            sys.exit(f'docs/dashboard/scope.tsv: the row of {r.get("date")} needs its {len(SCOPE_COLUMNS)} columns, '
+                     'the items as a number: where the scope started on the first row, then + or - the items each change adds or cuts')
+        change = int(cell) - scope if totals else int(cell)
+        r['items'] = f'{change:+d}' if n else str(change)
+        scope += change
+        r['scope'] = str(scope)
+    return rows
 
 
 def scope_lag(ledger, in_scope):
@@ -998,7 +1040,7 @@ def add_scope(args, ledger, in_scope, done, today):
     # The price in tokens is an estimate: what an item cost so far, times the items added or cut.
     import sessions
     spent = sum(to_num(r.get('tokens')) for r in sessions.read_rows(HERE / 'sessions.tsv'))
-    row = {'date': today.isoformat(), 'decision': decision, 'scope': str(in_scope),
+    row = {'date': today.isoformat(), 'decision': decision, 'items': f'{delta:+d}', 'scope': str(in_scope),
            'days': '-' if args.days is None else str(args.days),
            'tokens': str(round(delta * spent / done)) if done and spent else '-', 'by': by, 'what': what}
     write_tsv(HERE / 'scope.tsv', SCOPE_COLUMNS, ledger + [row])
@@ -2693,7 +2735,7 @@ def main():
     fc = forecast(phases, today)
     totals = collections.Counter(i['state'] for i in items)
     in_scope = sum(totals[k] for k in STATES)
-    recorded = [r for r in read_tsv(HERE / 'history.tsv') if r['date'] < today.isoformat()]
+    recorded = [r for r in read_history() if r['date'] < today.isoformat()]
     ledger = load_scope(in_scope, today)
     if args.scope is not None:
         row = add_scope(args, ledger, in_scope, totals['done'], today)
@@ -2720,12 +2762,16 @@ def main():
     snap = snapshot_now(items, phases, backlog)
     changes, _ = load_changes(snap, today)
     if args.record:
-        rows = [r for r in read_tsv(HERE / 'history.tsv') if r['date'] != row['date']] + [row]
+        rows = [r for r in read_history() if r['date'] != row['date']] + [row]
         write_tsv(HERE / 'history.tsv', HISTORY_COLUMNS, sorted(rows, key=lambda r: r['date']))
         write_tsv(HERE / 'changes.tsv', ['date', 'kind', 'id', 'from', 'to'], changes)
-        write_tsv(HERE / 'snapshot.tsv', ['kind', 'id', 'state'],
-                  [{'kind': k, 'id': i, 'state': v} for (k, i), v in sorted(snap.items())])
-        write_tsv(HERE / 'scope.tsv', SCOPE_COLUMNS, ledger)     # its first record writes where the scope started
+        # Where the status and the scope started is written once; after it,
+        # only rows are added, which two branches can both do.
+        if not read_tsv(HERE / 'snapshot.tsv'):
+            write_tsv(HERE / 'snapshot.tsv', ['kind', 'id', 'state'],
+                      [{'kind': k, 'id': i, 'state': v} for (k, i), v in sorted(snap.items())])
+        if tsv_columns(HERE / 'scope.tsv') != SCOPE_COLUMNS or not read_tsv(HERE / 'scope.tsv'):
+            write_tsv(HERE / 'scope.tsv', SCOPE_COLUMNS, ledger)
 
     import ponytail
     reviews = read_tsv(HERE / 'reviews.tsv') if (HERE / 'reviews.tsv').exists() else []

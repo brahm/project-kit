@@ -537,7 +537,7 @@ for s in walk(src):
             merged.append(name + ' (permissions and hooks added)')
         except (ValueError, AttributeError):
             kept.append(name + ' (not plain JSON: add the hooks of the kit by hand)')
-    elif name in ('.gitignore', '.github/CODEOWNERS'):
+    elif name in ('.gitignore', '.gitattributes', '.github/CODEOWNERS'):
         if lines(d, s.read_text(encoding='utf-8').splitlines(), '# Added by the agent project kit'):
             merged.append(name + ' (lines added)')
     elif name.startswith('.github/workflows/'):

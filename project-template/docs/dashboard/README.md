@@ -26,9 +26,10 @@ last commit:
 
 1. Bring the sources up to date (next section).
 2. Run `python3 scripts/dashboard.py --record --artifact _site/dashboard.html`.
-   `--record` writes today's row in [`history.tsv`](history.tsv), the
-   changes of status in `changes.tsv`, the new `snapshot.tsv` and
-   [`scope.tsv`](scope.tsv); commit the four with the rest of the change.
+   `--record` writes today's row in [`history.tsv`](history.tsv) and the
+   changes of status in `changes.tsv` (the first record also writes
+   `snapshot.tsv` and [`scope.tsv`](scope.tsv)); commit them with the
+   rest of the change.
 3. If the maker has a hosted page, publish `_site/dashboard.html` to it **at
    the same address**. With a claude.ai Artifact: read the address first,
    then publish the file with `url` set to it. Never publish without the
@@ -49,14 +50,30 @@ three are kept up to date together.
 | [`../roadmap.md`](../roadmap.md) | The table of phases: id, name, what it delivers, rows, estimate in days | When the plan changes |
 | [`phases.tsv`](phases.tsv) | The status of each phase (`not-started`, `in-progress`, `done`), the days it started and ended, and its track (`-` for none) | When a phase starts or ends |
 | [`forecast.tsv`](forecast.tsv) | The estimate of the plan: its day and the least, likely and most days | When the roadmap corrects its estimate |
-| [`scope.tsv`](scope.tsv) | The ledger of the scope: where it started, then one row per change with its decision, the items in scope after it, the days and tokens it costs or saves, who proposed it and why | Only by `scripts/dashboard.py --scope`, when a row enters or leaves the scope |
+| [`scope.tsv`](scope.tsv) | The ledger of the scope: the items it started with, then one row per change with its decision, the items it adds (`+`) or cuts (`-`), the days and tokens it costs or saves, who proposed it and why | Only by `scripts/dashboard.py --scope`, when a row enters or leaves the scope |
 | [`../backlog/deferred.tsv`](../backlog/README.md) | What was left undone, and the phase it moved to | By the rules of the backlog |
 | [`../decisions.md`](../decisions.md) | The decisions an agent assumed and the maker has not confirmed, each shown under "Your turn" with the sentence that confirms it; the decisions a change of scope cites | When a decision is assumed, confirmed or replaced |
 | [`reviews.tsv`](reviews.tsv) | The code reviews: one row per review, local or of the pull request, with the files reviewed and skipped, the findings by severity and category, what became of them and the behaviour changes | Only by `scripts/review.py record` (`--ci PR` for the automatic review); commit it with the set of tasks |
 | [`sessions.tsv`](sessions.tsv) | How the agent worked: one row per Claude Code or Codex session, with agent time, turns, tokens, code reuse, the last test run and, for Claude Code, the tokens spent building, checking and fixing | Only by the hook that runs `scripts/sessions.py record`; commit it with the set of tasks |
 | [`../security/*.tsv`](../security/README.md) | The block "Security" and the third layer of "Trust": open findings by severity, those to validate, fixes and the time they took, the coverage of the last audit, the audits with the link to the report of each standard one, and the findings of the pull requests of the last 30 days. Only ids, classes, folders and severities, never how to exploit | By `scripts/security.py` and the security skills |
 | `shortcut:` comments in the code | The deliberate shortcuts, their limit and when to revisit them (`python3 scripts/ponytail.py debt`) | When a shortcut is taken or removed |
-| [`history.tsv`](history.tsv), [`snapshot.tsv`](snapshot.tsv), [`changes.tsv`](changes.tsv) | One row per recorded day; the status of everything at the last record; what changed between records | Only through `--record` |
+| [`history.tsv`](history.tsv), [`snapshot.tsv`](snapshot.tsv), [`changes.tsv`](changes.tsv) | One row per recorded day; the status of everything at the first record; what changed since, record by record | Only through `--record` |
+
+## Pull requests open at the same time
+
+Every set of tasks writes these records, so two pull requests open at
+the same time write the same files. Each record is kept as rows that are
+only added: no file holds a total, and the scripts work the totals out
+(the status of everything is `snapshot.tsv` with the changes after it;
+the scope is the first row of `scope.tsv` plus the items of the others).
+`.gitattributes` has git keep the rows of both branches when one is
+merged into the other, so the sums stay right; the registers with ids
+(inventory, backlog, decisions, lessons, security) join the same way,
+and an id that comes out twice is named by the checks. Two records of the same
+day leave one row in `history.tsv`, and the next record of that day
+replaces it. GitHub's merge button does not read `.gitattributes`: when a
+pull request shows a conflict, the agent merges the main branch into it
+with git, as `close-task-set` says.
 
 The pull requests come from GitHub (`gh api search/issues`) when `repo` is
 set and `gh` answers; otherwise the page lists the pull requests of the local git history,
@@ -106,7 +123,7 @@ it saves them. The tokens are an estimate the script makes: what an item
 done has cost so far, times the items added or cut. Without `--by`, a
 change is the maker's when its decision is theirs, and the agent's when
 it cites no decision or one still assumed. While the inventory and the
-last row of `scope.tsv` disagree, `--check` and `--record` stop and name
+sum of `scope.tsv` disagree, `--check` and `--record` stop and name
 this command, the page shows the change as "not recorded yet", and
 `scripts/status.py` says so when a session starts. The first `--record`
 of a project writes where the scope started; a project that adopts the

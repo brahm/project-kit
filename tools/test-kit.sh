@@ -58,8 +58,13 @@ if f'{words[len(skills)]} skills' not in count:
 json.loads((kit / 'project-template/.claude/settings.json').read_text(encoding='utf-8'))
 version = re.search(r'\| Kit version \| (\S+) \|', (kit / 'project-template/docs/kit.md').read_text(encoding='utf-8'))
 history = (kit / 'HISTORY.md').read_text(encoding='utf-8')
-if not version or f'## Changes in {version.group(1)} ' not in history:
-    problems.append('the kit version of project-template/docs/kit.md has no heading in HISTORY.md')
+# Two pull requests open at once can both take the next version: the one
+# merged second takes the one after (AGENTS.md, "Changing the kit").
+versions = [tuple(map(int, v.split('.'))) for v in re.findall(r'^## Changes in (\d+\.\d+\.\d+) ', history, re.M)]
+if not version or not versions or versions[0] != tuple(map(int, version.group(1).split('.'))):
+    problems.append('the kit version of project-template/docs/kit.md is not the first heading of HISTORY.md')
+if versions != sorted(set(versions), reverse=True):
+    problems.append('HISTORY.md: a version has two headings, or they are out of order; take the next version')
 size = len((kit / 'project-template/AGENTS.md').read_bytes())
 if size > 12000:
     problems.append(f'project-template/AGENTS.md is {size} bytes; it is read every session, keep it under 12000')
@@ -248,7 +253,7 @@ has "$(cat "$WORK/site/scope.html")" 'O escopo mudou e o motivo ainda não foi r
 must_fail 'a change of scope with no sentence' 'needs a sentence' python3 scripts/dashboard.py --scope ' '
 must_fail 'a change of scope that cites a decision nobody recorded' 'has no such decision' python3 scripts/dashboard.py --scope 'A late addition' --decision D-999
 python3 scripts/dashboard.py --scope 'A late addition: "asked" on the call' --decision D-001 --days 2 >/dev/null 2>&1
-has "$(tail -n 1 docs/dashboard/scope.tsv)" "$(printf 'D-001\t7\t2\t-\tmaker\tA late addition: "asked" on the call')"
+has "$(tail -n 1 docs/dashboard/scope.tsv)" "$(printf 'D-001\t+1\t2\t-\tmaker\tA late addition: "asked" on the call')"
 python3 scripts/dashboard.py --check >/dev/null 2>&1
 python3 scripts/dashboard.py --no-prs --out "$WORK/site/scope.html" >/dev/null 2>&1
 page=$(cat "$WORK/site/scope.html")
@@ -256,6 +261,38 @@ has "$page" 'A late addition: &quot;asked&quot; on the call'
 has "$page" 'Começou com 6 e mudou 1 vez.'
 cp "$WORK/main.tsv" docs/inventory/main.tsv && git checkout -q docs/dashboard/scope.tsv
 python3 scripts/dashboard.py --check >/dev/null
+
+step 'Two pull requests open at once: their records join, and the sums stay right'
+git clone -q . "$WORK/parallel"
+(
+    cd "$WORK/parallel"
+    start=$(git rev-parse HEAD)
+    git checkout -qb one
+    printf 'F-008\tCore\tA first addition\tIn\tMissing\t-\tP1\t-\n' >>docs/inventory/main.tsv
+    python3 scripts/dashboard.py --scope 'A first addition' >/dev/null 2>&1
+    python3 scripts/dashboard.py --record --no-prs >/dev/null
+    git commit -qam 'One'
+    git checkout -qb two "$start"
+    printf 'F-009\tCore\tA second addition\tIn\tMissing\t-\tP1\t-\n' >>docs/inventory/main.tsv
+    sed -i 's/^F-003\tCore\t\(.*\)\tIn\tMissing/F-003\tCore\t\1\tIn\tDone/' docs/inventory/main.tsv
+    python3 scripts/dashboard.py --scope 'A second addition' >/dev/null 2>&1
+    python3 scripts/dashboard.py --record --no-prs >/dev/null
+    git commit -qam 'Two'
+    git checkout -q one
+    git merge -q --no-edit two || fail 'two branches that both wrote the records conflict'
+    python3 scripts/dashboard.py --check >/dev/null || fail 'the joined records disagree with the inventory'
+    state=$(python3 scripts/status.py)
+    grep -qF 'not recorded' <<<"$state" && fail "the changes of both branches are not all counted: $state"
+    has "$(python3 scripts/dashboard.py --no-prs --out page.html && cat page.html)" 'Começou com 6 e mudou 2 vezes.'
+    # Both took the same number: the checks name it.
+    git checkout -qb three "$start"
+    printf 'F-008\tCore\tAnother first addition\tIn\tMissing\t-\tP1\t-\n' >>docs/inventory/main.tsv
+    python3 scripts/dashboard.py --scope 'Another first addition' >/dev/null 2>&1
+    git commit -qam 'Three'
+    git checkout -q one && git merge -q --no-edit three
+    must_fail 'an id two branches both took' 'inventory ids used twice' python3 scripts/dashboard.py --check
+)
+rm -rf "$WORK/parallel"
 
 step 'Deliberate shortcuts: a trigger is required, and the ledger counts them'
 echo 'rows = []  # shortcut: kept in memory, move to SQLite past 10,000 rows' >fast.py && git add fast.py

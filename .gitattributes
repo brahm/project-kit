@@ -1,0 +1,4 @@
+# Two pull requests of the kit open at once both add lines to HISTORY.md:
+# git keeps the lines of both when one is merged into the other.
+# tools/test-kit.sh fails if both took the same version.
+HISTORY.md merge=union
