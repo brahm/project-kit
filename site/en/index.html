@@ -143,6 +143,40 @@
   </div>
 </section>
 
+<!-- Harness and grounding -->
+<section class="section section--tight" id="harness">
+  <div class="wrap">
+    <h2 class="reveal">A harness that grounds the agent</h2>
+    <p class="reveal">Two terms from the work on agents say what the kit does. The kit is a light harness: it does not tell the agent how to code, and much of it is there for grounding.</p>
+    <div class="two">
+      <div class="card reveal">
+        <p class="eyebrow">Harness</p>
+        <h3>Governs how the agent works</h3>
+        <p>The structure around the model: what runs before and after each step, what it may not do, and what checks the result.</p>
+        <ul class="ticks ticks--ink">
+          <li>Hooks that show the state and refuse a PR with no review</li>
+          <li><code>check-all.sh</code> and CI that fail when a record is missing</li>
+          <li>A review of every PR, which blocks a critical or high finding</li>
+          <li>Skills with fixed steps for each moment</li>
+        </ul>
+      </div>
+      <div class="card card--dark reveal">
+        <p class="eyebrow eyebrow--light">Grounding</p>
+        <h3>Ties the agent to what is real</h3>
+        <p>Current sources it can check, in place of what the model remembers from training.</p>
+        <ul class="ticks">
+          <li>The state of the project before the first step</li>
+          <li>The Second Brain and the records, before a task or a question</li>
+          <li>Goals, decisions and scope before a choice</li>
+          <li>The code graph, as the code is today</li>
+          <li>A test that reproduces the bug, a security finding with a concrete result, a reference to compare with</li>
+        </ul>
+      </div>
+    </div>
+    <p class="banner reveal">Each needs the other: the harness makes the grounding happen, and the grounding gives the harness something real to check. Where no hooks run, as in the desktop apps, the harness thins out and what remains is mostly the grounding.</p>
+  </div>
+</section>
+
 <!-- The package -->
 <section class="section section--tight">
   <div class="wrap">
