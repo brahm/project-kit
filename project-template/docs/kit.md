@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 1.21.0 |
+| Kit version | 1.21.1 |
 
 ## How the pieces fit
 
@@ -196,14 +196,20 @@ the plan of `prepare`, and writes its findings to `.review/cross.json`.
 The agent checks each one in the code like its own, fixes or dismisses
 it, and the record names it (`engine` `ocr+codex` in `reviews.tsv`).
 
-- **Turning it on.** `cross_review = true` in `docs/review.toml`. The
-  installer asks on a computer where `claude` and `codex` are both
-  installed, and takes `--cross-review on|off` (also with `update`).
+- **Turning it on.** Prepare the computer once, as the kit's
+  [INSTALL.md](https://github.com/brahm/project-kit/blob/main/INSTALL.md#preparing-for-the-cross-review)
+  says: install `claude` and `codex` and sign each in with its plan;
+  `agent-kit detect` then says `Cross review: ready`. Then
+  `cross_review = true` in `docs/review.toml`; the installer asks when
+  both are ready, and takes `--cross-review on|off` (also with
+  `update`).
 - **Plans, not API keys.** Each CLI uses its own sign-in: Codex the
   maker's ChatGPT plan (`codex login`), Claude Code the Claude Pro or Max
-  plan (`claude` once, or `CLAUDE_CODE_OAUTH_TOKEN`). The script removes
-  `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and `CODEX_API_KEY` from the
-  reviewer's environment, so a key left in the shell bills nothing. A
+  plan (`claude auth login`, or `CLAUDE_CODE_OAUTH_TOKEN`). The script
+  checks the sign-in first, refuses a Codex signed in with an API key,
+  and removes `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and `CODEX_API_KEY`
+  from the reviewer's environment, so a key left in the shell bills
+  nothing. A
   review takes a few minutes and counts against that plan's limits.
 - **Read-only.** Codex runs with `--sandbox read-only`; Claude Code may
   only read and search the checkout, with no shell and no MCP server.

@@ -41,9 +41,9 @@ and on a repository on GitHub the CI still checks each pull request.
   `uv` the agent reads the code directly.
 - Optional: the CLIs of two providers, `claude` (Claude Code) and `codex`
   (Codex), each signed in with its plan, for the cross review: before
-  each pull request the other provider also reviews the change. The
-  installer asks about it only when it finds both; `--cross-review on`
-  or `off` decides without asking.
+  each pull request the other provider also reviews the change. How to
+  prepare them is in [Preparing for the cross review](#preparing-for-the-cross-review);
+  the installer asks about it only when it finds both ready.
 
 ## From a prompt (the simplest)
 
@@ -107,6 +107,57 @@ interactive and the agent cannot type into them:
 
 The procedure the agent follows is [INSTALL-AGENT.md](INSTALL-AGENT.md).
 The sections below are the same steps by hand.
+
+## Preparing for the cross review
+
+The cross review is optional: before each pull request, the model of the
+other provider also reviews the change, as a second opinion that the
+agent checks like its own (`docs/kit.md` of the project, "The cross
+review"). It needs a plan with each provider, a Claude Pro or Max plan
+and a ChatGPT plan with Codex (Plus or Pro), and both command-line tools
+signed in on the computer where you work. A thread or session in the
+cloud starts each time on a new machine with neither sign-in, so the
+cross review runs on your computer only. With one plan, skip this
+section: nothing else in the kit needs it.
+
+Do it once, before installing the kit or at any time after, in the
+terminal where your agent runs (in WSL on Windows):
+
+1. **Install Claude Code**, if it is not there (`claude --version`):
+
+   ```sh
+   curl -fsSL https://claude.ai/install.sh | bash   # or: brew install --cask claude-code
+   ```
+
+2. **Install Codex**, if it is not there (`codex --version`):
+
+   ```sh
+   npm install -g @openai/codex                     # or: brew install --cask codex
+   ```
+
+3. **Sign in to each with its plan.** Both open your browser.
+
+   ```sh
+   claude auth login      # the account of your Claude Pro or Max plan
+   codex login            # choose "Sign in with ChatGPT"
+   ```
+
+   Sign Codex in with ChatGPT, not with an API key: the cross review
+   refuses a Codex signed in with a key, because a key bills each review
+   by use. It also ignores `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and
+   `CODEX_API_KEY` in your shell for the same reason.
+4. **Check.** In the project's folder, `agent-kit detect` prints
+   `Cross review: ready` once both are signed in. Otherwise it says what
+   is missing, such as `codex not signed in with ChatGPT (codex login)`.
+5. **Turn it on.** The installer asks when it finds both ready
+   (`agent-kit`, `agent-kit new NAME`, `agent-kit existing`). For a
+   project that already has the kit, `agent-kit update --cross-review on`
+   in its folder, or `cross_review = true` in its `docs/review.toml`.
+   `--cross-review off` turns it off.
+
+Each review takes a few minutes of the reviewer's plan. When a sign-in
+expires, the review says so, skips the second opinion and goes on; sign
+in again with the command of step 3.
 
 ## Getting the installer
 

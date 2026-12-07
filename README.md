@@ -369,8 +369,16 @@ itself inside the kit's process.
    comment on every push.
 
 Findings are rated critical, high, medium or low. Critical and high
-block the merge; medium and low are fixed when worth it. Both reviews run
-on your Pro or Max plan: `scripts/setup-github.sh` saves the
+block the merge; medium and low are fixed when worth it.
+
+3. **Optionally, the other provider too.** With a Claude plan and a
+   ChatGPT plan, the cross review has Codex review the agent's change
+   (or Claude Code, when the agent is Codex or another) before the pull
+   request, as a second opinion the agent checks like its own. It runs
+   on the maker's computer, once both are prepared as
+   [INSTALL.md](INSTALL.md#preparing-for-the-cross-review) says.
+
+The two reviews of every pull request run on your Pro or Max plan: `scripts/setup-github.sh` saves the
 `CLAUDE_CODE_OAUTH_TOKEN`, with no API key, and makes the `Review` check
 required on `main`, with "Require review from Code Owners", so that a
 pull request cannot switch the review off for itself.
@@ -445,8 +453,8 @@ docs/backlog/deferred.tsv B-012
   a ChatGPT plan, `scripts/review.py cross` has the other provider's CLI
   review each change before its pull request, read-only, as a second
   opinion the agent checks like its own. It runs where both CLIs are
-  signed in, so on the maker's computer, not in a cloud thread
-  (`docs/kit.md`, "The cross review").
+  signed in, so on the maker's computer, not in a cloud thread. How to
+  prepare the computer: [INSTALL.md](INSTALL.md#preparing-for-the-cross-review).
 - **Zero open loose ends** is the condition for a phase to close
   (`scripts/check-backlog.py --phase`).
 - **Every `TODO` cites a backlog item**, `# TODO(B-012): support XLSX`,
@@ -599,7 +607,7 @@ project instructions and skills now and move the link.
 ## Where it came from
 
 The rules, the documents, the backlog register, the dashboard and its
-script come from Desk, an office suite, made generic. What belonged to
+script come from [Desk](https://brahm.github.io/desk/), an office suite, made generic. What belonged to
 that project only was left out: its goals and decisions, its inventories
 and parity matrices, its architecture and layer rules, its file format
 catalogue, its UI test harness, fuzzing, Flatpak and website workflows,
@@ -628,7 +636,7 @@ skills and methods.
 | [claude-code-action](https://github.com/anthropics/claude-code-action) by Anthropic | MIT | The automatic review of each pull request in the CI |
 | [Graphify](https://github.com/Graphify-Labs/graphify) by Graphify Labs | Apache-2.0 | The optional code graph: `scripts/code-graph.sh` runs a pinned version of it through `uvx`, from the code alone, with no model. Nothing of it is copied into the kit |
 
-Inspiration: Desk, where the rules, the dashboard and the records came
+Inspiration: [Desk](https://brahm.github.io/desk/), where the rules, the dashboard and the records came
 from; the HISTORY file of [Textpattern](https://github.com/textpattern/textpattern);
 and [anthropics/skills](https://github.com/anthropics/skills) and
 [obra/superpowers](https://github.com/obra/superpowers) as recommended

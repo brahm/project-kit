@@ -254,13 +254,40 @@ def current_agent():
     return ''
 
 
-def cross_run(reviewer, prompt, work):
-    """Runs the reviewer's CLI read-only on the checkout; its answer as a string, or a RuntimeError."""
+def reviewer_env():
+    """The environment of the reviewer: the sign-in of the maker's plan, never an API key paid by use
+    that happens to be in the shell; and a session of its own, not one inside the agent's."""
     env = dict(os.environ)
-    # The sign-in of the maker's plan, never an API key paid by use that happens to be in the shell;
-    # and the reviewer is a session of its own, not one inside the agent's.
     for name in ('ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'CODEX_API_KEY', 'CLAUDECODE'):
         env.pop(name, None)
+    return env
+
+
+def signed_in(reviewer):
+    """None when the reviewer's CLI is signed in with the maker's plan, else what to do about it."""
+    cmd = ['codex', 'login', 'status'] if reviewer == 'codex' else ['claude', 'auth', 'status']
+    try:
+        done = subprocess.run(cmd, capture_output=True, text=True, env=reviewer_env(), timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return f'{" ".join(cmd)} did not answer ({e})'
+    said = (done.stdout + done.stderr).strip()
+    if reviewer == 'codex':
+        if done.returncode == 0 and 'chatgpt' in said.lower():
+            return None
+        if done.returncode == 0:      # an API key, which bills by use
+            return 'codex is not signed in with ChatGPT; run codex login and choose "Sign in with ChatGPT"'
+        return 'codex is not signed in; run codex login and choose "Sign in with ChatGPT"'
+    try:
+        if json.loads(done.stdout).get('loggedIn') is True:
+            return None
+    except (ValueError, AttributeError):
+        pass
+    return 'claude is not signed in; run claude auth login with the account of your Claude plan'
+
+
+def cross_run(reviewer, prompt, work):
+    """Runs the reviewer's CLI read-only on the checkout; its answer as a string, or a RuntimeError."""
+    env = reviewer_env()
     if reviewer == 'codex':
         schema = work / 'cross-schema.json'
         schema.write_text(json.dumps(CROSS_SCHEMA), encoding='utf-8')
@@ -320,6 +347,11 @@ def cross(args):
     if not reviewer:
         print(f'review: cross review skipped: {" or ".join(choices)} is not installed here '
               '(docs/kit.md, "The cross review").', file=sys.stderr)
+        return UNAVAILABLE
+    why = signed_in(reviewer)
+    if why:
+        print(f'review: cross review skipped: {why} (docs/kit.md, "The cross review").',
+              file=sys.stderr)
         return UNAVAILABLE
     work = ROOT / '.review'
     merge = plan.get('preview', {}).get('merge_base') or git('merge-base', plan['base'], 'HEAD').strip()

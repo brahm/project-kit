@@ -111,11 +111,15 @@ what neither `detect` nor the defaults answered:
 - Both: values missing from the defaults (the maker's name, languages,
   time zone, licence), and whether to also install the kit's rules and
   skills for all their projects (no, unless they ask).
-- When `detect` says the cross review is possible (`claude` and `codex`
-  both on this computer): whether to turn it on, so that before each
-  pull request the other provider also reviews the change, from the
-  maker's own plan (no). It needs a plan with each provider; anywhere
-  else, do not ask: it cannot run there.
+- On the maker's computer, whether they have a Claude plan and a ChatGPT
+  plan and want the cross review: before each pull request the other
+  provider also reviews the change (no). When `detect` says `ready`,
+  pass `--cross-review on`. When it says `not ready`, install what is
+  missing as [INSTALL.md](INSTALL.md#preparing-for-the-cross-review)
+  says, ask the maker to run the sign-in it names (`claude auth login`,
+  `codex login`) in their own terminal, since each opens their browser,
+  and pass `--cross-review on` anyway: it starts working once both are
+  signed in. In the cloud or in Cowork, do not ask: it cannot run there.
 
 If the maker told you to decide, go on with what you assumed. The kit
 sets up every agent it supports, so the maker can change agents later;
