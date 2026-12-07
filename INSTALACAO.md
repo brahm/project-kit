@@ -26,14 +26,21 @@ por um script só, o `install.sh`, no seu próprio computador.
   de API.
 - Opcional: o [`reuse`](https://reuse.software), para a verificação de
   licenças (`pipx install reuse`).
+- Opcional: o [`uv`](https://docs.astral.sh/uv/), com o qual as sessões
+  do projeto montam um grafo do código (`scripts/code-graph.sh`, com o
+  Graphify) e perguntam a ele como o código se encaixa, em vez de ler
+  tudo. Nada a instalar no projeto, nenhum hook, nenhum serviço; sem o
+  `uv`, o agente lê o código direto.
 
 ## A partir de um prompt (o mais simples)
 
-Abra o seu agente de código na pasta do projeto: uma pasta vazia para
-um projeto novo, ou o projeto que você já tem. Serve qualquer um destes:
-Claude Code, Codex, Gemini CLI, Copilot, Cursor ou Pi, no terminal ou
-num app desktop (a aba Code do app do Claude, o app do Codex, o Cursor, o
-VS Code); as versões web não são suportadas. Cole:
+Abra o seu agente de código onde o projeto está: uma pasta vazia para
+um projeto novo, o projeto que você já tem, ou um Projeto do Claude.
+Serve qualquer um destes: Claude Code, Codex, Gemini CLI, Copilot,
+Cursor, OpenCode ou Pi, no terminal ou num app desktop (a aba Code do app
+do Claude, o app do Codex, o Cursor, o VS Code), e também uma thread de
+um Projeto do Claude. Você não precisa informar pasta nem repositório.
+Cole:
 
 ```text
 Instale o Project Kit (https://github.com/brahm/project-kit) nesta pasta:
@@ -42,10 +49,12 @@ e siga o procedimento. O que eu quero construir: ...
 ```
 
 (Num projeto em andamento, deixe de fora a última frase.) O agente baixa
-o kit em `~/.agent-kit`, confere as ferramentas e o seu login no GitHub,
-vê se a pasta é um projeto novo ou um em andamento, pergunta uma vez só o
-que não consegue deduzir, roda o `install.sh` com todos os valores e, na
-mesma conversa, começa o projeto a partir do seu briefing ou adota o kit
+o kit em `~/.agent-kit` e roda o `install.sh detect`, que descobre o
+agente, se ele roda no seu computador ou na nuvem, a pasta ou o
+repositório em que foi aberto (num Projeto do Claude sem repositório, os
+arquivos do Projeto), o git e o remoto, e o seu login no GitHub. Ele
+pergunta uma vez só o que não consegue descobrir, roda o
+`install.sh auto` com todos os valores e, na mesma conversa, começa o projeto a partir do seu briefing ou adota o kit
 no seu código. Para atualizar, cole o mesmo prompt num projeto que já tem
 o kit: ele roda o `install.sh update` e a skill `update-from-template`.
 
@@ -55,10 +64,22 @@ Antes de tudo, o agente confere onde está rodando:
   instalador por ele e avisa para você abrir o agente dentro do WSL dali
   em diante; se não existe, ele pede que você rode `wsl --install` e cole
   o prompt de novo (veja "Windows" abaixo).
-- **Num chat sem terminal** (o app do Claude fora da aba Code, por
-  exemplo), não há como instalar: o agente diz qual agente abrir.
-- **Numa sandbox** que não alcança o seu login do GitHub, o agente
-  instala os arquivos e passa o comando para a parte do GitHub.
+- **Num chat sem terminal** (um chat do Claude ou do ChatGPT, por
+  exemplo), não há como instalar: o agente preenche as instruções de
+  Projeto do kit para você colar (`desktop/project-instructions.md`),
+  indica as skills zipadas para o Claude e diz qual agente abrir para ter
+  o kit completo.
+- **Numa thread de um Projeto do Claude sem repositório**, o kit entra
+  como arquivos nos arquivos do Projeto, sem git, e o agente passa uma
+  linha para você acrescentar às instruções do Projeto, para que toda
+  thread siga o kit. As threads na nuvem não rodam hooks: elas mesmas
+  rodam as verificações.
+- **Na nuvem com um repositório** (uma thread de Projeto do Claude ou uma
+  sessão na nuvem), o kit vai para um branch, e o agente passa o comando
+  da parte do GitHub, que precisa do seu próprio terminal.
+- **Com um remoto que não é o GitHub** (GitLab, Gitea), tudo é instalado
+  menos a revisão automática e as regras da `main`, que são feitas para
+  o GitHub.
 
 Dois passos ficam com você, num terminal seu, porque são interativos e o
 agente não consegue digitar neles:
@@ -85,9 +106,12 @@ curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh |
 Ele confere o `git`, o `bash` e o `python3` (e diz como instalar o que
 faltar), guarda o kit em `~/.agent-kit` (ou `AGENT_KIT_HOME`), atualizando
 se ele já estiver lá, cria o comando `agent-kit` em `~/.local/bin` e
-pergunta o que fazer na pasta atual: começar um projeto novo, colocar o
-kit no projeto que está ali, ou atualizar. Para já dizer o que quer,
-acrescente o comando depois de `sh -s --`:
+instala na pasta atual (`install.sh auto`): diz o que encontrou (uma
+pasta vazia, um projeto em andamento, um projeto com o kit; o git, o
+remoto, o login no GitHub) e o que vai fazer, pergunta só o que não
+consegue descobrir, e faz depois que você concordar. `agent-kit detect`
+só diz. Para escolher o comando você mesmo, acrescente-o depois de
+`sh -s --`:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh -s -- new meu-projeto
@@ -146,7 +170,8 @@ Ele vê que o projeto não foi iniciado e o planeja com você (a skill
 
 Opções úteis: `--public` para um repositório público, `--github-owner ORG`
 para criá-lo numa organização, `--no-github` para ficar só no seu
-computador, `--summary "uma ferramenta que ..."`, `--tools claude,codex`
+computador, `--no-git` para manter os arquivos sem repositório git,
+`--summary "uma ferramenta que ..."`, `--tools claude,codex`
 para os agentes que você usa, `--copy` se os links derem problema. `install.sh --help`
 lista todas.
 
@@ -155,7 +180,7 @@ mesmo comando de novo: os passos já feitos são mantidos.
 
 ## Um projeto em andamento
 
-Na pasta do projeto (um repositório git), ou indicando a pasta:
+Na pasta do projeto, ou indicando a pasta:
 
 ```sh
 install.sh existing            # ou: install.sh existing caminho/do/projeto
@@ -173,6 +198,8 @@ Ele nunca sobrescreve um arquivo seu:
 | Um workflow com o nome de um do kit (`checks.yml`) | Acrescenta o do kit como `kit-checks.yml` |
 | Qualquer outro arquivo (`README.md`, `docs/README.md`...) | Mantém o seu e o lista |
 
+Uma pasta sem git recebe só os arquivos com `--no-git`; sem essa opção,
+o `install.sh auto` oferece transformá-la em repositório antes.
 Com a árvore de trabalho limpa, o kit vai para um branch novo,
 `agent-kit`; nada é commitado. Se o repositório está no GitHub, a parte do
 GitHub roda também; ela pergunta antes de proteger a `main`, porque daí

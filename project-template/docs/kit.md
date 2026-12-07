@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 1.19.0 |
+| Kit version | 1.20.0 |
 
 ## How the pieces fit
 
@@ -26,6 +26,7 @@ project, and how the project and the template stay in step.
 | `scripts/dashboard.py` and `docs/dashboard/` | The page the maker reads, in three views (today, scope and decisions, cost and trust), generated from the records: `--record` writes the records of the day, `--scope` a change of scope with its price, and `--check` stops while the sources disagree or a change of scope has no row ([dashboard/README.md](dashboard/README.md)) | `--record` when a set of tasks ends; `--scope` when a row enters or leaves the scope; `--check` in `check-all.sh`; the page on every push to `main` that changes a source |
 | `scripts/status.py` | The state of the project in a few lines, so that an agent does not read five pages to learn it, with the skill the state calls for (`start-project`, `close-phase`, `capture-lesson`) | At the start of a session, by a hook of each agent but Pi |
 | `docs/brain/` and `scripts/brain.py` | The Second Brain: what the project knows, one note per subject; `find` searches the notes and the records at once, `index` lists the notes, `check` keeps them well formed ([brain/README.md](brain/README.md)) | `find` before a task; the notes are written by `update-brain` as the agent learns |
+| `scripts/code-graph.sh` | Optional: a graph of the code, built by [Graphify](https://github.com/Graphify-Labs/graphify) from the code alone, with no model, so that the agent asks it which functions a task touches and who calls them instead of reading files one by one ([below](#the-code-graph)) | When a task touches code the agent has not read; built in seconds by each session, never committed |
 | `scripts/check-all.sh` | Every check: the language's, the backlog, the dashboard sources, the docs, the records, the licences | Once before a set of tasks ends, and in CI |
 | `scripts/check-docs.py` | Links between pages resolve, ids cited exist, the decision log is well formed, no placeholder is left | In `check-all.sh` |
 | `scripts/check-records.py` | The dashboard was recorded, and a change comes with its HISTORY line and its project log entry | In `check-all.sh` and on pull requests |
@@ -162,6 +163,36 @@ path, and `merge_system_rule` keeps the built-in rules of `ocr` beside
 them. `ocr review`, which runs its own model, needs a provider key of
 its own and is not part of the kit. To turn the gate off for one
 command, a person sets `KIT_REVIEW_GATE=off` in the agent's environment.
+
+## The code graph
+
+`scripts/code-graph.sh` builds, in `graphify-out/`, a graph of the
+project's code with [Graphify](https://github.com/Graphify-Labs/graphify)
+(Apache-2.0): every function, class and file, and who calls what. The
+agent asks it before opening files (`explain NAME`, `path A B`,
+`query WORDS`) and reads only the files it names, which costs fewer
+tokens as the code grows. The skills `plan-task-set`, `diagnose-bug` and
+`open-code-review` say when.
+
+- **Nothing to install, nothing to keep.** The script runs the pinned
+  version of the package `graphifyy` through `uvx`, on the machine where
+  the agent runs: the maker's computer, or the virtual machine of a cloud
+  thread, which already has `uv`. The graph is built from the code alone,
+  with no model and no tokens, in a few seconds, so each session builds
+  its own and git ignores the folder.
+- **Without `uv`** the script says so and exits 3, and the agent reads
+  the code directly. Nothing else of the kit depends on the graph.
+- **Not the memory.** The Second Brain keeps what the files do not say;
+  the graph is a map of what they say, rebuilt from them. Nothing of the
+  graph is copied into a note.
+- **What is left out on purpose:** Graphify's own hooks and
+  `graphify install`, which would edit `CLAUDE.md` and
+  `.claude/settings.json` and add a reminder before every search;
+  its pass over documents and images, which needs a model and spends
+  the plan on every build; and its hosted service, which keeps the graph
+  of the code on another company's servers. A project that wants the
+  pass over documents builds it in CI and publishes the graph on a
+  branch of its own, never on `main`.
 
 ## Fitting the skills to the project
 

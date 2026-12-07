@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
-# Installs the agent project kit, in one command, on your computer.
+# Installs the agent project kit, in one command, wherever your coding agent
+# works: a folder on your computer, a repository, or the files of a Claude
+# Project with no repository.
 #
+#   install.sh [auto] [DIR] [options]  finds the agent, the folder, git, the
+#                                      remote and the GitHub sign-in, says
+#                                      what it will do, and does it; asks
+#                                      only what it cannot find out
+#   install.sh detect [DIR]            only says what it found, and the plan
 #   install.sh new NAME [options]      a new project: the folder NAME (or .,
 #                                      an empty current folder), filled from
 #                                      the template, a private GitHub
@@ -20,6 +27,8 @@
 #   --github-owner NAME   create the repository under this account or
 #                         organisation (default: the one gh is signed in as)
 #   --no-github           do nothing on GitHub
+#   --no-git              no git repository: the files only (a Claude Project
+#                         with no repository, a folder you keep without git)
 #   --no-rules            save the secret, but leave the rules of main alone
 #   --user / --no-user    install (or not) the rules and skills for your user
 #                         too; without either, asked when they are missing
@@ -29,7 +38,8 @@
 #                         from your defaults (install-user.sh), or is asked
 #
 # Every command can be run again: what is done is kept, what is missing is
-# done. Needs bash, git, Python 3.11 or later, and for GitHub the CLI gh.
+# done. Needs bash, Python 3.11 or later, git (but with --no-git), and for
+# GitHub the CLI gh.
 #
 # In one line, on Linux, macOS or Windows (in WSL), with no copy of the kit:
 #
@@ -38,7 +48,7 @@
 #
 # Run that way, it keeps the kit in ~/.agent-kit (AGENT_KIT_HOME), updating
 # it when it is there, adds the command agent-kit to ~/.local/bin, and then
-# does what the arguments say; with none, it asks what to do here.
+# does what the arguments say; with none, at a terminal, it runs auto here.
 
 # ---------------------------------------------------------------------------
 # The part up to the next line of dashes is POSIX sh: piped to sh, this
@@ -95,31 +105,10 @@ else
     if (true </dev/tty) 2>/dev/null; then has_tty=1; else has_tty=; fi
     if [ $# -eq 0 ]; then
         if [ -z "$has_tty" ]; then
-            say "The kit is in $kit. Run: agent-kit new my-project, or agent-kit existing, in the project's folder."
+            say "The kit is in $kit. Run: agent-kit, in the project's folder (agent-kit detect says what it would do)."
             exit 0
         fi
-        if [ -f docs/kit.md ]; then choice=3
-        elif git rev-parse -q --verify HEAD >/dev/null 2>&1 || [ -n "$(ls -A 2>/dev/null | grep -vxE '\.git|\.claude|\.DS_Store')" ]; then choice=2
-        else choice=1; fi
-        say '' "The agent project kit is in $kit. What now, in $PWD?" \
-            '  1) Start a new project' \
-            '  2) Add the kit to the project in this folder (nothing of yours is overwritten)' \
-            '  3) Update the kit, and this project' \
-            '  4) Nothing more for now (next time, type agent-kit)'
-        printf 'Choice [%s]: ' "$choice"
-        read -r answer </dev/tty || answer=
-        case ${answer:-$choice} in
-            1) if [ "$choice" = 1 ]; then set -- new .
-               else
-                   printf 'Name of the new project (a folder made here): '
-                   read -r name </dev/tty || name=
-                   [ -n "$name" ] || die 'no name given'
-                   set -- new "$name"
-               fi ;;
-            2) set -- existing . ;;
-            3) if [ -f docs/kit.md ]; then set -- update .; else set -- update; fi ;;
-            *) exit 0 ;;
-        esac
+        set -- auto
     fi
     if [ -n "$has_tty" ]; then exec bash "$kit/install.sh" "$@" </dev/tty; fi
     exec bash "$kit/install.sh" "$@"
@@ -143,15 +132,17 @@ KIT=$here
 TEMPLATE=$KIT/project-template
 KIT_VERSION=$(sed -nE 's/^\| Kit version \| ([^ ]+) \|$/\1/p' "$TEMPLATE/docs/kit.md")
 
-usage() { sed -n '2,42p' "$KIT/install.sh"; }
-[ $# -gt 0 ] || { usage; exit 2; }
-COMMAND=$1; shift
+usage() { sed -n '2,51p' "$KIT/install.sh"; }
+COMMAND=auto
+case "${1:-}" in
+    new|existing|update|github|user|auto|detect|-h|--help|help) COMMAND=$1; shift ;;
+esac
 case "$COMMAND" in
     -h|--help|help) usage; exit 0 ;;
     user) exec "$KIT/user-level/install-user.sh" "$@" ;;
 esac
 
-TARGET= PUBLIC=0 GITHUB=1 RULES=1 USER_STEP=ask GH_OWNER=
+TARGET= PUBLIC=0 GITHUB=1 RULES=1 USER_STEP=ask GH_OWNER= NO_GIT=0
 INIT_ARGS=()
 GIVEN=' '    # the options of init-project.sh given here (no associative array: macOS has bash 3.2)
 while [ $# -gt 0 ]; do
@@ -159,6 +150,7 @@ while [ $# -gt 0 ]; do
         --public) PUBLIC=1; shift ;;
         --github-owner) GH_OWNER=$2; shift 2 ;;
         --no-github) GITHUB=0; shift ;;
+        --no-git) NO_GIT=1; GITHUB=0; shift ;;
         --no-rules) RULES=0; shift ;;
         --user) USER_STEP=yes; shift ;;
         --no-user) USER_STEP=no; shift ;;
@@ -173,7 +165,7 @@ while [ $# -gt 0 ]; do
 done
 
 need_tools() {
-    command -v git >/dev/null || die 'git is not installed'
+    [ "$NO_GIT" = 1 ] || command -v git >/dev/null || die 'git is not installed'
     command -v python3 >/dev/null || die 'Python 3 is not installed (3.11 or later)'
     python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' || die 'Python 3.11 or later is needed'
 }
@@ -229,6 +221,7 @@ PY
 
 given() { [[ "$GIVEN" == *" $1 "* ]]; }
 init() {  # init DIR: runs its init-project.sh with the values gathered (an empty array is unbound in bash 3.2)
+    [ "$NO_GIT" = 0 ] || INIT_ARGS+=(--copy)   # no links in a folder that may be a network mount
     (cd "$1" && KIT_INSTALLER=1 ./init-project.sh ${INIT_ARGS[@]+"${INIT_ARGS[@]}"})
 }
 gh_account() { if [ -n "$GH_OWNER" ]; then echo "$GH_OWNER"; else gh api user --jq .login; fi; }
@@ -275,7 +268,7 @@ cmd_new() {
         dir=$(mkdir -p "$(dirname "$TARGET")" && cd "$(dirname "$TARGET")" && pwd)/$(basename "$TARGET")
     fi
     name=$(basename "$dir")
-    [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]] \
+    [ "$GITHUB" = 0 ] || [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]] \
         || die "\"$name\" cannot be the name of a GitHub repository: use letters, digits, dots, hyphens or underscores"
     if [ -d "$dir" ] && [ ! -f "$dir/docs/kit.md" ] && ! empty_folder "$dir"; then
         die "$dir already has files; to add the kit to them: install.sh existing $TARGET"
@@ -289,8 +282,10 @@ cmd_new() {
         step "The project $name, from the template (kit $KIT_VERSION)"
         mkdir -p "$dir"
         cp -R "$TEMPLATE/." "$dir/"
-        git -C "$dir" init -q -b main
-        git -C "$dir" symbolic-ref HEAD refs/heads/main   # a folder that was already an empty repository
+        if [ "$NO_GIT" = 0 ]; then
+            git -C "$dir" init -q -b main
+            git -C "$dir" symbolic-ref HEAD refs/heads/main   # a folder that was already an empty repository
+        fi
     fi
     if [ -f "$dir/init-project.sh" ]; then
         use_defaults
@@ -298,7 +293,7 @@ cmd_new() {
         [ -z "$repo" ] || INIT_ARGS+=(--repo "$repo")
         init "$dir"
     fi
-    if ! git -C "$dir" rev-parse -q --verify HEAD >/dev/null; then
+    if [ "$NO_GIT" = 0 ] && ! git -C "$dir" rev-parse -q --verify HEAD >/dev/null; then
         git -C "$dir" add -A
         git -C "$dir" commit -q -m "Start from the agent project kit $KIT_VERSION" \
             || die 'git could not commit: set your name and e-mail (git config --global user.name / user.email)'
@@ -323,6 +318,7 @@ cmd_new() {
         github_step "$dir" "$repo"
     fi
     user_step
+    if [ "$NO_GIT" = 1 ]; then files_note "$dir"; return; fi
     cat <<MSG
 
 The project is ready in $dir.
@@ -337,11 +333,13 @@ cmd_existing() {
     [ -d "$dir" ] || die "$dir is not a folder"
     dir=$(cd "$dir" && pwd)
     need_tools
-    git -C "$dir" rev-parse --show-toplevel >/dev/null 2>&1 \
-        || die "$dir is not a git repository; run git init there first, or start a new project with install.sh new"
-    [ "$(git -C "$dir" rev-parse --show-toplevel)" = "$dir" ] || die "run it at the root of the repository: $(git -C "$dir" rev-parse --show-toplevel)"
-    local repo
-    repo=$(origin_repo "$dir")
+    local repo=
+    if [ "$NO_GIT" = 0 ]; then
+        git -C "$dir" rev-parse --show-toplevel >/dev/null 2>&1 \
+            || die "$dir is not a git repository; run git init there first, or add --no-git to keep it without one"
+        [ "$(git -C "$dir" rev-parse --show-toplevel)" = "$dir" ] || die "run it at the root of the repository: $(git -C "$dir" rev-parse --show-toplevel)"
+        repo=$(origin_repo "$dir")
+    fi
     if [ "$GITHUB" = 1 ]; then
         if [ -z "$repo" ]; then
             say 'No GitHub remote "origin" here: the GitHub part is skipped (run install.sh github later).'
@@ -355,7 +353,9 @@ cmd_existing() {
         say "The kit is already in $dir (docs/kit.md). To take a newer version: install.sh update $dir"
     else
         # A branch of its own, so that the kit arrives by pull request.
-        if [ -z "$(git -C "$dir" status --porcelain)" ] && git -C "$dir" rev-parse -q --verify HEAD >/dev/null; then
+        if [ "$NO_GIT" = 1 ]; then
+            :
+        elif [ -z "$(git -C "$dir" status --porcelain)" ] && git -C "$dir" rev-parse -q --verify HEAD >/dev/null; then
             if git -C "$dir" rev-parse -q --verify refs/heads/agent-kit >/dev/null; then
                 git -C "$dir" switch -q agent-kit
             else
@@ -436,6 +436,8 @@ def same(a, b):
 def walk(s_dir):
     """The kit's files, with a skill folder or a linked folder taken whole."""
     for s in sorted(s_dir.iterdir()):
+        if s.name == '__pycache__':     # left by init-project.sh's run of the scripts
+            continue
         rel = s.relative_to(src)
         if s.is_symlink() or rel.parent.as_posix() == '.claude/skills':
             yield s
@@ -497,6 +499,7 @@ PY
         github_step "$dir" "$repo"
     fi
     user_step
+    if [ "$NO_GIT" = 1 ]; then files_note "$dir"; return; fi
     cat <<MSG
 
 The kit is in $dir, not yet committed: see git status.
@@ -551,10 +554,172 @@ cmd_github() {
     github_step "$dir" "$repo"
 }
 
+# Without git the files are the project. A Claude Project's cloud threads
+# read the CLAUDE.md of a repository, not of its files, so they learn of the
+# kit from the Project instructions.
+files_note() {  # files_note DIR
+    cat <<MSG
+
+The kit is in $1, without git: no branch, no pull request, no GitHub part.
+MSG
+    if [ "$1" = "$PROJECT_FILES" ]; then
+        cat <<MSG
+Add this line to the Project instructions (Project settings > Memory), so
+that every thread follows the kit:
+
+  This project follows Project Kit. Its files are in $1: before any
+  task, read $1/AGENTS.md and run python3 scripts/status.py there.
+
+MSG
+    fi
+    say 'Next: tell your agent what you want to build (or "adopt the kit in this project").'
+}
+
+# What can be found out without asking: the agent, where it runs, the
+# folder, git, the remote and the GitHub sign-in. Sets the variables below
+# and PLAN, the options auto adds, and ASK, what only the maker can say.
+PROJECT_FILES=${AGENT_KIT_PROJECT_FILES:-/mnt/project-files}
+AGENT= WHERE= DIR= STATE= GIT= REMOTE= HOST= GH= PLAN=() ASK=() NOTES=()
+detect() {
+    if [ -n "${CLAUDECODE:-}${CLAUDE_CODE_SESSION_ID:-}" ]; then
+        if [ -n "${CLAUDE_CODE_IS_COWORK:-}" ]; then AGENT='Claude Cowork'
+        elif [ "${CLAUDE_CODE_REMOTE:-}" = true ] && [ -d "$PROJECT_FILES" ]; then AGENT='Claude, a thread of a Claude Project in the cloud'
+        elif [ "${CLAUDE_CODE_REMOTE:-}" = true ]; then AGENT='Claude Code, a cloud session'
+        elif [ "${CLAUDE_CODE_ENTRYPOINT:-}" = claude-desktop ]; then AGENT='Claude desktop, the Code tab'
+        else AGENT='Claude Code'; fi
+    elif [ -n "${CODEX_THREAD_ID:-}${CODEX_SHELL:-}${CODEX_CI:-}" ]; then AGENT=Codex
+    elif [ "${GEMINI_CLI:-}" = 1 ]; then AGENT='Gemini CLI'
+    elif [ -n "${CURSOR_AGENT:-}${CURSOR_TRACE_ID:-}" ]; then AGENT=Cursor
+    elif [ -n "${COPILOT_CLI:-}${COPILOT_AGENT_SESSION_ID:-}" ]; then AGENT='GitHub Copilot'
+    elif [ "${PI_CODING_AGENT:-}" = true ]; then AGENT=Pi
+    elif [ -n "${OPENCODE:-}" ]; then AGENT=OpenCode
+    elif [ -n "${AI_AGENT:-}" ]; then AGENT=$AI_AGENT
+    elif tty; then AGENT='you, at a terminal'
+    else AGENT='an agent the kit does not name (it works the same)'; fi
+
+    if [ "${CLAUDE_CODE_REMOTE:-}" = true ]; then WHERE=cloud
+    elif [ -n "${CLAUDE_CODE_IS_COWORK:-}" ]; then WHERE=cowork
+    else WHERE=computer; fi
+
+    # The folder: the one given, else the repository the agent is in, else,
+    # in the cloud, the one repository cloned there or the Project's files.
+    if [ -n "$TARGET" ]; then DIR=$TARGET
+    elif top=$(git rev-parse --show-toplevel 2>/dev/null); then DIR=$top
+    elif [ "$WHERE" = cloud ]; then
+        local repos=() d
+        for d in */.git; do [ -e "$d" ] && repos+=("${d%/.git}"); done
+        if [ ${#repos[@]} = 1 ]; then DIR=${repos[0]}
+        elif [ ${#repos[@]} -gt 1 ]; then DIR=.; ASK+=("which repository of this session gets the kit: ${repos[*]} (give it as the folder)")
+        elif [ -d "$PROJECT_FILES" ]; then DIR=$PROJECT_FILES
+        else DIR=.; fi
+    else DIR=.; fi
+    [ -d "$DIR" ] || { STATE=new-folder; DIR=$(cd "$(dirname "$DIR")" 2>/dev/null && pwd)/$(basename "$DIR"); }
+    [ "$STATE" = new-folder ] || DIR=$(cd "$DIR" && pwd)
+
+    if [ "$STATE" = new-folder ]; then :
+    elif [ -f "$DIR/docs/kit.md" ]; then STATE=kit
+    elif empty_folder "$DIR" 2>/dev/null; then STATE=empty
+    else STATE=files; fi
+
+    if [ "$STATE" != new-folder ] && git -C "$DIR" rev-parse --show-toplevel >/dev/null 2>&1; then
+        GIT=repository
+        local url; url=$(git -C "$DIR" config --get remote.origin.url 2>/dev/null || true)
+        REMOTE=$(origin_repo "$DIR")
+        if [ -n "$REMOTE" ]; then HOST=github
+        elif [ -n "$url" ]; then HOST=$(sed -nE 's#^([a-z+]+://)?([^@/]*@)?([^/:]+).*#\3#p' <<<"$url"); fi
+    else GIT=none; fi
+    if ! command -v gh >/dev/null; then GH='not installed'
+    elif gh auth status >/dev/null 2>&1; then GH='signed in'
+    else GH='not signed in'; fi
+
+    # The plan.
+    case "$STATE" in
+        kit) PLAN=(update); return ;;
+        empty|new-folder) PLAN=(new) ;;
+        files) PLAN=(existing) ;;
+    esac
+    if [ "$GIT" = none ]; then
+        if [ "$WHERE" = computer ] && command -v git >/dev/null; then
+            [ "$STATE" != files ] || NOTES+=("this folder has no git repository: git init first (or say --no-git to keep it without one)")
+        else
+            PLAN+=(--no-git)
+            NOTES+=("no git repository here: the kit goes in as files")
+        fi
+    fi
+    if [ "$WHERE" != computer ]; then
+        PLAN+=(--no-github --no-user)
+        [ "$GIT" = none ] || NOTES+=("the GitHub part needs your own terminal: later, at the root of the project, install.sh github")
+    elif [ "$GIT" = repository ] && [ -n "$HOST" ] && [ "$HOST" != github ]; then
+        PLAN+=(--no-github)
+        NOTES+=("the remote is on $HOST: the automatic review and the rules of main are made for GitHub; the rest of the kit works as it is")
+    elif [ "$GH" != 'signed in' ] && { [ "$HOST" = github ] || [ "${PLAN[0]}" = new ]; }; then
+        PLAN+=(--no-github)
+        NOTES+=("gh is $GH: the GitHub part is skipped (gh auth login -h github.com -s workflow, then install.sh github)")
+    fi
+    if [ "${PLAN[0]}" = new ] && [ "$DIR" = "$PROJECT_FILES" ] && ! given --name; then
+        ASK+=("the name of the project (--name)")
+    fi
+    if [ "$DIR" = "$HOME" ] || [ "$DIR" = / ]; then
+        ASK+=("a folder for the project: $DIR is not one (agent-kit new NAME makes one here)")
+    fi
+}
+
+report() {
+    local where=on\ this\ computer state='has files' n
+    [ "$WHERE" != cloud ] || where='in the cloud, not on your computer'
+    [ "$WHERE" != cowork ] || where='Cowork, on a folder of your computer'
+    case "$STATE" in kit) state='has the kit' ;; empty) state=empty ;; new-folder) state='to be made' ;; esac
+    say "Agent:        $AGENT"
+    say "Where:        $where"
+    say "Folder:       $DIR ($state)"
+    say "Git:          $GIT${HOST:+, remote on $HOST}${REMOTE:+ ($REMOTE)}"
+    say "GitHub CLI:   $GH"
+    say "Plan:         install.sh ${PLAN[*]} $DIR"
+    for n in ${NOTES[@]+"${NOTES[@]}"}; do say "Note:         $n"; done
+    for n in ${ASK[@]+"${ASK[@]}"}; do say "To ask:       $n"; done
+}
+
+cmd_detect() { detect; report; }
+
+cmd_auto() {
+    detect
+    step 'What the installer found'
+    report
+    if [ ${#ASK[@]} -gt 0 ]; then
+        if [[ " ${ASK[*]} " == *'(--name)'* ]] && tty; then
+            local name; read -r -p 'Name of the project: ' name || name=
+            [ -n "$name" ] || die 'no name given'
+            INIT_ARGS+=(--name "$name"); GIVEN="$GIVEN--name "
+        else
+            die "only you can say: ${ASK[*]}. Give it, and run again."
+        fi
+    fi
+    if [ "$STATE" = files ] && [ "$GIT" = none ] && [[ " ${PLAN[*]} " != *' --no-git '* ]]; then
+        if confirm "Make $DIR a git repository (git init)? Without one, the kit goes in as files only." y; then
+            git -C "$DIR" init -q -b main
+        else
+            PLAN+=(--no-git)
+        fi
+    fi
+    if tty; then confirm 'Go on?' y || exit 0; fi
+    # The plan's options, after those given here, which win (--no-* only turn things off).
+    local o; for o in "${PLAN[@]:1}"; do
+        case "$o" in --no-git) NO_GIT=1; GITHUB=0 ;; --no-github) GITHUB=0 ;; --no-user) USER_STEP=no ;; esac
+    done
+    TARGET=$DIR
+    case "${PLAN[0]}" in
+        new) cmd_new ;;
+        existing) cmd_existing ;;
+        update) cmd_update ;;
+    esac
+}
+
 case "$COMMAND" in
     new) cmd_new ;;
     existing) cmd_existing ;;
     update) cmd_update ;;
     github) cmd_github ;;
+    auto) cmd_auto ;;
+    detect) cmd_detect ;;
     *) die "unknown command: $COMMAND (install.sh --help)" ;;
 esac

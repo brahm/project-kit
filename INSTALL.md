@@ -27,14 +27,20 @@ key.
   review exactly; without it the review uses git. It needs no API key.
 - Optional: [`reuse`](https://reuse.software) for the licence check
   (`pipx install reuse`).
+- Optional: [`uv`](https://docs.astral.sh/uv/), with which the project's
+  sessions build a graph of the code (`scripts/code-graph.sh`, with
+  Graphify) and ask it how the code fits together instead of reading it
+  all. Nothing to install in the project, no hook, no service; without
+  `uv` the agent reads the code directly.
 
 ## From a prompt (the simplest)
 
-Open your coding agent in the folder of the project: an empty folder
-for a new project, or the project you already have. Any of Claude Code,
-Codex, Gemini CLI, Copilot, Cursor or Pi will do, in a terminal or in a
-desktop app (the Code tab of the Claude app, the Codex app, Cursor, VS
-Code); the web versions are not supported. Paste:
+Open your coding agent where the project is: an empty folder for a new
+project, the project you already have, or a Claude Project. Any of Claude
+Code, Codex, Gemini CLI, Copilot, Cursor, OpenCode or Pi will do, in a
+terminal or in a desktop app (the Code tab of the Claude app, the Codex
+app, Cursor, VS Code), and so will a thread of a Claude Project. You name
+no folder and no repository. Paste:
 
 ```text
 Install Project Kit (https://github.com/brahm/project-kit) in this folder:
@@ -43,9 +49,12 @@ and follow it. What I want to build: ...
 ```
 
 (For a project under way, leave out the last sentence.) The agent fetches
-the kit into `~/.agent-kit`, checks the tools and your GitHub sign-in,
-sees whether the folder is a new project or one under way, asks once for
-what it cannot work out, runs `install.sh` with every value, and then
+the kit into `~/.agent-kit` and runs `install.sh detect`, which finds the
+agent, whether it runs on your computer or in the cloud, the folder or
+repository it was opened in (in a Claude Project with no repository, the
+Project's files), git and its remote, and your GitHub sign-in. It asks
+you once for what it cannot work out, runs `install.sh auto` with every
+value, and then
 starts the project from your brief, or adopts the kit in your code, in
 the same conversation. To update, paste the same prompt in a project that
 has the kit: it runs `install.sh update` and the `update-from-template`
@@ -57,11 +66,22 @@ The agent first checks where it runs:
   the installer through it and tells you to open the agent inside WSL
   from then on; if not, it asks you to run `wsl --install` and paste the
   prompt again (see "Windows" below).
-- **In a chat with no terminal** (the Claude app outside its Code tab,
-  for example) nothing can be installed: the agent tells you which
-  agent to open instead.
-- **In a sandbox** that cannot reach your GitHub sign-in, the agent
-  installs the files and gives you the command for the GitHub part.
+- **In a chat with no terminal** (a Claude or ChatGPT chat, for example)
+  nothing can be installed: the agent fills in the kit's Project
+  instructions for you to paste (`desktop/project-instructions.md`),
+  points you to the zipped skills for Claude, and tells you which agent
+  to open for the full kit.
+- **In a thread of a Claude Project with no repository**, the kit goes in
+  as files in the Project's files, without git, and the agent gives you
+  one line to add to the Project instructions, so that every thread
+  follows it. Threads in the cloud run no hooks: they run the checks
+  themselves.
+- **In the cloud with a repository** (a Claude Project thread or a cloud
+  session), the kit goes on a branch, and the agent gives you the command
+  for the GitHub part, which needs your own terminal.
+- **With a remote that is not GitHub** (GitLab, Gitea), everything is
+  installed but the automatic review and the rules of `main`, which are
+  made for GitHub.
 
 Two steps stay with you, in a terminal of your own, because they are
 interactive and the agent cannot type into them:
@@ -87,9 +107,12 @@ curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh |
 It checks `git`, `bash` and `python3` (and says how to install what is
 missing), keeps the kit in `~/.agent-kit` (or `AGENT_KIT_HOME`), updating
 it when it is already there, adds the command `agent-kit` to
-`~/.local/bin`, and asks what to do in the current folder: start a new
-project, add the kit to the project there, or update. To say it at once,
-add the command after `sh -s --`:
+`~/.local/bin`, and installs in the current folder (`install.sh auto`):
+it says what it found (an empty folder, a project under way, a project
+with the kit; git, the remote, the GitHub sign-in) and what it will do,
+asks only what it cannot find out, and does it after you agree.
+`agent-kit detect` only says it. To choose the command yourself, add it
+after `sh -s --`:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh -s -- new my-project
@@ -147,15 +170,16 @@ It sees that the project has not been started and plans it with you (the
 
 Useful options: `--public` for a public repository, `--github-owner ORG`
 to create it under an organisation, `--no-github` to stay on your computer,
-`--summary "a tool that ..."`, `--tools claude,codex` for the agents you
-use, `--copy` if links are a problem. `install.sh --help` lists them all.
+`--no-git` to keep the files without a git repository, `--summary "a tool
+that ..."`, `--tools claude,codex` for the agents you use, `--copy` if
+links are a problem. `install.sh --help` lists them all.
 
 If something fails halfway (no network, a typo in the token), fix it and
 run the same command again: the steps already done are kept.
 
 ## A project under way
 
-In the folder of the project (a git repository), or naming it:
+In the folder of the project, or naming it:
 
 ```sh
 install.sh existing            # or: install.sh existing path/to/project
@@ -173,6 +197,8 @@ It never overwrites a file of yours:
 | A workflow with the kit's name (`checks.yml`) | Adds the kit's as `kit-checks.yml` |
 | Any other file (`README.md`, `docs/README.md`, ...) | Keeps yours, and lists it |
 
+A folder without git gets the files only with `--no-git`; otherwise
+`install.sh auto` offers to make it a repository first.
 When your working tree is clean, the kit goes on a new branch,
 `agent-kit`; nothing is committed. If the repository is on GitHub, the
 GitHub part runs too; it asks before protecting `main`, because from then
