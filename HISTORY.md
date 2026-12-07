@@ -5,6 +5,22 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.20.2 (2026-12-07)
+
+* Fixed: `LICENSES/MIT.txt` is in the template. The skills adapted from
+  ponytail, humanizer, security-audit and mattpocock/skills are under
+  MIT, and only the Apache 2.0 text was there, so `reuse lint` failed in
+  a project made without network, where `reuse download --all` cannot
+  fetch it. `REUSE.toml` gives ponytail and open-code-review the
+  copyright lines of their own licence files.
+* Fixed: Every skill adapted from another project keeps its licence file
+  beside it, as `docs/kit.md` asks of a skill from outside: ponytail-audit,
+  ponytail-debt, interview-owner, build-prototype, diagnose-bug,
+  write-setup-wizard, open-code-review and security-review get the
+  `LICENSE.txt` of their source, so the notice travels with the folder
+  and with its zip in `desktop/claude-skills/`. A project updating takes
+  `LICENSES/MIT.txt`, `REUSE.toml` and the `LICENSE.txt` of those skills.
+
 ## Changes in 1.20.1 (2026-12-07)
 
 * Changed: The kit's pages follow versions 1.19.0 and 1.20.0. `README.md`

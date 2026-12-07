@@ -597,3 +597,6 @@ mattpocock/skills, humanizer and the kit's creator in its footer.
 The kit is under the [MIT License](LICENSE). A project made from the
 template is not bound by it: `init-project.sh` asks for the project's own
 licence and records it in the project's `REUSE.toml` and `LICENSES/`.
+The skills adapted from the sources above keep their own licence in
+their folders, and the template's `LICENSES/` holds the MIT and Apache
+2.0 texts they are under.

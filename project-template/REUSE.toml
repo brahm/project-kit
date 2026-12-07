@@ -12,13 +12,13 @@ SPDX-License-Identifier = "{{LICENSE}}"
 # The review, audit and shortcut skills adapt ponytail by Dietrich Gebert.
 [[annotations]]
 path = ".claude/skills/ponytail-*/**"
-SPDX-FileCopyrightText = "2026 Dietrich Gebert, {{YEAR}} {{PROJECT_NAME}} contributors"
+SPDX-FileCopyrightText = "2026 DietrichGebert, {{YEAR}} {{PROJECT_NAME}} contributors"
 SPDX-License-Identifier = "MIT"
 
 # The code review skill adapts open-code-review by Alibaba.
 [[annotations]]
 path = ".claude/skills/open-code-review/**"
-SPDX-FileCopyrightText = "Alibaba Group, {{YEAR}} {{PROJECT_NAME}} contributors"
+SPDX-FileCopyrightText = "2026 alibaba/open-code-review Contributors, {{YEAR}} {{PROJECT_NAME}} contributors"
 SPDX-License-Identifier = "Apache-2.0"
 
 [[annotations]]
