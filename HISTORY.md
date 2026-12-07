@@ -5,6 +5,16 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.20.3 (2026-12-07)
+
+* Changed: The table "Outside skills in this project" of `docs/kit.md`
+  lists `ponytail-audit`, `ponytail-debt` and `open-code-review`, which
+  were missing, and says that each outside skill keeps its `LICENSE.txt`
+  and where `LICENSES/` and `REUSE.toml` record them. A project updating
+  takes that section.
+* Changed: The landing page, in both languages, says under the credits
+  how the kit and its adapted skills are licensed.
+
 ## Changes in 1.20.2 (2026-12-07)
 
 * Fixed: `LICENSES/MIT.txt` is in the template. The skills adapted from
