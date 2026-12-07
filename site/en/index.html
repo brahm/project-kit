@@ -104,7 +104,7 @@
         </li>
         <li class="card audience__item reveal">
           <img src="../img/brick-cream.webp" alt="" width="78" height="51" loading="lazy">
-          <div><h3>Claude Pro and Max plans</h3><p>Everything runs on your subscription, with <code>claude setup-token</code>. No API key.</p></div>
+          <div><h3>On the plan you already have</h3><p>Claude Pro or Max (Claude Code), ChatGPT Plus or Pro (<a href="https://learn.chatgpt.com/docs/pricing">Codex</a>) and GitHub Copilot Pro or Pro+ (<a href="https://docs.github.com/en/copilot/get-started/plans">Copilot CLI</a>): the agent signs in with the plan. No API key; the review in the CI uses Claude, with <code>claude setup-token</code>.</p></div>
         </li>
       </ul>
     </div>
@@ -426,6 +426,7 @@
         <ol class="steps steps--cards">
           <li class="card reveal"><span class="dot dot--blue">1</span><div><h3>The agent reviews first</h3><p><code>open-code-review</code> lists every file and its rules, and the agent reviews them one by one. A hook lets the pull request through only after that.</p></div></li>
           <li class="card reveal"><span class="dot dot--green">2</span><div><h3>Another model reviews in the CI</h3><p>A model that did not write the change reviews it again and comments on the pull request, with an update on every push.</p></div></li>
+          <li class="card reveal"><span class="dot dot--cross">+</span><div><h3>Optionally, the other provider too</h3><p>With a Claude plan and a ChatGPT plan, the cross review has Codex review what Claude wrote, or the other way round, before the pull request. It runs on your computer, with both signed in (<a href="{{repo_url}}/blob/main/INSTALL.md#preparing-for-the-cross-review">how to prepare it</a>).</p></div></li>
         </ol>
         <ul class="severity reveal" aria-label="Severity of the findings">
           <li class="sev sev--crit">Critical<small>blocks</small></li>
@@ -565,7 +566,7 @@ docs/backlog/deferred.tsv  B-012</span></pre>
       <li class="reveal" style="--i:2"><span class="start__n">3</span><h3>Talk</h3><code>cd my-project &amp;&amp; claude</code></li>
     </ol>
     <p class="start__say reveal">Then tell the agent, in your own words, what you want to build. It asks what it needs, does the rest, and reports what it assumed.</p>
-    <p class="start__req reveal">Requirements: bash, git, Python 3.11+, gh and Claude Code (Pro or Max); uv is optional · Manual: <a href="{{repo_url}}/blob/main/INSTALL.md">INSTALL.md</a> · <a href="{{repo_url}}">github.com/brahm/project-kit</a></p>
+    <p class="start__req reveal">Requirements: bash, git, Python 3.11+, gh and Claude Code (Pro or Max); uv is optional, and Codex (ChatGPT) for the cross review · Manual: <a href="{{repo_url}}/blob/main/INSTALL.md">INSTALL.md</a> · <a href="{{repo_url}}">github.com/brahm/project-kit</a></p>
   </div>
 </section>
 
@@ -577,7 +578,7 @@ docs/backlog/deferred.tsv  B-012</span></pre>
     <ul class="credits">
 {{credits}}
     </ul>
-    <p class="small reveal">Inspiration: Desk, where the rules, the dashboard and the records came from; the HISTORY file of <a href="https://github.com/textpattern/textpattern">Textpattern</a>; and <a href="https://github.com/anthropics/skills">anthropics/skills</a> and <a href="https://github.com/obra/superpowers">obra/superpowers</a> as recommended sources of skills.</p>
+    <p class="small reveal">Inspiration: <a href="https://brahm.github.io/desk/">Desk</a>, where the rules, the dashboard and the records came from; the HISTORY file of <a href="https://github.com/textpattern/textpattern">Textpattern</a>; and <a href="https://github.com/anthropics/skills">anthropics/skills</a> and <a href="https://github.com/obra/superpowers">obra/superpowers</a> as recommended sources of skills.</p>
     <p class="small reveal">Licences: the kit is under the <a href="{{repo_url}}/blob/main/LICENSE">MIT License</a>. Each skill adapted from another project keeps the licence of its source in its folder (MIT or Apache 2.0), and the template's <code>LICENSES/</code> holds the texts they need. The maker's project keeps the licence the maker chooses.</p>
     <p class="small reveal">Fonts of this page: <a href="https://github.com/erikdkennedy/figtree">Figtree</a> (Erik Kennedy) and <a href="https://github.com/JetBrains/JetBrainsMono">JetBrains Mono</a> (JetBrains), both under the OFL.</p>
   </div>

@@ -5,6 +5,29 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.21.1 (2026-12-07)
+
+* Added: `INSTALL.md` and `INSTALACAO.md` have a section, "Preparing for
+  the cross review", that prepares the maker's computer once: install
+  Claude Code and Codex, sign each in with its plan (`claude auth login`,
+  `codex login` with ChatGPT), check with `agent-kit detect`, and turn
+  the cross review on. `INSTALL-AGENT.md` follows it.
+* Changed: `install.sh detect` checks the sign-in of each CLI, not only
+  that it is installed: `Cross review: ready`, or `not ready` with what
+  is missing. The installer asks about the cross review only when both
+  are ready.
+* Changed: `scripts/review.py cross` checks the reviewer's sign-in
+  before it runs, and refuses a Codex signed in with an API key, which
+  bills by use. A project updating takes `scripts/review.py` and the
+  section "The cross review" of `docs/kit.md`.
+* Changed: `README.md`, `LEIA-ME.md` and the landing page, in both
+  languages, present the cross review beside the two reviews of every
+  pull request, and link the preparation. The landing page's audience
+  card names the plans whose agents the kit works with on a
+  subscription: Claude Pro or Max, ChatGPT Plus or Pro (Codex) and
+  GitHub Copilot Pro or Pro+ (Copilot CLI). Desk, the kit's inspiration,
+  links to its landing page.
+
 ## Changes in 1.21.0 (2026-12-07)
 
 * Added: The cross review, optional and off by default. With

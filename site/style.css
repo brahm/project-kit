@@ -161,6 +161,7 @@ ul, ol { padding: 0; margin: 0; list-style: none; }
 .dot, .badge { flex: none; width: 34px; height: 34px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 700; font-size: .92rem; }
 .dot--green { background: var(--green); color: var(--ink); }
 .dot--blue { background: var(--blue); color: #fff; }
+.dot--cross { background: var(--coral); color: #fff; }
 .badge { width: auto; height: auto; border-radius: 999px; padding: 4px 26px; margin-bottom: 14px; }
 .badge--blue { background: var(--blue); color: #fff; }
 .badge--green { background: var(--green); color: var(--ink); }

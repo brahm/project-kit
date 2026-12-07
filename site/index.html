@@ -104,7 +104,7 @@
         </li>
         <li class="card audience__item reveal">
           <img src="img/brick-cream.webp" alt="" width="78" height="51" loading="lazy">
-          <div><h3>Planos Claude Pro e Max</h3><p>Tudo roda na sua assinatura, com <code>claude setup-token</code>. Nenhuma chave de API.</p></div>
+          <div><h3>Na assinatura que você já tem</h3><p>Claude Pro ou Max (Claude Code), ChatGPT Plus ou Pro (<a href="https://learn.chatgpt.com/docs/pricing">Codex</a>) e GitHub Copilot Pro ou Pro+ (<a href="https://docs.github.com/en/copilot/get-started/plans">Copilot CLI</a>): o agente entra com o login do plano. Nenhuma chave de API; a revisão no CI usa o Claude, com <code>claude setup-token</code>.</p></div>
         </li>
       </ul>
     </div>
@@ -426,6 +426,7 @@
         <ol class="steps steps--cards">
           <li class="card reveal"><span class="dot dot--blue">1</span><div><h3>O agente revisa antes</h3><p>A <code>open-code-review</code> lista cada arquivo e as regras dele, e o agente revisa um por um. Um hook só libera o PR depois disso.</p></div></li>
           <li class="card reveal"><span class="dot dot--green">2</span><div><h3>Outro modelo revisa no CI</h3><p>Um modelo que não escreveu a mudança revisa de novo e comenta no PR, com uma atualização a cada push.</p></div></li>
+          <li class="card reveal"><span class="dot dot--cross">+</span><div><h3>Opcional: o outro fornecedor também</h3><p>Com um plano do Claude e um do ChatGPT, a revisão cruzada faz o Codex revisar o que o Claude escreveu, ou o contrário, antes do PR. Roda no seu computador, com os dois logados (<a href="{{repo_url}}/blob/main/INSTALACAO.md#preparar-a-revisão-cruzada">como preparar</a>).</p></div></li>
         </ol>
         <ul class="severity reveal" aria-label="Gravidade dos achados">
           <li class="sev sev--crit">Crítico<small>bloqueia</small></li>
@@ -565,7 +566,7 @@ docs/backlog/deferred.tsv  B-012</span></pre>
       <li class="reveal" style="--i:2"><span class="start__n">3</span><h3>Converse</h3><code>cd meu-projeto &amp;&amp; claude</code></li>
     </ol>
     <p class="start__say reveal">E diga ao agente, com as suas palavras, o que você quer construir. Ele pergunta o que precisa, faz o resto e relata o que assumiu.</p>
-    <p class="start__req reveal">Requisitos: bash, git, Python 3.11+, gh e Claude Code (Pro ou Max); uv é opcional · Manual: <a href="{{repo_url}}/blob/main/INSTALACAO.md">INSTALACAO.md</a> · <a href="{{repo_url}}">github.com/brahm/project-kit</a></p>
+    <p class="start__req reveal">Requisitos: bash, git, Python 3.11+, gh e Claude Code (Pro ou Max); uv é opcional, e Codex (ChatGPT) para a revisão cruzada · Manual: <a href="{{repo_url}}/blob/main/INSTALACAO.md">INSTALACAO.md</a> · <a href="{{repo_url}}">github.com/brahm/project-kit</a></p>
   </div>
 </section>
 
@@ -577,7 +578,7 @@ docs/backlog/deferred.tsv  B-012</span></pre>
     <ul class="credits">
 {{credits}}
     </ul>
-    <p class="small reveal">Inspiração: o projeto Desk, de onde vieram as regras, o painel e os registros; o HISTORY do <a href="https://github.com/textpattern/textpattern">Textpattern</a>; <a href="https://github.com/anthropics/skills">anthropics/skills</a> e <a href="https://github.com/obra/superpowers">obra/superpowers</a> como fontes recomendadas de skills.</p>
+    <p class="small reveal">Inspiração: o projeto <a href="https://brahm.github.io/desk/">Desk</a>, de onde vieram as regras, o painel e os registros; o HISTORY do <a href="https://github.com/textpattern/textpattern">Textpattern</a>; <a href="https://github.com/anthropics/skills">anthropics/skills</a> e <a href="https://github.com/obra/superpowers">obra/superpowers</a> como fontes recomendadas de skills.</p>
     <p class="small reveal">Licenças: o kit está sob a <a href="{{repo_url}}/blob/main/LICENSE">licença MIT</a>. Cada skill adaptada de outro projeto guarda a licença da fonte na própria pasta (MIT ou Apache 2.0), e o <code>LICENSES/</code> do modelo traz os textos que elas pedem. O projeto do maker fica com a licença que o maker escolher.</p>
     <p class="small reveal">Fontes da página: <a href="https://github.com/erikdkennedy/figtree">Figtree</a> (Erik Kennedy) e <a href="https://github.com/JetBrains/JetBrainsMono">JetBrains Mono</a> (JetBrains), as duas sob a licença OFL.</p>
   </div>

@@ -247,12 +247,24 @@ user_step() {
 }
 # The cross review (docs/kit.md of the project, "The cross review") needs the
 # CLIs of two providers signed in where the agent runs: the maker's computer.
+# How to prepare it: INSTALL.md, "Preparing for the cross review".
 on_computer() { [ "${CLAUDE_CODE_REMOTE:-}" != true ] && [ -z "${CLAUDE_CODE_IS_COWORK:-}" ]; }
-both_clis() { command -v claude >/dev/null && command -v codex >/dev/null; }
+claude_ready() {  # signed in with an account, not only an API key in the shell
+    command -v claude >/dev/null && env -u ANTHROPIC_API_KEY claude auth status 2>/dev/null | grep -q '"loggedIn": *true'
+}
+codex_ready() {   # signed in with ChatGPT, not with an API key
+    command -v codex >/dev/null && env -u OPENAI_API_KEY -u CODEX_API_KEY codex login status 2>&1 | grep -qi chatgpt
+}
+both_clis() { claude_ready && codex_ready; }
 cross_note() {
-    if ! on_computer; then echo 'not here: it needs the CLIs of two providers on your own computer'
-    elif both_clis; then echo 'possible: claude and codex are both here; off unless turned on (--cross-review on)'
-    else echo 'not offered: it needs both claude and codex installed here'; fi
+    local missing=
+    if ! on_computer; then echo 'not here: it needs the CLIs of two providers on your own computer'; return; fi
+    if ! command -v claude >/dev/null; then missing="$missing, claude not installed"
+    elif ! claude_ready; then missing="$missing, claude not signed in (claude auth login)"; fi
+    if ! command -v codex >/dev/null; then missing="$missing, codex not installed"
+    elif ! codex_ready; then missing="$missing, codex not signed in with ChatGPT (codex login)"; fi
+    if [ -z "$missing" ]; then echo 'ready: claude and codex are signed in here; off unless turned on (--cross-review on)'
+    else echo "not ready:${missing#,} (INSTALL.md, \"Preparing for the cross review\")"; fi
 }
 cross_step() {  # cross_step DIR: writes the choice in DIR/docs/review.toml
     local file=$1/docs/review.toml value=$CROSS
@@ -273,7 +285,7 @@ open(path, 'w', encoding='utf-8').write(text if n else text.rstrip('\n') + f'\nc
 PY
     say "Cross review: $value (docs/review.toml)."
     if [ "$value" = on ] && ! { on_computer && both_clis; }; then
-        say 'Note: claude and codex are not both here, so the cross review is skipped with a notice until they are.'
+        say "Note: the cross review is $(cross_note); until it is ready, it is skipped with a notice."
     fi
 }
 github_step() {  # github_step DIR REPO

@@ -139,7 +139,10 @@ serve.
   revisa de novo no pull request. Cada apontamento é crítico, alto, médio
   ou baixo; um crítico ou alto faz a verificação falhar, e o merge não
   acontece por engano. As duas revisões rodam no seu plano Claude Pro ou
-  Max, sem chave de API, e o instalador liga tudo sozinho.
+  Max, sem chave de API, e o instalador liga tudo sozinho. Se você também
+  tem um plano do ChatGPT, a revisão cruzada, opcional, faz o modelo do
+  outro fornecedor revisar antes do pull request, como uma terceira
+  opinião.
 - **Segurança tem método próprio, e ele prevalece.** O método do
   [security-audit](https://github.com/cloudflare/security-audit-skill)
   revisa a segurança de cada mudança e audita o repositório ao fechar cada
@@ -179,7 +182,8 @@ serve.
   revisar cada mudança antes do pull request, só lendo, como segunda
   opinião que o agente confere como as próprias. Ela roda onde as duas
   CLIs estão logadas, ou seja, no seu computador, não numa thread na
-  nuvem (`docs/kit.md`, "The cross review").
+  nuvem. Como preparar o computador:
+  [INSTALACAO.md](INSTALACAO.md#preparar-a-revisão-cruzada).
 - **Suas correções viram proteções.** Quando você precisa corrigir o
   agente, ele registra a lição, cria o que a evita e propõe levar ao
   modelo quando serve para qualquer projeto.
@@ -495,7 +499,7 @@ ele lê hoje e mude o link.
 ## De onde veio, e o que ficou de fora
 
 As regras, os documentos, o registro de pendências, o painel e o script
-vêm do repositório do Desk, tornados genéricos. Ficou de fora o que é só
+vêm do repositório do [Desk](https://brahm.github.io/desk/), tornados genéricos. Ficou de fora o que é só
 daquele projeto: objetivos e decisões, inventários e matrizes de paridade,
 arquitetura e regras de camadas, catálogo de extensões ODF, testes de
 interface, fuzzing, Flatpak, site e mockups. Aparecem aqui só como a regra

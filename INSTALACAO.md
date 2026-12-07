@@ -45,8 +45,8 @@ no GitHub o CI continua conferindo cada pull request.
 - Opcional: as CLIs de dois fornecedores, `claude` (Claude Code) e
   `codex` (Codex), cada uma logada com o seu plano, para a revisão
   cruzada: antes de cada pull request o outro fornecedor também revisa a
-  mudança. O instalador só pergunta quando encontra as duas;
-  `--cross-review on` ou `off` decide sem perguntar.
+  mudança. Como prepará-las está em [Preparar a revisão cruzada](#preparar-a-revisão-cruzada);
+  o instalador só pergunta quando encontra as duas prontas.
 
 ## A partir de um prompt (o mais simples)
 
@@ -111,6 +111,57 @@ agente não consegue digitar neles:
 O procedimento que o agente segue está no
 [INSTALL-AGENT.md](INSTALL-AGENT.md). As seções abaixo são os mesmos
 passos à mão.
+
+## Preparar a revisão cruzada
+
+A revisão cruzada é opcional: antes de cada pull request, o modelo do
+outro fornecedor também revisa a mudança, como uma segunda opinião que
+o agente confere como as próprias (`docs/kit.md` do projeto, "The cross
+review"). Ela pede um plano em cada fornecedor, um Claude Pro ou Max e
+um ChatGPT com Codex (Plus ou Pro), e as duas ferramentas de linha de
+comando logadas no computador onde você trabalha. Uma thread ou sessão
+na nuvem começa cada vez numa máquina nova, sem nenhum dos dois logins,
+então a revisão cruzada roda só no seu computador. Com um plano só, pule
+esta seção: nada mais no kit depende dela.
+
+Faça uma vez, antes de instalar o kit ou a qualquer momento depois, no
+terminal onde o seu agente roda (no WSL, no Windows):
+
+1. **Instale o Claude Code**, se ainda não tiver (`claude --version`):
+
+   ```sh
+   curl -fsSL https://claude.ai/install.sh | bash   # ou: brew install --cask claude-code
+   ```
+
+2. **Instale o Codex**, se ainda não tiver (`codex --version`):
+
+   ```sh
+   npm install -g @openai/codex                     # ou: brew install --cask codex
+   ```
+
+3. **Entre em cada um com o seu plano.** Os dois abrem o navegador.
+
+   ```sh
+   claude auth login      # a conta do seu plano Claude Pro ou Max
+   codex login            # escolha "Sign in with ChatGPT"
+   ```
+
+   Entre no Codex com o ChatGPT, não com uma chave de API: a revisão
+   cruzada recusa um Codex logado com chave, porque a chave cobra cada
+   revisão por uso. Pelo mesmo motivo, ela ignora `ANTHROPIC_API_KEY`,
+   `OPENAI_API_KEY` e `CODEX_API_KEY` no seu terminal.
+4. **Confira.** Na pasta do projeto, `agent-kit detect` mostra
+   `Cross review: ready` quando os dois estão logados. Senão, diz o que
+   falta, como `codex not signed in with ChatGPT (codex login)`.
+5. **Ligue.** O instalador pergunta quando encontra os dois prontos
+   (`agent-kit`, `agent-kit new NOME`, `agent-kit existing`). Num
+   projeto que já tem o kit, `agent-kit update --cross-review on` na
+   pasta dele, ou `cross_review = true` no `docs/review.toml`.
+   `--cross-review off` desliga.
+
+Cada revisão leva alguns minutos do plano do revisor. Quando um login
+expira, a revisão avisa, pula a segunda opinião e segue; entre de novo
+com o comando do passo 3.
 
 ## Como pegar o instalador
 

@@ -556,7 +556,8 @@ code=0; PATH=/usr/bin:/bin python3 scripts/review.py cross 2>"$WORK/cross.err" |
 mkdir -p "$WORK/cross/bin"
 cat >"$WORK/cross/bin/codex" <<'SH'
 #!/bin/sh
-# A fake codex exec: read-only, an answer of the schema, no API key in sight.
+# A fake codex: signed in as FAKE_CODEX_LOGIN says; exec read-only, an answer of the schema, no API key in sight.
+if [ "$1 $2" = 'login status' ]; then echo "${FAKE_CODEX_LOGIN:-Logged in using ChatGPT}"; exit 0; fi
 case " $* " in *' exec --sandbox read-only '*) ;; *) echo "fake codex: unexpected: $*" >&2; exit 1 ;; esac
 [ -z "${OPENAI_API_KEY:-}${CODEX_API_KEY:-}" ] || { echo 'fake codex: an API key reached the reviewer' >&2; exit 1; }
 cat >/dev/null
@@ -570,6 +571,7 @@ SH
 cat >"$WORK/cross/bin/claude" <<'SH'
 #!/bin/sh
 [ -z "${ANTHROPIC_API_KEY:-}" ] || { echo 'fake claude: an API key reached the reviewer' >&2; exit 1; }
+if [ "$1 $2" = 'auth status' ]; then echo '{"loggedIn": true, "authMethod": "claude.ai"}'; exit 0; fi
 case " $* " in *' --allowedTools Read(./**),Grep,Glob '*) ;; *) echo "fake claude: not read-only: $*" >&2; exit 1 ;; esac
 cat >/dev/null
 echo '{"is_error": false, "structured_output": {"summary": "Fine.", "coverage": {"reviewed": ["src_review.py"], "skipped": []}, "findings": [], "behavior_changes": []}}'
@@ -581,6 +583,9 @@ has "$out" 'codex found 1 findings'
 has "$out" 'src_review.py:1'
 has "$(PATH="$WORK/cross/bin:$PATH" ANTHROPIC_API_KEY=sk-test env -u CLAUDECODE -u CLAUDE_CODE_SESSION_ID CODEX_THREAD_ID=t \
     python3 scripts/review.py cross)" 'claude found 0 findings'              # under Codex, Claude reviews
+code=0; PATH="$WORK/cross/bin:$PATH" FAKE_CODEX_LOGIN='Logged in using an API key' \
+    python3 scripts/review.py cross --by codex 2>"$WORK/cross.err" || code=$?
+[ "$code" = 3 ] && has "$(cat "$WORK/cross.err")" 'not signed in with ChatGPT' || fail 'a codex that would bill an API key'
 PATH="$WORK/cross/bin:$PATH" python3 scripts/review.py cross --by codex >/dev/null   # the last one, for the record below
 git checkout -q docs/review.toml
 echo '{"summary": "x", "coverage": {"reviewed": []}, "findings": []}' >.review/result.json
@@ -801,6 +806,10 @@ cd "$WORK/cloud/home"
 out=$(AGENT_KIT_PROJECT_FILES="$WORK/cloud/files" CLAUDECODE=1 CLAUDE_CODE_REMOTE=true "$KIT/install.sh" detect </dev/null)
 has "$out" 'a thread of a Claude Project in the cloud'
 has "$out" 'Cross review: not here'
+# On a computer, the installer tells what the cross review still needs, and sees it ready.
+has "$(env -u CLAUDE_CODE_REMOTE PATH="$WORK/cross/bin:/usr/bin:/bin" FAKE_CODEX_LOGIN='Not logged in' "$KIT/install.sh" detect </dev/null)" \
+    'not ready: codex not signed in with ChatGPT (codex login)'
+has "$(env -u CLAUDE_CODE_REMOTE PATH="$WORK/cross/bin:/usr/bin:/bin" "$KIT/install.sh" detect </dev/null)" 'Cross review: ready'
 has "$out" "install.sh existing --no-git --no-github --no-user $WORK/cloud/files"
 AGENT_KIT_PROJECT_FILES="$WORK/cloud/files" CLAUDECODE=1 CLAUDE_CODE_REMOTE=true "$KIT/install.sh" \
     --summary 'a project with no repository' </dev/null >"$WORK/cloud.log" 2>&1 || { cat "$WORK/cloud.log"; fail 'install.sh in the files of a Project'; }
