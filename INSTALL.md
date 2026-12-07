@@ -39,6 +39,11 @@ and on a repository on GitHub the CI still checks each pull request.
   Graphify) and ask it how the code fits together instead of reading it
   all. Nothing to install in the project, no hook, no service; without
   `uv` the agent reads the code directly.
+- Optional: the CLIs of two providers, `claude` (Claude Code) and `codex`
+  (Codex), each signed in with its plan, for the cross review: before
+  each pull request the other provider also reviews the change. The
+  installer asks about it only when it finds both; `--cross-review on`
+  or `off` decides without asking.
 
 ## From a prompt (the simplest)
 
@@ -142,6 +147,7 @@ Where:        on this computer
 Folder:       /home/ana/projects/my-site (has files)
 Git:          repository, remote on github (ana/my-site)
 GitHub CLI:   signed in
+Cross review: not offered: it needs both claude and codex installed here
 Plan:         install.sh existing /home/ana/projects/my-site
 ```
 
@@ -208,7 +214,8 @@ It sees that the project has not been started and plans it with you (the
 
 Useful options: `--public` for a public repository, `--github-owner ORG`
 to create it under an organisation, `--no-github` to stay on your computer,
-`--no-git` to keep the files without a git repository, `--summary "a tool
+`--no-git` to keep the files without a git repository, `--cross-review on`
+for a second review by the other provider, `--summary "a tool
 that ..."`, `--tools claude,codex` for the agents you use, `--copy` if
 links are a problem. `install.sh --help` lists them all.
 

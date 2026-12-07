@@ -42,6 +42,11 @@ no GitHub o CI continua conferindo cada pull request.
   Graphify) e perguntam a ele como o código se encaixa, em vez de ler
   tudo. Nada a instalar no projeto, nenhum hook, nenhum serviço; sem o
   `uv`, o agente lê o código direto.
+- Opcional: as CLIs de dois fornecedores, `claude` (Claude Code) e
+  `codex` (Codex), cada uma logada com o seu plano, para a revisão
+  cruzada: antes de cada pull request o outro fornecedor também revisa a
+  mudança. O instalador só pergunta quando encontra as duas;
+  `--cross-review on` ou `off` decide sem perguntar.
 
 ## A partir de um prompt (o mais simples)
 
@@ -148,6 +153,7 @@ Where:        on this computer
 Folder:       /home/ana/projetos/meu-site (has files)
 Git:          repository, remote on github (ana/meu-site)
 GitHub CLI:   signed in
+Cross review: not offered: it needs both claude and codex installed here
 Plan:         install.sh existing /home/ana/projetos/meu-site
 ```
 
@@ -215,6 +221,7 @@ Ele vê que o projeto não foi iniciado e o planeja com você (a skill
 Opções úteis: `--public` para um repositório público, `--github-owner ORG`
 para criá-lo numa organização, `--no-github` para ficar só no seu
 computador, `--no-git` para manter os arquivos sem repositório git,
+`--cross-review on` para uma segunda revisão pelo outro fornecedor,
 `--summary "uma ferramenta que ..."`, `--tools claude,codex`
 para os agentes que você usa, `--copy` se os links derem problema. `install.sh --help`
 lista todas.

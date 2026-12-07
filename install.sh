@@ -32,6 +32,10 @@
 #   --no-rules            save the secret, but leave the rules of main alone
 #   --user / --no-user    install (or not) the rules and skills for your user
 #                         too; without either, asked when they are missing
+#   --cross-review on|off a second review by the other provider (Codex or
+#                         Claude Code) before each pull request; without it,
+#                         asked only on a computer that has both CLIs
+#                         (also with update)
 #   --name, --summary, --owner, --repo-lang, --owner-lang, --dashboard-lang,
 #   --timezone, --license, --dashboard-url, --tools, --copy
 #                         passed to init-project.sh; a value not given comes
@@ -132,7 +136,7 @@ KIT=$here
 TEMPLATE=$KIT/project-template
 KIT_VERSION=$(sed -nE 's/^\| Kit version \| ([^ ]+) \|$/\1/p' "$TEMPLATE/docs/kit.md")
 
-usage() { sed -n '2,51p' "$KIT/install.sh"; }
+usage() { sed -n '2,55p' "$KIT/install.sh"; }
 COMMAND=auto
 case "${1:-}" in
     new|existing|update|github|user|auto|detect|-h|--help|help) COMMAND=$1; shift ;;
@@ -142,7 +146,7 @@ case "$COMMAND" in
     user) exec "$KIT/user-level/install-user.sh" "$@" ;;
 esac
 
-TARGET= PUBLIC=0 GITHUB=1 RULES=1 USER_STEP=ask GH_OWNER= NO_GIT=0
+TARGET= PUBLIC=0 GITHUB=1 RULES=1 USER_STEP=ask GH_OWNER= NO_GIT=0 CROSS=ask
 INIT_ARGS=()
 GIVEN=' '    # the options of init-project.sh given here (no associative array: macOS has bash 3.2)
 while [ $# -gt 0 ]; do
@@ -154,6 +158,9 @@ while [ $# -gt 0 ]; do
         --no-rules) RULES=0; shift ;;
         --user) USER_STEP=yes; shift ;;
         --no-user) USER_STEP=no; shift ;;
+        --cross-review)
+            case "${2:-}" in on|off) CROSS=$2 ;; *) die '--cross-review needs on or off' ;; esac
+            shift 2 ;;
         --copy) INIT_ARGS+=(--copy); shift ;;
         --name|--summary|--owner|--repo-lang|--owner-lang|--dashboard-lang|--timezone|--license|--dashboard-url|--tools)
             [ $# -ge 2 ] || die "$1 needs a value"
@@ -238,6 +245,37 @@ user_step() {
     step 'The rules and skills for your user'
     "$KIT/user-level/install-user.sh"
 }
+# The cross review (docs/kit.md of the project, "The cross review") needs the
+# CLIs of two providers signed in where the agent runs: the maker's computer.
+on_computer() { [ "${CLAUDE_CODE_REMOTE:-}" != true ] && [ -z "${CLAUDE_CODE_IS_COWORK:-}" ]; }
+both_clis() { command -v claude >/dev/null && command -v codex >/dev/null; }
+cross_note() {
+    if ! on_computer; then echo 'not here: it needs the CLIs of two providers on your own computer'
+    elif both_clis; then echo 'possible: claude and codex are both here; off unless turned on (--cross-review on)'
+    else echo 'not offered: it needs both claude and codex installed here'; fi
+}
+cross_step() {  # cross_step DIR: writes the choice in DIR/docs/review.toml
+    local file=$1/docs/review.toml value=$CROSS
+    if [ "$value" = ask ]; then
+        on_computer && both_clis && tty || return 0
+        ! grep -qs '^cross_review = true' "$file" || return 0
+        confirm 'Turn on the cross review? Before each pull request, the other provider (Codex or Claude Code, signed in here with your plan) also reviews the change.' n \
+            || return 0
+        value=on
+    fi
+    [ -f "$file" ] || cp "$TEMPLATE/docs/review.toml" "$file"
+    python3 - "$file" "$([ "$value" = on ] && echo true || echo false)" <<'PY'
+import re, sys
+path, value = sys.argv[1], sys.argv[2]
+text = open(path, encoding='utf-8').read()
+text, n = re.subn(r'^cross_review\s*=.*$', f'cross_review = {value}', text, flags=re.M)
+open(path, 'w', encoding='utf-8').write(text if n else text.rstrip('\n') + f'\ncross_review = {value}\n')
+PY
+    say "Cross review: $value (docs/review.toml)."
+    if [ "$value" = on ] && ! { on_computer && both_clis; }; then
+        say 'Note: claude and codex are not both here, so the cross review is skipped with a notice until they are.'
+    fi
+}
 github_step() {  # github_step DIR REPO
     step "GitHub: the automatic review of $2"
     local args=(--repo "$2")
@@ -293,6 +331,7 @@ cmd_new() {
         [ -z "$repo" ] || INIT_ARGS+=(--repo "$repo")
         init "$dir"
     fi
+    cross_step "$dir"
     if [ "$NO_GIT" = 0 ] && ! git -C "$dir" rev-parse -q --verify HEAD >/dev/null; then
         git -C "$dir" add -A
         git -C "$dir" commit -q -m "Start from the agent project kit $KIT_VERSION" \
@@ -491,6 +530,7 @@ for title, items in report:
 PY
         rm -rf "$work"
     fi
+    cross_step "$dir"
 
     if [ "$GITHUB" = 1 ]; then
         if [ "$RULES" = 1 ] && ! confirm 'Protect main on GitHub? From then on, main changes only through pull requests whose checks pass.' y; then
@@ -532,6 +572,7 @@ cmd_update() {
         local have
         have=$(sed -nE 's/^\| Kit version \| ([^ ]+) \|$/\1/p' "$dir/docs/kit.md")
         step "The project in $(cd "$dir" && pwd)"
+        [ "$CROSS" = ask ] || cross_step "$dir"
         if [ "$have" = "$KIT_VERSION" ]; then
             say "It has the kit $have, the newest."
         else
@@ -579,7 +620,7 @@ MSG
 # folder, git, the remote and the GitHub sign-in. Sets the variables below
 # and PLAN, the options auto adds, and ASK, what only the maker can say.
 PROJECT_FILES=${AGENT_KIT_PROJECT_FILES:-/mnt/project-files}
-AGENT= WHERE= DIR= STATE= GIT= REMOTE= HOST= GH= PLAN=() ASK=() NOTES=()
+AGENT= WHERE= DIR= STATE= GIT= REMOTE= HOST= GH= CROSS_NOTE= PLAN=() ASK=() NOTES=()
 detect() {
     if [ -n "${CLAUDECODE:-}${CLAUDE_CODE_SESSION_ID:-}" ]; then
         if [ -n "${CLAUDE_CODE_IS_COWORK:-}" ]; then AGENT='Claude Cowork'
@@ -631,6 +672,7 @@ detect() {
     if ! command -v gh >/dev/null; then GH='not installed'
     elif gh auth status >/dev/null 2>&1; then GH='signed in'
     else GH='not signed in'; fi
+    CROSS_NOTE=$(cross_note)
 
     # The plan.
     case "$STATE" in
@@ -674,6 +716,7 @@ report() {
     say "Folder:       $DIR ($state)"
     say "Git:          $GIT${HOST:+, remote on $HOST}${REMOTE:+ ($REMOTE)}"
     say "GitHub CLI:   $GH"
+    say "Cross review: $CROSS_NOTE"
     say "Plan:         install.sh ${PLAN[*]} $DIR"
     for n in ${NOTES[@]+"${NOTES[@]}"}; do say "Note:         $n"; done
     for n in ${ASK[@]+"${ASK[@]}"}; do say "To ask:       $n"; done

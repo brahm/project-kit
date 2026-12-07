@@ -174,6 +174,12 @@ serve.
   [Graphify](https://github.com/Graphify-Labs/graphify) na hora, quem chama
   o quê, em vez de ler cada arquivo. Cada sessão o refaz e ele nunca vai
   para o repositório; a memória continua sendo o Second Brain.
+- **A revisão cruzada é opcional.** Se você tem um plano do Claude e um
+  do ChatGPT, `scripts/review.py cross` faz a CLI do outro fornecedor
+  revisar cada mudança antes do pull request, só lendo, como segunda
+  opinião que o agente confere como as próprias. Ela roda onde as duas
+  CLIs estão logadas, ou seja, no seu computador, não numa thread na
+  nuvem (`docs/kit.md`, "The cross review").
 - **Suas correções viram proteções.** Quando você precisa corrigir o
   agente, ele registra a lição, cria o que a evita e propõe levar ao
   modelo quando serve para qualquer projeto.
@@ -345,7 +351,10 @@ resumo:
 
 Com `--no-git`, o `new` e o `existing` instalam só os arquivos, sem
 repositório: serve para uma pasta que você mantém sem git e para um
-Projeto do Claude sem repositório.
+Projeto do Claude sem repositório. Com `--cross-review on` (também no
+`update`), antes de cada pull request a CLI do outro fornecedor (Codex
+ou Claude Code) também revisa a mudança; sem a opção, o instalador
+pergunta só num computador que tenha as duas.
 
 Rode com a linha do começo rápido, que guarda o kit em `~/.agent-kit` e
 cria o comando `agent-kit` (`curl ... | sh -s -- new meu-projeto` já dá o

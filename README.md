@@ -135,6 +135,7 @@ what it cannot find out. After that, these commands cover everything:
 | `agent-kit existing` | The kit in a project under way, on a branch `agent-kit`, without overwriting any file |
 | `agent-kit update` | The newest kit, and the project's kit version compared with it; then tell the agent "update the kit" |
 | `--no-git` | With `new` or `existing`: the files only, for a folder kept without git or a Claude Project with no repository |
+| `--cross-review on` | With `new`, `existing` or `update`: before each pull request, the other provider's CLI (Codex or Claude Code) also reviews the change; asked on a computer that has both |
 
 `agent-kit detect` shows what the installer found and the command it
 would run (an illustrative output):
@@ -146,6 +147,7 @@ Where:        on this computer
 Folder:       /home/ana/projects/my-site (has files)
 Git:          repository, remote on github (ana/my-site)
 GitHub CLI:   signed in
+Cross review: not offered: it needs both claude and codex installed here
 Plan:         install.sh existing /home/ana/projects/my-site
 ```
 
@@ -439,6 +441,12 @@ docs/backlog/deferred.tsv B-012
   built by [Graphify](https://github.com/Graphify-Labs/graphify) on demand,
   who calls what, instead of reading every file. It is rebuilt by each
   session and never committed; the Second Brain stays the memory.
+- **The cross review**, optional: when the maker has both a Claude and
+  a ChatGPT plan, `scripts/review.py cross` has the other provider's CLI
+  review each change before its pull request, read-only, as a second
+  opinion the agent checks like its own. It runs where both CLIs are
+  signed in, so on the maker's computer, not in a cloud thread
+  (`docs/kit.md`, "The cross review").
 - **Zero open loose ends** is the condition for a phase to close
   (`scripts/check-backlog.py --phase`).
 - **Every `TODO` cites a backlog item**, `# TODO(B-012): support XLSX`,

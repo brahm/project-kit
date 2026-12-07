@@ -111,6 +111,11 @@ what neither `detect` nor the defaults answered:
 - Both: values missing from the defaults (the maker's name, languages,
   time zone, licence), and whether to also install the kit's rules and
   skills for all their projects (no, unless they ask).
+- When `detect` says the cross review is possible (`claude` and `codex`
+  both on this computer): whether to turn it on, so that before each
+  pull request the other provider also reviews the change, from the
+  maker's own plan (no). It needs a plan with each provider; anywhere
+  else, do not ask: it cannot run there.
 
 If the maker told you to decide, go on with what you assumed. The kit
 sets up every agent it supports, so the maker can change agents later;
@@ -120,7 +125,7 @@ pass `--tools` with your own name only if they want just one.
 
 ```sh
 "$KIT/install.sh" auto . --no-user [--summary "..."] [--name ...] [--public] \
-    [--github-owner ORG] [--no-git] [--no-rules] \
+    [--github-owner ORG] [--no-git] [--no-rules] [--cross-review on|off] \
     [--owner ... --owner-lang ... --dashboard-lang en|pt-BR --repo-lang ... --timezone ... --license ...]
 ```
 
