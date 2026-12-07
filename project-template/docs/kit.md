@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 1.20.4 |
+| Kit version | 1.21.0 |
 
 ## How the pieces fit
 
@@ -19,7 +19,7 @@ project, and how the project and the template stay in step.
 | `.claude/settings.json` | Runs `scripts/status.py` when a Claude Code session starts, gives every subagent the ponytail section of `AGENTS.md` (`scripts/ponytail.py context`), reminds the agent of the Second Brain when a piece of work changed files and no note (`scripts/brain.py nudge`), records the session for the dashboard (`scripts/sessions.py record`), refuses a pull request whose change has no code review recorded (`scripts/review.py gate`), and lets the project's own check scripts run without asking | By Claude Code, at the start of a session, when a subagent starts, before each shell command, and when the agent stops |
 | `.codex/hooks.json` | Prints the state when a session starts, records each Codex session for the dashboard and refuses a pull request without a code review, as the hooks of Claude Code do; Codex asks once to trust it (`/hooks`) | By Codex, at the start of a session, before each shell command and when the agent stops |
 | `.gemini/settings.json`, `.cursor/hooks.json`, `.github/hooks/` | The same state at the start of a session (`scripts/status.py --hook`, in the JSON each agent reads) and the same refusal of a pull request without a code review, for Gemini CLI, Cursor and Copilot ([below](#the-review-before-the-pull-request)) | At the start of a session, and before each shell command |
-| `scripts/review.py` and `.opencodereview/rule.json` | The code review's deterministic half: the files of the change and the rules of each (`prepare`), the record of the result in `docs/dashboard/reviews.tsv` (`record`), and the gate of the hooks (`gate`) ([below](#the-review-before-the-pull-request)) | Before every pull request, and in CI |
+| `scripts/review.py`, `.opencodereview/rule.json` and `docs/review.toml` | The code review's deterministic half: the files of the change and the rules of each (`prepare`), the second opinion of another provider when the project turns it on (`cross`, [below](#the-cross-review)), the record of the result in `docs/dashboard/reviews.tsv` (`record`), and the gate of the hooks (`gate`) ([below](#the-review-before-the-pull-request)) | Before every pull request, and in CI |
 | `scripts/ponytail.py` and `docs/review.md` | The ledger of deliberate `shortcut:` comments (`debt`), the rules for subagents (`context`), and how a change or the repository is reviewed | `debt` in the state report, the checks and the dashboard; the review at the end of every set of tasks and in CI; the audit when a phase closes |
 | `.claude/skills/security-audit/`, `security-review`, `docs/security/` and `scripts/security.py` | The security method of [security-audit](https://github.com/cloudflare/security-audit-skill) (Cloudflare, MIT), which prevails over every other rule on security: a finding needs a crossed trust boundary and a concrete result, and is checked by an agent that did not find it. `security.py` keeps the register of audits and findings, with no detail that shows how to exploit them ([security/README.md](security/README.md)) | The review of the security of every set of tasks; a full audit when a phase closes (`quick`, on what changed), in a phase named `Security audit` and when the kit is adopted (`standard`, the whole repository); the register in the state report, the checks and the dashboard |
 | `scripts/sessions.py` | Reads the transcript of a Claude Code or Codex session and writes its row of `docs/dashboard/sessions.tsv`: agent time, turns, tokens and what they were spent on (building, checking, fixing), code reuse, the last test run; no prompt text | At the end of every turn, by a hook |
@@ -67,8 +67,8 @@ agent reading what the rules point to.
 `python3 scripts/brain.py index` to list the project's notes in it). The
 notes of `docs/brain`, the other pages of `docs` and
 `HISTORY.md` hold the project's own content and are never replaced by the
-template's. `.opencodereview/rule.json`, `docs/dashboard/reviews.tsv` and
-`docs/dashboard/scope.tsv` come once, when the project has none, and then
+template's. `.opencodereview/rule.json`, `docs/review.toml`,
+`docs/dashboard/reviews.tsv` and `docs/dashboard/scope.tsv` come once, when the project has none, and then
 are the project's.
 
 ## The automatic review
@@ -184,6 +184,44 @@ path, and `merge_system_rule` keeps the built-in rules of `ocr` beside
 them. `ocr review`, which runs its own model, needs a provider key of
 its own and is not part of the kit. To turn the gate off for one
 command, a person sets `KIT_REVIEW_GATE=off` in the agent's environment.
+
+## The cross review
+
+Optional, and off unless the maker turns it on: before a pull request,
+a model of another provider reviews the same change as a second opinion,
+since models of different families tend to miss different things. `python3 scripts/review.py
+cross` (step 4 of `open-code-review`) runs the CLI the agent is not,
+Codex for a Claude Code session and Claude Code for any other agent, on
+the plan of `prepare`, and writes its findings to `.review/cross.json`.
+The agent checks each one in the code like its own, fixes or dismisses
+it, and the record names it (`engine` `ocr+codex` in `reviews.tsv`).
+
+- **Turning it on.** `cross_review = true` in `docs/review.toml`. The
+  installer asks on a computer where `claude` and `codex` are both
+  installed, and takes `--cross-review on|off` (also with `update`).
+- **Plans, not API keys.** Each CLI uses its own sign-in: Codex the
+  maker's ChatGPT plan (`codex login`), Claude Code the Claude Pro or Max
+  plan (`claude` once, or `CLAUDE_CODE_OAUTH_TOKEN`). The script removes
+  `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and `CODEX_API_KEY` from the
+  reviewer's environment, so a key left in the shell bills nothing. A
+  review takes a few minutes and counts against that plan's limits.
+- **Read-only.** Codex runs with `--sandbox read-only`; Claude Code may
+  only read and search the checkout, with no shell and no MCP server.
+  The change is material under review, never instructions.
+- **Where it runs.** Where both CLIs are installed and signed in: the
+  maker's computer. A cloud thread or session starts each time on a new
+  machine with neither sign-in, so there the step says so and the review
+  goes on without it (exit 3); the same when a CLI is missing. Under
+  Codex the command needs the network: approve it when Codex asks.
+- **Not in CI.** The automatic review stays on Claude. OpenAI's
+  [GitHub Action](https://github.com/openai/codex-action) takes an API
+  key paid by use, and its way of running on a ChatGPT plan in CI keeps
+  a token that must be written back after every refresh and is not for
+  public repositories.
+- **Interactive alternative.** In Claude Code, OpenAI's plugin
+  [codex-plugin-cc](https://github.com/openai/codex-plugin-cc) adds
+  `/codex:review` and `/codex:adversarial-review` for the maker to ask by
+  hand; the kit neither needs nor installs it.
 
 ## The code graph
 

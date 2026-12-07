@@ -5,6 +5,25 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.21.0 (2026-12-07)
+
+* Added: The cross review, optional and off by default. With
+  `cross_review = true` in the new `docs/review.toml`, step 4 of
+  `open-code-review` runs `python3 scripts/review.py cross`: the CLI of
+  the provider the agent is not (Codex for Claude Code, Claude Code for
+  any other agent) reviews the same plan read-only, with the maker's own
+  plan and never an API key, and its findings go to `.review/cross.json`
+  for the agent to check like its own. Where the other CLI is missing or
+  not signed in, as in a cloud thread, it exits 3 and the review goes on
+  without it. The record names it (`ocr+codex`). The automatic review in
+  CI stays on Claude. A project updating takes `scripts/review.py`, the
+  skill, `docs/review.md`, the section "The cross review" of
+  `docs/kit.md`, and `docs/review.toml` once.
+* Added: `install.sh --cross-review on|off`, also with `update`. Without
+  it, the installer asks only on a computer where `claude` and `codex`
+  are both installed, and `detect` says whether the cross review can run
+  where it is. `INSTALL-AGENT.md` asks the maker when it can.
+
 ## Changes in 1.20.4 (2026-12-07)
 
 * Changed: The kit's description says what a harness and grounding are

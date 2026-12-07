@@ -548,6 +548,41 @@ must_fail 'a review of uncommitted work' 'commit the work first' python3 scripts
 git checkout -q src_review.py
 has "$(python3 scripts/review.py prepare)" 'src_review.py'
 has "$(cat .review/rules.md)" 'docs/review.md'                    # the project's rule.json reaches every file
+# The cross review: off by default, skipped where no other CLI is, and read-only with the maker's sign-in.
+has "$(python3 scripts/review.py cross)" 'the cross review is off'
+sed -i 's/^cross_review = false/cross_review = true/' docs/review.toml
+code=0; PATH=/usr/bin:/bin python3 scripts/review.py cross 2>"$WORK/cross.err" || code=$?
+[ "$code" = 3 ] && has "$(cat "$WORK/cross.err")" 'is not installed here' || fail 'the cross review without another CLI'
+mkdir -p "$WORK/cross/bin"
+cat >"$WORK/cross/bin/codex" <<'SH'
+#!/bin/sh
+# A fake codex exec: read-only, an answer of the schema, no API key in sight.
+case " $* " in *' exec --sandbox read-only '*) ;; *) echo "fake codex: unexpected: $*" >&2; exit 1 ;; esac
+[ -z "${OPENAI_API_KEY:-}${CODEX_API_KEY:-}" ] || { echo 'fake codex: an API key reached the reviewer' >&2; exit 1; }
+cat >/dev/null
+while [ $# -gt 0 ]; do [ "$1" = --output-last-message ] && out=$2; shift; done
+cat >"$out" <<'JSON'
+{"summary": "Adds f.", "coverage": {"reviewed": ["src_review.py"], "skipped": []}, "behavior_changes": [],
+ "findings": [{"severity": "high", "category": "bug", "path": "src_review.py", "start_line": 1, "end_line": null,
+               "content": "The default list is shared between calls.", "suggestion": null}]}
+JSON
+SH
+cat >"$WORK/cross/bin/claude" <<'SH'
+#!/bin/sh
+[ -z "${ANTHROPIC_API_KEY:-}" ] || { echo 'fake claude: an API key reached the reviewer' >&2; exit 1; }
+case " $* " in *' --allowedTools Read(./**),Grep,Glob '*) ;; *) echo "fake claude: not read-only: $*" >&2; exit 1 ;; esac
+cat >/dev/null
+echo '{"is_error": false, "structured_output": {"summary": "Fine.", "coverage": {"reviewed": ["src_review.py"], "skipped": []}, "findings": [], "behavior_changes": []}}'
+SH
+chmod +x "$WORK/cross/bin/codex" "$WORK/cross/bin/claude"
+out=$(PATH="$WORK/cross/bin:$PATH" OPENAI_API_KEY=sk-test python3 scripts/review.py cross --by codex) \
+    || fail 'the cross review by codex'
+has "$out" 'codex found 1 findings'
+has "$out" 'src_review.py:1'
+has "$(PATH="$WORK/cross/bin:$PATH" ANTHROPIC_API_KEY=sk-test env -u CLAUDECODE -u CLAUDE_CODE_SESSION_ID CODEX_THREAD_ID=t \
+    python3 scripts/review.py cross)" 'claude found 0 findings'              # under Codex, Claude reviews
+PATH="$WORK/cross/bin:$PATH" python3 scripts/review.py cross --by codex >/dev/null   # the last one, for the record below
+git checkout -q docs/review.toml
 echo '{"summary": "x", "coverage": {"reviewed": []}, "findings": []}' >.review/result.json
 must_fail 'a review that leaves a file out' 'not every file of the plan' python3 scripts/review.py record .review/result.json
 cat >.review/result.json <<'JSON'
@@ -556,6 +591,7 @@ cat >.review/result.json <<'JSON'
                "content": "A mutable default is shared between calls.", "outcome": "open"}]}
 JSON
 has "$(python3 scripts/review.py record .review/result.json)" '1 critical or high still open'
+has "$(tail -n 1 docs/dashboard/reviews.tsv)" '+codex'                     # the record names the cross review
 must_fail 'a high finding left open' 'left findings open' gate 'gh pr create'
 sed -i 's/"open"}/"fixed"}/' .review/result.json
 python3 scripts/review.py record .review/result.json >/dev/null
@@ -698,8 +734,11 @@ step 'An agent installs in the folder it was opened in (INSTALL-AGENT.md)'
 # What Claude Code leaves in a new folder, and an empty repository on another branch.
 mkdir -p "$WORK/here/.claude" && cd "$WORK/here"
 git init -q -b master && echo '{}' >.claude/settings.local.json
-"$KIT/install.sh" new . --no-github --no-user --summary 'a tool made here' </dev/null >"$WORK/here.log" 2>&1 \
+"$KIT/install.sh" new . --no-github --no-user --cross-review on --summary 'a tool made here' </dev/null >"$WORK/here.log" 2>&1 \
     || { cat "$WORK/here.log"; fail 'install.sh new . in a folder with only what an agent leaves'; }
+has "$(git show HEAD:docs/review.toml)" 'cross_review = true'          # the choice, in the first commit
+has "$(cat "$WORK/here.log")" 'Cross review: on'
+must_fail 'a cross review neither on nor off' 'needs on or off' "$KIT/install.sh" new x --cross-review yes
 [ "$(git branch --show-current)" = main ] && [ "$(git log --format=%s)" != '' ] || fail 'the first commit is not on main'
 [ "$(cat .claude/settings.local.json)" = '{}' ] && [ -f .claude/settings.json ] || fail 'the settings of the folder'
 has "$(cat README.md)" '# here'
@@ -761,6 +800,7 @@ mkdir -p "$WORK/cloud/files/uploads" "$WORK/cloud/home" && echo note >"$WORK/clo
 cd "$WORK/cloud/home"
 out=$(AGENT_KIT_PROJECT_FILES="$WORK/cloud/files" CLAUDECODE=1 CLAUDE_CODE_REMOTE=true "$KIT/install.sh" detect </dev/null)
 has "$out" 'a thread of a Claude Project in the cloud'
+has "$out" 'Cross review: not here'
 has "$out" "install.sh existing --no-git --no-github --no-user $WORK/cloud/files"
 AGENT_KIT_PROJECT_FILES="$WORK/cloud/files" CLAUDECODE=1 CLAUDE_CODE_REMOTE=true "$KIT/install.sh" \
     --summary 'a project with no repository' </dev/null >"$WORK/cloud.log" 2>&1 || { cat "$WORK/cloud.log"; fail 'install.sh in the files of a Project'; }
