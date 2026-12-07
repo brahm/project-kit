@@ -8,7 +8,12 @@ casos: um projeto novo, um projeto que já está em andamento, e manter o
 kit e os seus projetos atualizados. O jeito mais simples é um prompt para
 o seu agente de código; por baixo, tudo é feito por um script só, o
 `install.sh`, no seu próprio computador. Tudo roda no seu plano Claude
-Pro ou Max, sem chave de API.
+Pro ou Max, sem chave de API. Para rodar nos modelos de outro fornecedor
+ou num modelo do seu computador, veja o
+[OUTROS-MODELOS.md](OUTROS-MODELOS.md). A página
+[Guias](https://brahm.github.io/project-kit/guias/) mostra cada caso passo
+a passo, com os comandos para copiar e uma ilustração de cada tela em que
+você age.
 
 O que se instala é um harness para o agente, com os hooks, as
 verificações e a revisão que o seguram, e os registros que fazem o
@@ -47,6 +52,11 @@ no GitHub o CI continua conferindo cada pull request.
   cruzada: antes de cada pull request o outro fornecedor também revisa a
   mudança. Como prepará-las está em [Preparar a revisão cruzada](#preparar-a-revisão-cruzada);
   o instalador só pergunta quando encontra as duas prontas.
+- Opcional, no lugar de um plano do Claude ou ao lado dele: os modelos de
+  outro fornecedor (OpenRouter, DeepSeek, GLM, Kimi, MiniMax) ou um
+  modelo no seu computador (Ollama), com o Claude Code, o Pi ou o
+  OpenCode. O que cada um roda do kit, e o que deixa de fora, está no
+  [OUTROS-MODELOS.md](OUTROS-MODELOS.md).
 
 ## A partir de um prompt (o mais simples)
 
@@ -210,7 +220,9 @@ Plan:         install.sh existing /home/ana/projetos/meu-site
 
 Uma linha `Note:` diz o que ficou de fora e por quê, e uma linha
 `To ask:` o que só você pode dizer, como o nome de um projeto criado nos
-arquivos de um Projeto do Claude.
+arquivos de um Projeto do Claude. Uma linha `Models:` aparece quando o
+Claude Code aponta para outro fornecedor ou para um modelo no seu
+computador ([OUTROS-MODELOS.md](OUTROS-MODELOS.md)).
 
 | Ele encontra | Ele faz |
 | --- | --- |
@@ -274,7 +286,8 @@ para criá-lo numa organização, `--no-github` para ficar só no seu
 computador, `--no-git` para manter os arquivos sem repositório git,
 `--cross-review on` para uma segunda revisão pelo outro fornecedor,
 `--summary "uma ferramenta que ..."`, `--tools claude,codex`
-para os agentes que você usa, `--copy` se os links derem problema. `install.sh --help`
+para os agentes que você usa (`claude`, `codex`, `pi`, `opencode`,
+`gemini`, `copilot`, `cursor`; todos por padrão), `--copy` se os links derem problema. `install.sh --help`
 lista todas.
 
 Se algo falhar no meio (sem rede, um erro no token), corrija e rode o
@@ -355,7 +368,10 @@ copia as skills, e pergunta uma única vez os seus padrões para projetos
 novos: nome, idiomas, fuso horário, licença e conta do GitHub. O
 `install.sh new` e o `existing` usam esses padrões, e assim perguntam
 menos. Ele nunca sobrescreve um arquivo seu; edite os padrões onde ele os
-gravou. `install.sh user --help` lista as opções.
+gravou. `install.sh user --help` lista as opções. O OpenCode lê os
+arquivos do Claude Code enquanto não tem um `~/.config/opencode/AGENTS.md`
+próprio; com um, `install.sh user --tools opencode` acrescenta as regras
+lá também.
 
 ## Atualizar
 

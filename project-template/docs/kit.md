@@ -8,23 +8,24 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 1.21.1 |
+| Kit version | 1.22.0 |
 
 ## How the pieces fit
 
 | Piece | What it does | When it runs |
 | --- | --- | --- |
 | `AGENTS.md` | The rules, the way the code is written (the section between the `ponytail` markers), and the moments at which each skill applies | Read by every agent at the start of a session |
-| `.claude/skills/` | One short procedure per moment: starting, interviewing the owner, planning, specifying, proposing a prototype, diagnosing a bug, walking the owner through a setup, deferring, deciding, validating, marking a shortcut, reviewing a change and its security, auditing the repository and its security, closing, reporting, a last pass on the prose the agent writes, learning, keeping the Second Brain | Opened by the agent when the moment comes, found by its description or by rule 2, without asking first (a prototype is proposed, with its estimate of time and tokens); the owner does not invoke them. `.agents/skills` (Codex, Gemini CLI, Cursor) and `.pi/skills` link to them |
+| `.claude/skills/` | One short procedure per moment: starting, interviewing the owner, planning, specifying, proposing a prototype, diagnosing a bug, walking the owner through a setup, deferring, deciding, validating, marking a shortcut, reviewing a change and its security, auditing the repository and its security, closing, reporting, a last pass on the prose the agent writes, learning, keeping the Second Brain | Opened by the agent when the moment comes, found by its description or by rule 2, without asking first (a prototype is proposed, with its estimate of time and tokens); the owner does not invoke them. `.agents/skills` (Codex, Gemini CLI, Cursor) and `.pi/skills` link to them; OpenCode reads them where they are |
 | `.claude/settings.json` | Runs `scripts/status.py` when a Claude Code session starts, gives every subagent the ponytail section of `AGENTS.md` (`scripts/ponytail.py context`), reminds the agent of the Second Brain when a piece of work changed files and no note (`scripts/brain.py nudge`), records the session for the dashboard (`scripts/sessions.py record`), refuses a pull request whose change has no code review recorded (`scripts/review.py gate`), and lets the project's own check scripts run without asking | By Claude Code, at the start of a session, when a subagent starts, before each shell command, and when the agent stops |
 | `.codex/hooks.json` | Prints the state when a session starts, records each Codex session for the dashboard and refuses a pull request without a code review, as the hooks of Claude Code do; Codex asks once to trust it (`/hooks`) | By Codex, at the start of a session, before each shell command and when the agent stops |
 | `.gemini/settings.json`, `.cursor/hooks.json`, `.github/hooks/` | The same state at the start of a session (`scripts/status.py --hook`, in the JSON each agent reads) and the same refusal of a pull request without a code review, for Gemini CLI, Cursor and Copilot ([below](#the-review-before-the-pull-request)) | At the start of a session, and before each shell command |
+| `.pi/extensions/project-kit.js`, `.opencode/plugins/project-kit.js` | The same state at the start of a session and the same refusal of a pull request without a code review, for Pi (once the maker trusts the project) and OpenCode ([below](#other-models)) | At the start of a session, and before each shell command |
 | `scripts/review.py`, `.opencodereview/rule.json` and `docs/review.toml` | The code review's deterministic half: the files of the change and the rules of each (`prepare`), the second opinion of another provider when the project turns it on (`cross`, [below](#the-cross-review)), the record of the result in `docs/dashboard/reviews.tsv` (`record`), and the gate of the hooks (`gate`) ([below](#the-review-before-the-pull-request)) | Before every pull request, and in CI |
 | `scripts/ponytail.py` and `docs/review.md` | The ledger of deliberate `shortcut:` comments (`debt`), the rules for subagents (`context`), and how a change or the repository is reviewed | `debt` in the state report, the checks and the dashboard; the review at the end of every set of tasks and in CI; the audit when a phase closes |
 | `.claude/skills/security-audit/`, `security-review`, `docs/security/` and `scripts/security.py` | The security method of [security-audit](https://github.com/cloudflare/security-audit-skill) (Cloudflare, MIT), which prevails over every other rule on security: a finding needs a crossed trust boundary and a concrete result, and is checked by an agent that did not find it. `security.py` keeps the register of audits and findings, with no detail that shows how to exploit them ([security/README.md](security/README.md)) | The review of the security of every set of tasks; a full audit when a phase closes (`quick`, on what changed), in a phase named `Security audit` and when the kit is adopted (`standard`, the whole repository); the register in the state report, the checks and the dashboard |
 | `scripts/sessions.py` | Reads the transcript of a Claude Code or Codex session and writes its row of `docs/dashboard/sessions.tsv`: agent time, turns, tokens and what they were spent on (building, checking, fixing), code reuse, the last test run; no prompt text | At the end of every turn, by a hook |
 | `scripts/dashboard.py` and `docs/dashboard/` | The page the maker reads, in three views (today, scope and decisions, cost and trust), generated from the records: `--record` writes the records of the day, `--scope` a change of scope with its price, and `--check` stops while the sources disagree or a change of scope has no row ([dashboard/README.md](dashboard/README.md)) | `--record` when a set of tasks ends; `--scope` when a row enters or leaves the scope; `--check` in `check-all.sh`; the page on every push to `main` that changes a source |
-| `scripts/status.py` | The state of the project in a few lines, so that an agent does not read five pages to learn it, with the skill the state calls for (`start-project`, `close-phase`, `capture-lesson`) | At the start of a session, by a hook of each agent but Pi |
+| `scripts/status.py` | The state of the project in a few lines, so that an agent does not read five pages to learn it, with the skill the state calls for (`start-project`, `close-phase`, `capture-lesson`) | At the start of a session, by a hook, an extension or a plugin of each agent that has one |
 | `docs/brain/` and `scripts/brain.py` | The Second Brain: what the project knows, one note per subject; `find` searches the notes and the records at once, `index` lists the notes, `check` keeps them well formed ([brain/README.md](brain/README.md)) | `find` before a task; the notes are written by `update-brain` as the agent learns |
 | `scripts/code-graph.sh` | Optional: a graph of the code, built by [Graphify](https://github.com/Graphify-Labs/graphify) from the code alone, with no model, so that the agent asks it which functions a task touches and who calls them instead of reading files one by one ([below](#the-code-graph)) | When a task touches code the agent has not read; built in seconds by each session, never committed |
 | `scripts/check-all.sh` | Every check: the language's, the backlog, the dashboard sources, the docs, the records, the licences | Once before a set of tasks ends, and in CI |
@@ -61,7 +62,7 @@ agent reading what the rules point to.
 ## The files that come from the kit
 
 `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `.claude/`, `scripts/`,
-`.github/`, and in `docs`: `README.md`, `engineering.md`,
+`.github/`, `.pi/extensions/`, `.opencode/plugins/`, and in `docs`: `README.md`, `engineering.md`,
 `writing-style.md`, `kit.md`, and the `README.md` of `backlog`, `brain`,
 `dashboard`, `inventory`, `security` and `specs` (after taking the one of `brain`, run
 `python3 scripts/brain.py index` to list the project's notes in it). The
@@ -174,7 +175,9 @@ records written after it (`docs/`, `HISTORY.md`) do not.
 | Gemini CLI | `BeforeTool` hook of `.gemini/settings.json` |
 | Cursor | `beforeShellExecution` hook of `.cursor/hooks.json` |
 | GitHub Copilot | `preToolUse` hook of `.github/hooks/review-gate.json` |
-| Pi, and people | a warning from the git `pre-push` hook that `init-project.sh` writes when there is none |
+| Pi | `tool_call` handler of `.pi/extensions/project-kit.js` |
+| OpenCode | `tool.execute.before` hook of `.opencode/plugins/project-kit.js` |
+| Other agents, and people | a warning from the git `pre-push` hook that `init-project.sh` writes when there is none |
 
 The review needs no API key: the agent reviews with its own login. The
 `ocr` CLI (`npm install -g @alibaba-group/open-code-review`) makes the
@@ -207,9 +210,11 @@ it, and the record names it (`engine` `ocr+codex` in `reviews.tsv`).
   maker's ChatGPT plan (`codex login`), Claude Code the Claude Pro or Max
   plan (`claude auth login`, or `CLAUDE_CODE_OAUTH_TOKEN`). The script
   checks the sign-in first, refuses a Codex signed in with an API key,
-  and removes `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and `CODEX_API_KEY`
-  from the reviewer's environment, so a key left in the shell bills
-  nothing. A
+  and removes the API keys and the addresses of other providers
+  (`ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`,
+  `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `CODEX_API_KEY` and the like) from
+  the reviewer's environment, so a key left in the shell bills nothing
+  and the second opinion comes from Claude or Codex themselves. A
   review takes a few minutes and counts against that plan's limits.
 - **Read-only.** Codex runs with `--sandbox read-only`; Claude Code may
   only read and search the checkout, with no shell and no MCP server.
@@ -228,6 +233,29 @@ it, and the record names it (`engine` `ocr+codex` in `reviews.tsv`).
   [codex-plugin-cc](https://github.com/openai/codex-plugin-cc) adds
   `/codex:review` and `/codex:adversarial-review` for the maker to ask by
   hand; the kit neither needs nor installs it.
+
+## Other models
+
+The kit runs on other providers' models and on a model served on the
+maker's computer; the kit's
+[OTHER-MODELS.md](https://github.com/brahm/project-kit/blob/main/OTHER-MODELS.md)
+says how, and what each way leaves out. In short:
+
+- **Claude Code pointed to another provider** (`ANTHROPIC_BASE_URL`:
+  OpenRouter, DeepSeek, Z.ai, Kimi, MiniMax) or to a local server
+  (`ollama launch claude`) runs every hook of the kit. Set the variables
+  for the project in `.claude/settings.local.json`, which git ignores,
+  never in a file that is committed.
+- **Pi and OpenCode** get the state and the gate from the kit's
+  extension and plugin; neither records its sessions for the dashboard.
+- **What does not change:** the automatic review in CI runs on Claude
+  with the maker's token, and the cross review asks Claude or Codex on
+  their own plans, never the provider the agent points to (when the agent
+  is Claude Code on another provider, Claude reviews first).
+- **How well it goes depends on the model.** The skills are long
+  procedures with many tool calls; a model weaker at them skips steps.
+  The checks and the gate catch part of it, and a local model needs at
+  least 64,000 tokens of context.
 
 ## The code graph
 

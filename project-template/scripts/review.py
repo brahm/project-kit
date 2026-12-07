@@ -51,6 +51,7 @@ import subprocess
 import sys
 import tomllib
 import zoneinfo
+import urllib.parse
 
 ROOT = pathlib.Path(os.environ.get('REVIEW_ROOT') or pathlib.Path(__file__).resolve().parent.parent)  # the CI runs a copy
 LEDGER = ROOT / 'docs/dashboard/reviews.tsv'
@@ -245,10 +246,22 @@ def cross_enabled():
         return False
 
 
+# What points an agent to a provider other than its own, or bills by use: the
+# reviewer leaves them out, and an agent that has one is not taken for its
+# provider's models (docs/kit.md, "Other models").
+OTHER_PROVIDER = ('ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL', 'ANTHROPIC_MODEL',
+                  'ANTHROPIC_DEFAULT_OPUS_MODEL', 'ANTHROPIC_DEFAULT_SONNET_MODEL', 'ANTHROPIC_DEFAULT_HAIKU_MODEL',
+                  'ANTHROPIC_SMALL_FAST_MODEL', 'CLAUDE_CODE_SUBAGENT_MODEL', 'CLAUDE_CODE_USE_BEDROCK',
+                  'CLAUDE_CODE_USE_VERTEX', 'CLAUDE_CODE_USE_FOUNDRY', 'OPENAI_API_KEY', 'OPENAI_BASE_URL',
+                  'CODEX_API_KEY')
+
+
 def current_agent():
-    """The agent this command runs under, from what it sets in the shell (as install.sh detects it)."""
+    """The provider whose models the agent runs on, from what it sets in the shell (as install.sh
+    detects it); none when Claude Code is pointed to another provider's models."""
     if os.environ.get('CLAUDECODE') or os.environ.get('CLAUDE_CODE_SESSION_ID'):
-        return 'claude'
+        host = urllib.parse.urlsplit(os.environ.get('ANTHROPIC_BASE_URL', '')).hostname or 'anthropic.com'
+        return 'claude' if host == 'anthropic.com' or host.endswith('.anthropic.com') else ''
     if any(os.environ.get(v) for v in ('CODEX_THREAD_ID', 'CODEX_SHELL', 'CODEX_CI')):
         return 'codex'
     return ''
@@ -256,9 +269,10 @@ def current_agent():
 
 def reviewer_env():
     """The environment of the reviewer: the sign-in of the maker's plan, never an API key paid by use
-    that happens to be in the shell; and a session of its own, not one inside the agent's."""
+    or another provider's models that the shell points to; and a session of its own, not one inside
+    the agent's."""
     env = dict(os.environ)
-    for name in ('ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'CODEX_API_KEY', 'CLAUDECODE'):
+    for name in OTHER_PROVIDER + ('CLAUDECODE',):
         env.pop(name, None)
     return env
 
@@ -293,7 +307,7 @@ def cross_run(reviewer, prompt, work):
         schema.write_text(json.dumps(CROSS_SCHEMA), encoding='utf-8')
         out = work / 'cross-answer.json'
         out.unlink(missing_ok=True)
-        cmd = ['codex', 'exec', '--sandbox', 'read-only', '--color', 'never',
+        cmd = ['codex', 'exec', '--sandbox', 'read-only', '--color', 'never', '-c', 'model_provider="openai"',
                '--output-schema', str(schema), '--output-last-message', str(out), '-']
     else:
         cmd = ['claude', '-p', '--output-format', 'json', '--json-schema', json.dumps(CROSS_SCHEMA),

@@ -11,6 +11,7 @@
   <a href="https://brahm.github.io/project-kit/">Website</a> ·
   <a href="LEIA-ME.md">Português</a> ·
   <a href="INSTALL.md">Install manual</a> ·
+  <a href="https://brahm.github.io/project-kit/en/guides/">Guides</a> ·
   <a href="HISTORY.md">History</a>
 </p>
 
@@ -32,7 +33,11 @@ grounds the agent in the project's own records
 It works with Claude Code, Codex CLI, Gemini CLI, GitHub Copilot, Cursor,
 Pi, OpenCode and any other agent that reads `AGENTS.md`, on your computer
 or in the cloud, and with Claude Projects and the Claude and ChatGPT
-desktop apps.
+desktop apps. It also runs on other models: OpenRouter, DeepSeek, GLM,
+Kimi, MiniMax, or a model on your own computer
+([Other models](#other-models-and-local-ai)). Step-by-step guides, with
+the commands to copy and a picture of every screen, are on the
+[Guides](https://brahm.github.io/project-kit/en/guides/) page.
 
 ## Who it is for
 
@@ -41,6 +46,7 @@ desktop apps.
 | **Hobbyists who do not code** | You describe what you want in your own words. The kit asks what it needs, settles what you left open, and tells you what it assumed. |
 | **Solo developers** | The process of a team, with nothing to set up: reviews, audits, records and a dashboard. |
 | **Claude Pro and Max plans** | Everything runs on your subscription, with `claude setup-token`. No API key. |
+| **Other plans and models** | ChatGPT (Codex) and Copilot plans, other providers' coding plans, or a model on your computer, with what each leaves out said up front ([Other models](#other-models-and-local-ai)). |
 
 ## Why
 
@@ -186,7 +192,11 @@ own, so that the token never passes through the chat.
 You need `bash`, `git`, Python 3.11 or later, `gh`, and Claude Code on a
 Pro or Max plan; optionally `uv`, for the code graph.
 [INSTALL.md](INSTALL.md) is the manual: every case, the
-options, Windows, the GitHub part and updating.
+options, Windows, the GitHub part and updating. The
+[Guides](https://brahm.github.io/project-kit/en/guides/) page walks
+through each case with the commands to copy and a picture of each
+screen, and [OTHER-MODELS.md](OTHER-MODELS.md) covers other models and
+local AI.
 
 ## Examples
 
@@ -488,14 +498,15 @@ session opens and refuse a pull request without a review.
 | Gemini CLI | `GEMINI.md` by default; skills in `.agents/skills/` | Links `.agents/skills`; writes `.gemini/settings.json` so it reads `AGENTS.md`, with the hooks that print the state when a session starts and refuse a pull request without a code review. Gemini asks before it loads a skill |
 | GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md`, skills in `.claude/skills/`, `.github/hooks/` | Writes a pointer, and the hooks that print the state when a session starts and refuse a pull request without a code review |
 | Cursor | `AGENTS.md`, `.cursor/rules/`, skills in `.agents/skills/`, `.cursor/hooks.json` | Links `.agents/skills`; writes a rule pointing to `AGENTS.md`, and the hooks that print the state when a session starts and refuse a pull request without a code review |
-| Pi | `AGENTS.md`; skills in `.pi/skills/` | Links `.pi/skills` to `.claude/skills`; the git `pre-push` hook warns of a change without a code review |
-| Others (OpenCode, Aider, Zed, Amp, Jules...) | Usually `AGENTS.md`; otherwise point them to it (Aider: `--read AGENTS.md`) | Nothing needed |
+| Pi | `AGENTS.md`; skills in `.pi/skills/`; extensions in `.pi/extensions/` | Links `.pi/skills` to `.claude/skills`; writes the extension that prints the state when a session starts and refuses a pull request without a code review (Pi loads the skills and the extension once you trust the project) |
+| OpenCode | `AGENTS.md`, skills in `.claude/skills/`, plugins in `.opencode/plugins/` | Writes the plugin that gives the state in each session and refuses a pull request without a code review |
+| Others (Aider, Zed, Amp, Jules...) | Usually `AGENTS.md`; otherwise point them to it (Aider: `--read AGENTS.md`) | Nothing needed; the git `pre-push` hook warns of a change without a code review |
 
 On Windows, run it in WSL ([INSTALL.md](INSTALL.md#windows)). Claude Code
 asks once whether you trust the folder; accept it, or the project's
-allowed scripts keep asking for permission. Pi has no hook for the start
-of a session: it runs `python3 scripts/status.py` first, as rule 1 of
-`AGENTS.md` says.
+allowed scripts keep asking for permission. An agent with no hook for
+the start of a session runs `python3 scripts/status.py` first, as rule 1
+of `AGENTS.md` says.
 
 In the cloud (a cloud session of Claude Code, or a thread of a Claude
 Project) the installer puts the kit on a branch of the repository cloned
@@ -504,6 +515,24 @@ Project with no repository gets the kit as files, without git, and one
 line to add to its Project instructions, so that every thread follows the
 kit. A Project thread runs no hooks: it runs `python3 scripts/status.py`
 and `scripts/check-all.sh` itself.
+
+### Other models and local AI
+
+The kit also runs on other providers' models and on a model served on
+your own computer. How much of it runs depends on the agent:
+
+| The way | What of the kit runs | What it leaves out |
+| --- | --- | --- |
+| Claude Code pointed to OpenRouter, DeepSeek, Z.ai (GLM), Kimi or MiniMax (`ANTHROPIC_BASE_URL`) | All of it, every hook included | Claude Code is made for Claude's models; the provider bills its plan or its tokens |
+| Claude Code on a local model (`ollama launch claude`) | All of it | A model that calls tools, with at least 64,000 tokens of context; the pace of your hardware |
+| Pi or OpenCode, with any provider or a local model | The rules, the skills, the state and the gate, by the kit's extension or plugin | The record of each session in the dashboard |
+
+In every case the automatic review in CI runs on Claude, with the token of
+a Claude plan (without it, it is skipped with a notice), and the cross
+review asks Claude or Codex on their own plans, never the provider the
+agent points to. [OTHER-MODELS.md](OTHER-MODELS.md) is the guide: each
+provider's address and key, the local models, and a table of what each
+case leaves out.
 
 ### Claude desktop and ChatGPT desktop (no repository)
 

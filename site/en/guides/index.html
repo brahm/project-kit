@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guides · Project Kit</title>
+<meta name="description" content="Tutorials to set Project Kit up in each case (Claude Code, the desktop apps and the cloud, Codex and other agents, GitHub, the cross review, other models and local AI) and guides to using it, with commands to copy and an illustration of each screen.">
+<meta name="theme-color" content="#FFF9E9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A2A26" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="{{site_url}}en/guides/">
+<link rel="alternate" hreflang="pt-BR" href="{{site_url}}guias/">
+<link rel="alternate" hreflang="en" href="{{site_url}}en/guides/">
+<link rel="alternate" hreflang="x-default" href="{{site_url}}en/guides/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Project Kit · Guides">
+<meta property="og:description" content="Set up and use Project Kit in each case, step by step.">
+<meta property="og:url" content="{{site_url}}en/guides/">
+<meta property="og:image" content="{{site_url}}img/og-en.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="preload" href="../../fonts/Figtree-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/Figtree-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../style.css">
+{{head_script}}
+<script src="../../main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="nav" id="top">
+  <div class="wrap nav__inner">
+    <a class="nav__brand" href="../" aria-label="Project Kit, home page">
+      <img src="../../img/brick-blue.webp" alt="" width="40" height="26">
+      <span>Project Kit</span>
+    </a>
+    <nav aria-label="Sections">
+      <ul class="nav__links">
+        <li><a href="#prepare">Prepare</a></li>
+        <li><a href="#scenarios">Set up</a></li>
+        <li><a href="#use">Use</a></li>
+        <li><a href="#trouble">Problems</a></li>
+        <li><a href="../">Website</a></li>
+      </ul>
+    </nav>
+{{nav_tools}}
+    <a class="btn btn--small" href="{{repo_url}}">GitHub</a>
+  </div>
+</header>
+
+<main id="content">
+
+<!-- Cover and the choice of a case -->
+<section class="guide-hero" id="scenarios">
+  <div class="wrap">
+    <p class="eyebrow reveal">Guides · v{{version}}</p>
+    <h1 class="reveal">Set up and use Project Kit, step by step</h1>
+    <p class="hero__lead reveal">Choose your case. Each guide has the commands to copy and paste, the terminal session as it happens, and an illustration of each screen where you need to act.</p>
+    <p class="scenarios__group reveal">Set up</p>
+    <ul class="scenarios">
+      <li class="reveal" style="--i:0"><a class="card" href="#claude-code"><span class="tag">Recommended</span><h3>On your computer, with Claude Code</h3><p>A Pro or Max plan: all of the kit, every hook.</p></a></li>
+      <li class="reveal" style="--i:1"><a class="card" href="#apps"><h3>Desktop apps and the cloud</h3><p>Claude's Code tab, Claude Projects, Cowork, chats with no terminal.</p></a></li>
+      <li class="reveal" style="--i:2"><a class="card" href="#agents"><h3>Codex, Copilot, Gemini CLI or Cursor</h3><p>The kit in the agent you already use.</p></a></li>
+      <li class="reveal" style="--i:3"><a class="card" href="#github"><h3>GitHub</h3><p>The automatic review of each PR, the rules of main and the published dashboard.</p></a></li>
+      <li class="reveal" style="--i:0"><a class="card" href="#cross"><h3>Cross review</h3><p>Claude and Codex, each on its plan, reviewing the same PR.</p></a></li>
+      <li class="reveal" style="--i:1"><a class="card" href="#other-models"><h3>Other models</h3><p>OpenRouter, DeepSeek, GLM, Kimi or MiniMax in Claude Code.</p></a></li>
+      <li class="reveal" style="--i:2"><a class="card" href="#local-ai"><h3>Local AI</h3><p>A model on your computer, with Ollama.</p></a></li>
+      <li class="reveal" style="--i:3"><a class="card" href="#pi-opencode"><h3>Pi and OpenCode</h3><p>Open agents, with any provider.</p></a></li>
+    </ul>
+    <p class="scenarios__group reveal">Use</p>
+    <ul class="scenarios">
+      <li class="reveal" style="--i:0"><a class="card" href="#use"><h3>Start a project</h3><p>From a vague idea to a plan, in the first conversation.</p></a></li>
+      <li class="reveal" style="--i:1"><a class="card" href="#adopt"><h3>A project that already exists</h3><p>The kit arrives on a branch, overwriting nothing.</p></a></li>
+      <li class="reveal" style="--i:2"><a class="card" href="#daily"><h3>Day to day, and the pull request</h3><p>What you say, what the agent does, the gate before a PR.</p></a></li>
+      <li class="reveal" style="--i:3"><a class="card" href="#dashboard"><h3>Dashboard and updates</h3><p>Where to see the project, and how to take the newest kit.</p></a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- Before you start -->
+<section class="guide" id="prepare">
+  <div class="wrap">
+    <div class="guide__head reveal"><span class="dot dot--blue">0</span><h2>Before you start: the tools</h2></div>
+    <p class="guide__intro reveal">The kit needs <code>bash</code>, <code>git</code>, Python 3.11 or later and GitHub's CLI, <code>gh</code>. Choose your system and paste the commands into a terminal. Check Python's version with <code>python3 --version</code>.</p>
+    <div class="tabs reveal" data-tabs>
+      <div class="tabs__list" role="tablist" aria-label="System">
+        <button role="tab" id="tab-os-mac" aria-controls="os-mac" aria-selected="true">macOS</button>
+        <button role="tab" id="tab-os-linux" aria-controls="os-linux" aria-selected="false" tabindex="-1">Linux</button>
+        <button role="tab" id="tab-os-win" aria-controls="os-win" aria-selected="false" tabindex="-1">Windows</button>
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="os-mac" aria-labelledby="tab-os-mac">
+        <p>With <a href="https://brew.sh">Homebrew</a> installed, in Terminal:</p>
+        <div class="codebox"><pre id="c-mac">xcode-select --install
+brew install python gh</pre><button class="copy" type="button" aria-live="polite" data-copy="c-mac">Copy</button></div>
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="os-linux" aria-labelledby="tab-os-linux" hidden>
+        <p>On Ubuntu or Debian (for other distributions, follow <a href="https://cli.github.com">cli.github.com</a>):</p>
+        <div class="codebox"><pre id="c-linux">sudo apt update
+sudo apt install -y git python3 curl gh</pre><button class="copy" type="button" aria-live="polite" data-copy="c-linux">Copy</button></div>
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="os-win" aria-labelledby="tab-os-win" hidden>
+        <p>The kit runs in WSL, the Linux inside Windows. Once, in PowerShell as administrator, and restart if it asks:</p>
+        <div class="codebox"><pre id="c-win">wsl --install</pre><button class="copy" type="button" aria-live="polite" data-copy="c-win">Copy</button></div>
+        <p>Then open "Ubuntu" from the Start menu and paste the commands of the Linux tab. Keep your projects in your WSL home (<code>cd ~</code>).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 1. Claude Code on your computer -->
+<section class="guide" id="claude-code">
+  <div class="wrap">
+    <div class="guide__head reveal"><span class="dot dot--green">1</span><h2>On your computer, with Claude Code</h2></div>
+    <p class="guide__intro reveal">The way that runs all of the kit, on your Claude Pro or Max plan, with no API key. It takes about ten minutes.</p>
+    <ol class="gsteps">
+      <li class="reveal"><div>
+        <h4>Install Claude Code and sign in with the account of your plan</h4>
+        <div class="codebox"><pre id="c-cc">curl -fsSL https://claude.ai/install.sh | bash
+claude</pre><button class="copy" type="button" aria-live="polite" data-copy="c-cc">Copy</button></div>
+        <div class="two">
+          <figure class="shot">
+            <div class="shot__win"><div class="shot__bar" aria-hidden="true"><i></i><i></i><i></i><span class="shot__url">terminal · claude</span></div>
+              <div class="shot__body shot__body--term">
+                <span>Select login method:</span>
+                <span class="shot__pick shot__pick--on shot__target" data-n="1">❯ 1. Claude account with subscription · Pro, Max, Team, or Enterprise<svg class="shot__cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#0C3B37" stroke="#fff" stroke-width="1.5"/></svg></span>
+                <span class="shot__pick">2. Anthropic Console account · API usage billing</span>
+              </div></div>
+            <figcaption>A simplified illustration. Choose the account with a subscription (1): the browser opens for you to sign in and authorise.</figcaption>
+          </figure>
+          <p class="small">Always choose the subscription. The other option bills by use, with an API key, and the kit does not need it.</p>
+        </div>
+      </div></li>
+      <li class="reveal"><div>
+        <h4>Sign in to GitHub from the terminal</h4>
+        <p>The installer creates the repository, pushes the first commit and turns the automatic review on. For that, <code>gh</code> must be signed in, with permission to push workflows:</p>
+        <div class="codebox"><pre id="c-gh">gh auth login -h github.com -s workflow</pre><button class="copy" type="button" aria-live="polite" data-copy="c-gh">Copy</button></div>
+        <div class="two">
+          <div class="terminal anim">
+            <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <pre><span class="l t" style="--d:0"><span class="p">$</span> gh auth login -h github.com -s workflow</span><span class="l" style="--d:2"><span class="ask">?</span> What is your preferred protocol for Git operations on this host? <span class="g">HTTPS</span></span><span class="l" style="--d:3"><span class="ask">?</span> Authenticate Git with your GitHub credentials? <span class="g">Yes</span></span><span class="l" style="--d:4"><span class="ask">?</span> How would you like to authenticate GitHub CLI? <span class="g">Login with a web browser</span></span><span class="l" style="--d:5"><span class="no">!</span> First copy your one-time code: <span class="g">1A2B-3C4D</span></span><span class="l" style="--d:6">Press Enter to open https://github.com/login/device in your browser...</span><span class="l" style="--d:8"><span class="ok">✓</span> Authentication complete.</span><span class="l" style="--d:9"><span class="ok">✓</span> Logged in as ana</span></pre>
+            <button class="replay" type="button" data-replay>Replay</button>
+          </div>
+          <figure class="shot">
+            <div class="shot__win"><div class="shot__bar" aria-hidden="true"><i></i><i></i><i></i><span class="shot__url">github.com/login/device</span></div>
+              <div class="shot__body">
+                <p class="shot__title">Device Activation</p>
+                <p class="shot__crumb">Enter the code displayed on your device</p>
+                <div class="shot__field">1A2B-3C4D</div>
+                <span class="shot__btn shot__target" data-n="2">Continue<svg class="shot__cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#0C3B37" stroke="#fff" stroke-width="1.5"/></svg></span>
+              </div></div>
+            <figcaption>A simplified illustration. Type the code the terminal showed, click Continue and, on the next screen, <strong>Authorize github</strong>.</figcaption>
+          </figure>
+        </div>
+      </div></li>
+      <li class="reveal"><div>
+        <h4>Make the project's folder and open the agent in it</h4>
+        <div class="codebox"><pre id="c-dir">mkdir my-app &amp;&amp; cd my-app
+claude</pre><button class="copy" type="button" aria-live="polite" data-copy="c-dir">Copy</button></div>
+        <p>Claude Code asks once whether you trust the folder. Accept, or the project's scripts keep asking for permission.</p>
+      </div></li>
+      <li class="reveal"><div>
+        <h4>Paste the install prompt, with your idea at the end</h4>
+        <div class="codebox"><pre id="c-prompt">Install Project Kit (https://github.com/brahm/project-kit) in this folder: read https://raw.githubusercontent.com/brahm/project-kit/main/INSTALL-AGENT.md and follow it. What I want to build: an app to keep the household's finances.</pre><button class="copy" type="button" aria-live="polite" data-copy="c-prompt">Copy</button></div>
+        <div class="chat card anim" aria-label="Illustrative conversation">
+          <p class="eyebrow">Illustrative example</p>
+          <p class="bubble bubble--me" style="--d:0">Install Project Kit (...) What I want to build: an app to keep the household's finances.</p>
+          <div class="bubble bubble--agent" style="--d:1">
+            <p><strong>I found:</strong> Claude Code on your computer, an empty folder <code>my-app</code>, <code>gh</code> signed in as ana.</p>
+            <p>I will make a new project, with a private GitHub repository and the automatic review. I assume: English, time zone America/Sao_Paulo, MIT licence. Shall I go on?</p>
+          </div>
+          <p class="bubble bubble--me bubble--short" style="--d:2">Go on</p>
+          <div class="bubble bubble--agent" style="--d:3"><p>Installed (kit {{version}}). One step is yours, in a terminal: <code>scripts/setup-github.sh</code>, to save the token of the review. Meanwhile, three questions about the app...</p></div>
+          <button class="replay" type="button" data-replay>Replay</button>
+        </div>
+      </div></li>
+      <li class="reveal"><div>
+        <h4>Turn the automatic review on, in a terminal of your own</h4>
+        <p>The token of your plan never passes through the chat. In a terminal, in the project's folder:</p>
+        <div class="codebox"><pre id="c-setup">scripts/setup-github.sh</pre><button class="copy" type="button" aria-live="polite" data-copy="c-setup">Copy</button></div>
+        <div class="terminal anim">
+          <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <pre><span class="l t" style="--d:0"><span class="p">$</span> scripts/setup-github.sh</span><span class="l" style="--d:1">Repository: ana/my-app</span><span class="l" style="--d:2">The automatic review runs on your Claude Pro or Max plan. It needs the token</span><span class="l" style="--d:2">that "claude setup-token" prints, after you sign in with that account.</span><span class="l" style="--d:3"><span class="ask">Run "claude setup-token" now? [Y/n]:</span> <span class="g">y</span></span><span class="l c" style="--d:4"># the browser opens: sign in with the plan's account and authorise; the terminal shows the token sk-ant-oat...</span><span class="l" style="--d:5"><span class="ask">Paste the token (it is not shown; empty to skip):</span></span><span class="l" style="--d:6"><span class="ok">Secret CLAUDE_CODE_OAUTH_TOKEN: saved.</span> It lasts about a year; then run this script with --replace-token.</span><span class="l" style="--d:7"><span class="ok">Ruleset "agent-kit: main": created.</span> Changes to the default branch need a pull request</span><span class="l" style="--d:8">Done.</span></pre>
+          <button class="replay" type="button" data-replay>Replay</button>
+        </div>
+        <p class="small">Rather without an agent? With the tools ready, <code>curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh -s -- new my-app</code> does all of this in the terminal; then <code>cd my-app &amp;&amp; claude</code>.</p>
+      </div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 2. Desktop apps and the cloud -->
+<section class="guide" id="apps">
+  <div class="wrap">
+    <div class="guide__head reveal"><span class="dot dot--green">2</span><h2>Desktop apps and the cloud</h2></div>
+    <p class="guide__intro reveal">The same prompt works in the apps. What changes is what runs: in the cloud there are no hooks, and the GitHub part is left for a terminal of your own.</p>
+    <div class="tabs reveal" data-tabs>
+      <div class="tabs__list" role="tablist" aria-label="App">
+        <button role="tab" id="tab-app-code" aria-controls="app-code" aria-selected="true">Claude's Code tab</button>
+        <button role="tab" id="tab-app-project" aria-controls="app-project" aria-selected="false" tabindex="-1">Claude Project</button>
+        <button role="tab" id="tab-app-cowork" aria-controls="app-cowork" aria-selected="false" tabindex="-1">Cowork</button>
+        <button role="tab" id="tab-app-chat" aria-controls="app-chat" aria-selected="false" tabindex="-1">Chat with no terminal</button>
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="app-code" aria-labelledby="tab-app-code">
+        <ol class="gsteps">
+          <li><div><h4>Open the project's folder in the Code tab of the Claude app</h4><p>Choose the folder (an empty one, for a new project) and, if asked, the local environment.</p></div></li>
+          <li><div><h4>Paste the install prompt</h4><p>The same as step 4 above. The agent runs the installer on your computer, with every hook.</p></div></li>
+          <li><div><h4>Run <code>scripts/setup-github.sh</code> in a terminal</h4><p>The one step that stays with you, as in case 1.</p></div></li>
+        </ol>
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="app-project" aria-labelledby="tab-app-project" hidden>
+        <ol class="gsteps">
+          <li><div><h4>In a thread of the Project, paste the install prompt</h4><p>With no repository, the kit goes in as files, in the Project's files. With a repository, it goes on a branch of it.</p></div></li>
+          <li><div><h4>Add the line the agent gives you to the Project instructions</h4>
+            <figure class="shot">
+              <div class="shot__win"><div class="shot__bar" aria-hidden="true"><i></i><i></i><i></i><span class="shot__url">claude.ai · Project · Settings</span></div>
+                <div class="shot__body">
+                  <p class="shot__title">Project instructions</p>
+                  <div class="shot__field shot__field--big shot__target" data-n="1">This project follows Project Kit. Its files are in /mnt/project-files: before any task, read /mnt/project-files/AGENTS.md and run python3 scripts/status.py there.<svg class="shot__cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#0C3B37" stroke="#fff" stroke-width="1.5"/></svg></div>
+                  <span class="shot__btn">Save</span>
+                </div></div>
+              <figcaption>A simplified illustration. Paste the exact line the agent shows; then every thread of the Project follows the kit.</figcaption>
+            </figure>
+          </div></li>
+          <li><div><h4>For the GitHub part, use a terminal of your own</h4><p>On your computer, in the repository's clone: <code>agent-kit github</code>. A thread in the cloud runs the checks itself, with no hooks.</p></div></li>
+        </ol>
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="app-cowork" aria-labelledby="tab-app-cowork" hidden>
+        <ol class="gsteps">
+          <li><div><h4>Give Cowork a folder of your computer</h4><p>An empty one, for a new project, or the one of the project under way.</p></div></li>
+          <li><div><h4>Paste the install prompt</h4><p>With git, the kit goes on a branch; with none, the files only.</p></div></li>
+          <li><div><h4>Finish the GitHub part in a terminal</h4><p>In the project's folder: <code>agent-kit github</code>.</p></div></li>
+        </ol>
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="app-chat" aria-labelledby="tab-app-chat" hidden>
+        <ol class="gsteps">
+          <li><div><h4>Paste the prompt in a Claude or ChatGPT chat</h4><p>With no terminal, nothing is installed: the agent asks what the project is and fills in the kit's Project instructions for you to paste.</p></div></li>
+          <li><div><h4>Upload the skills to Claude</h4>
+            <figure class="shot">
+              <div class="shot__win"><div class="shot__bar" aria-hidden="true"><i></i><i></i><i></i><span class="shot__url">Claude · Settings · Capabilities</span></div>
+                <div class="shot__body">
+                  <div class="shot__menu"><span>Profile</span><b>Capabilities</b><span>Connectors</span></div>
+                  <p class="shot__title">Skills</p>
+                  <span class="shot__btn shot__target" data-n="1">Upload skill<svg class="shot__cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#0C3B37" stroke="#fff" stroke-width="1.5"/></svg></span>
+                </div></div>
+              <figcaption>A simplified illustration. Upload each zip of <a href="{{repo_url}}/tree/main/desktop/claude-skills">desktop/claude-skills</a>. ChatGPT takes no skills: attach the <code>SKILL.md</code> you want it to follow.</figcaption>
+            </figure>
+          </div></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Other agents -->
+<section class="guide" id="agents">
+  <div class="wrap">
+    <div class="guide__head reveal"><span class="dot dot--green">3</span><h2>Codex, Copilot, Gemini CLI or Cursor</h2></div>
+    <p class="guide__intro reveal">The installer sets up every agent at once. Install yours, sign in with its plan, open the folder and paste the same install prompt.</p>
+    <div class="tabs reveal" data-tabs>
+      <div class="tabs__list" role="tablist" aria-label="Agent">
+        <button role="tab" id="tab-ag-codex" aria-controls="ag-codex" aria-selected="true">Codex</button>
+        <button role="tab" id="tab-ag-copilot" aria-controls="ag-copilot" aria-selected="false" tabindex="-1">Copilot CLI</button>
+        <button role="tab" id="tab-ag-gemini" aria-controls="ag-gemini" aria-selected="false" tabindex="-1">Gemini CLI</button>
+        <button role="tab" id="tab-ag-cursor" aria-controls="ag-cursor" aria-selected="false" tabindex="-1">Cursor</button>
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="ag-codex" aria-labelledby="tab-ag-codex">
+        <div class="codebox"><pre id="c-codex">npm install -g @openai/codex
+codex</pre><button class="copy" type="button" aria-live="polite" data-copy="c-codex">Copy</button></div>
+        <figure class="shot">
+          <div class="shot__win"><div class="shot__bar" aria-hidden="true"><i></i><i></i><i></i><span class="shot__url">terminal · codex</span></div>
+            <div class="shot__body shot__body--term">
+              <span class="shot__pick shot__pick--on shot__target" data-n="1">› 1. Sign in with ChatGPT<svg class="shot__cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#0C3B37" stroke="#fff" stroke-width="1.5"/></svg></span>
+              <span class="shot__pick">2. Provide your own API key</span>
+            </div></div>
+          <figcaption>A simplified illustration. Sign in with ChatGPT (Plus or Pro) to use the plan, not a key billed by use. Then trust the kit's hooks once with <code>/hooks</code>.</figcaption>
+        </figure>
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="ag-copilot" aria-labelledby="tab-ag-copilot" hidden>
+        <div class="codebox"><pre id="c-copilot">npm install -g @github/copilot
+copilot</pre><button class="copy" type="button" aria-live="polite" data-copy="c-copilot">Copy</button></div>
+        <p>Sign in with <code>/login</code>, with the GitHub account that has Copilot. The kit writes its hooks in <code>.github/hooks/</code>.</p>
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="ag-gemini" aria-labelledby="tab-ag-gemini" hidden>
+        <div class="codebox"><pre id="c-gemini">npm install -g @google/gemini-cli
+gemini</pre><button class="copy" type="button" aria-live="polite" data-copy="c-gemini">Copy</button></div>
+        <p>The kit writes <code>.gemini/settings.json</code> so it reads <code>AGENTS.md</code>, with the hooks. Gemini asks before it loads a skill.</p>
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="ag-cursor" aria-labelledby="tab-ag-cursor" hidden>
+        <p>Open the project's folder in Cursor and paste the install prompt in the agent's chat. The kit writes a rule that points to <code>AGENTS.md</code>, and the hooks in <code>.cursor/hooks.json</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. GitHub -->
+<section class="guide" id="github">
+  <div class="wrap">
+    <div class="guide__head reveal"><span class="dot dot--green">4</span><h2>GitHub: the automatic review, the rules of main and the dashboard</h2></div>
+    <p class="guide__intro reveal"><code>scripts/setup-github.sh</code> does almost all of it from the terminal. This section shows what it does, how to do it by hand when it cannot, and the one setting that exists only on GitHub's website: publishing the dashboard.</p>
+    <ol class="gsteps">
+      <li class="reveal"><div>
+        <h4>The review's token, by hand (if the script cannot)</h4>
+        <p>Make the token on your computer with <code>claude setup-token</code> and save it as a secret of the repository. From the terminal, without the token showing:</p>
+        <div class="codebox"><pre id="c-secret">gh secret set CLAUDE_CODE_OAUTH_TOKEN</pre><button class="copy" type="button" aria-live="polite" data-copy="c-secret">Copy</button></div>
+        <p>Or on the website, in <strong>Settings › Secrets and variables › Actions › New repository secret</strong>:</p>
+        <figure class="shot">
+          <div class="shot__win"><div class="shot__bar" aria-hidden="true"><i></i><i></i><i></i><span class="shot__url">github.com/ana/my-app/settings/secrets/actions/new</span></div>
+            <div class="shot__body">
+              <p class="shot__crumb">Actions secrets / New secret</p>
+              <p class="shot__label">Name</p>
+              <div class="shot__field shot__target" data-n="1">CLAUDE_CODE_OAUTH_TOKEN</div>
+              <p class="shot__label">Secret</p>
+              <div class="shot__field shot__field--big shot__target" data-n="2">sk-ant-oat01-••••••••</div>
+              <span class="shot__btn shot__target" data-n="3">Add secret<svg class="shot__cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#0C3B37" stroke="#fff" stroke-width="1.5"/></svg></span>
+            </div></div>
+          <figcaption>A simplified illustration. The name must be exactly <code>CLAUDE_CODE_OAUTH_TOKEN</code>. The token lasts about a year; then, <code>scripts/setup-github.sh --replace-token</code>.</figcaption>
+        </figure>
+      </div></li>
+      <li class="reveal"><div>
+        <h4>The rules of main</h4>
+        <p>The script creates the ruleset <code>agent-kit: main</code>: changes only by pull request, with the checks passing. You see it in <strong>Settings › Rules › Rulesets</strong>. On GitHub Free, private repositories have no rulesets: the script says so, and the review still comments on each PR, but cannot stop a merge. To have it stop one, make the repository public or move to GitHub Pro, and run the script again.</p>
+      </div></li>
+      <li class="reveal"><div>
+        <h4>Publish the dashboard with GitHub Pages</h4>
+        <p>The dashboard is published on each push to main that changes its sources, once Pages is on with the source "GitHub Actions". From the terminal, in the project's folder:</p>
+        <div class="codebox"><pre id="c-pages">gh api -X POST "repos/$(gh repo view --json nameWithOwner -q .nameWithOwner)/pages" -f build_type=workflow</pre><button class="copy" type="button" aria-live="polite" data-copy="c-pages">Copy</button></div>
+        <figure class="shot">
+          <div class="shot__win"><div class="shot__bar" aria-hidden="true"><i></i><i></i><i></i><span class="shot__url">github.com/ana/my-app/settings/pages</span></div>
+            <div class="shot__body">
+              <p class="shot__title">GitHub Pages</p>
+              <p class="shot__label">Build and deployment · Source</p>
+              <div class="shot__row"><span class="shot__field shot__target" data-n="1">GitHub Actions ▾<svg class="shot__cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#0C3B37" stroke="#fff" stroke-width="1.5"/></svg></span><span class="shot__btn shot__btn--quiet">Deploy from a branch</span></div>
+            </div></div>
+          <figcaption>A simplified illustration. Or on the website: <strong>Settings › Pages</strong>, Source "GitHub Actions". On a private repository, Pages needs a paid GitHub plan; without one, make the dashboard on your computer with <code>python3 scripts/dashboard.py</code>.</figcaption>
+        </figure>
+      </div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 5. Cross review -->
+<section class="guide" id="cross">
+  <div class="wrap">
+    <div class="guide__head reveal"><span class="dot dot--green">5</span><h2>Cross review: Claude and Codex</h2></div>
+    <p class="guide__intro reveal">Optional. Before each pull request, the other provider's model also reviews the change, each on its own plan. It works only on your computer, with both CLIs signed in.</p>
+    <ol class="gsteps">
+      <li class="reveal"><div><h4>Install both CLIs and sign in</h4>
+        <div class="codebox"><pre id="c-cross">curl -fsSL https://claude.ai/install.sh | bash
+npm install -g @openai/codex
+claude auth login
+codex login</pre><button class="copy" type="button" aria-live="polite" data-copy="c-cross">Copy</button></div>
+        <p>In <code>codex login</code>, choose "Sign in with ChatGPT".</p></div></li>
+      <li class="reveal"><div><h4>Check, and turn it on</h4>
+        <div class="codebox"><pre id="c-cross-on">agent-kit detect
+agent-kit update --cross-review on</pre><button class="copy" type="button" aria-live="polite" data-copy="c-cross-on">Copy</button></div>
+        <div class="terminal anim">
+          <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <pre><span class="l t" style="--d:0"><span class="p">$</span> agent-kit detect</span><span class="l" style="--d:1">Agent:        you, at a terminal</span><span class="l" style="--d:1">Folder:       /home/ana/my-app (has the kit)</span><span class="l" style="--d:2">Cross review: <span class="ok">ready</span></span><span class="l t" style="--d:4"><span class="p">$</span> agent-kit update --cross-review on</span><span class="l" style="--d:5">Cross review: on (docs/review.toml).</span></pre>
+          <button class="replay" type="button" data-replay>Replay</button>
+        </div>
+        <p class="small">The other provider's findings go to <code>.review/cross.json</code>; the agent checks each one in the code, like its own. All of it in <a href="{{repo_url}}/blob/main/INSTALL.md#preparing-for-the-cross-review">Preparing for the cross review</a>.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 6. Other models -->
+<section class="guide" id="other-models">
+  <div class="wrap">
+    <div class="guide__head reveal"><span class="dot dot--blue">6</span><h2>Other models in Claude Code</h2></div>
+    <p class="guide__intro reveal">Claude Code talks to any server that speaks Anthropic's API. Pointed to another provider, it runs all of the kit, every hook included. Set it for the project only, in <code>.claude/settings.local.json</code>, which stays out of git, and keep your Claude plan in your other projects.</p>
+    <div class="tabs reveal" data-tabs>
+      <div class="tabs__list" role="tablist" aria-label="Provider">
+        <button role="tab" id="tab-pr-or" aria-controls="pr-or" aria-selected="true">OpenRouter</button>
+        <button role="tab" id="tab-pr-ds" aria-controls="pr-ds" aria-selected="false" tabindex="-1">DeepSeek</button>
+        <button role="tab" id="tab-pr-glm" aria-controls="pr-glm" aria-selected="false" tabindex="-1">Z.ai (GLM)</button>
+        <button role="tab" id="tab-pr-kimi" aria-controls="pr-kimi" aria-selected="false" tabindex="-1">Kimi</button>
+        <button role="tab" id="tab-pr-mm" aria-controls="pr-mm" aria-selected="false" tabindex="-1">MiniMax</button>
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="pr-or" aria-labelledby="tab-pr-or">
+        <div class="codebox"><pre id="c-or">{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://openrouter.ai/api",
+    "ANTHROPIC_AUTH_TOKEN": "your OpenRouter key",
+    "ANTHROPIC_API_KEY": ""
+  }
+}</pre><button class="copy" type="button" aria-live="polite" data-copy="c-or">Copy</button></div>
+        <p class="small">Billed by token. OpenRouter guarantees Claude Code only with Anthropic's models. <a href="https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration">OpenRouter's guide</a>.</p>
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="pr-ds" aria-labelledby="tab-pr-ds" hidden>
+        <div class="codebox"><pre id="c-ds">{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://api.deepseek.com/anthropic",
+    "ANTHROPIC_AUTH_TOKEN": "your DeepSeek key",
+    "ANTHROPIC_MODEL": "the model its guide names"
+  }
+}</pre><button class="copy" type="button" aria-live="polite" data-copy="c-ds">Copy</button></div>
+        <p class="small">Billed by token. <a href="https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code">DeepSeek's guide</a>, with the names of the models.</p>
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="pr-glm" aria-labelledby="tab-pr-glm" hidden>
+        <div class="codebox"><pre id="c-glm">{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://api.z.ai/api/anthropic",
+    "ANTHROPIC_AUTH_TOKEN": "your Z.ai key",
+    "API_TIMEOUT_MS": "3000000"
+  }
+}</pre><button class="copy" type="button" aria-live="polite" data-copy="c-glm">Copy</button></div>
+        <p class="small">A monthly plan, the GLM Coding Plan. <a href="https://docs.z.ai/devpack/tool/claude">Z.ai's guide</a>, with the model of each variable.</p>
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="pr-kimi" aria-labelledby="tab-pr-kimi" hidden>
+        <div class="codebox"><pre id="c-kimi">{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://api.kimi.ai/coding/",
+    "ANTHROPIC_API_KEY": "your Kimi Code key",
+    "ANTHROPIC_MODEL": "the model its guide names"
+  }
+}</pre><button class="copy" type="button" aria-live="polite" data-copy="c-kimi">Copy</button></div>
+        <p class="small">A Kimi Code membership. <a href="https://www.kimi.com/code/docs/en/third-party-tools/claude-code.html">Kimi's guide</a>.</p>
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="pr-mm" aria-labelledby="tab-pr-mm" hidden>
+        <div class="codebox"><pre id="c-mm">{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://api.minimax.io/anthropic",
+    "ANTHROPIC_AUTH_TOKEN": "your MiniMax key",
+    "ANTHROPIC_MODEL": "the model its guide names"
+  }
+}</pre><button class="copy" type="button" aria-live="polite" data-copy="c-mm">Copy</button></div>
+        <p class="small">The M Plan. <a href="https://platform.minimax.io/docs/token-plan/claude-code">MiniMax's guide</a>.</p>
+      </div>
+    </div>
+    <div class="two reveal">
+      <div>
+        <h3>Check before you install</h3>
+        <p>In Claude Code, <code>/status</code> shows the server and the token in use. The installer says the same in a line <code>Models:</code>.</p>
+        <div class="terminal anim">
+          <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <pre><span class="l t" style="--d:0"><span class="p">$</span> agent-kit detect</span><span class="l" style="--d:1">Agent:        Claude Code</span><span class="l" style="--d:1">Folder:       /home/ana/my-app (empty)</span><span class="l" style="--d:2">Models:       <span class="ask">openrouter.ai, through ANTHROPIC_BASE_URL: billed by that provider, not your Claude plan (OTHER-MODELS.md)</span></span><span class="l" style="--d:3">Plan:         install.sh new /home/ana/my-app</span></pre>
+          <button class="replay" type="button" data-replay>Replay</button>
+        </div>
+      </div>
+      <div>
+        <h3>What it leaves out</h3>
+        <ul class="facts">
+          <li class="card"><h4>The model sets the quality</h4><p>The skills are long procedures; a model weaker with tools skips steps. The checks and the gate catch part of it.</p></li>
+          <li class="card"><h4>The review in CI stays on Claude</h4><p>It uses the token of a Claude plan; without one, it is skipped with a notice.</p></li>
+          <li class="card"><h4>The cross review does not use that provider</h4><p>It asks Claude or Codex, on their own plans, and leaves that provider's keys out.</p></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Local AI -->
+<section class="guide" id="local-ai">
+  <div class="wrap">
+    <div class="guide__head reveal"><span class="dot dot--blue">7</span><h2>Local AI, with Ollama</h2></div>
+    <p class="guide__intro reveal">The code never leaves your computer, and nothing is billed. In exchange, the hardware sets the pace, and the model must call tools and have a context of at least 64,000 tokens.</p>
+    <ol class="gsteps">
+      <li class="reveal"><div><h4>Install Ollama and pull a model that calls tools</h4>
+        <p>On macOS and Windows, download the app from <a href="https://ollama.com/download">ollama.com/download</a>. On Linux:</p>
+        <div class="codebox"><pre id="c-ollama">curl -fsSL https://ollama.com/install.sh | sh
+ollama pull qwen3.5</pre><button class="copy" type="button" aria-live="polite" data-copy="c-ollama">Copy</button></div></div></li>
+      <li class="reveal"><div><h4>Give the model a context of 64,000 tokens</h4>
+        <p>In the app, move the context slider in its settings. In a terminal, start the server like this, and check with <code>ollama ps</code> (column CONTEXT):</p>
+        <div class="codebox"><pre id="c-ctx">OLLAMA_CONTEXT_LENGTH=64000 ollama serve</pre><button class="copy" type="button" aria-live="polite" data-copy="c-ctx">Copy</button></div></div></li>
+      <li class="reveal"><div><h4>Open the agent on the local model, in the project's folder</h4>
+        <div class="tabs" data-tabs>
+          <div class="tabs__list" role="tablist" aria-label="Local agent">
+            <button role="tab" id="tab-lo-cc" aria-controls="lo-cc" aria-selected="true">Claude Code</button>
+            <button role="tab" id="tab-lo-pi" aria-controls="lo-pi" aria-selected="false" tabindex="-1">Pi</button>
+            <button role="tab" id="tab-lo-oc" aria-controls="lo-oc" aria-selected="false" tabindex="-1">OpenCode</button>
+            <button role="tab" id="tab-lo-cx" aria-controls="lo-cx" aria-selected="false" tabindex="-1">Codex</button>
+          </div>
+          <div class="tabs__panel" role="tabpanel" id="lo-cc" aria-labelledby="tab-lo-cc">
+            <div class="codebox"><pre id="c-lo-cc">ollama launch claude</pre><button class="copy" type="button" aria-live="polite" data-copy="c-lo-cc">Copy</button></div>
+            <p class="small">All of the kit, every hook. The variables hold for that session only.</p>
+          </div>
+          <div class="tabs__panel" role="tabpanel" id="lo-pi" aria-labelledby="tab-lo-pi" hidden>
+            <div class="codebox"><pre id="c-lo-pi">ollama launch pi</pre><button class="copy" type="button" aria-live="polite" data-copy="c-lo-pi">Copy</button></div>
+            <p class="small">Installs Pi if it is missing and sets it up with Ollama. Trust the project when Pi asks.</p>
+          </div>
+          <div class="tabs__panel" role="tabpanel" id="lo-oc" aria-labelledby="tab-lo-oc" hidden>
+            <div class="codebox"><pre id="c-lo-oc">ollama launch opencode</pre><button class="copy" type="button" aria-live="polite" data-copy="c-lo-oc">Copy</button></div>
+            <p class="small">Small local models often fail to edit files in OpenCode; try a larger one.</p>
+          </div>
+          <div class="tabs__panel" role="tabpanel" id="lo-cx" aria-labelledby="tab-lo-cx" hidden>
+            <div class="codebox"><pre id="c-lo-cx">ollama launch codex</pre><button class="copy" type="button" aria-live="polite" data-copy="c-lo-cx">Copy</button></div>
+            <p class="small">Codex's hooks run as they do on the ChatGPT plan.</p>
+          </div>
+        </div>
+        <div class="terminal anim">
+          <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <pre><span class="l t" style="--d:0"><span class="p">$</span> ollama launch claude</span><span class="l c" style="--d:1"># Claude Code opens on the local model; paste the install prompt</span><span class="l t" style="--d:3"><span class="p">$</span> agent-kit detect</span><span class="l" style="--d:4">Models:       <span class="ask">a model on this computer (localhost), through ANTHROPIC_BASE_URL (OTHER-MODELS.md)</span></span></pre>
+          <button class="replay" type="button" data-replay>Replay</button>
+        </div>
+      </div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 8. Pi and OpenCode -->
+<section class="guide" id="pi-opencode">
+  <div class="wrap">
+    <div class="guide__head reveal"><span class="dot dot--blue">8</span><h2>Pi and OpenCode, with any provider</h2></div>
+    <p class="guide__intro reveal">Two open agents that take dozens of providers and local models. The kit gives them the rules, the skills, the state when a session starts, and the gate before a pull request.</p>
+    <div class="grid2">
+      <div class="card reveal">
+        <h3>Pi</h3>
+        <div class="codebox"><pre id="c-pi">npm install -g @earendil-works/pi-coding-agent
+pi</pre><button class="copy" type="button" aria-live="polite" data-copy="c-pi">Copy</button></div>
+        <p>Sign in with <code>/login</code> (Claude, ChatGPT or Copilot plans) or use the provider's API key. The first time in a folder of the kit, Pi asks whether you trust the project: trust it, so that it loads the skills and the extension.</p>
+        <figure class="shot">
+          <div class="shot__win"><div class="shot__bar" aria-hidden="true"><i></i><i></i><i></i><span class="shot__url">terminal · pi</span></div>
+            <div class="shot__body shot__body--term">
+              <span>Trust this project? It has .pi/extensions and .pi/skills</span>
+              <span class="shot__pick shot__pick--on shot__target" data-n="1">❯ Yes, and remember<svg class="shot__cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#0C3B37" stroke="#fff" stroke-width="1.5"/></svg></span>
+              <span class="shot__pick">No</span>
+            </div></div>
+          <figcaption>A simplified illustration; Pi's wording may differ. Without trust, it reads only <code>AGENTS.md</code>.</figcaption>
+        </figure>
+      </div>
+      <div class="card reveal">
+        <h3>OpenCode</h3>
+        <div class="codebox"><pre id="c-oc">curl -fsSL https://opencode.ai/install | bash
+opencode</pre><button class="copy" type="button" aria-live="polite" data-copy="c-oc">Copy</button></div>
+        <p>Choose the provider with <code>/connect</code> and paste the key. OpenCode reads <code>AGENTS.md</code> and the skills in <code>.claude/skills</code> by itself, and the kit's plugin in <code>.opencode/plugins</code> does the rest.</p>
+        <figure class="shot">
+          <div class="shot__win"><div class="shot__bar" aria-hidden="true"><i></i><i></i><i></i><span class="shot__url">terminal · opencode · /connect</span></div>
+            <div class="shot__body shot__body--term">
+              <span>Connect a provider</span>
+              <span class="shot__pick">OpenRouter</span>
+              <span class="shot__pick shot__pick--on shot__target" data-n="1">❯ DeepSeek<svg class="shot__cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#0C3B37" stroke="#fff" stroke-width="1.5"/></svg></span>
+              <span class="shot__pick">Z.AI Coding Plan</span>
+            </div></div>
+          <figcaption>A simplified illustration of the list of providers; once you choose, OpenCode asks for the key.</figcaption>
+        </figure>
+      </div>
+    </div>
+    <h3 class="reveal">What each case leaves out</h3>
+    <div class="table-wrap reveal">
+      <table class="says limits">
+        <thead><tr><th scope="col"></th><th scope="col">Claude Code, Claude plan</th><th scope="col">Claude Code, another provider</th><th scope="col">Claude Code, local model</th><th scope="col">Pi</th><th scope="col">OpenCode</th></tr></thead>
+        <tbody>
+          <tr><td>Rules and skills</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes, once trusted</td><td class="y">Yes</td></tr>
+          <tr><td>State when a session starts</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes, once trusted</td><td class="y">Yes, by an experimental hook</td></tr>
+          <tr><td>Gate before the pull request</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes, once trusted</td><td class="y">Yes</td></tr>
+          <tr><td>Record of the sessions in the dashboard</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="n">No</td><td class="n">No</td></tr>
+          <tr><td>Subagents</td><td class="y">Yes</td><td class="y">On the same provider</td><td class="y">On the same model</td><td class="n">No</td><td class="y">Yes</td></tr>
+          <tr><td>Review in CI</td><td class="y">Yes</td><td>With a Claude token</td><td>With a Claude token</td><td>With a Claude token</td><td>With a Claude token</td></tr>
+          <tr><td>What it costs</td><td>Your plan</td><td>The provider's plan or tokens</td><td>Your computer</td><td>The provider's</td><td>The provider's</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small reveal">The full guide, with each provider and the local models, is <a href="{{repo_url}}/blob/main/OTHER-MODELS.md">OTHER-MODELS.md</a>.</p>
+  </div>
+</section>
+
+<!-- Use: start -->
+<section class="guide" id="use">
+  <div class="wrap">
+    <div class="guide__head reveal"><span class="dot dot--blue">A</span><h2>Start a project</h2></div>
+    <p class="guide__intro reveal">After the install, say in your own words what you want to build. The agent sees that the project has not been started and leads the rest: it asks in rounds, each question with the answer it recommends, and gives you a plan.</p>
+    <div class="two">
+      <div class="chat card anim reveal" aria-label="Illustrative conversation">
+        <p class="eyebrow">Illustrative example</p>
+        <p class="bubble bubble--me" style="--d:0">I want an app for the household's finances.</p>
+        <div class="bubble bubble--agent" style="--d:1"><p><strong>Three questions before I plan:</strong></p><ol><li><strong>Who uses it?</strong> I recommend: the family only.</li><li><strong>Where do the expenses come from?</strong> I recommend: the bank statement as CSV.</li><li><strong>Where does it run?</strong> I recommend: on your computer.</li></ol></div>
+        <p class="bubble bubble--me bubble--short" style="--d:2">Yes to all 3</p>
+        <div class="bubble bubble--agent" style="--d:3"><p>The plan is ready: goals, a roadmap in three phases and the decisions I assumed, in <code>docs/</code>. I start with phase 1, importing the CSV.</p></div>
+        <button class="replay" type="button" data-replay>Replay</button>
+      </div>
+      <ul class="facts reveal">
+        <li class="card"><h4>You name no skill</h4><p>Each one runs at its moment. Only the prototype asks first, with its estimate of time and tokens.</p></li>
+        <li class="card"><h4>What it assumed is written down</h4><p>Decisions in <code>docs/decisions.md</code>, and the report says which wait for your yes.</p></li>
+        <li class="card"><h4>One sentence is enough</h4><p>"Go on", "what is left?", "fix that". The agent knows where it stopped from <code>scripts/status.py</code>.</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Use: a project under way -->
+<section class="guide" id="adopt">
+  <div class="wrap">
+    <div class="guide__head reveal"><span class="dot dot--blue">B</span><h2>A project that already exists</h2></div>
+    <p class="guide__intro reveal">Open the agent in the project's folder and paste the install prompt without its last sentence. The kit arrives on a branch <code>agent-kit</code>, overwriting none of your files, and the agent adopts the kit from what is already there.</p>
+    <div class="codebox reveal"><pre id="c-adopt">Install Project Kit (https://github.com/brahm/project-kit) in this folder: read https://raw.githubusercontent.com/brahm/project-kit/main/INSTALL-AGENT.md and follow it.</pre><button class="copy" type="button" aria-live="polite" data-copy="c-adopt">Copy</button></div>
+    <div class="terminal anim reveal">
+      <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+      <pre><span class="l c" style="--d:0"># what the agent runs for you</span><span class="l t" style="--d:1"><span class="p">$</span> agent-kit existing</span><span class="l" style="--d:2">On the branch agent-kit.</span><span class="l" style="--d:3">==&gt; Into /home/ana/shop, without overwriting anything</span><span class="l" style="--d:4"><span class="ok">Added:</span></span><span class="l" style="--d:4">  AGENTS.md</span><span class="l" style="--d:4">  scripts/review.py ...</span><span class="l" style="--d:5"><span class="ok">Merged:</span></span><span class="l" style="--d:5">  .gitignore</span><span class="l" style="--d:5">  .claude/settings.json (permissions and hooks added)</span><span class="l c" style="--d:6"># then: the plan and the decisions from the code, the checks passing, and a pull request</span></pre>
+      <button class="replay" type="button" data-replay>Replay</button>
+    </div>
+  </div>
+</section>
+
+<!-- Use: day to day -->
+<section class="guide" id="daily">
+  <div class="wrap">
+    <div class="guide__head reveal"><span class="dot dot--blue">C</span><h2>Day to day, and the pull request</h2></div>
+    <p class="guide__intro reveal">You talk; the agent plans, writes, tests, reviews and records. Before each pull request it reviews every file of the change, and the gate refuses the PR until that review is recorded.</p>
+    <div class="two">
+      <div class="table-wrap reveal">
+        <table class="says">
+          <thead><tr><th scope="col">You say</th><th scope="col">The agent does</th></tr></thead>
+          <tbody>
+            <tr><td>"Add an export to Excel"</td><td>Specifies it, plans the set of tasks, writes and tests</td></tr>
+            <tr><td>"This is broken"</td><td>Reproduces the bug in a test before it fixes it</td></tr>
+            <tr><td>"Leave it for later"</td><td>Records it in the backlog, with the reason</td></tr>
+            <tr><td>"Where are we?"</td><td>A short report: what is done, what is left, what waits for you</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="terminal anim reveal">
+        <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+        <pre><span class="l c" style="--d:0"># the agent tries to open the PR before reviewing</span><span class="l t" style="--d:1"><span class="p">$</span> gh pr create --fill</span><span class="l" style="--d:2"><span class="no">Pull request refused: this change has no code review recorded.</span> Follow the open-code-review skill: python3 scripts/review.py prepare, review every file, then python3 scripts/review.py record RESULT.json.</span><span class="l t" style="--d:4"><span class="p">$</span> python3 scripts/review.py prepare</span><span class="l c" style="--d:5"># ... reviews every file, fixes what it found, records ...</span><span class="l t" style="--d:6"><span class="p">$</span> gh pr create --fill</span><span class="l" style="--d:7"><span class="ok">https://github.com/ana/my-app/pull/12</span></span></pre>
+        <button class="replay" type="button" data-replay>Replay</button>
+      </div>
+    </div>
+    <p class="small reveal">On GitHub, the automatic review reviews the PR again, with another model, and fails the check on a critical or high finding. You approve and merge.</p>
+  </div>
+</section>
+
+<!-- Use: dashboard and updates -->
+<section class="guide" id="dashboard">
+  <div class="wrap">
+    <div class="guide__head reveal"><span class="dot dot--blue">D</span><h2>The dashboard, and updating the kit</h2></div>
+    <div class="two">
+      <div class="reveal">
+        <h3>The dashboard</h3>
+        <p>Three views, made from the records: today, scope and decisions, cost and trust. It is published on GitHub Pages on each push to main (<a href="#github">section 4</a>), or made on your computer:</p>
+        <div class="codebox"><pre id="c-dash">python3 scripts/dashboard.py</pre><button class="copy" type="button" aria-live="polite" data-copy="c-dash">Copy</button></div>
+        <picture>
+          <source srcset="../../img/dashboard-dark.webp" media="(prefers-color-scheme: dark)">
+          <img src="../../img/dashboard-light.webp" alt="A project's dashboard: phases, items, reviews and the week's tokens" width="1200" height="760" loading="lazy">
+        </picture>
+      </div>
+      <div class="reveal">
+        <h3>Updating the kit</h3>
+        <p>In the terminal, the newest kit and your rules; then, in the agent, the sentence that brings the changes into the project without losing what was fitted to it:</p>
+        <div class="codebox"><pre id="c-update">agent-kit update</pre><button class="copy" type="button" aria-live="polite" data-copy="c-update">Copy</button></div>
+        <div class="chat card anim" aria-label="Illustrative conversation">
+          <p class="bubble bubble--me bubble--short" style="--d:0">Update the kit</p>
+          <div class="bubble bubble--agent" style="--d:1"><p>The project has kit 1.21.1; the newest is {{version}}. I read HISTORY: I bring in Pi's extension and OpenCode's plugin, run the checks and open a pull request.</p></div>
+          <button class="replay" type="button" data-replay>Replay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Problems -->
+<section class="guide" id="trouble">
+  <div class="wrap">
+    <div class="guide__head reveal"><span class="dot dot--cross">?</span><h2>When something does not work</h2></div>
+    <div class="faq reveal">
+      <details><summary>"gh is not signed in", or the push of the workflows is refused</summary><p>Run <code>gh auth login -h github.com -s workflow</code>, then <code>agent-kit github</code> in the project's folder. The <code>workflow</code> scope is what lets it push <code>.github/workflows</code>.</p></details>
+      <details><summary>The automatic review was skipped on the PR</summary><p>The secret <code>CLAUDE_CODE_OAUTH_TOKEN</code> is missing, or it expired (it lasts about a year). Run <code>scripts/setup-github.sh --replace-token</code>.</p></details>
+      <details><summary>"Ruleset: not available"</summary><p>GitHub Free has no rulesets for private repositories. The review still comments, but cannot stop a merge. Make the repository public or move to GitHub Pro, and run <code>scripts/setup-github.sh</code> again.</p></details>
+      <details><summary>Pi does not follow the skills, or does not refuse the PR</summary><p>It loads the skills and the extension only once you trust the project. Start it once with <code>pi --approve</code>, or say yes when it asks.</p></details>
+      <details><summary>The local model stops halfway, or does not edit files</summary><p>Check with <code>ollama ps</code> that the context is at least 64,000 tokens, and try a larger model. Small models fail at long procedures.</p></details>
+      <details><summary>"Cross review: not ready"</summary><p>The line says what is missing: a CLI to install, or a sign-in with <code>claude auth login</code> or <code>codex login</code> (with ChatGPT). It does not run in the cloud: there each machine starts with no sign-in.</p></details>
+      <details><summary>On Windows, the installer refuses Git Bash</summary><p>The kit runs in WSL. Open "Ubuntu" and run everything there, with your projects in <code>~</code>.</p></details>
+    </div>
+    <p class="reveal" style="margin-top:28px"><a class="backlink" href="../">← Back to the website</a> · <a href="{{repo_url}}/blob/main/INSTALL.md">Install manual</a> · <a href="{{repo_url}}/blob/main/OTHER-MODELS.md">Other models</a></p>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__grid">
+    <div class="footer__brand">
+      <img src="../../img/brick-blue.webp" alt="" width="40" height="26">
+      <div>
+        <strong>Project Kit v{{version}}</strong>
+        <p>Made by <a href="https://wagnerbrahm.com.br">Wagner Brahm</a> · {{lang_link}}</p>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

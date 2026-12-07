@@ -12,6 +12,9 @@ every change to main:
 - the credits, from the Credits section of README.md;
 - the hero illustration, from assets/project-kit-logo.svg.
 
+The guides (site/guias/index.html and site/en/guides/index.html) are built
+the same way, with the version.
+
 Usage: tools/build-site.py [--out _site]
 
 It stops with a message, and builds nothing, when the repository and the
@@ -65,11 +68,14 @@ CREDITS_PT = {
 LICENCE_PT = {'Article': 'artigo'}
 BRICKS = ['brick-blue', 'brick-green', 'brick-cream']
 
-# The pages: language, template, where it is written, the path back to the
-# site's root, and the other language's page as seen from this one.
+# The pages: which page, its language, template, where it is written, the
+# path back to the site's root, and the other language's page as seen from
+# this one. The two languages of each page must have the same shape.
 PAGES = [
-    ('pt', 'index.html', 'index.html', '', 'en/'),
-    ('en', 'en/index.html', 'en/index.html', '../', '../'),
+    ('home', 'pt', 'index.html', 'index.html', '', 'en/'),
+    ('home', 'en', 'en/index.html', 'en/index.html', '../', '../'),
+    ('guides', 'pt', 'guias/index.html', 'guias/index.html', '../', '../en/guides/'),
+    ('guides', 'en', 'en/guides/index.html', 'en/guides/index.html', '../../', '../../guias/'),
 ]
 TEXT = {
     'pt': {
@@ -344,13 +350,20 @@ def build(out):
         'commit_short': esc(sha[:7]),
     }
     pages = {target: render_page(lang, template, root, other, common)
-             for lang, template, target, root, other in PAGES}
-    shape = {target: (page.count('<section'), len(re.findall(r'\sid="', page)),
-                      page.count('class="reveal'))
-             for target, page in pages.items()}
-    if len(set(shape.values())) != 1:
-        raise SiteError('the languages of the page differ in shape (sections, ids, revealed blocks): '
-                        + '; '.join(f'{k} {v}' for k, v in shape.items()))
+             for _, lang, template, target, root, other in PAGES}
+    groups = {}
+    for page, _, _, target, _, _ in PAGES:
+        groups.setdefault(page, []).append(target)
+    for targets in groups.values():
+        shape = {target: (pages[target].count('<section'), len(re.findall(r'\sid="', pages[target])),
+                          len(re.findall(r'class="[^"]*\breveal\b', pages[target])),
+                          pages[target].count('data-copy='), pages[target].count('class="shot"'),
+                          pages[target].count('data-replay'))
+                 for target in targets}
+        if len(set(shape.values())) != 1:
+            raise SiteError('the languages of a page differ in shape (sections, ids, revealed blocks, '
+                            'copy buttons, illustrations, animations): '
+                            + '; '.join(f'{k} {v}' for k, v in shape.items()))
 
     if out in (KIT, SITE) or out in KIT.parents or out.is_relative_to(SITE):
         raise SiteError(f'refusing to write the page into {out}')
@@ -364,7 +377,7 @@ def build(out):
         (out / target).write_text(page, encoding='utf-8')
     (out / '.nojekyll').write_text('', encoding='utf-8')
     print(f'Built {out}: version {hist["version"]}, {len(skills)} skills, '
-          f'{len(sources)} credits, {len(pages)} languages, commit {sha[:7]}')
+          f'{len(sources)} credits, {len(pages)} pages, commit {sha[:7]}')
 
 
 def main():

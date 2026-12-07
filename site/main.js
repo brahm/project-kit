@@ -1,6 +1,7 @@
-// Project Kit landing page: reveals on scroll, example tabs, copy buttons,
-// count-up numbers. Without this script every section is shown as it is;
-// with reduced motion asked for, nothing moves.
+// Project Kit landing page and guides: reveals on scroll, example tabs, copy
+// buttons, count-up numbers, replays of the animations. Without this script
+// every section is shown as it is; with reduced motion asked for, nothing
+// moves.
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -9,7 +10,7 @@
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Reveal on scroll: one observer for the sections' elements.
-  var targets = document.querySelectorAll('.reveal, .cycle, .ladder, .cost li');
+  var targets = document.querySelectorAll('.reveal, .cycle, .ladder, .cost li, .anim, .shot');
   if (still || !('IntersectionObserver' in window)) {
     targets.forEach(function (el) { el.classList.add('is-visible'); });
   } else {
@@ -105,6 +106,17 @@
         else if (e.key === 'End') next = tabs[tabs.length - 1];
         if (next) { e.preventDefault(); select(next, true); }
       });
+    });
+  });
+
+  // Replay: an animated terminal or conversation plays again from the start.
+  document.querySelectorAll('[data-replay]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var box = btn.closest('.anim');
+      if (!box) return;
+      box.classList.remove('is-visible');
+      void box.offsetWidth;            // restarts the CSS animations
+      box.classList.add('is-visible');
     });
   });
 
