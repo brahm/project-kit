@@ -513,3 +513,6 @@ para o kit.
 O kit está sob a [licença MIT](LICENSE). Um projeto criado a partir do
 modelo não fica preso a ela: o `init-project.sh` pergunta a licença do
 próprio projeto e a registra no `REUSE.toml` e em `LICENSES/` do projeto.
+As skills adaptadas das fontes acima guardam a própria licença na sua
+pasta, e o `LICENSES/` do modelo traz os textos MIT e Apache 2.0 sob os
+quais elas estão.

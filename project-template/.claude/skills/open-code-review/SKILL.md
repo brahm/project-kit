@@ -4,7 +4,7 @@ description: Use before every pull request is opened (close-task-set runs it, an
 ---
 
 <!-- Adapted from open-code-review by Alibaba (https://github.com/alibaba/open-code-review),
-     its open-code-review-delegate skill, Apache License 2.0 (LICENSES/Apache-2.0.txt). Changed:
+     its open-code-review-delegate skill, Apache License 2.0: see LICENSE.txt. Changed:
      it runs at a moment of the kit's process instead of on a command, fixes without asking,
      falls back to git without the ocr CLI, and records the result. -->
 
