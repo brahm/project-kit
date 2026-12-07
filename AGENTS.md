@@ -53,7 +53,10 @@ are editing.
    there and in `project-template/docs/kit.md` when the template changed.
    Projects read that file to learn what to take
    (`update-from-template`).
-7. **Change `main` through a pull request.**
+7. **Change `main` through a pull request.** When another one was merged
+   while yours was open, merge `main` into yours with git: `HISTORY.md`
+   joins by itself (`.gitattributes`); take the next version if the other
+   took yours, and run `tools/build-kit.py` and `tools/test-kit.sh` again.
 8. Everything is written in English by `project-template/docs/writing-style.md`,
    except `LEIA-ME.md`, `INSTALACAO.md` and the Portuguese landing page
    (`site/index.html`), which are in Brazilian Portuguese. The two

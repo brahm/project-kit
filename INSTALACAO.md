@@ -309,7 +309,7 @@ Ele nunca sobrescreve um arquivo seu:
 | `AGENTS.md` | Acrescenta as regras do kit no fim, entre linhas marcadoras |
 | `CLAUDE.md` | Acrescenta a importação do `AGENTS.md`, se não tiver |
 | `.claude/settings.json` | Junta as permissões e os hooks do kit aos seus |
-| `.gitignore`, `.github/CODEOWNERS` | Acrescenta as linhas que faltam |
+| `.gitignore`, `.gitattributes`, `.github/CODEOWNERS` | Acrescenta as linhas que faltam |
 | Um workflow com o nome de um do kit (`checks.yml`) | Acrescenta o do kit como `kit-checks.yml` |
 | Qualquer outro arquivo (`README.md`, `docs/README.md`...) | Mantém o seu e o lista |
 

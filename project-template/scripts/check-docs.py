@@ -13,7 +13,8 @@ follows the link. This script fails on:
   1. a link from one Markdown page to a file of the repository that does
      not exist;
   2. a decision (D-nnn), a backlog row (B-nnn), a lesson (L-nnn) or an
-     inventory row cited in the records that its register does not have;
+     inventory row cited in the records that its register does not have,
+     or an id of the inventory or of the lessons used twice;
   3. a decision log that is not well formed: an id used twice, a status
      that is not one of the three, a "Replaced by" that names no decision;
   4. a placeholder of the template (a name in capitals between two pairs
@@ -158,6 +159,9 @@ def check_ids(problems):
     registers = {'D': 'docs/decisions.md', 'B': 'docs/backlog/deferred.tsv', 'L': 'docs/lessons.md'}
     for i in sorted({i for i in inventory if inventory.count(i) > 1}):
         problems.append(f'docs/inventory: {i} is used twice')
+    lessons = table_ids(ROOT / 'docs' / 'lessons.md', 'L')
+    for i in sorted({i for i in lessons if lessons.count(i) > 1}):
+        problems.append(f'docs/lessons.md: {i} is used twice')
     # The prefixes of the inventory are the project's own (F-, W-, ...).
     for prefix in {i.split('-')[0] for i in inventory if '-' in i} - set(known):
         known[prefix] = {i for i in inventory if i.startswith(prefix + '-')}

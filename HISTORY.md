@@ -5,6 +5,31 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.23.0 (2026-12-07)
+
+* Fixed: Two pull requests open at the same time no longer leave wrong
+  totals in the records. `docs/dashboard/scope.tsv` stores, in a column
+  `items`, where the scope started and then the items each change adds
+  or cuts, and `scripts/dashboard.py` works the total out; a file of
+  1.22.0, which stored the total, is read and rewritten at the next
+  `--record`. `snapshot.tsv` is written once, at the first record, and
+  the status at the last record is it plus `changes.tsv`. Two branches
+  that recorded the same day leave one row in `history.tsv`.
+* Added: `.gitattributes` has git keep the rows of both branches
+  (`merge=union`) in the records and registers every set of tasks
+  writes: `HISTORY.md`, the project log, the decisions, the lessons,
+  the backlog, the inventory, the security register and the logs of the
+  dashboard. A row both changed, or an id both took, is named by the
+  checks; `scripts/check-docs.py` now also refuses a lesson id used
+  twice. `close-task-set` says what to do when the main branch moved
+  while the pull request was open. `install.sh existing` adds the lines
+  of `.gitattributes` to a project's own. A project updating takes
+  `.gitattributes`, `scripts/dashboard.py`, `scripts/check-docs.py`,
+  the skill `close-task-set` and `docs/dashboard/README.md`.
+* Changed: The kit's own `HISTORY.md` joins the same way, and
+  `tools/test-kit.sh` fails when two pull requests took the same
+  version; the one merged second takes the next.
+
 ## Changes in 1.22.0 (2026-12-07)
 
 * Added: The kit runs on other models. `OTHER-MODELS.md` and

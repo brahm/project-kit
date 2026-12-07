@@ -300,7 +300,7 @@ It never overwrites a file of yours:
 | `AGENTS.md` | Adds the kit's rules at its end, between marker lines |
 | `CLAUDE.md` | Adds the import of `AGENTS.md`, if it has none |
 | `.claude/settings.json` | Adds the kit's permissions and hooks to yours |
-| `.gitignore`, `.github/CODEOWNERS` | Adds the lines it lacks |
+| `.gitignore`, `.gitattributes`, `.github/CODEOWNERS` | Adds the lines it lacks |
 | A workflow with the kit's name (`checks.yml`) | Adds the kit's as `kit-checks.yml` |
 | Any other file (`README.md`, `docs/README.md`, ...) | Keeps yours, and lists it |
 
