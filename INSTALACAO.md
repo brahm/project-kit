@@ -83,7 +83,9 @@ pergunta uma vez só o que não consegue descobrir, roda o
 `install.sh auto` com todos os valores e, na mesma conversa, começa o
 projeto a partir do seu briefing ou adota o kit no seu código. Para
 atualizar, cole o mesmo prompt num projeto que já tem o kit: ele roda o
-`install.sh update` e a skill `update-from-template`.
+`install.sh update` e a skill `update-from-template`. Um projeto do
+Project Kit Co-op, o kit para um time feito a partir deste, fica como
+está: ele se atualiza com o `coop-kit update`.
 
 Antes de tudo, o agente confere onde está rodando:
 

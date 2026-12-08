@@ -42,8 +42,9 @@
 #                         from your defaults (install-user.sh), or is asked
 #
 # Every command can be run again: what is done is kept, what is missing is
-# done. Needs bash, Python 3.11 or later, git (but with --no-git), and for
-# GitHub the CLI gh.
+# done. A project of Project Kit Co-op, the kit for a team made from this
+# one, is left as it is. Needs bash, Python 3.11 or later, git (but with
+# --no-git), and for GitHub the CLI gh.
 #
 # In one line, on Linux, macOS or Windows (in WSL), with no copy of the kit:
 #
@@ -136,7 +137,7 @@ KIT=$here
 TEMPLATE=$KIT/project-template
 KIT_VERSION=$(sed -nE 's/^\| Kit version \| ([^ ]+) \|$/\1/p' "$TEMPLATE/docs/kit.md")
 
-usage() { sed -n '2,55p' "$KIT/install.sh"; }
+usage() { sed -n '2,56p' "$KIT/install.sh"; }
 COMMAND=auto
 case "${1:-}" in
     new|existing|update|github|user|auto|detect|-h|--help|help) COMMAND=$1; shift ;;
@@ -325,6 +326,13 @@ empty_folder() {  # empty_folder DIR: nothing in it but what an agent or the sys
     return 0
 }
 
+# A project of Project Kit Co-op, the kit for a team made from this one:
+# its docs/kit.md names the Co-op template. This kit does not go over it.
+coop_project() { grep -qs '^| Template | .*brahm/project-kit-co-op' "$1/docs/kit.md"; }
+refuse_coop() {
+    ! coop_project "$1" || die "$1 has Project Kit Co-op (docs/kit.md names its template): this kit does not go over it. Update it with coop-kit update."
+}
+
 cmd_new() {
     [ -n "$TARGET" ] || die 'name the folder of the new project: install.sh new my-project'
     need_tools
@@ -337,6 +345,7 @@ cmd_new() {
     name=$(basename "$dir")
     [ "$GITHUB" = 0 ] || [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]] \
         || die "\"$name\" cannot be the name of a GitHub repository: use letters, digits, dots, hyphens or underscores"
+    refuse_coop "$dir"
     if [ -d "$dir" ] && [ ! -f "$dir/docs/kit.md" ] && ! empty_folder "$dir"; then
         die "$dir already has files; to add the kit to them: install.sh existing $TARGET"
     fi
@@ -408,6 +417,7 @@ cmd_existing() {
         [ "$(git -C "$dir" rev-parse --show-toplevel)" = "$dir" ] || die "run it at the root of the repository: $(git -C "$dir" rev-parse --show-toplevel)"
         repo=$(origin_repo "$dir")
     fi
+    refuse_coop "$dir"
     if [ "$GITHUB" = 1 ]; then
         if [ -z "$repo" ]; then
             say 'No GitHub remote "origin" here: the GitHub part is skipped (run install.sh github later).'
@@ -597,6 +607,7 @@ cmd_update() {
         "$KIT/user-level/install-user.sh" --replace-skills
     fi
     local dir=${TARGET:-.}
+    refuse_coop "$dir"
     if [ -f "$dir/docs/kit.md" ]; then
         local have
         have=$(sed -nE 's/^\| Kit version \| ([^ ]+) \|$/\1/p' "$dir/docs/kit.md")
@@ -687,6 +698,7 @@ detect() {
     [ "$STATE" = new-folder ] || DIR=$(cd "$DIR" && pwd)
 
     if [ "$STATE" = new-folder ]; then :
+    elif coop_project "$DIR"; then STATE=coop
     elif [ -f "$DIR/docs/kit.md" ]; then STATE=kit
     elif empty_folder "$DIR" 2>/dev/null; then STATE=empty
     else STATE=files; fi
@@ -708,6 +720,9 @@ detect() {
     # The plan.
     case "$STATE" in
         kit) PLAN=(update); return ;;
+        coop) PLAN=(none)
+              NOTES+=("Project Kit Co-op is here: this kit does not go over it (coop-kit update keeps it current)")
+              return ;;
         empty|new-folder) PLAN=(new) ;;
         files) PLAN=(existing) ;;
     esac
@@ -741,7 +756,7 @@ report() {
     local where=on\ this\ computer state='has files' n
     [ "$WHERE" != cloud ] || where='in the cloud, not on your computer'
     [ "$WHERE" != cowork ] || where='Cowork, on a folder of your computer'
-    case "$STATE" in kit) state='has the kit' ;; empty) state=empty ;; new-folder) state='to be made' ;; esac
+    case "$STATE" in kit) state='has the kit' ;; coop) state='has Project Kit Co-op' ;; empty) state=empty ;; new-folder) state='to be made' ;; esac
     say "Agent:        $AGENT"
     say "Where:        $where"
     say "Folder:       $DIR ($state)"
@@ -749,7 +764,8 @@ report() {
     say "GitHub CLI:   $GH"
     say "Cross review: $CROSS_NOTE"
     [ -z "$MODELS_NOTE" ] || say "Models:       $MODELS_NOTE"
-    say "Plan:         install.sh ${PLAN[*]} $DIR"
+    if [ "$STATE" = coop ]; then say "Plan:         none, Project Kit Co-op stays"
+    else say "Plan:         install.sh ${PLAN[*]} $DIR"; fi
     for n in ${NOTES[@]+"${NOTES[@]}"}; do say "Note:         $n"; done
     for n in ${ASK[@]+"${ASK[@]}"}; do say "To ask:       $n"; done
 }
@@ -760,6 +776,7 @@ cmd_auto() {
     detect
     step 'What the installer found'
     report
+    refuse_coop "$DIR"
     if [ ${#ASK[@]} -gt 0 ]; then
         if [[ " ${ASK[*]} " == *'(--name)'* ]] && tty; then
             local name; read -r -p 'Name of the project: ' name || name=
