@@ -890,6 +890,14 @@ has "$(cat "$FAKE_GH/ruleset.json")" 'Backlog, dashboard, pages, records and lic
 "$KIT/install.sh" existing --no-user </dev/null >"$WORK/existing2.log" 2>&1 || fail 'install.sh existing, again'
 has "$(cat "$WORK/existing2.log")" 'The kit is already in'
 [ "$(grep -c 'project rules, begin' AGENTS.md)" = 1 ] || fail 'the rules were added twice'
+# A project of Project Kit Co-op, the kit for a team made from this one, is left as it is.
+mkdir -p "$WORK/team/docs" && cd "$WORK/team" && git init -q -b main
+printf '| Template | <https://github.com/brahm/project-kit-co-op>, folder `project-template` |\n| Kit version | 0.1.0 |\n' >docs/kit.md
+git add -A && git commit -qm 'Team'
+! AGENT_KIT_NO_PULL=1 "$KIT/install.sh" update </dev/null >"$WORK/team.log" 2>&1 || fail 'this kit went over Project Kit Co-op'
+has "$(cat "$WORK/team.log")" 'has Project Kit Co-op'
+has "$("$KIT/install.sh" detect </dev/null)" 'none, Project Kit Co-op stays'
+[ -z "$(git status --porcelain)" ] || fail 'the project of Project Kit Co-op was changed'
 echo 'ok'
 
 step 'With no command, the installer finds where it is and installs accordingly'

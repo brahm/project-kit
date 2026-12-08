@@ -78,7 +78,8 @@ value, and then
 starts the project from your brief, or adopts the kit in your code, in
 the same conversation. To update, paste the same prompt in a project that
 has the kit: it runs `install.sh update` and the `update-from-template`
-skill.
+skill. A project of Project Kit Co-op, the kit for a team made from this
+one, is left as it is: it is kept current with `coop-kit update`.
 
 The agent first checks where it runs:
 

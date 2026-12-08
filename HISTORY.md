@@ -5,6 +5,13 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.23.1 (2026-12-07)
+
+* Fixed: The installer leaves a project of Project Kit Co-op, the kit
+  for a team made from this one, as it is. It offered to update it with
+  this kit's template; now `new`, `existing` and `update` refuse it, and
+  `detect` says the Co-op kit stays.
+
 ## Changes in 1.23.0 (2026-12-07)
 
 * Fixed: Two pull requests open at the same time no longer leave wrong
