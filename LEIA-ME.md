@@ -24,6 +24,12 @@ O conteúdo do modelo está em inglês. Os relatórios ao maker e o painel
 saem no idioma que você escolher ao iniciar o projeto (o painel tem inglês
 e português do Brasil).
 
+> **Trabalha em time?** O [Project Kit Co-op](https://github.com/brahm/project-kit-co-op)
+> é este kit para várias pessoas, máquinas e agentes de código num
+> mesmo repositório. Ele mantém tudo o que o kit faz para um maker e
+> acrescenta o que um time precisa para dividir o trabalho. O site
+> dele é [brahm.github.io/project-kit-co-op](https://brahm.github.io/project-kit-co-op/).
+
 ## Para quem é
 
 | Maker | O que o kit entrega |

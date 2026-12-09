@@ -39,6 +39,12 @@ Kimi, MiniMax, or a model on your own computer
 the commands to copy and a picture of every screen, are on the
 [Guides](https://brahm.github.io/project-kit/en/guides/) page.
 
+> **Working as a team?** [Project Kit Co-op](https://github.com/brahm/project-kit-co-op)
+> is this kit for several people, machines and coding agents sharing
+> one repository. It keeps everything the kit does for one maker and
+> adds what a team needs to split the work. Its site is
+> [brahm.github.io/project-kit-co-op](https://brahm.github.io/project-kit-co-op/en/).
+
 ## Who it is for
 
 | Maker | What the kit gives |

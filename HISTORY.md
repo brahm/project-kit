@@ -5,6 +5,12 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.23.2 (2026-12-09)
+
+* Added: `README.md` and `LEIA-ME.md` point a team to Project Kit
+  Co-op, the kit for several people and agents on one repository,
+  with its repository and its site.
+
 ## Changes in 1.23.1 (2026-12-07)
 
 * Fixed: The installer leaves a project of Project Kit Co-op, the kit
