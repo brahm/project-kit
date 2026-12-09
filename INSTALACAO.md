@@ -3,15 +3,15 @@
 (English: [INSTALL.md](INSTALL.md).)
 
 O Project Kit é o ponto de partida para projetos feitos com agentes de
-código. Este manual é para o maker que instala o kit, e cobre os três
+código. Este manual de instalação é para o maker que instala o kit, e cobre os três
 casos: um projeto novo, um projeto que já está em andamento, e manter o
 kit e os seus projetos atualizados. O jeito mais simples é um prompt para
 o seu agente de código; por baixo, tudo é feito por um script só, o
 `install.sh`, no seu próprio computador. Tudo roda no seu plano Claude
 Pro ou Max, sem chave de API. Para rodar nos modelos de outro fornecedor
 ou num modelo do seu computador, veja o
-[OUTROS-MODELOS.md](OUTROS-MODELOS.md). A página
-[Guias](https://brahm.github.io/project-kit/guias/) mostra cada caso passo
+[OUTROS-MODELOS.md](OUTROS-MODELOS.md). O
+[manual](https://brahm.github.io/project-kit/manual/) do site mostra cada caso passo
 a passo, com os comandos para copiar e uma ilustração de cada tela em que
 você age.
 

@@ -96,11 +96,13 @@ grep -q '{{' <<<"$page" && fail 'the landing page kept a {{placeholder}}'
 for ref in $(grep -oE '(src|href)="(img|fonts)/[^"]+"' <<<"$page" | sed -E 's/^[a-z]+="//; s/"$//' | sort -u); do
     [ -f "$WORK/site/$ref" ] || fail "the landing page links to $ref, which the build did not copy"
 done
-# The guides: built in both languages, every local link and anchor resolves.
-python3 - "$WORK/site" <<'PYG' || fail 'the guides'
+# The manual: built in both languages, every local link and anchor resolves,
+# and its old addresses send the visitor on to it.
+python3 - "$WORK/site" <<'PYG' || fail 'the manual'
 import pathlib, re, sys
 site = pathlib.Path(sys.argv[1])
-for page in ('guias/index.html', 'en/guides/index.html', 'index.html', 'en/index.html'):
+for page in ('manual/index.html', 'en/manual/index.html', 'index.html', 'en/index.html',
+             'guias/index.html', 'en/guides/index.html'):
     path = site / page
     text = path.read_text(encoding='utf-8')
     assert '{{' not in text, f'{page} kept a placeholder'
@@ -118,6 +120,10 @@ for page in ('guias/index.html', 'en/guides/index.html', 'index.html', 'en/index
             assert anchor in other, f'{page} links to #{anchor} in {target or page}, which has no such id'
     for copy in re.findall(r'data-copy="([^"]+)"', text):
         assert copy in ids, f'{page}: a copy button names {copy}, which is not on the page'
+for old, new in (('guias', 'manual'), ('en/guides', 'en/manual')):
+    links = re.findall(r'href="(?!https?:)([^"]+)"', (site / old / 'index.html').read_text(encoding='utf-8'))
+    assert links and all((site / old / l).resolve() == (site / new).resolve() for l in links), \
+        f'{old}/ does not send the visitor to {new}/'
 PYG
 echo "landing page built"
 

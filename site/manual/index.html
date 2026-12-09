@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Guias · Project Kit</title>
-<meta name="description" content="Tutoriais para configurar o Project Kit em cada cenário (Claude Code, apps desktop e nuvem, Codex e outros agentes, GitHub, revisão cruzada, outros modelos e IA local) e guias de uso, com comandos para copiar e ilustrações de cada tela.">
+<title>Manual · Project Kit</title>
+<meta name="description" content="O manual do Project Kit: como configurar o kit em cada cenário (Claude Code, apps desktop e nuvem, Codex e outros agentes, GitHub, revisão cruzada, outros modelos e IA local) e como usá-lo, com comandos para copiar e ilustrações de cada tela.">
 <meta name="theme-color" content="#FFF9E9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A2A26" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="canonical" href="{{site_url}}guias/">
-<link rel="alternate" hreflang="pt-BR" href="{{site_url}}guias/">
-<link rel="alternate" hreflang="en" href="{{site_url}}en/guides/">
-<link rel="alternate" hreflang="x-default" href="{{site_url}}en/guides/">
+<link rel="canonical" href="{{site_url}}manual/">
+<link rel="alternate" hreflang="pt-BR" href="{{site_url}}manual/">
+<link rel="alternate" hreflang="en" href="{{site_url}}en/manual/">
+<link rel="alternate" hreflang="x-default" href="{{site_url}}en/manual/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Project Kit · Guias">
+<meta property="og:title" content="Project Kit · Manual">
 <meta property="og:description" content="Configure e use o Project Kit em cada cenário, passo a passo.">
-<meta property="og:url" content="{{site_url}}guias/">
+<meta property="og:url" content="{{site_url}}manual/">
 <meta property="og:image" content="{{site_url}}img/og.png">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
@@ -43,10 +43,10 @@
         <li><a href="#scenarios">Configurar</a></li>
         <li><a href="#use">Usar</a></li>
         <li><a href="#trouble">Problemas</a></li>
-        <li><a href="../">Site</a></li>
       </ul>
     </nav>
 {{nav_tools}}
+    <a class="btn btn--small btn--ghost nav__home" href="../" title="Voltar à página inicial do Project Kit">← Início</a>
     <a class="btn btn--small" href="{{repo_url}}">GitHub</a>
   </div>
 </header>
@@ -56,9 +56,9 @@
 <!-- Capa e escolha do cenário -->
 <section class="guide-hero" id="scenarios">
   <div class="wrap">
-    <p class="eyebrow reveal">Guias · v{{version}}</p>
+    <p class="eyebrow reveal">Manual · v{{version}}</p>
     <h1 class="reveal">Configure e use o Project Kit, passo a passo</h1>
-    <p class="hero__lead reveal">Escolha o seu cenário. Cada guia traz os comandos para copiar e colar, a sessão do terminal como ela acontece e uma ilustração de cada tela em que você precisa agir.</p>
+    <p class="hero__lead reveal">Escolha o seu cenário. Cada um traz os comandos para copiar e colar, a sessão do terminal como ela acontece e uma ilustração de cada tela em que você precisa agir.</p>
     <p class="scenarios__group reveal">Configurar</p>
     <ul class="scenarios">
       <li class="reveal" style="--i:0"><a class="card" href="#claude-code"><span class="tag">Recomendado</span><h3>No seu computador, com o Claude Code</h3><p>Plano Pro ou Max: o kit inteiro, com todos os hooks.</p></a></li>
@@ -387,17 +387,17 @@ agent-kit update --cross-review on</pre><button class="copy" type="button" aria-
     "ANTHROPIC_API_KEY": ""
   }
 }</pre><button class="copy" type="button" aria-live="polite" data-copy="c-or">Copiar</button></div>
-        <p class="small">Cobra por token. O OpenRouter só garante o Claude Code com os modelos da Anthropic. <a href="https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration">Guia do OpenRouter</a>.</p>
+        <p class="small">Cobra por token. O OpenRouter só garante o Claude Code com os modelos da Anthropic. <a href="https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration">Documentação do OpenRouter</a>.</p>
       </div>
       <div class="tabs__panel" role="tabpanel" id="pr-ds" aria-labelledby="tab-pr-ds" hidden>
         <div class="codebox"><pre id="c-ds">{
   "env": {
     "ANTHROPIC_BASE_URL": "https://api.deepseek.com/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "sua chave do DeepSeek",
-    "ANTHROPIC_MODEL": "o modelo que o guia indica"
+    "ANTHROPIC_MODEL": "o modelo que a documentação indica"
   }
 }</pre><button class="copy" type="button" aria-live="polite" data-copy="c-ds">Copiar</button></div>
-        <p class="small">Cobra por token. <a href="https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code">Guia do DeepSeek</a>, com os nomes dos modelos.</p>
+        <p class="small">Cobra por token. <a href="https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code">Documentação do DeepSeek</a>, com os nomes dos modelos.</p>
       </div>
       <div class="tabs__panel" role="tabpanel" id="pr-glm" aria-labelledby="tab-pr-glm" hidden>
         <div class="codebox"><pre id="c-glm">{
@@ -407,27 +407,27 @@ agent-kit update --cross-review on</pre><button class="copy" type="button" aria-
     "API_TIMEOUT_MS": "3000000"
   }
 }</pre><button class="copy" type="button" aria-live="polite" data-copy="c-glm">Copiar</button></div>
-        <p class="small">Plano mensal, o GLM Coding Plan. <a href="https://docs.z.ai/devpack/tool/claude">Guia da Z.ai</a>, com os modelos de cada variável.</p>
+        <p class="small">Plano mensal, o GLM Coding Plan. <a href="https://docs.z.ai/devpack/tool/claude">Documentação da Z.ai</a>, com os modelos de cada variável.</p>
       </div>
       <div class="tabs__panel" role="tabpanel" id="pr-kimi" aria-labelledby="tab-pr-kimi" hidden>
         <div class="codebox"><pre id="c-kimi">{
   "env": {
     "ANTHROPIC_BASE_URL": "https://api.kimi.ai/coding/",
     "ANTHROPIC_API_KEY": "sua chave do Kimi Code",
-    "ANTHROPIC_MODEL": "o modelo que o guia indica"
+    "ANTHROPIC_MODEL": "o modelo que a documentação indica"
   }
 }</pre><button class="copy" type="button" aria-live="polite" data-copy="c-kimi">Copiar</button></div>
-        <p class="small">Assinatura Kimi Code. <a href="https://www.kimi.com/code/docs/en/third-party-tools/claude-code.html">Guia do Kimi</a>.</p>
+        <p class="small">Assinatura Kimi Code. <a href="https://www.kimi.com/code/docs/en/third-party-tools/claude-code.html">Documentação do Kimi</a>.</p>
       </div>
       <div class="tabs__panel" role="tabpanel" id="pr-mm" aria-labelledby="tab-pr-mm" hidden>
         <div class="codebox"><pre id="c-mm">{
   "env": {
     "ANTHROPIC_BASE_URL": "https://api.minimax.io/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "sua chave do MiniMax",
-    "ANTHROPIC_MODEL": "o modelo que o guia indica"
+    "ANTHROPIC_MODEL": "o modelo que a documentação indica"
   }
 }</pre><button class="copy" type="button" aria-live="polite" data-copy="c-mm">Copiar</button></div>
-        <p class="small">M Plan. <a href="https://platform.minimax.io/docs/token-plan/claude-code">Guia do MiniMax</a>.</p>
+        <p class="small">M Plan. <a href="https://platform.minimax.io/docs/token-plan/claude-code">Documentação do MiniMax</a>.</p>
       </div>
     </div>
     <div class="two reveal">
@@ -553,7 +553,7 @@ opencode</pre><button class="copy" type="button" aria-live="polite" data-copy="c
         </tbody>
       </table>
     </div>
-    <p class="small reveal">O guia completo, com cada fornecedor e os modelos locais, está no <a href="{{repo_url}}/blob/main/OUTROS-MODELOS.md">OUTROS-MODELOS.md</a>.</p>
+    <p class="small reveal">Cada fornecedor e os modelos locais, em detalhe, estão no <a href="{{repo_url}}/blob/main/OUTROS-MODELOS.md">OUTROS-MODELOS.md</a>.</p>
   </div>
 </section>
 
@@ -662,7 +662,7 @@ opencode</pre><button class="copy" type="button" aria-live="polite" data-copy="c
       <details><summary>"Cross review: not ready"</summary><p>A linha diz o que falta: instalar uma CLI, ou entrar com <code>claude auth login</code> ou <code>codex login</code> (com o ChatGPT). Na nuvem ela não roda: lá cada máquina começa sem login.</p></details>
       <details><summary>No Windows, o instalador recusa o Git Bash</summary><p>O kit roda no WSL. Abra o "Ubuntu" e rode tudo lá, com os projetos em <code>~</code>.</p></details>
     </div>
-    <p class="reveal" style="margin-top:28px"><a class="backlink" href="../">← Voltar ao site</a> · <a href="{{repo_url}}/blob/main/INSTALACAO.md">Manual de instalação</a> · <a href="{{repo_url}}/blob/main/OUTROS-MODELOS.md">Outros modelos</a></p>
+    <p class="reveal" style="margin-top:28px"><a class="backlink" href="../">← Voltar à página inicial</a> · <a href="{{repo_url}}/blob/main/INSTALACAO.md">Manual de instalação</a> · <a href="{{repo_url}}/blob/main/OUTROS-MODELOS.md">Outros modelos</a></p>
   </div>
 </section>
 

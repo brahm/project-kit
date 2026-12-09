@@ -5,6 +5,18 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.23.3 (2026-12-09)
+
+* Changed: The page of guides is the manual, in every place that names
+  it: the landing page, `README.md`, `LEIA-ME.md`, the install manuals,
+  `OTHER-MODELS.md` and `OUTROS-MODELOS.md`. It moved to `manual/` and
+  `en/manual/`; the old addresses, `guias/` and `en/guides/`, send the
+  visitor on, with the section they asked for. A provider's own pages
+  are its documentation.
+* Added: The landing page shows the manual in sight: a button in the
+  menu, on small screens too, and a card under the cover. The manual's
+  menu has a button back to the landing page.
+
 ## Changes in 1.23.2 (2026-12-09)
 
 * Added: `README.md` and `LEIA-ME.md` point a team to Project Kit

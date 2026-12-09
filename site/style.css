@@ -495,7 +495,7 @@ ul, ol { padding: 0; margin: 0; list-style: none; }
 .start__alt { text-transform: none; margin: 14px 0 8px !important; }
 .start__steps .prompt__box p { color: var(--mint); }
 
-/* Guides page (guias/, en/guides/): scenarios, commands to copy, animated
+/* The manual (manual/, en/manual/): scenarios, commands to copy, animated
    terminals and conversations, and illustrations of the screens where the
    maker acts. Without the script or with reduced motion, all is shown. */
 .guide-hero { padding: clamp(36px, 6vw, 72px) 0 clamp(20px, 3vw, 36px); }
@@ -595,3 +595,24 @@ ul, ol { padding: 0; margin: 0; list-style: none; }
 @keyframes blink { 50% { opacity: 0; } }
 @keyframes cursor-in { from { transform: translate(90px, 70px); opacity: 0; } 30% { opacity: 1; } 85% { transform: translate(0, 0) scale(1); } 92% { transform: scale(.85); } to { transform: scale(1); opacity: 1; } }
 @keyframes target-pulse { 0% { box-shadow: 0 0 0 0 rgb(224 100 79 / .55); } 100% { box-shadow: 0 0 0 14px rgb(224 100 79 / 0); } }
+
+/* The manual, in sight: a button in the menu of every page (to the manual
+   on the home page, back home on the manual), shown on small screens too,
+   and a card under the cover of the home page. */
+.nav .nav__manual, .nav .nav__home { padding-inline: 12px; }
+.i-book { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 820px) { .nav__inner { gap: 14px; } }
+.manual-cta { padding: 0 0 clamp(28px, 4vw, 48px); }
+.manual-cta__card { display: grid; grid-template-columns: auto 1fr auto; gap: 22px; align-items: center; padding: 22px 26px; border-radius: 18px; background: var(--deep); color: #fff; text-decoration: none; box-shadow: 0 2px 4px rgb(12 59 55 / .08), 0 14px 30px rgb(12 59 55 / .12); transition: transform .2s var(--ease), box-shadow .2s; }
+.manual-cta__card:hover { color: #fff; transform: translateY(-3px); box-shadow: 0 2px 4px rgb(12 59 55 / .1), 0 20px 40px rgb(12 59 55 / .18); }
+.manual-cta__icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; background: var(--mint); color: var(--deep); }
+.manual-cta__icon .i-book { width: 34px; height: 34px; }
+.manual-cta__body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.manual-cta__body .eyebrow { color: var(--mint); margin: 0; }
+.manual-cta__title { font-size: clamp(1.15rem, 1rem + .6vw, 1.45rem); line-height: 1.25; }
+.manual-cta__text { color: rgb(255 255 255 / .78); max-width: 68ch; }
+.manual-cta__topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
+.manual-cta__topics li { font-size: .82rem; font-weight: 700; padding: 3px 12px; border-radius: 999px; background: rgb(255 255 255 / .1); color: var(--mint); }
+.manual-cta__go { background: var(--mint); border-color: var(--mint); color: var(--deep); white-space: nowrap; }
+.manual-cta__card:hover .manual-cta__go { background: #fff; border-color: #fff; color: var(--deep); transform: none; }
+@media (max-width: 760px) { .manual-cta__card { grid-template-columns: 1fr; } .manual-cta__icon { width: 52px; height: 52px; } .manual-cta__go { justify-self: start; } }

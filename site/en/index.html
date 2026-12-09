@@ -47,10 +47,10 @@
         <li><a href="#skills">Skills</a></li>
         <li><a href="#quality">Quality</a></li>
         <li><a href="#credits">Credits</a></li>
-        <li><a href="guides/">Guides</a></li>
       </ul>
     </nav>
 {{nav_tools}}
+    <a class="btn btn--small btn--ghost nav__manual" href="manual/"><svg class="i-book" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20v-5M8 7.5h8M8 11h6"/></svg> Manual</a>
     <a class="btn btn--small" href="{{repo_url}}">GitHub</a>
   </div>
 </header>
@@ -75,12 +75,28 @@
       </div>
       <div class="hero__ctas reveal">
         <a class="btn" href="#get-started">Get started</a>
-        <a class="btn btn--ghost" href="guides/">Step-by-step guides</a>
+        <a class="btn btn--ghost" href="manual/"><svg class="i-book" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20v-5M8 7.5h8M8 11h6"/></svg> Step-by-step manual</a>
       </div>
     </div>
     <div class="hero__art" aria-hidden="true">
       {{hero_svg}}
     </div>
+  </div>
+</section>
+
+<!-- The manual -->
+<section class="manual-cta">
+  <div class="wrap">
+    <a class="manual-cta__card reveal" href="manual/">
+      <span class="manual-cta__icon"><svg class="i-book" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20v-5M8 7.5h8M8 11h6"/></svg></span>
+      <span class="manual-cta__body">
+        <span class="eyebrow">The manual</span>
+        <strong class="manual-cta__title">First time? Follow the manual, step by step</strong>
+        <span class="manual-cta__text">From getting the computer ready to the first pull request: each case with the commands to copy, the terminal session as it happens and a picture of each screen where you act.</span>
+        <ul class="manual-cta__topics"><li>Prepare</li><li>Set up</li><li>Use</li><li>Problems</li></ul>
+      </span>
+      <span class="btn manual-cta__go">Open the manual →</span>
+    </a>
   </div>
 </section>
 
@@ -105,7 +121,7 @@
         </li>
         <li class="card audience__item reveal">
           <img src="../img/brick-cream.webp" alt="" width="78" height="51" loading="lazy">
-          <div><h3>On the plan you already have</h3><p>Claude Pro or Max (Claude Code), ChatGPT Plus or Pro (<a href="https://learn.chatgpt.com/docs/pricing">Codex</a>) and GitHub Copilot Pro or Pro+ (<a href="https://docs.github.com/en/copilot/get-started/plans">Copilot CLI</a>): the agent signs in with the plan. No API key; the review in the CI uses Claude, with <code>claude setup-token</code>. It also runs on OpenRouter, DeepSeek, GLM, Kimi, MiniMax or a local model (<a href="guides/#other-models">see what changes</a>).</p></div>
+          <div><h3>On the plan you already have</h3><p>Claude Pro or Max (Claude Code), ChatGPT Plus or Pro (<a href="https://learn.chatgpt.com/docs/pricing">Codex</a>) and GitHub Copilot Pro or Pro+ (<a href="https://docs.github.com/en/copilot/get-started/plans">Copilot CLI</a>): the agent signs in with the plan. No API key; the review in the CI uses Claude, with <code>claude setup-token</code>. It also runs on OpenRouter, DeepSeek, GLM, Kimi, MiniMax or a local model (<a href="manual/#other-models">see what changes</a>).</p></div>
         </li>
       </ul>
     </div>
@@ -236,7 +252,7 @@
       <li class="card reveal" style="--i:3"><code class="cmd">$ agent-kit update</code><p>Fetches the newest kit and compares it with the project's version; then you just say "update the kit"</p></li>
     </ul>
     <p class="small reveal">With <code>--no-git</code>, only the files go in: for a folder kept without git and for a Claude Project with no repository. A remote on GitLab or Gitea gets everything but the GitHub part.</p>
-    <p class="banner banner--dark reveal">Each case step by step, with the commands to copy and each screen illustrated, GitHub, other models and local AI included: <a href="guides/" style="color:var(--mint)">open the guides</a>.</p>
+    <p class="banner banner--dark reveal">Each case step by step, with the commands to copy and each screen illustrated, GitHub, other models and local AI included: <a href="manual/" style="color:var(--mint)">open the manual</a>.</p>
   </div>
 </section>
 
@@ -554,7 +570,7 @@ docs/backlog/deferred.tsv  B-012</span></pre>
       <li class="card reveal"><h3>OpenCode</h3><p>skills, the state and the gate before a PR, with any provider</p></li>
       <li class="card reveal"><h3>Claude Projects and desktop apps</h3><p>the kit as files, or instructions and zipped skills</p></li>
     </ul>
-    <p class="banner reveal">The rules have one source, <code>AGENTS.md</code>. <code>init-project.sh</code> prepares each agent, and nearly all of them get the state when a session opens and refuse a pull request without a review. Aider, Zed and others read <code>AGENTS.md</code>. In the cloud, the kit goes on a branch of the repository. On Windows, run it under WSL. With other models or local AI, see <a href="guides/#other-models">what each case leaves out</a>.</p>
+    <p class="banner reveal">The rules have one source, <code>AGENTS.md</code>. <code>init-project.sh</code> prepares each agent, and nearly all of them get the state when a session opens and refuse a pull request without a review. Aider, Zed and others read <code>AGENTS.md</code>. In the cloud, the kit goes on a branch of the repository. On Windows, run it under WSL. With other models or local AI, see <a href="manual/#other-models">what each case leaves out</a>.</p>
   </div>
 </section>
 
@@ -568,7 +584,7 @@ docs/backlog/deferred.tsv  B-012</span></pre>
       <li class="reveal" style="--i:2"><span class="start__n">3</span><h3>Talk</h3><code>cd my-project &amp;&amp; claude</code></li>
     </ol>
     <p class="start__say reveal">Then tell the agent, in your own words, what you want to build. It asks what it needs, does the rest, and reports what it assumed.</p>
-    <p class="start__req reveal">Requirements: bash, git, Python 3.11+, gh and Claude Code (Pro or Max); uv is optional, and Codex (ChatGPT) for the cross review · <a href="guides/">Guides</a> · Manual: <a href="{{repo_url}}/blob/main/INSTALL.md">INSTALL.md</a> · <a href="{{repo_url}}">github.com/brahm/project-kit</a></p>
+    <p class="start__req reveal">Requirements: bash, git, Python 3.11+, gh and Claude Code (Pro or Max); uv is optional, and Codex (ChatGPT) for the cross review · <a href="manual/">Manual</a> · Install manual: <a href="{{repo_url}}/blob/main/INSTALL.md">INSTALL.md</a> · <a href="{{repo_url}}">github.com/brahm/project-kit</a></p>
   </div>
 </section>
 

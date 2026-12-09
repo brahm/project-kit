@@ -2,8 +2,8 @@
 
 [Site](https://brahm.github.io/project-kit/) ·
 [English](README.md) ·
+[Manual](https://brahm.github.io/project-kit/manual/) ·
 [Manual de instalação](INSTALACAO.md) ·
-[Guias](https://brahm.github.io/project-kit/guias/) ·
 [Histórico](HISTORY.md)
 
 O Project Kit é um modelo de projeto e um conjunto de regras para
@@ -14,9 +14,9 @@ CLI, GitHub Copilot, Cursor, Pi, OpenCode e qualquer outro agente que lê o
 `AGENTS.md`, no seu computador ou na nuvem, e com os Projetos do Claude e
 os apps desktop do Claude e do ChatGPT. Também roda em outros modelos:
 OpenRouter, DeepSeek, GLM, Kimi, MiniMax ou um modelo no seu próprio
-computador ([Outros modelos](#outros-modelos-e-ia-local)). Os guias passo
-a passo, com os comandos para copiar e uma ilustração de cada tela, estão
-na página [Guias](https://brahm.github.io/project-kit/guias/). Nos termos usados para agentes, o
+computador ([Outros modelos](#outros-modelos-e-ia-local)). O [manual](https://brahm.github.io/project-kit/manual/),
+passo a passo, com os comandos para copiar e uma ilustração de cada tela,
+está no site. Nos termos usados para agentes, o
 kit é um harness, e boa parte dele faz o grounding do agente nos
 registros do próprio projeto ([Harness e grounding](#harness-e-grounding)).
 
@@ -98,9 +98,9 @@ seu, para que o token nunca passe pelo chat.
 
 Você precisa de `bash`, `git`, Python 3.11 ou mais novo, do `gh` e do
 Claude Code num plano Pro ou Max; opcionalmente do `uv`, para o grafo do
-código. O manual, [INSTALACAO.md](INSTALACAO.md), tem todos os casos, as
-opções, o Windows e como atualizar. A página
-[Guias](https://brahm.github.io/project-kit/guias/) mostra cada caso com
+código. O manual de instalação, [INSTALACAO.md](INSTALACAO.md), tem todos os casos,
+as opções, o Windows e como atualizar. O
+[manual](https://brahm.github.io/project-kit/manual/) mostra cada caso com
 os comandos para copiar e uma ilustração de cada tela, e o
 [OUTROS-MODELOS.md](OUTROS-MODELOS.md) cobre outros modelos e IA local.
 
@@ -354,7 +354,7 @@ só o que a tecnologia do projeto pede.
 
 ## Instalação
 
-O [INSTALACAO.md](INSTALACAO.md) é o manual: o que é preciso, um projeto
+O [INSTALACAO.md](INSTALACAO.md) é o manual de instalação: o que é preciso, um projeto
 novo, um projeto em andamento, a parte do GitHub e a atualização. Em
 resumo:
 
@@ -426,8 +426,8 @@ no seu próprio computador. Quanto dele roda depende do agente:
 Em todos os casos a revisão automática no CI roda no Claude, com o token
 de um plano do Claude (sem ele, é pulada com um aviso), e a revisão
 cruzada pede ao Claude ou ao Codex, nos planos deles, nunca ao fornecedor
-para o qual o agente aponta. O [OUTROS-MODELOS.md](OUTROS-MODELOS.md) é o
-guia: o endereço e a chave de cada fornecedor, os modelos locais e uma
+para o qual o agente aponta. O [OUTROS-MODELOS.md](OUTROS-MODELOS.md) tem
+o detalhe: o endereço e a chave de cada fornecedor, os modelos locais e uma
 tabela do que cada caso deixa de fora.
 
 ### Claude desktop e ChatGPT desktop (sem repositório)

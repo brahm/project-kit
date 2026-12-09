@@ -11,8 +11,8 @@ agent, not on the model: the rules, the skills and the checks are files
 and scripts, and the hooks are the agent's. This page shows each way, and
 what each one leaves out.
 
-The landing page has the same steps, with the commands to copy and
-pictures of each screen: [Guides](https://brahm.github.io/project-kit/en/guides/).
+The manual on the website has the same steps, with the commands to copy
+and pictures of each screen: [Manual](https://brahm.github.io/project-kit/en/manual/).
 
 ## Which way to choose
 
@@ -57,9 +57,9 @@ the CI) catch part of it; they do not make the model better.
 ## Claude Code on another provider
 
 Claude Code talks to any server that speaks Anthropic's API. Several
-providers have one, and their own guide:
+providers have one, and their own documentation:
 
-| Provider | `ANTHROPIC_BASE_URL` | Key | Plan | Its guide |
+| Provider | `ANTHROPIC_BASE_URL` | Key | Plan | Its documentation |
 | --- | --- | --- | --- | --- |
 | OpenRouter | `https://openrouter.ai/api` | `ANTHROPIC_AUTH_TOKEN` | Tokens | [Claude Code integration](https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration) |
 | DeepSeek | `https://api.deepseek.com/anthropic` | `ANTHROPIC_AUTH_TOKEN` | Tokens | [Integrate with Claude Code](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code) |
@@ -67,7 +67,7 @@ providers have one, and their own guide:
 | Kimi | `https://api.kimi.ai/coding/` | `ANTHROPIC_API_KEY` | Kimi Code membership | [Claude Code](https://www.kimi.com/code/docs/en/third-party-tools/claude-code.html) |
 | MiniMax | `https://api.minimax.io/anthropic` | `ANTHROPIC_AUTH_TOKEN` | M Plan | [Claude Code](https://platform.minimax.io/docs/token-plan/claude-code) |
 
-Each guide also names the models to set (`ANTHROPIC_MODEL` and the
+Each one also names the models to set (`ANTHROPIC_MODEL` and the
 `ANTHROPIC_DEFAULT_*_MODEL` variables); take them from there, because
 they change often.
 
@@ -80,7 +80,7 @@ project, not for the whole computer. In that project, write them in
   "env": {
     "ANTHROPIC_BASE_URL": "https://api.deepseek.com/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "your DeepSeek key",
-    "ANTHROPIC_MODEL": "the model its guide names"
+    "ANTHROPIC_MODEL": "the model its documentation names"
   }
 }
 ```
@@ -120,12 +120,12 @@ ollama launch claude
 `ollama launch claude` sets the variables for that session only. By
 hand, they are `ANTHROPIC_BASE_URL=http://localhost:11434`,
 `ANTHROPIC_AUTH_TOKEN=ollama` and an empty `ANTHROPIC_API_KEY`
-([Ollama's guide](https://docs.ollama.com/integrations/claude-code)).
+([Ollama's documentation](https://docs.ollama.com/integrations/claude-code)).
 
 What it leaves out:
 
 - **The model needs a context of at least 64,000 tokens** and must call
-  tools; Ollama's guide asks for both. The rules, a skill and the files
+  tools; Ollama's documentation asks for both. The rules, a skill and the files
   of a task take a good part of that.
 - **The hardware sets the pace.** A model small enough for a laptop is
   slow on long tasks and weaker at multi-step procedures; the kit works
@@ -142,9 +142,9 @@ In exchange, the code never leaves your computer, and nothing is billed.
 DeepSeek, Kimi, Z.ai, MiniMax, among others), with the ChatGPT, Copilot and
 Kimi Code plans by `/login` (not the Claude plans), and with any server that speaks OpenAI's,
 Anthropic's or Google's API, local ones included, declared in
-`~/.pi/agent/models.json` ([its guide](https://github.com/earendil-works/pi/tree/main/packages/coding-agent/docs/models.md)).
+`~/.pi/agent/models.json` ([its documentation](https://github.com/earendil-works/pi/tree/main/packages/coding-agent/docs/models.md)).
 For a local model, `ollama launch pi` does it all
-([Ollama's guide](https://docs.ollama.com/integrations/pi)).
+([Ollama's documentation](https://docs.ollama.com/integrations/pi)).
 
 The kit gives Pi:
 
@@ -166,9 +166,9 @@ itself).
 among them OpenRouter, DeepSeek, Moonshot (Kimi), Z.ai with its Coding
 Plan and MiniMax, and any server that speaks OpenAI's API, local ones
 included, declared in `opencode.json`
-([its guide](https://opencode.ai/docs/providers)). For a local model,
+([its documentation](https://opencode.ai/docs/providers)). For a local model,
 `ollama launch opencode` does it all
-([Ollama's guide](https://docs.ollama.com/integrations/opencode)).
+([Ollama's documentation](https://docs.ollama.com/integrations/opencode)).
 
 The kit gives OpenCode:
 
@@ -190,7 +190,7 @@ try a larger model before you blame the kit.
 ## Codex on a local model
 
 Codex runs on a local model with `ollama launch codex`, or
-`codex --oss` ([Ollama's guide](https://docs.ollama.com/integrations/codex)).
+`codex --oss` ([Ollama's documentation](https://docs.ollama.com/integrations/codex)).
 The kit's hooks for Codex (`.codex/hooks.json`) run as they do on your
 ChatGPT plan. The cross review still asks Codex on your ChatGPT plan,
 never the local model, when Claude Code is the agent.
