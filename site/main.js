@@ -1,4 +1,4 @@
-// Project Kit landing page and guides: reveals on scroll, example tabs, copy
+// Project Kit landing page and manual: reveals on scroll, example tabs, copy
 // buttons, count-up numbers, replays of the animations. Without this script
 // every section is shown as it is; with reduced motion asked for, nothing
 // moves.

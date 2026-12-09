@@ -12,8 +12,9 @@ every change to main:
 - the credits, from the Credits section of README.md;
 - the hero illustration, from assets/project-kit-logo.svg.
 
-The guides (site/guias/index.html and site/en/guides/index.html) are built
-the same way, with the version.
+The manual (site/manual/index.html and site/en/manual/index.html) is built
+the same way, with the version. Its old addresses, guias/ and en/guides/,
+get a page that sends the visitor on to it.
 
 Usage: tools/build-site.py [--out _site]
 
@@ -74,9 +75,15 @@ BRICKS = ['brick-blue', 'brick-green', 'brick-cream']
 PAGES = [
     ('home', 'pt', 'index.html', 'index.html', '', 'en/'),
     ('home', 'en', 'en/index.html', 'en/index.html', '../', '../'),
-    ('guides', 'pt', 'guias/index.html', 'guias/index.html', '../', '../en/guides/'),
-    ('guides', 'en', 'en/guides/index.html', 'en/guides/index.html', '../../', '../../guias/'),
+    ('manual', 'pt', 'manual/index.html', 'manual/index.html', '../', '../en/manual/'),
+    ('manual', 'en', 'en/manual/index.html', 'en/manual/index.html', '../../', '../../manual/'),
 ]
+# Addresses a page had before, and the page that took its place, both from
+# the site's root. Old links in READMEs, presentations and searches still work.
+MOVED = {
+    'guias/index.html': 'manual/',
+    'en/guides/index.html': 'en/manual/',
+}
 TEXT = {
     'pt': {
         'creator': ('criador do kit',
@@ -304,6 +311,19 @@ def hero_svg():
     return svg
 
 
+def moved_page(old, new):
+    """A page left at an old address: it sends the visitor on, with the
+    section they asked for (the #fragment), and links there without script."""
+    target, rel = SITE_URL + new, '../' * old.count('/') + new
+    return (
+        '<!doctype html>\n<html><head><meta charset="utf-8">\n'
+        f'<title>Project Kit</title>\n<link rel="canonical" href="{esc(target)}">\n'
+        '<meta name="robots" content="noindex">\n'
+        f'<meta http-equiv="refresh" content="0; url={esc(rel)}">\n'
+        f'<script>location.replace("{rel}" + location.hash);</script>\n'
+        f'</head><body><p><a href="{esc(rel)}">Project Kit: manual</a></p></body></html>\n')
+
+
 def commit():
     sha = os.environ.get('GITHUB_SHA')
     if not sha:
@@ -375,6 +395,9 @@ def build(out):
     for target, page in pages.items():
         (out / target).parent.mkdir(parents=True, exist_ok=True)
         (out / target).write_text(page, encoding='utf-8')
+    for old, new in MOVED.items():
+        (out / old).parent.mkdir(parents=True, exist_ok=True)
+        (out / old).write_text(moved_page(old, new), encoding='utf-8')
     (out / '.nojekyll').write_text('', encoding='utf-8')
     print(f'Built {out}: version {hist["version"]}, {len(skills)} skills, '
           f'{len(sources)} credits, {len(pages)} pages, commit {sha[:7]}')

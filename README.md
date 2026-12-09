@@ -10,8 +10,8 @@
 <p align="center">
   <a href="https://brahm.github.io/project-kit/">Website</a> ·
   <a href="LEIA-ME.md">Português</a> ·
+  <a href="https://brahm.github.io/project-kit/en/manual/">Manual</a> ·
   <a href="INSTALL.md">Install manual</a> ·
-  <a href="https://brahm.github.io/project-kit/en/guides/">Guides</a> ·
   <a href="HISTORY.md">History</a>
 </p>
 
@@ -35,9 +35,9 @@ Pi, OpenCode and any other agent that reads `AGENTS.md`, on your computer
 or in the cloud, and with Claude Projects and the Claude and ChatGPT
 desktop apps. It also runs on other models: OpenRouter, DeepSeek, GLM,
 Kimi, MiniMax, or a model on your own computer
-([Other models](#other-models-and-local-ai)). Step-by-step guides, with
-the commands to copy and a picture of every screen, are on the
-[Guides](https://brahm.github.io/project-kit/en/guides/) page.
+([Other models](#other-models-and-local-ai)). The step-by-step
+[manual](https://brahm.github.io/project-kit/en/manual/), with the commands to copy and a
+picture of every screen, is on the website.
 
 > **Working as a team?** [Project Kit Co-op](https://github.com/brahm/project-kit-co-op)
 > is this kit for several people, machines and coding agents sharing
@@ -197,9 +197,9 @@ own, so that the token never passes through the chat.
 
 You need `bash`, `git`, Python 3.11 or later, `gh`, and Claude Code on a
 Pro or Max plan; optionally `uv`, for the code graph.
-[INSTALL.md](INSTALL.md) is the manual: every case, the
+[INSTALL.md](INSTALL.md) is the install manual: every case, the
 options, Windows, the GitHub part and updating. The
-[Guides](https://brahm.github.io/project-kit/en/guides/) page walks
+[manual](https://brahm.github.io/project-kit/en/manual/) walks
 through each case with the commands to copy and a picture of each
 screen, and [OTHER-MODELS.md](OTHER-MODELS.md) covers other models and
 local AI.
@@ -536,7 +536,7 @@ your own computer. How much of it runs depends on the agent:
 In every case the automatic review in CI runs on Claude, with the token of
 a Claude plan (without it, it is skipped with a notice), and the cross
 review asks Claude or Codex on their own plans, never the provider the
-agent points to. [OTHER-MODELS.md](OTHER-MODELS.md) is the guide: each
+agent points to. [OTHER-MODELS.md](OTHER-MODELS.md) has the details: each
 provider's address and key, the local models, and a table of what each
 case leaves out.
 

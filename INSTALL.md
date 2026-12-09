@@ -3,14 +3,14 @@
 (Português: [INSTALACAO.md](INSTALACAO.md).)
 
 Project Kit is the starting point for projects built with coding agents.
-This manual is for the maker who installs it, and covers the three cases:
+This install manual is for the maker who installs it, and covers the three cases:
 a new project, a project already under way, and keeping both the kit and
 your projects up to date. The simplest way is a prompt to your coding
 agent; underneath, everything is done by one script, `install.sh`, on your
 own computer. Everything runs on your Claude Pro or Max plan, with no API
 key. To run it on another provider's models or on a model on your
 computer, see [OTHER-MODELS.md](OTHER-MODELS.md). The
-[Guides](https://brahm.github.io/project-kit/en/guides/) page shows every
+[manual](https://brahm.github.io/project-kit/en/manual/) on the website shows every
 case step by step, with the commands to copy and a picture of each
 screen where you act.
 
