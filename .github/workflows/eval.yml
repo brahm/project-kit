@@ -66,6 +66,12 @@ jobs:
           if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
             echo '::error::The secret CLAUDE_CODE_OAUTH_TOKEN is not set (claude setup-token).'; exit 1
           fi
+          # One short session first: a token that does not work stops the job here,
+          # with Claude Code's own words, instead of failing every task.
+          check=$(claude -p 'Reply with the word ok.' --output-format json ${MODEL:+--model "$MODEL"} </dev/null || true)
+          if ! python3 -c 'import json, sys; d = json.loads(sys.argv[1]); sys.exit(1 if d.get("is_error") else 0)' "$check" 2>/dev/null; then
+            echo "::error::Claude Code does not answer with this token and model: $(printf '%s' "$check" | head -c 500)"; exit 1
+          fi
           args=(--task "$TASK" --agent claude --runs "$RUNS" --results results.tsv --sandboxed)
           [ -z "$MODEL" ] || args+=(--model "$MODEL")
           [ -z "$KIT" ] || args+=(--kit "$KIT")

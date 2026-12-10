@@ -168,7 +168,8 @@ def run_claude(args, project, prompt, session):
         'output_tokens': usage.get('output_tokens') or 0,
         'cost_usd': out.get('total_cost_usd', ''),
         'turns': out.get('num_turns', ''),
-        'notes': 'the session ended in an error' if out.get('is_error') else '',
+        'notes': ('the session ended in an error: ' + ' '.join(str(out.get('result') or out.get('subtype') or '?').split())[:200]
+                  if out.get('is_error') else ''),
     }
 
 
