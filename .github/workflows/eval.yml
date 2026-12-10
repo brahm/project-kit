@@ -1,0 +1,85 @@
+# Runs the evaluation of the kit (tools/eval) on Claude's models, by hand:
+# Actions > Evaluate the kit > Run workflow. Never on a pull request: each
+# run is a set of real sessions on the maker's Claude plan.
+#
+# Needs the repository secret CLAUDE_CODE_OAUTH_TOKEN (claude setup-token),
+# the same as the automatic review. The rows of the run come back as the
+# artifact eval-results and in the summary of the job; a pull request adds
+# them to tools/eval/results.tsv.
+name: Evaluate the kit
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'A task of tools/eval/tasks, or all'
+        default: all
+      model:
+        description: 'The model, as Claude Code names it (sonnet, opus...); empty for its default'
+        default: ''
+      runs:
+        description: 'Runs of each task'
+        default: '2'
+      kit:
+        description: 'The git ref of the kit to test (a tag or a commit); empty for this branch'
+        default: ''
+      off:
+        description: 'Pieces to take away, separated by spaces (hook:brain.py skill:humanizer rule:16)'
+        default: ''
+      claude_version:
+        description: 'The version of Claude Code to install'
+        default: latest
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    name: Run the tasks of the evaluation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0     # --kit takes any earlier version
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Claude Code
+        env:
+          CLAUDE_VERSION: ${{ inputs.claude_version }}
+        run: npm install --global --no-fund --no-audit "@anthropic-ai/claude-code@$CLAUDE_VERSION"
+      - name: Run the evaluation
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          TASK: ${{ inputs.task }}
+          MODEL: ${{ inputs.model }}
+          RUNS: ${{ inputs.runs }}
+          KIT: ${{ inputs.kit }}
+          OFF: ${{ inputs.off }}
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            echo '::error::The secret CLAUDE_CODE_OAUTH_TOKEN is not set (claude setup-token).'; exit 1
+          fi
+          args=(--task "$TASK" --agent claude --runs "$RUNS" --results results.tsv --sandboxed)
+          [ -z "$MODEL" ] || args+=(--model "$MODEL")
+          [ -z "$KIT" ] || args+=(--kit "$KIT")
+          for piece in $OFF; do args+=(--off "$piece"); done
+          # A failed task is a result, not a broken job: the rows say which.
+          python3 tools/eval/run.py "${args[@]}" || true
+          test -s results.tsv
+      - name: Show the results
+        if: always()
+        run: |
+          [ -s results.tsv ] || exit 0
+          { echo '```'; column -t -s $'\t' results.tsv; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: results.tsv
+          if-no-files-found: ignore
