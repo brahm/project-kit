@@ -30,8 +30,9 @@ The agents:
 
 --off takes one piece away before the base commit, so that its effect can
 be measured: hook:TEXT drops every hook of .claude/settings.json whose
-command contains TEXT, skill:NAME deletes the skill, rule:N deletes rule N
-of AGENTS.md. Give it several times to take several away.
+command contains TEXT, skill:NAME switches the skill off, rule:N deletes
+rule N of AGENTS.md, and block:NAME deletes the block of AGENTS.md between
+its <!-- NAME begin --> and <!-- NAME end --> marks (block:ponytail). Give it several times to take several away.
 
 An agent runs with every permission, so --sandboxed is required for any
 agent but `solution`: run it in a container or a throwaway machine (the CI
@@ -120,8 +121,16 @@ def take_off(project, piece):
         if new == text:
             sys.exit(f'--off {piece}: AGENTS.md has no rule {what}')
         path.write_text(new, encoding='utf-8')
+    elif kind == 'block' and what:
+        path = project / 'AGENTS.md'
+        text = path.read_text(encoding='utf-8')
+        # A marked block, such as the ponytail one: <!-- NAME begin --> ... <!-- NAME end -->.
+        new = re.sub(rf'(?s)<!-- {re.escape(what)} begin -->.*?<!-- {re.escape(what)} end -->\n?', '', text, count=1)
+        if new == text:
+            sys.exit(f'--off {piece}: AGENTS.md has no block {what}')
+        path.write_text(new, encoding='utf-8')
     else:
-        sys.exit(f'--off {piece}: give hook:TEXT, skill:NAME or rule:N')
+        sys.exit(f'--off {piece}: give hook:TEXT, skill:NAME, rule:N or block:NAME')
 
 
 def make_project(args, work):

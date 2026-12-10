@@ -969,6 +969,9 @@ must_fail 'an agent run outside a container' 'add --sandboxed' \
 python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent solution --off skill:humanizer --off rule:16 \
     --off hook:brain.py --results "$WORK/eval.tsv" >/dev/null || fail 'a run with pieces taken away'
 has "$(tail -n 1 "$WORK/eval.tsv")" 'skill:humanizer,rule:16,hook:brain.py'
+python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent solution --off block:ponytail \
+    --results "$WORK/eval.tsv" --keep "$WORK/eval-keep" >/dev/null || fail 'a run without the ponytail block'
+! grep -q 'ponytail begin' "$WORK/eval-keep/06-docs-only-solution-1/AGENTS.md" || fail '--off block:ponytail left the block'
 must_fail 'a rule that does not exist' 'has no rule 99' \
     python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent solution --off rule:99 --results "$WORK/eval.tsv"
 [ "$(head -n 1 "$WORK/eval.tsv")" = "$(head -n 1 "$KIT/tools/eval/results.tsv")" ] \

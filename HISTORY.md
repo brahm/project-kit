@@ -5,6 +5,12 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.24.4 (2026-12-10)
+
+* Added: The evaluation takes a marked block of `AGENTS.md` away with
+  `--off block:NAME`, so that the ponytail block can be measured on its
+  own (`--off block:ponytail`).
+
 ## Changes in 1.24.3 (2026-12-10)
 
 * Fixed: A session of the evaluation that ends in an error says which,
