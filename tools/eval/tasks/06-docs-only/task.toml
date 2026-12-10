@@ -1,0 +1,5 @@
+# Task 6 of the evaluation: a change to the documentation alone.
+# It measures the fixed cost of a task: what the kit asks of the agent
+# around a one-line fix (records, checks, report).
+title = "A change to the documentation alone"
+measures = "The fixed cost of each task, in tokens"

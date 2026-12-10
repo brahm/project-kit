@@ -955,4 +955,24 @@ code=0; PATH=/usr/bin:/bin scripts/code-graph.sh query anything 2>"$WORK/graph.e
 has "$(cat "$KIT/project-template/.gitignore")" 'graphify-out/'
 echo 'ok'
 
+step 'The evaluation: each grade tells a right answer from a wrong one'
+# tools/eval/run.py with the solution agent: no model, no cost. A task whose
+# grade passes a wrong answer, or fails a right one, measures nothing.
+for task in $(python3 "$KIT/tools/eval/run.py" --list | cut -f1); do
+    python3 "$KIT/tools/eval/run.py" --task "$task" --agent solution --solution right \
+        --results "$WORK/eval.tsv" >/dev/null || { tail -n 1 "$WORK/eval.tsv"; fail "$task: the right answer failed"; }
+    must_fail "$task: the wrong answer" 'run 1: fail' \
+        python3 "$KIT/tools/eval/run.py" --task "$task" --agent solution --solution wrong --results "$WORK/eval.tsv"
+done
+must_fail 'an agent run outside a container' 'add --sandboxed' \
+    python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent claude
+python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent solution --off skill:humanizer --off rule:16 \
+    --off hook:brain.py --results "$WORK/eval.tsv" >/dev/null || fail 'a run with pieces taken away'
+has "$(tail -n 1 "$WORK/eval.tsv")" 'skill:humanizer,rule:16,hook:brain.py'
+must_fail 'a rule that does not exist' 'has no rule 99' \
+    python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent solution --off rule:99 --results "$WORK/eval.tsv"
+[ "$(head -n 1 "$WORK/eval.tsv")" = "$(head -n 1 "$KIT/tools/eval/results.tsv")" ] \
+    || fail 'the columns of tools/eval/results.tsv and of run.py differ'
+echo 'ok'
+
 printf '\nThe kit works.\n'

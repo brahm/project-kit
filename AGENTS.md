@@ -11,6 +11,8 @@ Portuguese;
 `INSTALL.md` and `INSTALACAO.md` are the manual of the installer, and
 `INSTALL-AGENT.md` the procedure an agent follows to run it from a prompt.
 A change to `install.sh` changes all three.
+`tools/eval/` is the evaluation: tasks that an agent does in a project
+made from the template, graded by script ([its README](tools/eval/README.md)).
 
 `CLAUDE.md` only points here.
 
