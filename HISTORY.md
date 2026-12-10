@@ -5,6 +5,16 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.24.6 (2026-12-10)
+
+* Fixed: A session that changed nothing, such as one that only asked
+  the maker a question, no longer fails `scripts/check-all.sh`. The
+  record of the session that the hook writes,
+  `docs/dashboard/sessions.tsv`, made `scripts/check-records.py` ask
+  for a line in `HISTORY.md` and an entry in the project log. Found by
+  task 3 of the evaluation, which failed on it with every model. A
+  project updating takes `scripts/check-records.py`.
+
 ## Changes in 1.24.5 (2026-12-10)
 
 * Changed: Each row of the evaluation names the files the session
