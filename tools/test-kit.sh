@@ -202,6 +202,11 @@ has "$state" 'Rules: AGENTS.md'
 scripts/check-all.sh >"$WORK/check.log" 2>&1 || { cat "$WORK/check.log"; fail 'check-all.sh on a project under way'; }
 
 step 'Each guard catches the mistake it exists for'
+# A session that changed nothing but its own record, which the hook writes, owes no history line.
+cp docs/dashboard/sessions.tsv "$WORK/sessions.tsv"
+echo >>docs/dashboard/sessions.tsv
+python3 scripts/check-records.py >/dev/null || fail 'a session that only recorded itself was asked for a history line'
+cp "$WORK/sessions.tsv" docs/dashboard/sessions.tsv
 # A status changed and nothing was recorded.
 sed -i 's/^F-003\tCore\t\(.*\)\tIn\tMissing/F-003\tCore\t\1\tIn\tDone/' docs/inventory/main.tsv
 must_fail 'a change of status that was not recorded' 'are not recorded (F-003)' python3 scripts/check-records.py

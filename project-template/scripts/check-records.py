@@ -39,7 +39,9 @@ HISTORY = 'HISTORY.md'
 LOG = 'docs/project-log.md'
 # A change limited to these files is the records being brought up to date.
 RECORDS = {HISTORY, LOG, 'docs/dashboard/history.tsv', 'docs/dashboard/changes.tsv',
-           'docs/dashboard/snapshot.tsv', 'docs/dashboard/scope.tsv'}
+           'docs/dashboard/snapshot.tsv', 'docs/dashboard/scope.tsv',
+           # Written by the hook at the end of every session, whatever the session did.
+           'docs/dashboard/sessions.tsv'}
 
 
 def git(*args):
