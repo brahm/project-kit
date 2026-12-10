@@ -20,10 +20,11 @@ on:
       runs:
         description: 'Runs of each task'
         default: '2'
+      # No input is named off, on, yes or no: YAML reads those as true or false.
       kit:
         description: 'The git ref of the kit to test (a tag or a commit); empty for this branch'
         default: ''
-      off:
+      take_away:
         description: 'Pieces to take away, separated by spaces (hook:brain.py skill:humanizer rule:16)'
         default: ''
       claude_version:
@@ -60,7 +61,7 @@ jobs:
           MODEL: ${{ inputs.model }}
           RUNS: ${{ inputs.runs }}
           KIT: ${{ inputs.kit }}
-          OFF: ${{ inputs.off }}
+          OFF: ${{ inputs.take_away }}
         run: |
           if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
             echo '::error::The secret CLAUDE_CODE_OAUTH_TOKEN is not set (claude setup-token).'; exit 1
