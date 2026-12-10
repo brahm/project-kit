@@ -5,6 +5,14 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.24.3 (2026-12-10)
+
+* Fixed: A session of the evaluation that ends in an error says which,
+  in the notes of its row (Claude Code's own words, such as an error of
+  authentication). The workflow "Evaluate the kit" tries the token and
+  the model in one short session before the tasks, and stops there
+  with that message when they do not work.
+
 ## Changes in 1.24.2 (2026-12-10)
 
 * Fixed: The workflow "Evaluate the kit" can be run. Its input for the
