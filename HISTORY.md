@@ -5,6 +5,12 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.24.10 (2026-12-10)
+
+* Added: The evaluation of kit 1.24.9 on task 5 with Sonnet, four runs:
+  all four recorded the assumed decision, against one of two with 1.23.3
+  and with 1.24.7. Nothing for a project to take.
+
 ## Changes in 1.24.9 (2026-12-10)
 
 * Changed: `plan-task-set` says where a choice the owner left open
