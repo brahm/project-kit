@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 acme contributors
+# SPDX-License-Identifier: MIT
+id	area	item	scope	status	review	phase	note
+F-001	Setup	The project builds and its checks run in CI	In	Done	-	P0	scripts/check-all.sh
+F-002	Core	Count the words of a file	In	Done	-	P1	tests/test_counter.py
+F-003	Core	Count the lines of a file, with --lines	In	Missing	-	P1	-
+F-004	Core	Read the text from standard input when no file is given	In	Missing	-	P1	-

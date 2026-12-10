@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 acme contributors
+# SPDX-License-Identifier: MIT
+phase	status	started	ended	track
+P0	done	2026-12-01	2026-12-02	-
+P1	in-progress	2026-12-02	-	-
+P2	not-started	-	-	-
+P3	not-started	-	-	-

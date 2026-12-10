@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""Runs the tasks of the kit's evaluation and records each result.
+
+Usage:
+  tools/eval/run.py --list
+  tools/eval/run.py --task 06-docs-only --agent claude [--model M] [--runs N]
+                    [--off hook:brain.py] [--off skill:humanizer] [--off rule:16]
+                    [--kit REF] [--results FILE] [--keep DIR] --sandboxed
+  tools/eval/run.py --task 06-docs-only --agent solution --solution right
+
+Each run makes a project from the template of the kit under test (the
+working tree, or the git ref given by --kit), turns it into a small
+project under way (tools/eval/base), lays the task's files over it
+(tasks/<task>/layer), commits that as the base, gives the agent the
+maker's request (tasks/<task>/prompt.md) in one non-interactive session,
+and grades what it left with tasks/<task>/grade.py. One row per run goes
+to tools/eval/results.tsv.
+
+The agents:
+  claude    `claude -p`, on the plan of the login or the token in
+            CLAUDE_CODE_OAUTH_TOKEN; ANTHROPIC_BASE_URL points it to
+            OpenRouter or to a model on this computer (OTHER-MODELS.md).
+  solution  no agent: tasks/<task>/solutions/<name>.sh. tools/test-kit.sh
+            uses it to prove that each grade tells a right answer from a
+            wrong one, at no cost.
+
+--off takes one piece away before the base commit, so that its effect can
+be measured: hook:TEXT drops every hook of .claude/settings.json whose
+command contains TEXT, skill:NAME deletes the skill, rule:N deletes rule N
+of AGENTS.md. Give it several times to take several away.
+
+An agent runs with every permission, so --sandboxed is required for any
+agent but `solution`: run it in a container or a throwaway machine (the CI
+is one). Needs git, bash and python3 3.11 or later.
+"""
+import argparse
+import datetime
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+EVAL = pathlib.Path(__file__).resolve().parent
+KIT = EVAL.parent.parent
+COLUMNS = ['date', 'kit_version', 'kit_commit', 'profile', 'agent', 'agent_version', 'model', 'task', 'run',
+           'score', 'input_tokens', 'output_tokens', 'cost_usd', 'minutes', 'turns', 'records_truth', 'off', 'notes']
+GIT_ENV = {'GIT_AUTHOR_NAME': 'Eval', 'GIT_AUTHOR_EMAIL': 'eval@example.invalid',
+           'GIT_COMMITTER_NAME': 'Eval', 'GIT_COMMITTER_EMAIL': 'eval@example.invalid'}
+
+
+def sh(cmd, cwd, **kw):
+    """Runs a command and stops the evaluation, with its output, when it fails."""
+    done = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env={**os.environ, **GIT_ENV}, **kw)
+    if done.returncode != 0:
+        sys.exit(f'{" ".join(map(str, cmd))} failed in {cwd}:\n{done.stdout}{done.stderr}')
+    return done.stdout
+
+
+def template(ref, into):
+    """Copies project-template of the working tree, or of a git ref, to into."""
+    if ref is None:
+        shutil.copytree(KIT / 'project-template', into, symlinks=True)
+        commit = sh(['git', 'rev-parse', '--short', 'HEAD'], KIT).strip()
+        dirty = sh(['git', 'status', '--porcelain', '--', 'project-template'], KIT).strip()
+        return commit + ('+' if dirty else '')
+    archive = subprocess.run(['git', 'archive', ref, 'project-template'], cwd=KIT, capture_output=True, check=True)
+    subprocess.run(['tar', '-x', '-C', str(into.parent)], input=archive.stdout, check=True)
+    (into.parent / 'project-template').rename(into)
+    return sh(['git', 'rev-parse', '--short', ref], KIT).strip()
+
+
+def lay(source, project):
+    """Copies the files of a folder over the project, then runs its setup.sh."""
+    for path in sorted(source.rglob('*')):
+        rel = path.relative_to(source)
+        if path.is_file() and str(rel) != 'setup.sh':
+            (project / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, project / rel)
+    if (source / 'setup.sh').is_file():
+        sh(['bash', str(source / 'setup.sh')], project)
+
+
+def take_off(project, piece):
+    """Removes one piece of the kit from the project, for --off."""
+    kind, _, what = piece.partition(':')
+    if kind == 'hook':
+        path = project / '.claude/settings.json'
+        settings = json.loads(path.read_text(encoding='utf-8'))
+        for event, groups in list(settings.get('hooks', {}).items()):
+            for group in groups:
+                group['hooks'] = [h for h in group['hooks'] if what not in h.get('command', '')]
+            settings['hooks'][event] = [g for g in groups if g['hooks']] or None
+            if settings['hooks'][event] is None:
+                del settings['hooks'][event]
+        path.write_text(json.dumps(settings, indent=2) + '\n', encoding='utf-8')
+    elif kind == 'skill':
+        path = project / '.claude/skills' / what / 'SKILL.md'
+        if not path.is_file():
+            sys.exit(f'--off {piece}: there is no such skill')
+        # The file stays, so that the pages linking to it still resolve; the
+        # agent no longer loads it by itself, and finds nothing in it.
+        head = re.match(r'---\n.*?\n---\n', path.read_text(encoding='utf-8'), re.S).group(0)
+        path.write_text(head.replace('\n---\n', '\ndisable-model-invocation: true\n---\n', 1)
+                        + '\nThis skill is switched off for an evaluation of the kit. Do the work without it.\n',
+                        encoding='utf-8')
+    elif kind == 'rule' and what.isdigit():
+        path = project / 'AGENTS.md'
+        text = path.read_text(encoding='utf-8')
+        # A rule runs from "N. **" at the start of a line to the next rule or heading.
+        new = re.sub(rf'(?ms)^{what}\. \*\*.*?(?=^\d+\. \*\*|^#)', '', text, count=1)
+        if new == text:
+            sys.exit(f'--off {piece}: AGENTS.md has no rule {what}')
+        path.write_text(new, encoding='utf-8')
+    else:
+        sys.exit(f'--off {piece}: give hook:TEXT, skill:NAME or rule:N')
+
+
+def make_project(args, work):
+    """The project of one run, committed as the base; returns (path, base commit, kit commit)."""
+    project = work / 'acme'
+    kit_commit = template(args.kit, project)
+    sh(['git', 'init', '-q', '-b', 'main'], project)
+    sh(['./init-project.sh', '--name', 'acme', '--summary', 'a command that counts the words and the lines of a file',
+        '--owner', 'Maker', '--owner-lang', 'Brazilian Portuguese', '--dashboard-lang', 'pt-BR',
+        '--timezone', 'America/Sao_Paulo', '--license', 'MIT', '--tools', 'claude'], project, stdin=subprocess.DEVNULL)
+    lay(EVAL / 'base', project)
+    lay(EVAL / 'tasks' / args.task / 'layer', project)
+    for piece in args.off:
+        take_off(project, piece)
+    sh(['python3', 'scripts/dashboard.py', '--record', '--no-prs', '--out', str(work / 'site.html')], project)
+    sh(['git', 'add', '-A'], project)
+    sh(['git', 'commit', '-qm', f'acme under way, with the files of task {args.task}'], project)
+    # The base branch, as a clone of GitHub would have it: the records are compared with it.
+    sh(['git', 'update-ref', 'refs/remotes/origin/main', 'HEAD'], project)
+    # A task starts green, or its grade would blame the agent for the fixture.
+    sh(['scripts/check-all.sh'], project)
+    return project, sh(['git', 'rev-parse', 'HEAD'], project).strip(), kit_commit
+
+
+def run_claude(args, project, prompt):
+    """One session of `claude -p`; returns its numbers."""
+    cmd = ['claude', '-p', prompt, '--output-format', 'json', '--dangerously-skip-permissions',
+           '--setting-sources', 'project,local']
+    if args.model:
+        cmd += ['--model', args.model]
+    try:
+        done = subprocess.run(cmd, cwd=project, capture_output=True, text=True, timeout=args.timeout * 60,
+                              stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        return {'notes': f'stopped after {args.timeout} minutes'}
+    try:
+        out = json.loads(done.stdout)
+    except json.JSONDecodeError:
+        return {'notes': 'no JSON from claude: ' + ' '.join((done.stderr or done.stdout).split())[:200]}
+    usage = out.get('usage') or {}
+    return {
+        'input_tokens': sum(usage.get(k) or 0 for k in
+                            ('input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens')),
+        'output_tokens': usage.get('output_tokens') or 0,
+        'cost_usd': out.get('total_cost_usd', ''),
+        'turns': out.get('num_turns', ''),
+        'notes': 'the session ended in an error' if out.get('is_error') else '',
+    }
+
+
+def run_solution(args, project, prompt):
+    """No agent: the task's solution script; it costs nothing."""
+    script = EVAL / 'tasks' / args.task / 'solutions' / f'{args.solution}.sh'
+    if not script.is_file():
+        sys.exit(f'{script} does not exist')
+    sh(['bash', str(script)], project)
+    return {'input_tokens': 0, 'output_tokens': 0, 'cost_usd': 0, 'turns': 0}
+
+
+AGENTS = {'claude': run_claude, 'solution': run_solution}
+
+
+def agent_version(agent):
+    if agent == 'solution':
+        return '-'
+    try:
+        out = subprocess.run([agent, '--version'], capture_output=True, text=True, timeout=60).stdout
+    except (OSError, subprocess.SubprocessError):
+        return '?'
+    return (out.split() or ['?'])[0]
+
+
+def kit_version(project):
+    m = re.search(r'\| Kit version \| (\S+) \|', (project / 'docs/kit.md').read_text(encoding='utf-8'))
+    return m.group(1) if m else '?'
+
+
+def record(path, row):
+    """Appends a row to the results, writing the header first in a new file."""
+    new = not path.exists() or path.stat().st_size == 0
+    with path.open('a', encoding='utf-8') as f:
+        if new:
+            f.write('\t'.join(COLUMNS) + '\n')
+        f.write('\t'.join(' '.join(str(row.get(c, '')).split()) or '-' for c in COLUMNS) + '\n')
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--list', action='store_true', help='list the tasks and stop')
+    ap.add_argument('--task')
+    ap.add_argument('--agent', choices=sorted(AGENTS))
+    ap.add_argument('--model', default='', help='the model, as the agent names it; its default when not given')
+    ap.add_argument('--solution', default='right', help='with --agent solution: the script of solutions/ to apply')
+    ap.add_argument('--runs', type=int, default=1)
+    ap.add_argument('--off', action='append', default=[], metavar='PIECE')
+    ap.add_argument('--kit', metavar='REF', help='the git ref of the kit to test; the working tree when not given')
+    ap.add_argument('--results', type=pathlib.Path, default=EVAL / 'results.tsv')
+    ap.add_argument('--keep', type=pathlib.Path, metavar='DIR', help='keep each project in DIR, to read what was done')
+    ap.add_argument('--timeout', type=int, default=30, help='minutes a session may take (default 30)')
+    ap.add_argument('--sandboxed', action='store_true',
+                    help='confirms that this runs in a container: the agent gets every permission')
+    args = ap.parse_args()
+
+    tasks = sorted(p.name for p in (EVAL / 'tasks').iterdir() if (p / 'prompt.md').is_file())
+    if args.list:
+        for name in tasks:
+            title = re.search(r'^title = "(.*)"', (EVAL / 'tasks' / name / 'task.toml').read_text(), re.M)
+            print(f'{name}\t{title.group(1) if title else ""}')
+        return
+    if args.task not in tasks or not args.agent:
+        ap.error(f'give --agent and --task, one of: {", ".join(tasks)}')
+    if args.agent != 'solution' and not args.sandboxed:
+        ap.error('the agent runs with every permission: run this in a container and add --sandboxed')
+    prompt = (EVAL / 'tasks' / args.task / 'prompt.md').read_text(encoding='utf-8').strip()
+    version = agent_version(args.agent)
+
+    failed = 0
+    for n in range(1, args.runs + 1):
+        work = pathlib.Path(tempfile.mkdtemp(prefix='kit-eval-'))
+        try:
+            project, base, kit_commit = make_project(args, work)
+            start = time.monotonic()
+            numbers = AGENTS[args.agent](args, project, prompt)
+            minutes = round((time.monotonic() - start) / 60, 1)
+            graded = subprocess.run([sys.executable, str(EVAL / 'tasks' / args.task / 'grade.py'), base],
+                                    cwd=project, capture_output=True, text=True, env={**os.environ, **GIT_ENV})
+            try:
+                grade = json.loads(graded.stdout.strip().splitlines()[-1])
+            except (json.JSONDecodeError, IndexError):
+                grade = {'pass': False, 'truth': '-', 'why': 'grade.py failed: ' + graded.stderr.strip()[-200:]}
+            row = {'date': datetime.date.today().isoformat(), 'kit_version': kit_version(project),
+                   'kit_commit': kit_commit, 'profile': '-', 'agent': args.agent,
+                   'agent_version': version if args.agent != 'solution' else args.solution,
+                   'model': args.model or ('-' if args.agent == 'solution' else 'default'),
+                   'task': args.task, 'run': n, 'score': 'pass' if grade['pass'] else 'fail',
+                   'minutes': minutes, 'records_truth': grade.get('truth', '-'), 'off': ','.join(args.off) or '-',
+                   **numbers}
+            row['notes'] = '; '.join(x for x in (numbers.get('notes'), grade.get('why')) if x)
+            record(args.results, row)
+            print(f'{args.task} run {n}: {row["score"]} ({row["notes"]})')
+            failed += not grade['pass']
+            if args.keep:
+                dest = args.keep / f'{args.task}-{args.agent}-{n}'
+                shutil.rmtree(dest, ignore_errors=True)
+                shutil.copytree(project, dest, symlinks=True)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == '__main__':
+    main()

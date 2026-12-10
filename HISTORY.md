@@ -5,6 +5,18 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.24.0 (2026-12-10)
+
+* Added: The evaluation of the kit, in `tools/eval/`. `run.py` makes a
+  project from the template, gives a coding agent a maker's request in
+  one session, grades what it left with the task's script, and records
+  the grade, the tokens and the minutes in `tools/eval/results.tsv`.
+  `--off` takes a hook, a skill or a rule away, to measure what it is
+  worth, and `--kit` tests an earlier version. The first task is a
+  one-line fix to a README, which measures the fixed cost of a task;
+  the first agent is `claude -p`. `tools/test-kit.sh` proves that each
+  grade passes a right answer and fails a wrong one.
+
 ## Changes in 1.23.3 (2026-12-09)
 
 * Changed: The page of guides is the manual, in every place that names
