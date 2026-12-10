@@ -5,6 +5,13 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.24.5 (2026-12-10)
+
+* Changed: Each row of the evaluation names the files the session
+  changed, so that a failed grade can be read without the project, and
+  the workflow "Evaluate the kit" prints its rows in the log as well as
+  in the artifact.
+
 ## Changes in 1.24.4 (2026-12-10)
 
 * Added: The evaluation takes a marked block of `AGENTS.md` away with

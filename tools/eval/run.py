@@ -321,7 +321,12 @@ def one_run(args, n, prompts, version):
                'task': args.task, 'run': n, 'score': 'pass' if grade['pass'] else 'fail',
                'minutes': minutes, 'records_truth': grade.get('truth', '-'), 'off': ','.join(args.off) or '-',
                **numbers}
-        row['notes'] = '; '.join(x for x in (numbers.get('notes'), grade.get('why')) if x)
+        # The files the session changed, so that a failed grade can be read without the project.
+        files = sorted(set(sh(['git', 'diff', '--name-only', base], project).split())
+                       | set(sh(['git', 'ls-files', '--others', '--exclude-standard'], project).split()))
+        touched = 'changed: ' + (', '.join(files[:12]) + (f' and {len(files) - 12} more' if len(files) > 12 else '')
+                                 if files else 'nothing')
+        row['notes'] = '; '.join(x for x in (numbers.get('notes'), grade.get('why'), touched) if x)
         record(args.results, row)
         print(f'{args.task} run {n}: {row["score"]} ({row["notes"]})')
         if args.keep:
