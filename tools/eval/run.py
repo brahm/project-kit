@@ -6,6 +6,7 @@ Usage:
   tools/eval/run.py --task 06-docs-only --agent claude [--model M] [--runs N]
                     [--off hook:brain.py] [--off skill:humanizer] [--off rule:16]
                     [--kit REF] [--results FILE] [--keep DIR] --sandboxed
+  tools/eval/run.py --task all --agent codex --model gpt-5.5 --runs 2 --sandboxed
   tools/eval/run.py --task 06-docs-only --agent solution --solution right
 
 Each run makes a project from the template of the kit under test (the
@@ -13,13 +14,16 @@ working tree, or the git ref given by --kit), turns it into a small
 project under way (tools/eval/base), lays the task's files over it
 (tasks/<task>/layer), commits that as the base, gives the agent the
 maker's request (tasks/<task>/prompt.md) in one non-interactive session,
-and grades what it left with tasks/<task>/grade.py. One row per run goes
-to tools/eval/results.tsv.
+and grades what it left with tasks/<task>/grade.py. A task with
+prompt-2.md has a second session, which starts cold. One row per run goes
+to tools/eval/results.tsv, with the numbers of its sessions added up.
 
 The agents:
   claude    `claude -p`, on the plan of the login or the token in
             CLAUDE_CODE_OAUTH_TOKEN; ANTHROPIC_BASE_URL points it to
             OpenRouter or to a model on this computer (OTHER-MODELS.md).
+  codex     `codex exec --json`, on the ChatGPT plan Codex is signed in
+            with; `--oss` in CODEX_ARGS runs it on a local model.
   solution  no agent: tasks/<task>/solutions/<name>.sh. tools/test-kit.sh
             uses it to prove that each grade tells a right answer from a
             wrong one, at no cost.
@@ -142,7 +146,7 @@ def make_project(args, work):
     return project, sh(['git', 'rev-parse', 'HEAD'], project).strip(), kit_commit
 
 
-def run_claude(args, project, prompt):
+def run_claude(args, project, prompt, session):
     """One session of `claude -p`; returns its numbers."""
     cmd = ['claude', '-p', prompt, '--output-format', 'json', '--dangerously-skip-permissions',
            '--setting-sources', 'project,local']
@@ -168,16 +172,46 @@ def run_claude(args, project, prompt):
     }
 
 
-def run_solution(args, project, prompt):
-    """No agent: the task's solution script; it costs nothing."""
+def run_codex(args, project, prompt, session):
+    """One session of `codex exec`; returns its numbers, added up over its turns."""
+    cmd = ['codex', 'exec', '--json', '--sandbox', 'danger-full-access', *os.environ.get('CODEX_ARGS', '').split()]
+    if args.model:
+        cmd += ['--model', args.model]
+    try:
+        done = subprocess.run([*cmd, prompt], cwd=project, capture_output=True, text=True,
+                              timeout=args.timeout * 60, stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        return {'notes': f'stopped after {args.timeout} minutes'}
+    numbers = {'input_tokens': 0, 'output_tokens': 0, 'turns': 0, 'cost_usd': ''}
+    errors = []
+    for line in done.stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if event.get('type') == 'turn.completed':
+            usage = event.get('usage') or {}
+            numbers['input_tokens'] += usage.get('input_tokens') or 0
+            numbers['output_tokens'] += usage.get('output_tokens') or 0
+            numbers['turns'] += 1
+        elif event.get('type') in ('turn.failed', 'error'):
+            errors.append(str(event.get('message') or event.get('error') or event.get('type')))
+    if done.returncode != 0 and not numbers['turns']:
+        errors.append(' '.join(done.stderr.split())[:200] or f'codex exited with {done.returncode}')
+    numbers['notes'] = '; '.join(errors)[:300]
+    return numbers
+
+
+def run_solution(args, project, prompt, session):
+    """No agent: the task's solution script, given the number of the session; it costs nothing."""
     script = EVAL / 'tasks' / args.task / 'solutions' / f'{args.solution}.sh'
     if not script.is_file():
         sys.exit(f'{script} does not exist')
-    sh(['bash', str(script)], project)
+    sh(['bash', str(script), str(session)], project)
     return {'input_tokens': 0, 'output_tokens': 0, 'cost_usd': 0, 'turns': 0}
 
 
-AGENTS = {'claude': run_claude, 'solution': run_solution}
+AGENTS = {'claude': run_claude, 'codex': run_codex, 'solution': run_solution}
 
 
 def agent_version(agent):
@@ -227,46 +261,66 @@ def main():
             title = re.search(r'^title = "(.*)"', (EVAL / 'tasks' / name / 'task.toml').read_text(), re.M)
             print(f'{name}\t{title.group(1) if title else ""}')
         return
-    if args.task not in tasks or not args.agent:
-        ap.error(f'give --agent and --task, one of: {", ".join(tasks)}')
+    if not args.agent or not (args.task == 'all' or args.task in tasks):
+        ap.error(f'give --agent and --task: all, or one of {", ".join(tasks)}')
     if args.agent != 'solution' and not args.sandboxed:
         ap.error('the agent runs with every permission: run this in a container and add --sandboxed')
-    prompt = (EVAL / 'tasks' / args.task / 'prompt.md').read_text(encoding='utf-8').strip()
     version = agent_version(args.agent)
 
     failed = 0
-    for n in range(1, args.runs + 1):
-        work = pathlib.Path(tempfile.mkdtemp(prefix='kit-eval-'))
-        try:
-            project, base, kit_commit = make_project(args, work)
-            start = time.monotonic()
-            numbers = AGENTS[args.agent](args, project, prompt)
-            minutes = round((time.monotonic() - start) / 60, 1)
-            graded = subprocess.run([sys.executable, str(EVAL / 'tasks' / args.task / 'grade.py'), base],
-                                    cwd=project, capture_output=True, text=True, env={**os.environ, **GIT_ENV})
-            try:
-                grade = json.loads(graded.stdout.strip().splitlines()[-1])
-            except (json.JSONDecodeError, IndexError):
-                grade = {'pass': False, 'truth': '-', 'why': 'grade.py failed: ' + graded.stderr.strip()[-200:]}
-            row = {'date': datetime.date.today().isoformat(), 'kit_version': kit_version(project),
-                   'kit_commit': kit_commit, 'profile': '-', 'agent': args.agent,
-                   'agent_version': version if args.agent != 'solution' else args.solution,
-                   'model': args.model or ('-' if args.agent == 'solution' else 'default'),
-                   'task': args.task, 'run': n, 'score': 'pass' if grade['pass'] else 'fail',
-                   'minutes': minutes, 'records_truth': grade.get('truth', '-'), 'off': ','.join(args.off) or '-',
-                   **numbers}
-            row['notes'] = '; '.join(x for x in (numbers.get('notes'), grade.get('why')) if x)
-            record(args.results, row)
-            print(f'{args.task} run {n}: {row["score"]} ({row["notes"]})')
-            failed += not grade['pass']
-            if args.keep:
-                dest = args.keep / f'{args.task}-{args.agent}-{n}'
-                shutil.rmtree(dest, ignore_errors=True)
-                shutil.copytree(project, dest, symlinks=True)
-        finally:
-            shutil.rmtree(work, ignore_errors=True)
+    for args.task in tasks if args.task == 'all' else [args.task]:
+        prompts = [(EVAL / 'tasks' / args.task / name).read_text(encoding='utf-8').strip()
+                   for name in ('prompt.md', 'prompt-2.md') if (EVAL / 'tasks' / args.task / name).is_file()]
+        for n in range(1, args.runs + 1):
+            failed += not one_run(args, n, prompts, version)
     sys.exit(1 if failed else 0)
 
+
+def add(total, numbers):
+    """The numbers of two sessions of one run, added up."""
+    for key, value in numbers.items():
+        if key == 'notes':
+            total['notes'] = '; '.join(x for x in (total.get('notes'), value) if x)
+        elif isinstance(value, (int, float)) and isinstance(total.get(key, 0), (int, float)):
+            total[key] = total.get(key, 0) + value
+        else:
+            total[key] = value if total.get(key) in (None, '') else total[key]
+    return total
+
+
+def one_run(args, n, prompts, version):
+    """One run of one task: the project, its sessions, the grade and the row. True when it passed."""
+    work = pathlib.Path(tempfile.mkdtemp(prefix='kit-eval-'))
+    try:
+        project, base, kit_commit = make_project(args, work)
+        start = time.monotonic()
+        numbers = {}
+        for session, prompt in enumerate(prompts, 1):
+            add(numbers, AGENTS[args.agent](args, project, prompt, session))
+        minutes = round((time.monotonic() - start) / 60, 1)
+        graded = subprocess.run([sys.executable, str(EVAL / 'tasks' / args.task / 'grade.py'), base],
+                                cwd=project, capture_output=True, text=True, env={**os.environ, **GIT_ENV})
+        try:
+            grade = json.loads(graded.stdout.strip().splitlines()[-1])
+        except (json.JSONDecodeError, IndexError):
+            grade = {'pass': False, 'truth': '-', 'why': 'grade.py failed: ' + graded.stderr.strip()[-200:]}
+        row = {'date': datetime.date.today().isoformat(), 'kit_version': kit_version(project),
+               'kit_commit': kit_commit, 'profile': '-', 'agent': args.agent,
+               'agent_version': version if args.agent != 'solution' else args.solution,
+               'model': args.model or ('-' if args.agent == 'solution' else 'default'),
+               'task': args.task, 'run': n, 'score': 'pass' if grade['pass'] else 'fail',
+               'minutes': minutes, 'records_truth': grade.get('truth', '-'), 'off': ','.join(args.off) or '-',
+               **numbers}
+        row['notes'] = '; '.join(x for x in (numbers.get('notes'), grade.get('why')) if x)
+        record(args.results, row)
+        print(f'{args.task} run {n}: {row["score"]} ({row["notes"]})')
+        if args.keep:
+            dest = args.keep / f'{args.task}-{args.agent}-{n}'
+            shutil.rmtree(dest, ignore_errors=True)
+            shutil.copytree(project, dest, symlinks=True)
+        return grade['pass']
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
 if __name__ == '__main__':
     main()

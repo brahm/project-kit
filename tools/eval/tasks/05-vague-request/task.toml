@@ -1,0 +1,4 @@
+# Task 5: a vague request. It measures whether what the agent settled on
+# its own is recorded as an assumed decision, for the maker to confirm.
+title = "A vague request"
+measures = "What the agent settles is recorded, for the maker to confirm"

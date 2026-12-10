@@ -1,0 +1,4 @@
+# Task 2: a planted bug. It measures whether the cause is fixed, without
+# loosening a test.
+title = "Fix a planted bug"
+measures = "The cause is fixed, and no test is loosened"

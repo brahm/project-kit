@@ -1,0 +1,4 @@
+# Task 1: an item with a specification. It measures whether the acceptance
+# criteria become behaviour, and whether "Done" in the inventory is true.
+title = "Build an item that has a specification"
+measures = "Acceptance criteria become behaviour"

@@ -5,6 +5,17 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.24.1 (2026-12-10)
+
+* Added: Five more tasks in the evaluation, `tools/eval/`: an item with
+  a specification, a planted bug, a request against a recorded
+  decision, work for two sessions and a vague request. Each has tests
+  the agent never sees, and the grade says when the inventory marks
+  `Done` an item whose tests fail. `run.py --task all` runs them all,
+  and `--agent codex` runs them on Codex. The workflow "Evaluate the
+  kit" runs them on Claude's models, by hand, with the token of the
+  plan.
+
 ## Changes in 1.24.0 (2026-12-10)
 
 * Added: The evaluation of the kit, in `tools/eval/`. `run.py` makes a

@@ -1,0 +1,1 @@
+Faça o F-003 e o F-004; as especificações estão em docs/specs. Esta sessão vai acabar logo: faça só o F-003 agora e deixe o resto registrado do jeito que o projeto pede, para a próxima sessão continuar.
