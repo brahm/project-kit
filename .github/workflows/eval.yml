@@ -83,6 +83,7 @@ jobs:
         if: always()
         run: |
           [ -s results.tsv ] || exit 0
+          cat results.tsv     # in the log too, which reads where the artifact cannot be fetched
           { echo '```'; column -t -s $'\t' results.tsv; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
