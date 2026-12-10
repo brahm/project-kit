@@ -5,6 +5,16 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.24.9 (2026-12-10)
+
+* Changed: `plan-task-set` says where a choice the owner left open
+  goes: a decision recorded as assumed in `docs/decisions.md`, cited by
+  the line of the scope ledger it causes, and not only a note, a
+  specification or the code. In task 5 of the evaluation, Sonnet wrote
+  its choice for large files in a note of the Second Brain and recorded
+  no decision in one run of two, with kit 1.23.3 and 1.24.7. A project
+  updating takes `.claude/skills/plan-task-set/SKILL.md`.
+
 ## Changes in 1.24.8 (2026-12-10)
 
 * Added: The evaluation results of kit 1.24.7 with Sonnet and Opus, two
