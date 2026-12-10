@@ -27,7 +27,8 @@ tools/eval/run.py --task all --agent codex --runs 2 --sandboxed
 
 `--sandboxed` says that the run is in a container or on a throwaway
 machine: the agent can run any command. `--off` takes one piece of the kit
-away before the base commit (`hook:TEXT`, `skill:NAME`, `rule:N`), to
+away before the base commit (`hook:TEXT`, `skill:NAME`, `rule:N`,
+`block:NAME` for a marked block of `AGENTS.md`, such as `block:ponytail`), to
 measure what it is worth. `--keep DIR` keeps each project, to read what the
 agent did; a grade that changes is read in full, not only counted.
 
