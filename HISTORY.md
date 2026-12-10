@@ -5,6 +5,14 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.24.8 (2026-12-10)
+
+* Added: The evaluation results of kit 1.24.7 with Sonnet and Opus, two
+  runs of each task: Sonnet passed 11 of 12 and Opus 12 of 12. Task 3
+  passes now that the session record no longer fails the checks;
+  Sonnet missed the assumed decision of task 5 once, as with 1.23.3.
+  Nothing for a project to take.
+
 ## Changes in 1.24.7 (2026-12-10)
 
 * Added: The first results of the evaluation, kit 1.23.3 with Sonnet
