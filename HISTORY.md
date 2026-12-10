@@ -5,6 +5,12 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.24.2 (2026-12-10)
+
+* Fixed: The workflow "Evaluate the kit" can be run. Its input for the
+  pieces to take away was named `off`, which YAML reads as false, and
+  GitHub refused to start the workflow; it is `take_away`.
+
 ## Changes in 1.24.1 (2026-12-10)
 
 * Added: Five more tasks in the evaluation, `tools/eval/`: an item with
