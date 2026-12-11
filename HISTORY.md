@@ -5,6 +5,20 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.26.0 (2026-12-11)
+
+* Added: `scripts/kit.py`, the one entry to the scripts of the kit. Its
+  commands `defer`, `decide`, `lesson` and `done` take the next free id,
+  check what they are given and write the row of the backlog, the
+  decision log, the lessons or the inventory where it belongs, then
+  print the facts the report needs (the id, the phase, the reason),
+  never a sentence for it. `decide --replaces` moves the old decision to
+  "Replaced"; `done` says whether each item points to its evidence. The
+  other scripts run by a short name (`kit.py status`, `kit.py check`),
+  and `kit.py --help` lists everything. The first step of the milestone
+  "commands, proportional review and global rules". A project updating
+  takes `scripts/kit.py`, `.claude/settings.json` and `docs/kit.md`.
+
 ## Changes in 1.25.4 (2026-12-11)
 
 * Added: The medium round of the evaluation that closes the milestone
