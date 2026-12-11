@@ -1,7 +1,7 @@
 # Engineering standards
 
 The defaults of design, code, tests and safety in {{PROJECT_NAME}}. They
-answer the questions the owner should not have to answer again in every
+answer the questions the maker should not have to answer again in every
 task. An agent applies them without being told; where a task needs
 something else, that is written in its [specification](specs/README.md).
 Changing a default of this page is a [decision](decisions.md).
@@ -102,7 +102,7 @@ added under [The technology of this project](#the-technology-of-this-project).
 - The program asks for the least access it needs, and keeps the least
   personal data it can. Personal data is not written to logs.
 - Sending data to another service, collecting usage data and adding a
-  login are decisions of the owner.
+  login are decisions of the maker.
 
 ## Dependencies
 

@@ -7,8 +7,8 @@
 #
 # Usage:
 #   ./init-project.sh --name "Acme" --summary "a tool that does X" \
-#       --owner "Ana" [--repo owner/acme] [--repo-lang English] \
-#       [--owner-lang "Brazilian Portuguese"] [--dashboard-lang pt-BR] \
+#       --maker "Ana" [--repo owner/acme] [--repo-lang English] \
+#       [--maker-lang "Brazilian Portuguese"] [--dashboard-lang pt-BR] \
 #       [--timezone America/Sao_Paulo] [--license MIT] \
 #       [--dashboard-url URL] [--tools all|claude,codex,pi,opencode,gemini,copilot,cursor] \
 #       [--profile guided|frontier] \
@@ -26,15 +26,15 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-NAME= SUMMARY= OWNER= REPO= REPO_LANG= OWNER_LANG= DASH_LANG= TZ_= LICENSE= DASH_URL= TOOLS=all COPY=0 KEEP=0 RENDER=0 YEAR= PROFILE=guided
+NAME= SUMMARY= MAKER= REPO= REPO_LANG= MAKER_LANG= DASH_LANG= TZ_= LICENSE= DASH_URL= TOOLS=all COPY=0 KEEP=0 RENDER=0 YEAR= PROFILE=guided
 while [ $# -gt 0 ]; do
     case "$1" in
         --name) NAME=$2; shift 2 ;;
         --summary) SUMMARY=$2; shift 2 ;;
-        --owner) OWNER=$2; shift 2 ;;
+        --maker|--owner) MAKER=$2; shift 2 ;;
         --repo) REPO=$2; shift 2 ;;
         --repo-lang) REPO_LANG=$2; shift 2 ;;
-        --owner-lang) OWNER_LANG=$2; shift 2 ;;
+        --maker-lang|--owner-lang) MAKER_LANG=$2; shift 2 ;;
         --dashboard-lang) DASH_LANG=$2; shift 2 ;;
         --timezone) TZ_=$2; shift 2 ;;
         --license) LICENSE=$2; shift 2 ;;
@@ -67,18 +67,18 @@ GIT_REPO=$(git remote get-url origin 2>/dev/null \
 
 ask NAME 'Project name' "$DIR_NAME"
 ask SUMMARY 'One-line summary (completes "NAME is ...")' 'a new project'
-ask OWNER 'Owner (who decides and approves)' "${GIT_USER:-the owner}"
+ask MAKER 'Maker (who decides and approves)' "${GIT_USER:-the maker}"
 ask REPO 'GitHub repository owner/name (empty for none)' "$GIT_REPO"
 ask REPO_LANG 'Language of the repository' 'English'
-ask OWNER_LANG 'Language of reports and dashboard' "$REPO_LANG"
+ask MAKER_LANG 'Language of reports and dashboard' "$REPO_LANG"
 ask DASH_LANG 'Dashboard language code (en or pt-BR)' 'en'
-ask TZ_ 'Time zone of the owner' 'UTC'
+ask TZ_ 'Time zone of the maker' 'UTC'
 ask LICENSE 'SPDX licence of the project' 'MIT'
 ask DASH_URL 'Address of a hosted copy of the dashboard (empty for none)' ''
 
 TODAY=$(date +%F)
 YEAR=${YEAR:-$(date +%Y)}
-[ -n "$DASH_URL" ] || DASH_URL='none yet (set it here when the owner creates one)'
+[ -n "$DASH_URL" ] || DASH_URL='none yet (set it here when the maker creates one)'
 
 # Check the values before any file changes: a bad one found later would
 # leave the project half filled, with no placeholders left to run again on.
@@ -104,11 +104,11 @@ if problems:
 PY
 
 # Replace the placeholders in every text file of the template.
-export NAME SUMMARY OWNER REPO REPO_LANG OWNER_LANG DASH_LANG TZ_ LICENSE DASH_URL TODAY YEAR
+export NAME SUMMARY MAKER REPO REPO_LANG MAKER_LANG DASH_LANG TZ_ LICENSE DASH_URL TODAY YEAR
 python3 - <<'PY'
 import os, pathlib
-subs = {'{{PROJECT_NAME}}': 'NAME', '{{PROJECT_SUMMARY}}': 'SUMMARY', '{{OWNER}}': 'OWNER',
-        '{{REPO}}': 'REPO', '{{REPO_LANGUAGE}}': 'REPO_LANG', '{{OWNER_LANGUAGE}}': 'OWNER_LANG',
+subs = {'{{PROJECT_NAME}}': 'NAME', '{{PROJECT_SUMMARY}}': 'SUMMARY', '{{MAKER}}': 'MAKER',
+        '{{REPO}}': 'REPO', '{{REPO_LANGUAGE}}': 'REPO_LANG', '{{MAKER_LANGUAGE}}': 'MAKER_LANG',
         '{{DASHBOARD_LANG}}': 'DASH_LANG', '{{TIMEZONE}}': 'TZ_', '{{LICENSE}}': 'LICENSE',
         '{{DASHBOARD_URL}}': 'DASH_URL', '{{TODAY}}': 'TODAY', '{{YEAR}}': 'YEAR'}
 skip = {'init-project.sh', 'TEMPLATE.md'}
@@ -129,8 +129,8 @@ PY
 # The values, for the updates of the kit (scripts/update-kit.py).
 [ "$RENDER" = 1 ] || python3 - "$TOOLS" "$COPY" "$PROFILE" <<'PY'
 import json, os, sys
-keys = [('name', 'NAME'), ('summary', 'SUMMARY'), ('owner', 'OWNER'), ('repo', 'REPO'),
-        ('repo_language', 'REPO_LANG'), ('owner_language', 'OWNER_LANG'),
+keys = [('name', 'NAME'), ('summary', 'SUMMARY'), ('maker', 'MAKER'), ('repo', 'REPO'),
+        ('repo_language', 'REPO_LANG'), ('maker_language', 'MAKER_LANG'),
         ('dashboard_language', 'DASH_LANG'), ('timezone', 'TZ_'), ('license', 'LICENSE'),
         ('dashboard_url', 'DASH_URL'), ('year', 'YEAR')]
 lines = ['# The values init-project.sh filled in, read by scripts/update-kit.py to fill',
@@ -227,12 +227,12 @@ fi
 
 # The automatic review decides whether a change may be merged, and a pull
 # request runs its own copy of the workflow: changes to it wait for the
-# owner's review (docs/kit.md, "The automatic review").
+# maker's review (docs/kit.md, "The automatic review").
 if [ -n "$REPO" ]; then
     mkdir -p .github
     printf '%s\n' \
         '# Changes to the workflows and to the automatic review need the review of the' \
-        '# owner, once "Require review from Code Owners" is on for main (docs/kit.md).' \
+        '# maker, once "Require review from Code Owners" is on for main (docs/kit.md).' \
         "/.github/ @${REPO%%/*}" \
         "/scripts/review-report.py @${REPO%%/*}" \
         "/scripts/review.py @${REPO%%/*}" \

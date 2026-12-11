@@ -10,7 +10,7 @@ with its reference and the result is recorded.
 
 1. **Find the reference** for the item in `docs/verification.md`: which
    specification or product, which version, on which machine or
-   environment (CI, the owner's computer, a virtual machine), and which
+   environment (CI, the maker's computer, a virtual machine), and which
    decision says so when references disagree.
 2. **Make or find the reference case**: an input made with the reference
    and the output it gives, named after the inventory row. Never commit

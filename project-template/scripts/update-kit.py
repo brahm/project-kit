@@ -51,8 +51,9 @@ ONCE = {'scripts/project-checks.sh', '.github/workflows/project.yml', 'CONTRIBUT
 NEVER = {'.claude/settings.local.json'}
 # The kit's lines, with the lines the project added kept after them.
 MERGED = {'.github/CODEOWNERS'}
-OPTIONS = [('name', '--name'), ('summary', '--summary'), ('owner', '--owner'), ('repo', '--repo'),
-           ('repo_language', '--repo-lang'), ('owner_language', '--owner-lang'),
+RETIRED = {'interview-owner', 'report-to-owner'}  # skills of the kit renamed or removed
+OPTIONS = [('name', '--name'), ('summary', '--summary'), ('maker', '--maker'), ('repo', '--repo'),
+           ('repo_language', '--repo-lang'), ('maker_language', '--maker-lang'),
            ('dashboard_language', '--dashboard-lang'), ('timezone', '--timezone'),
            ('license', '--license'), ('dashboard_url', '--dashboard-url'), ('year', '--year')]
 PROJECT = re.compile(r'<!-- project begin.*?<!-- project end -->', re.S)
@@ -69,6 +70,9 @@ def values():
                  'has none: write it with the values of init-project.sh (docs/kit.md, "Keeping in step '
                  'with the template"), or migrate it.')
     project, agents = data.get('project', {}), data.get('agents', {})
+    for old, new in (('owner', 'maker'), ('owner_language', 'maker_language')):  # kit 2.0.0-alpha.1.2
+        if old in project and new not in project:
+            project[new] = project[old]
     missing = [key for key, _ in OPTIONS if key not in project]
     if missing:
         sys.exit(f'update-kit.py: docs/kit.toml has no {", ".join(missing)} in [project]')
@@ -171,7 +175,8 @@ def main():
                     or not is_kit(rel) or rel in ONCE or rel in MERGED or (new / rel).exists() or (new / rel).is_symlink()):
                 continue
             if rel.startswith('.claude/skills/') and not (new / pathlib.Path(rel).parts[0] / 'skills'
-                                                          / pathlib.Path(rel).parts[2]).exists():
+                                                          / pathlib.Path(rel).parts[2]).exists() \
+                    and pathlib.Path(rel).parts[2] not in RETIRED:
                 continue        # a skill the project added
             gone.append(rel)
     if not args.dry_run and any(r == 'docs/brain/README.md' for r in changed + added):

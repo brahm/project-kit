@@ -336,7 +336,7 @@ perguntar" ou "nenhum".
 | `defer-work` | Algo ficou sem fazer ou mudou de fase |
 | `validate-against-reference` | Antes de dar um comportamento por pronto |
 | `ponytail-debt` | Um atalho deliberado no código: o comentário `shortcut:` com seu gatilho, e a lista deles |
-| `interview-owner` | Um pedido ou objetivo vago (a partir do `start-project` e do `specify-work`), ou quando você pede para ser questionado: rodadas de perguntas numeradas sobre o produto, cada uma com a resposta recomendada |
+| `interview-maker` | Um pedido ou objetivo vago (a partir do `start-project` e do `specify-work`), ou quando você pede para ser questionado: rodadas de perguntas numeradas sobre o produto, cada uma com a resposta recomendada |
 | `build-prototype` | Proposta, com a estimativa de tempo e tokens, ao fim do `start-project` ou no `specify-work` quando há telas ou regras que você ainda não viu: um protótipo descartável num branch próprio, com o veredito registrado como decisão |
 | `diagnose-bug` | Algo quebrou, um teste falha sem motivo claro, ou uma correção não segurou: um teste que reproduz o bug, hipóteses em ordem, a correção com um teste que falhou antes, a causa registrada |
 | `write-setup-wizard` | Um passo que só você pode dar (uma conta, uma chave, um segredo, um painel): um roteiro que te guia e grava cada valor no lugar certo |
@@ -346,7 +346,7 @@ perguntar" ou "nenhum".
 | `security-audit` | Ao fechar uma fase (rápida, no que mudou), numa fase `Security audit` que o plano coloca antes de cada marco crítico, ao adotar o kit (padrão, o repositório inteiro), ou quando pedem uma auditoria de segurança; achados registrados em `docs/security/` |
 | `close-task-set` | Fim de um PR, fase ou conversa: revisão, registros, verificações e relatório |
 | `close-phase` | Fim de fase: pendências zeradas, verificações, previsão, decisões assumidas, lições |
-| `report-to-owner` | Qualquer relatório ou descrição de PR |
+| `report-to-maker` | Qualquer relatório ou descrição de PR |
 | `humanizer` | Antes de um texto que o agente escreveu entrar num commit ou ser enviado (uma página, o README, uma linha do HISTORY, uma mensagem de commit, um PR, um relatório): a última revisão, que tira os sinais de texto de IA sem mudar o que ele diz |
 | `capture-lesson` | O maker corrigiu o agente, ou um erro se repetiu: a lição e a proteção |
 | `update-brain` | O agente aprendeu algo que a próxima sessão vai precisar: a nota do assunto no Second Brain |
@@ -573,7 +573,7 @@ da Cloudflare, Inc., sob a licença MIT; o texto original fica como está,
 com a licença, na pasta da skill. O painel o cita no rodapé.
 
 A entrevista com o maker, o protótipo, o diagnóstico de bugs e o roteiro
-de configuração (`interview-owner`, `build-prototype`, `diagnose-bug`,
+de configuração (`interview-maker`, `build-prototype`, `diagnose-bug`,
 `write-setup-wizard`) adaptam as skills `grilling`, `prototype`,
 `diagnosing-bugs` e `wizard` do
 [mattpocock/skills](https://github.com/mattpocock/skills), de Matt Pocock,

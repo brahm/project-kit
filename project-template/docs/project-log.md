@@ -11,7 +11,7 @@ to [the timeline](#timeline) and, when a decision was taken or replaced, to
 [the decisions](#decisions-with-their-reasons-and-consequences). See
 [Keeping this log](#keeping-this-log).
 
-Dates are the owner's local dates ({{TIMEZONE}}).
+Dates are the maker's local dates ({{TIMEZONE}}).
 
 ## {{PROJECT_NAME}} in one paragraph
 
@@ -21,7 +21,7 @@ documentation), and where it stands.
 
 ## Why the project exists
 
-In the owner's words where they exist.
+In the maker's words where they exist.
 
 ## Timeline
 
@@ -37,7 +37,7 @@ In the owner's words where they exist.
 
 **Decision.** ...
 
-**Why.** In the owner's words where they exist.
+**Why.** In the maker's words where they exist.
 
 **What followed.** The work it caused, what it ruled out.
 
@@ -61,9 +61,9 @@ inventory, the backlog register, the dashboard and HISTORY.md.
    date, what was delivered with its pull requests, and what was left
    undone and where it went. Add the same changes, one short line each, to
    [HISTORY.md](../HISTORY.md).
-2. When the owner takes a decision, or one is replaced, add it to
+2. When the maker takes a decision, or one is replaced, add it to
    [decisions.md](decisions.md) first, then here with its reason, in the
-   owner's words where they exist, and its consequences. Never rewrite an
+   maker's words where they exist, and its consequences. Never rewrite an
    old entry to fit a new decision: add the new one and say what it
    replaced.
 3. When a consequence only shows later (an estimate missed, a decision

@@ -1,6 +1,6 @@
 ---
 name: open-code-review
-description: Use before a pull request whose change needs a local review (`scripts/review.py classify` says so; close-task-set runs it, and a hook refuses `gh pr create` until it is recorded), and whenever the owner asks for a review of a change. Reviews every file of the change by the rules that match it, with full coverage, line-level findings rated critical/high/medium/low, and the behaviour changes, then fixes and records the result for the dashboard.
+description: Use before a pull request whose change needs a local review (`scripts/review.py classify` says so; close-task-set runs it, and a hook refuses `gh pr create` until it is recorded), and whenever the maker asks for a review of a change. Reviews every file of the change by the rules that match it, with full coverage, line-level findings rated critical/high/medium/low, and the behaviour changes, then fixes and records the result for the dashboard.
 ---
 
 <!-- Adapted from open-code-review by Alibaba (https://github.com/alibaba/open-code-review),
@@ -15,7 +15,7 @@ with your own model and login, so no API key is needed. What to look for,
 how to rate it and how to write it are in [docs/review.md](../../../docs/review.md).
 
 1. **Prepare.** Commit the work, then run `python3 scripts/review.py
-   prepare` (`--base REF` when the owner names what to review). It lists
+   prepare` (`--base REF` when the maker names what to review). It lists
    every file of the branch against the main branch, with the `ocr` CLI
    when installed (`npm install -g @alibaba-group/open-code-review`, once,
    if the environment allows it) and with git otherwise, and writes

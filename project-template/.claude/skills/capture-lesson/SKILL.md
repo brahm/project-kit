@@ -1,12 +1,12 @@
 ---
 name: capture-lesson
-description: Use when the owner corrects you or has to repeat an instruction, when a check or a review catches what a rule should have prevented, when the same mistake happens twice, or when work is redone because something was not specified. Records the lesson in docs/lessons.md and turns it into a guard, so that the owner never has to say it again.
+description: Use when the maker corrects you or has to repeat an instruction, when a check or a review catches what a rule should have prevented, when the same mistake happens twice, or when work is redone because something was not specified. Records the lesson in docs/lessons.md and turns it into a guard, so that the maker never has to say it again.
 ---
 
 # Turn a lesson into a guard
 
-The rules of this project came from failures the owner caught. Keep that
-going yourself: the owner should not have to write the rule.
+The rules of this project came from failures the maker caught. Keep that
+going yourself: the maker should not have to write the rule.
 
 1. **Fix what went wrong** first, or record it with `defer-work`.
 2. **Find the cause.** Was there no rule? Was the rule unclear? Was it
@@ -29,7 +29,7 @@ going yourself: the owner should not have to write the rule.
 6. **Would it help any project?** If the lesson is not about this
    project's subject, record it with `--status proposed`: it is worth
    taking to the template (`update-from-template`).
-7. **Tell the owner** in the report, in one line: what went wrong, and
+7. **Tell the maker** in the report, in one line: what went wrong, and
    what now prevents it.
 
 Keep `AGENTS.md` short. If a rule grows past a few lines, move its detail

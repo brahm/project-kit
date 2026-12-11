@@ -225,7 +225,7 @@ cd finances && claude
 > **You:** Yes to all three.
 
 The agent sees that the project has not been started and opens
-`start-project`. `interview-owner` asks in rounds, each question with the
+`start-project`. `interview-maker` asks in rounds, each question with the
 answer it recommends, so "yes" is enough. Then you read the plan: the
 goals, the roadmap, and the decisions it assumed.
 
@@ -305,8 +305,8 @@ estimate of time and tokens.
 | `start-project` | `validate-against-reference` | `open-code-review` | `record-decision` | `close-task-set` |
 | `plan-task-set` | `diagnose-bug` | `security-review` | `defer-work` | `close-phase` |
 | `specify-work` | `write-setup-wizard` | `ponytail-audit` | `capture-lesson` | `update-from-template` |
-| `interview-owner` | `ponytail-debt` | `security-audit` | `update-brain` | |
-| `build-prototype` (asks) | | | `report-to-owner` | |
+| `interview-maker` | `ponytail-debt` | `security-audit` | `update-brain` | |
+| `build-prototype` (asks) | | | `report-to-maker` | |
 | | | | `humanizer` | |
 
 <details>
@@ -317,7 +317,7 @@ estimate of time and tokens.
 | `start-project` | A repository just made from the template, or a brief for a new project: placeholders, goals, decisions, inventory, roadmap, verification, and the rules, skills and checks fitted to the technology |
 | `plan-task-set` | Before any work: find it in the plan, check decisions, find what was not said, prioritize |
 | `specify-work` | An item whose behaviour no reference defines: acceptance criteria, gaps, assumptions |
-| `interview-owner` | A vague brief or goal (from `start-project` and `specify-work`), or when the maker asks to be questioned: rounds of numbered product questions, each with the recommended answer |
+| `interview-maker` | A vague brief or goal (from `start-project` and `specify-work`), or when the maker asks to be questioned: rounds of numbered product questions, each with the recommended answer |
 | `build-prototype` | Proposed, with its estimate of time and tokens, at the end of `start-project` or in `specify-work` when there are screens or rules the maker has not seen: a throwaway prototype on its own branch, its verdict recorded as a decision |
 | `validate-against-reference` | Before calling behaviour done |
 | `diagnose-bug` | Something broke, a test fails for no clear reason, or a fix did not hold: a loop that reproduces the bug, ranked hypotheses, the fix with a test that failed first, the cause recorded |
@@ -331,7 +331,7 @@ estimate of time and tokens.
 | `defer-work` | Something is left undone or moves phase |
 | `capture-lesson` | The maker corrects the agent, or a mistake repeats: the lesson and its guard |
 | `update-brain` | The agent learned something the next session will need: the note of its subject in the Second Brain |
-| `report-to-owner` | Any report or pull request description |
+| `report-to-maker` | Any report or pull request description |
 | `humanizer` | Before any prose the agent wrote is committed or sent (a page, the README, a HISTORY line, a commit message, a pull request, a report): the last pass, which removes the signs of AI writing without changing what the text says |
 | `close-task-set` | End of a pull request, phase or thread: review, records, checks and report |
 | `close-phase` | End of a phase: backlog to zero, checks, forecast, assumed decisions, lessons |
@@ -675,7 +675,7 @@ skills and methods.
 | [ponytail](https://github.com/DietrichGebert/ponytail) by Dietrich Gebert | MIT | The way of writing code, `ponytail-audit`, `ponytail-debt`, the review checklist, and the session metrics of the dashboard |
 | [open-code-review](https://github.com/alibaba/open-code-review) by Alibaba | Apache-2.0 | `open-code-review`: rules by file, metrics, and its `ocr` CLI when it is installed |
 | [security-audit](https://github.com/cloudflare/security-audit-skill) by Cloudflare, Inc. | MIT | `security-audit` and `security-review`: the method of every security review and audit. Its text is kept as written, with its licence, in the skill's folder |
-| [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock | MIT | `grilling`, `prototype`, `diagnosing-bugs` and `wizard` became `interview-owner`, `build-prototype`, `diagnose-bug` and `write-setup-wizard` |
+| [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock | MIT | `grilling`, `prototype`, `diagnosing-bugs` and `wizard` became `interview-maker`, `build-prototype`, `diagnose-bug` and `write-setup-wizard` |
 | [humanizer](https://github.com/blader/humanizer) by Siqi Chen (blader) | MIT | `humanizer`: the last pass on every piece of prose an agent writes, built on Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing). Its text is kept as written, with its licence, in the skill's folder; the kit's own pages went through it in version 1.13.0 |
 | ["Agent distraction"](https://developers.googleblog.com/agent-distraction/), Google | Article | The rules against stale `TODO`s and work outside the task |
 | [claude-code-action](https://github.com/anthropics/claude-code-action) by Anthropic | MIT | The automatic review of each pull request in the CI |

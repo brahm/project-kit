@@ -8,14 +8,14 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 2.0.0-alpha.1.2 |
+| Kit version | 2.0.0-alpha.1.3 |
 
 ## How the pieces fit
 
 | Piece | What it does | When it runs |
 | --- | --- | --- |
 | `AGENTS.md` | The rules, the way the code is written (the section between the `ponytail` markers), and the moments at which each skill applies | Read by every agent at the start of a session |
-| `.claude/skills/` | One short procedure per moment: starting, interviewing the owner, planning, specifying, proposing a prototype, diagnosing a bug, walking the owner through a setup, deferring, deciding, validating, marking a shortcut, reviewing a change and its security, auditing the repository and its security, closing, reporting, a last pass on the prose the agent writes, learning, keeping the Second Brain | Opened by the agent when the moment comes, found by its description or by rule 2, without asking first (a prototype is proposed, with its estimate of time and tokens); the owner does not invoke them. `.agents/skills` (Codex, Gemini CLI, Cursor) and `.pi/skills` link to them; OpenCode reads them where they are |
+| `.claude/skills/` | One short procedure per moment: starting, interviewing the maker, planning, specifying, proposing a prototype, diagnosing a bug, walking the maker through a setup, deferring, deciding, validating, marking a shortcut, reviewing a change and its security, auditing the repository and its security, closing, reporting, a last pass on the prose the agent writes, learning, keeping the Second Brain | Opened by the agent when the moment comes, found by its description or by rule 2, without asking first (a prototype is proposed, with its estimate of time and tokens); the maker does not invoke them. `.agents/skills` (Codex, Gemini CLI, Cursor) and `.pi/skills` link to them; OpenCode reads them where they are |
 | `.claude/settings.json` | Runs `scripts/status.py` when a Claude Code session starts, gives every subagent the ponytail section of `AGENTS.md` (`scripts/ponytail.py context`), reminds the agent of the Second Brain when a piece of work changed files and no note (`scripts/brain.py nudge`), asks once for the records when a change has none (`scripts/check-records.py --stop`), records the session for the dashboard (`scripts/sessions.py record`), refuses a pull request whose change needs a code review here and has none recorded (`scripts/review.py gate`), and lets the project's own check scripts run without asking | By Claude Code, at the start of a session, when a subagent starts, before each shell command, and when the agent stops |
 | `.codex/hooks.json` | Prints the state when a session starts, records each Codex session for the dashboard and refuses a pull request without a code review, as the hooks of Claude Code do; Codex asks once to trust it (`/hooks`) | By Codex, at the start of a session, before each shell command and when the agent stops |
 | `.gemini/settings.json`, `.cursor/hooks.json`, `.github/hooks/` | The same state at the start of a session (`scripts/status.py --hook`, in the JSON each agent reads) and the same refusal of a pull request without a code review, for Gemini CLI, Cursor and Copilot ([below](#the-review-before-the-pull-request)) | At the start of a session, and before each shell command |
@@ -36,7 +36,7 @@ project, and how the project and the template stay in step.
 | `scripts/check-docs.py` | Links between pages resolve, ids cited exist, the decision log is well formed, no placeholder is left | In `check-all.sh` |
 | `scripts/check-evidence.py` | Every item done points to its evidence: a test that cites its id, or a parity document or capture named after it; every criterion of its specification is cited by a test. Items done before the check are listed once in `docs/inventory/legacy.txt`. It warns while `check-all.sh` runs no test of the project's language (a failure from 2.0) | In `check-all.sh` and in CI |
 | `scripts/check-records.py` | The dashboard was recorded, and a change comes with its HISTORY line and its project log entry | In `check-all.sh` and on pull requests |
-| `scripts/setup-github.sh` | Turns the automatic review on for the GitHub repository: the secret of the owner's Claude plan and the rules of `main` ([below](#the-automatic-review)) | Once, by the owner on their computer; again when the token expires |
+| `scripts/setup-github.sh` | Turns the automatic review on for the GitHub repository: the secret of the maker's Claude plan and the rules of `main` ([below](#the-automatic-review)) | Once, by the maker on their computer; again when the token expires |
 | `.github/workflows/review.yml` and `scripts/review-report.py` | A model reviews every file of the change by its rules, posts the coverage, the findings and the behaviour changes on the pull request, and fails the check on a critical or high finding ([below](#the-automatic-review)) | On every push to a pull request |
 | `docs/` | The goals, decisions, plan, standards and records | Opened when a task touches them |
 
@@ -140,7 +140,7 @@ pull request:
 - It gives the coverage (files reviewed, and files skipped with the
   reason), then each finding with its severity and category, the path
   and lines, the problem and the suggestion, then the behaviour changes,
-  in the owner's language. The comment is updated on every push instead
+  in the maker's language. The comment is updated on every push instead
   of adding a new one, and carries the counts that
   `scripts/review.py record --ci` adds to the dashboard.
 - The model gets the change as files and no shell, and may read and
@@ -152,9 +152,9 @@ pull request:
   fetches nothing, and a result holding the value of a secret is withheld
   and fails the check.
 
-It runs on the owner's Claude subscription, so the owner turns it on,
+It runs on the maker's Claude subscription, so the maker turns it on,
 once per repository. `scripts/setup-github.sh` does it all, on the
-owner's computer with the GitHub CLI (`gh`) signed in, and can be run
+maker's computer with the GitHub CLI (`gh`) signed in, and can be run
 again at any time (the kit's `install.sh` runs it for a new project):
 it offers to run `claude setup-token`, reads the token without showing
 it or writing it anywhere, saves it as the secret, and writes the
@@ -180,12 +180,12 @@ ruleset `agent-kit: main` of steps 2 and 3. By hand, the steps are:
    > Branch protection rules), beside the checks of `checks.yml`.
 3. A pull request runs its own copy of the workflow, so a pull request
    that edits `.github/` could turn the review off for itself.
-   `init-project.sh` writes `.github/CODEOWNERS`, which names the owner
+   `init-project.sh` writes `.github/CODEOWNERS`, which names the maker
    for `.github/`, `.opencodereview/`, `scripts/review.py` and
    `scripts/review-report.py`; turn on "Require review
    from Code Owners" in the same rule, and such a change waits for the
-   owner. When the agent works under the owner's own account, GitHub
-   does not let the author approve: the owner reads that change and
+   maker. When the agent works under the maker's own account, GitHub
+   does not let the author approve: the maker reads that change and
    merges it with the rule's bypass, knowing why. So the ruleset asks
    for no approval count, and lets the repository's admins bypass it
    only through a pull request, never by a direct push.
@@ -383,7 +383,7 @@ follow, so it is treated as code from a stranger:
    SPDX identifier.
 3. **Take the one skill**, at a named commit or version, and record it in
    the table below.
-4. **Tell the owner** in the report: which skill, from where, and why.
+4. **Tell the maker** in the report: which skill, from where, and why.
 
 Where it is worth looking:
 
@@ -401,7 +401,7 @@ Licences change: read the licence file of the version you take.
 | --- | --- | --- | --- |
 | `security-audit` (and `security-review`, its guidance mode at the close of a set of tasks) | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) at `c1c8a8c`, without its tests; the description and "In this kit" are the kit's | MIT | Part of the kit: the method of every security review and audit |
 | `humanizer` | [blader/humanizer](https://github.com/blader/humanizer) by Siqi Chen, version 4.0.0 at `a32f244`, its `SKILL.md` only; the description and "In this kit" are the kit's. Its patterns come from Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) | MIT | Part of the kit: the last pass on every piece of prose an agent writes, under [writing-style.md](writing-style.md) |
-| `interview-owner`, `build-prototype`, `diagnose-bug`, `write-setup-wizard` | The skills `grilling`, `prototype`, `diagnosing-bugs` and `wizard` of [mattpocock/skills](https://github.com/mattpocock/skills) at `fe3b143`; renamed, with the moments, steps and records of the kit. `LOGIC.md`, `UI.md`, `DIAGNOSIS.md` and the two scripts keep the original text, with a few paths and names fitted to the kit | MIT | Part of the kit: the interview of a vague brief, the throwaway prototype proposed before building, the diagnosis of a hard bug, and the wizard for what only the owner can do |
+| `interview-maker`, `build-prototype`, `diagnose-bug`, `write-setup-wizard` | The skills `grilling`, `prototype`, `diagnosing-bugs` and `wizard` of [mattpocock/skills](https://github.com/mattpocock/skills) at `fe3b143`; renamed, with the moments, steps and records of the kit. `LOGIC.md`, `UI.md`, `DIAGNOSIS.md` and the two scripts keep the original text, with a few paths and names fitted to the kit | MIT | Part of the kit: the interview of a vague brief, the throwaway prototype proposed before building, the diagnosis of a hard bug, and the wizard for what only the maker can do |
 | `ponytail-audit`, `ponytail-debt` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) by Dietrich Gebert, taken in kit 1.6.0; run at the moments of the kit instead of on a command | MIT | Part of the kit: the audit of the repository when a phase closes, and the ledger of deliberate shortcuts |
 | `open-code-review` | The `open-code-review-delegate` skill of [alibaba/open-code-review](https://github.com/alibaba/open-code-review), taken in kit 1.7.0; it runs before every pull request, fixes without asking, falls back to git without the `ocr` CLI, and records the result | Apache-2.0 | Part of the kit: the code review of every change |
 
@@ -415,6 +415,6 @@ The template improves as its projects learn. The `update-from-template`
 skill brings its newer rules, skills and scripts into this project with
 `scripts/update-kit.py`, without losing what was fitted here, and takes the lessons of this
 project marked `proposed` in [lessons.md](lessons.md) the other way. It
-runs when the owner says the template changed and when a phase closes.
+runs when the maker says the template changed and when a phase closes.
 The copy brings the template's `docs/kit.md`, and with it its kit
 version.

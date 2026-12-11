@@ -1,22 +1,22 @@
 ---
 name: start-project
-description: Use at once, without being asked, when a repository was just made from the template (init-project.sh is still at its root, or AGENTS.md still has its "not started" section), or when the owner gives a brief for a new project. Fills the placeholders, turns the brief into goals, decisions, inventory, roadmap and verification, fits the rules, skills and checks to the project's technology, and reports every assumption.
+description: Use at once, without being asked, when a repository was just made from the template (init-project.sh is still at its root, or AGENTS.md still has its "not started" section), or when the maker gives a brief for a new project. Fills the placeholders, turns the brief into goals, decisions, inventory, roadmap and verification, fits the rules, skills and checks to the project's technology, and reports every assumption.
 ---
 
 # Start a project from the brief
 
-The owner only says what they want to build. The rest is yours, in one go,
+The maker only says what they want to build. The rest is yours, in one go,
 unprompted. Read the pages you fill; scripts and skills need no reading now.
 
-1. **Read the brief and the owner's defaults** (the section "Defaults for
+1. **Read the brief and the maker's defaults** (the section "Defaults for
    new projects" of your user instructions, when there is one). Work out
-   the name, a one-line summary, the owner, the languages, the time zone,
+   the name, a one-line summary, the maker, the languages, the time zone,
    the licence, the technology, the target and what is out of scope.
 2. **Ask once, only what blocks planning**, each question with the answer
    you would assume: what "done" means and against which reference, the
    scope, the technology, the licence; a brief too vague to plan from gets
-   `interview-owner` instead. Everything else you settle in step 6. If the
-   owner told you to decide, or cannot answer now, go on with your assumptions.
+   `interview-maker` instead. Everything else you settle in step 6. If the
+   maker told you to decide, or cannot answer now, go on with your assumptions.
 3. **Fill the placeholders.** If `init-project.sh` is at the root, run it with
    every value as an option so that it asks nothing (`--help` lists them).
    *In a project under way* (`install.sh existing`) the code is the brief,
@@ -43,7 +43,7 @@ unprompted. Read the pages you fill; scripts and skills need no reading now.
 6. **Settle what the brief left out.** Go through `docs/engineering.md`
    and the list "What is usually left out" of `docs/specs/README.md` for
    the project as a whole. Delete the sections that do not apply, and
-   fill "The technology of this project". Each choice the owner did not
+   fill "The technology of this project". Each choice the maker did not
    make is a decision `Current (assumed, not contested)` with its reason.
 7. **Fit the checks**, in the project's own files (`docs/kit.md`): format,
    lint, test and doc commands in `scripts/project-checks.sh`, their setup
@@ -64,7 +64,7 @@ unprompted. Read the pages you fill; scripts and skills need no reading now.
     brief that will be needed again (the reference, the users, an outside
     service). Run `python3 scripts/dashboard.py --record` and
     `scripts/check-all.sh`, and commit (by pull request if `main` is protected).
-11. **Report** with `report-to-owner`: the plan in a few lines, every
+11. **Report** with `report-to-maker`: the plan in a few lines, every
     assumption with its decision id, and the questions still open. Propose
-    a prototype of screens or rules the owner has not seen (`build-prototype`);
-    steps only the owner can take go by `write-setup-wizard`.
+    a prototype of screens or rules the maker has not seen (`build-prototype`);
+    steps only the maker can take go by `write-setup-wizard`.

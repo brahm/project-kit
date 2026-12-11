@@ -29,4 +29,4 @@ person.
 | [`../HISTORY.md`](../HISTORY.md) | One line per change, for visitors |
 
 Language: everything is in {{REPO_LANGUAGE}}. The dashboard and the
-reports to the owner are in {{OWNER_LANGUAGE}}.
+reports to the maker are in {{MAKER_LANGUAGE}}.

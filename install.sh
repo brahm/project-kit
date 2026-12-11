@@ -39,7 +39,7 @@
 #   --model NAME          the model that does most of the work (opus,
 #                         sonnet, a model of OpenRouter, a local one): it
 #                         picks the profile and the agent (docs/profiles.tsv)
-#   --name, --summary, --owner, --repo-lang, --owner-lang, --dashboard-lang,
+#   --name, --summary, --maker, --repo-lang, --maker-lang, --dashboard-lang,
 #   --timezone, --license, --dashboard-url, --tools, --profile, --copy
 #                         passed to init-project.sh; a value not given comes
 #                         from your defaults (install-user.sh), or is asked
@@ -167,9 +167,10 @@ while [ $# -gt 0 ]; do
             shift 2 ;;
         --copy) INIT_ARGS+=(--copy); shift ;;
         --model) [ $# -ge 2 ] || die "$1 needs a value"; MODEL=$2; shift 2 ;;
-        --name|--summary|--owner|--repo-lang|--owner-lang|--dashboard-lang|--timezone|--license|--dashboard-url|--tools|--profile)
+        --name|--summary|--maker|--owner|--repo-lang|--maker-lang|--owner-lang|--dashboard-lang|--timezone|--license|--dashboard-url|--tools|--profile)
             [ $# -ge 2 ] || die "$1 needs a value"
-            INIT_ARGS+=("$1" "$2"); GIVEN="$GIVEN$1 "; shift 2 ;;
+            opt=${1/--owner/--maker}  # --owner and --owner-lang: the names before 2.0
+            INIT_ARGS+=("$opt" "$2"); GIVEN="$GIVEN$opt "; shift 2 ;;
         -h|--help) usage; exit 0 ;;
         -*) die "unknown option: $1 (install.sh --help)" ;;
         *) [ -z "$TARGET" ] || die "one folder only, not \"$TARGET\" and \"$1\""; TARGET=$1; shift ;;
@@ -213,7 +214,7 @@ text = open(sys.argv[1], encoding='utf-8').read()
 m = re.search(r'agent-project-kit: owner defaults, begin -->(.*?)<!--', text, re.S)
 if not m:
     sys.exit()
-keys = {'Owner': '--owner', 'Language of the repository': '--repo-lang', 'Time zone': '--timezone',
+keys = {'Maker': '--maker', 'Owner': '--maker', 'Language of the repository': '--repo-lang', 'Time zone': '--timezone',
         'Licence': '--license'}
 for line in m.group(1).splitlines():
     k, _, v = line.lstrip('- ').partition(': ')
@@ -222,7 +223,7 @@ for line in m.group(1).splitlines():
         if k == 'Language of reports and of the dashboard':
             lang = re.match(r'(.*?) \(dashboard code (\S+)\)$', v)
             if lang:
-                print(f'--owner-lang\t{lang.group(1)}\n--dashboard-lang\t{lang.group(2)}')
+                print(f'--maker-lang\t{lang.group(1)}\n--dashboard-lang\t{lang.group(2)}')
         elif k.startswith('Language of the repository'):
             print(f'--repo-lang\t{v}')
         elif k in keys:

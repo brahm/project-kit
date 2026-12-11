@@ -6,7 +6,7 @@
 Usage: scripts/status.py [--hook gemini|copilot|cursor]
 
 An agent that starts work needs to know the phase in progress, what comes
-next, what was left undone and what waits for the owner. Reading the pages
+next, what was left undone and what waits for the maker. Reading the pages
 that hold those facts costs thousands of tokens each session; this script
 reads them and prints the answer in about twenty lines, with the skill the
 state calls for. A hook runs it when a session starts: Claude Code and Codex
@@ -52,7 +52,7 @@ def not_started():
         return None
     return (f'STATE: NOT STARTED. This repository was just made from the template: {what}.\n'
             f'Do this now, before any other work and without waiting to be asked: follow {START_SKILL},\n'
-            "taking the owner's message as the brief. It ends by deleting the \"not started\" section of AGENTS.md.")
+            "taking the maker's message as the brief. It ends by deleting the \"not started\" section of AGENTS.md.")
 
 
 def short(text):
@@ -144,7 +144,7 @@ def digest():
 
     assumed = dk.assumed_decisions()
     if assumed:
-        out.append('Decisions assumed and not yet confirmed by the owner: '
+        out.append('Decisions assumed and not yet confirmed by the maker: '
                    + ', '.join(d['id'] for d in assumed) + ' (docs/decisions.md).')
     lessons = open_lessons()
     if lessons:

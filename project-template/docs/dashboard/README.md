@@ -8,7 +8,7 @@ item under its phase, each change of the scope with its price, the
 backlog) and **Cost and trust** (tokens and where they went, what is left
 to spend, tests, code review, security, risks). `scripts/dashboard.py`
 generates it from files of this repository, so nothing on it is typed by
-hand. The page is in {{OWNER_LANGUAGE}} (`language` in
+hand. The page is in {{MAKER_LANGUAGE}} (`language` in
 [config.toml](config.toml)) and is written for someone who does not read
 code: it says what each number means and what to do next.
 

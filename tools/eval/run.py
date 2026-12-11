@@ -157,7 +157,7 @@ def make_project(args, work):
     kit_commit = template(args.kit, project)
     sh(['git', 'init', '-q', '-b', 'main'], project)
     sh(['./init-project.sh', '--name', 'acme', '--summary', 'a command that counts the words and the lines of a file',
-        '--owner', 'Maker', '--owner-lang', 'Brazilian Portuguese', '--dashboard-lang', 'pt-BR',
+        '--maker', 'Maker', '--maker-lang', 'Brazilian Portuguese', '--dashboard-lang', 'pt-BR',
         '--timezone', 'America/Sao_Paulo', '--license', 'MIT',
         '--tools', 'claude' + (f',{args.agent}' if args.agent in ('opencode', 'pi') else '')]   # their hooks too
        + (['--profile', args.profile] if profiles(project) else []),

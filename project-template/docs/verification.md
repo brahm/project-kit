@@ -8,7 +8,7 @@ result is recorded. "It looks right" is not a check.
 | Reference | Used for | Where it runs |
 | --- | --- | --- |
 | e.g. the specification, version X | Everything it defines | CI |
-| e.g. the product being matched, version Y | Behaviour and layout | The owner's machine, by screen control |
+| e.g. the product being matched, version Y | Behaviour and layout | The maker's machine, by screen control |
 | e.g. an older version, kept for what only it has | Features only it has | A virtual machine set up for this |
 
 When two references disagree, the decisions say which one wins.

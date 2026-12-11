@@ -59,12 +59,12 @@ As [docs/security](../../../docs/security/README.md) says:
 - **critical or high**: fix it in this change, with a test that fails first.
 - **medium or low**: fix it now, or a backlog row for a named phase
   (`defer-work`).
-- **needs validation**: a backlog row, and ask the owner for the fact.
+- **needs validation**: a backlog row, and ask the maker for the fact.
 - Register each confirmed or needs-validation finding with
   `python3 scripts/security.py add` (`--fixed <pull request>` when this
   change fixes it, `--backlog B-nnn` otherwise). The register, the commit
   messages and the pull request name a finding by its id, class and
-  folder only; how to exploit it goes to the owner in the report.
+  folder only; how to exploit it goes to the maker in the report.
 
 The report gives the boundaries checked, each finding with its id and
 severity, and what was not checked.

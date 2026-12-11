@@ -1,6 +1,6 @@
 ---
 name: update-brain
-description: Use when you learn something the next session will need (how a part works, a fact of the domain or of an outside service, the cause of a problem, context the owner gave), when the hook says the work changed files and no note, and when a set of tasks closes. Writes it in the note of its subject in docs/brain, citing the records instead of copying them.
+description: Use when you learn something the next session will need (how a part works, a fact of the domain or of an outside service, the cause of a problem, context the maker gave), when the hook says the work changed files and no note, and when a set of tasks closes. Writes it in the note of its subject in docs/brain, citing the records instead of copying them.
 ---
 
 # Keep the Second Brain true
@@ -31,5 +31,5 @@ written when it is learned is asked again later.
    the comment in the code where a reader would look for it.
 6. **Index and check**: `python3 scripts/brain.py index`, then
    `python3 scripts/brain.py check`.
-7. **Tell the owner** only when the note changes what they believed (a
+7. **Tell the maker** only when the note changes what they believed (a
    cause found, a limit of a service); otherwise the change is enough.

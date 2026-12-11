@@ -85,7 +85,7 @@ never wrong, and when the maker asks for one it is done.
 
 ## How findings are written
 
-In the owner's language, plain words, short sentences. Explain a
+In the maker's language, plain words, short sentences. Explain a
 technical term the first time. The reader may never have seen this code.
 
 Start with what the change (or the repository) does, in two or three
@@ -103,7 +103,7 @@ most important first, skipping empty groups:
 Each finding has a category: `bug`, `security`, `performance`,
 `maintainability` (lean findings go here), `test`, `style`,
 `documentation` or `other`. Number the findings across the groups, so
-the owner can say "fix 2 and 5". Each has four parts of one or two short
+the maker can say "fix 2 and 5". Each has four parts of one or two short
 sentences:
 
 2. **Orders land on the wrong day** (high, bug, `billing/close_day.py:L40-52`)

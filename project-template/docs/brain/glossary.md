@@ -9,7 +9,7 @@ Updated: {{TODAY}}
 
 | Word | Meaning here | Not to be confused with |
 | --- | --- | --- |
-| Owner | The person who decides, supervises and approves the work | A contributor, who proposes |
+| Maker | The person who decides, supervises and approves the work | A contributor, who proposes |
 
 ## Related
 

@@ -19,7 +19,7 @@ owner.
   notes, lessons, the project log, `HISTORY.md` lines, comments that
   explain a why. Before sending, on a commit message, a pull request
   description, a review comment and every report to the owner
-  (`report-to-owner`, `close-task-set`). On a whole existing page only
+  (`report-to-maker`, `close-task-set`). On a whole existing page only
   when the owner asks; the kit does not rewrite text nobody touched.
 - **What stays.** Code, commands, paths, ids (`D-003`, `B-007`, `#42`),
   TSV records, the `Added:`/`Changed:` prefixes, link targets and the

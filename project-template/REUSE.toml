@@ -40,6 +40,6 @@ SPDX-License-Identifier = "MIT"
 
 # The interview, prototype, diagnosis and setup wizard skills adapt mattpocock/skills by Matt Pocock.
 [[annotations]]
-path = [".claude/skills/interview-owner/**", ".claude/skills/build-prototype/**", ".claude/skills/diagnose-bug/**", ".claude/skills/write-setup-wizard/**"]
+path = [".claude/skills/interview-maker/**", ".claude/skills/build-prototype/**", ".claude/skills/diagnose-bug/**", ".claude/skills/write-setup-wizard/**"]
 SPDX-FileCopyrightText = "2026 Matt Pocock, {{YEAR}} {{PROJECT_NAME}} contributors"
 SPDX-License-Identifier = "MIT"

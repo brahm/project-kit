@@ -1,7 +1,7 @@
 # Instructions for coding agents
 
-You are working on {{PROJECT_NAME}}, {{PROJECT_SUMMARY}}. {{OWNER}} owns
-the project: they decide, supervise and approve; you plan, write the code,
+You are working on {{PROJECT_NAME}}, {{PROJECT_SUMMARY}}. {{MAKER}} is the
+maker: they decide, supervise and approve; you plan, write the code,
 the tests and the documentation. Read these rules before changing anything.
 They point to the full pages in [docs](docs/README.md).
 
@@ -11,7 +11,7 @@ They point to the full pages in [docs](docs/README.md).
 This repository was just made from the template. Before any other work,
 and without waiting to be asked, follow
 [the start-project skill](.claude/skills/start-project/SKILL.md), taking
-what the owner wrote as the brief. It fills the placeholders, plans the
+what the maker wrote as the brief. It fills the placeholders, plans the
 project, fits the rules, the skills and the checks to it, and deletes this
 section.
 <!-- kit:not-started end -->
@@ -19,18 +19,18 @@ section.
 ## How the work is run
 
 These rules name what must not be forgotten. Inside them, how to reach the
-goal is yours to organise: the owner counts on you to plan, to notice what
+goal is yours to organise: the maker counts on you to plan, to notice what
 was not specified, and to keep the records.
 
 1. **Start from the state and from what is known.** `python3
    scripts/status.py` says where the project stands and the skill the
    state calls for. A hook runs it when a session starts; if none did,
-   run it first. Before a task, and before asking the owner anything,
+   run it first. Before a task, and before asking the maker anything,
    `python3 scripts/brain.py find WORDS` finds what the project already
    knows: the notes of the [Second Brain](docs/brain/README.md), then the
    records. With `profile = "guided"` in `docs/kit.toml`, follow
    [docs/guided.md](docs/guided.md) at every task.
-2. **The skills apply by themselves.** The owner never names one and you
+2. **The skills apply by themselves.** The maker never names one and you
    never ask before one except a prototype. When a moment comes, open
    `.claude/skills/NAME/SKILL.md` and follow it, with the skills it names:
 
@@ -39,34 +39,34 @@ was not specified, and to keep the records.
    | The project has not been started | `start-project` |
    | A task arrives, before the first change | `plan-task-set` |
    | The behaviour of an item is not fully defined | `specify-work` |
-   | The owner decides, or a task conflicts with a decision | `record-decision` |
+   | The maker decides, or a task conflicts with a decision | `record-decision` |
    | Something is left undone, or moves to a later phase | `defer-work` |
    | Before calling behaviour done | `validate-against-reference` |
    | You take a deliberate shortcut in code | `ponytail-debt` |
-   | A brief or a goal is too vague to plan | `interview-owner` |
-   | A screen or rule the owner has not seen, before building it | `build-prototype` |
+   | A brief or a goal is too vague to plan | `interview-maker` |
+   | A screen or rule the maker has not seen, before building it | `build-prototype` |
    | Something broke, or a fix did not hold | `diagnose-bug` |
-   | A step only the owner can take | `write-setup-wizard` |
+   | A step only the maker can take | `write-setup-wizard` |
    | Before a pull request, or a review is asked | `open-code-review`, `security-review` |
    | A phase ends, the kit is adopted, or an audit is asked | `ponytail-audit`, `security-audit` |
    | A pull request, a thread of work or a phase ends | `close-task-set`, `close-phase` |
-   | Any report to the owner | `report-to-owner` |
+   | Any report to the maker | `report-to-maker` |
    | Before prose you wrote is committed or sent | `humanizer` |
-   | The owner corrects you, or a mistake repeats | `capture-lesson` |
+   | The maker corrects you, or a mistake repeats | `capture-lesson` |
    | You learn something the next session will need | `update-brain` |
    | The template has a newer version | `update-from-template` |
 
 3. **Who decides.**
-   - *The owner:* the goal and the scope; anything that conflicts with a
+   - *The maker:* the goal and the scope; anything that conflicts with a
      current decision or an earlier instruction; a change that crosses a
      boundary of the architecture; what cannot be undone or costs money
      (a release, a deletion of data, a paid service, a licence). Stop that
      part, ask once with the options and the one you recommend, and keep
      working on the rest.
-   - *You, on the record:* what the owner left unspecified and the work
+   - *You, on the record:* what the maker left unspecified and the work
      needs. Choose what serves the goals best, record it in
      [docs/decisions.md](docs/decisions.md) as `Current (assumed, not
-     contested)` with its reason, and list it in your report. The owner
+     contested)` with its reason, and list it in your report. The maker
      confirms it or replaces it.
    - *You:* everything else, the how. The code, its comments and the pull
      request are the record.
@@ -95,12 +95,12 @@ is the code never written: solve the whole problem with least new code.
   leaves one small test; a trivial change needs none.
 - A known limit gets `shortcut: <limit>, <when to upgrade>`.
 - **Never cut:** validation at trust boundaries, error handling that
-  prevents data loss, security, accessibility, anything the owner asked for.
+  prevents data loss, security, accessibility, anything the maker asked for.
 - Every report ends with what you skipped or did not check, and any risk.
 
 Level **lite** builds what was asked and names the smaller option;
 **ultra** also pushes back on any part the need does not justify. The
-owner's choice of level for the project is a decision.
+maker's choice of level for the project is a decision.
 <!-- ponytail end -->
 
 ## Before you start
@@ -113,22 +113,22 @@ owner's choice of level for the project is a decision.
    [roadmap](docs/roadmap.md). Do not start work of a later phase unless the
    task says so. If the work has no row, add one in the same change.
 6. **Prioritize before you execute.** List what the task needs, order it
-   (what unblocks other work, what the owner asked for first, what carries
+   (what unblocks other work, what the maker asked for first, what carries
    the most risk), say the order in your first report, then work through
    it. Do not start with the easy parts because they are easy.
 7. **Check the decisions.** [docs/decisions.md](docs/decisions.md) holds
    every decision of the project. When a task conflicts with one, **stop and
-   ask the owner**; do not pick a side in code, and do not quietly work
-   around it, nor around an earlier instruction of the owner.
+   ask the maker**; do not pick a side in code, and do not quietly work
+   around it, nor around an earlier instruction of the maker.
 8. **Specify before you build**, as much as the work needs: a reference
    or, for a small fix, a test is enough; anything else gets acceptance
    criteria in a page of [docs/specs](docs/specs/README.md). Settle what
-   the owner left out by rule 3; never build on an unwritten guess.
+   the maker left out by rule 3; never build on an unwritten guess.
 
 ## While you work
 
 9. **Architecture.** Keep the boundaries described in
-   [docs/architecture.md](docs/architecture.md); crossing one is the owner's call.
+   [docs/architecture.md](docs/architecture.md); crossing one is the maker's call.
 10. **Standards first.** Use the platform's standard components, formats and
     conventions when they exist. One you build or extend is recorded where
     the docs say (a component table, a catalogue), in the same change.
@@ -151,7 +151,7 @@ owner's choice of level for the project is a decision.
 15. **Third-party material.** Do not copy code, assets, skills or
     definitions whose licence does not allow it. Every file has an SPDX
     header or is covered by `REUSE.toml`.
-16. **Work lean, on the task.** Tokens and the owner's attention are part
+16. **Work lean, on the task.** Tokens and the maker's attention are part
     of the cost. Open a page of `docs` only when the task touches it,
     search the TSV files with `grep` instead of reading them whole, send a
     long output to a file and read its end, and run independent steps in
@@ -169,7 +169,7 @@ owner's choice of level for the project is a decision.
     report**: which item, and to which phase it moved.
 18. **A phase closes with its backlog at zero.** Before a phase is marked
     done, every open backlog row that moved to it, or to `end-of-phase`, is
-    done, or moves to a named later phase with the owner told.
+    done, or moves to a named later phase with the maker told.
     `python3 scripts/check-backlog.py --phase NAME` must pass.
 
 ## When a set of tasks ends
@@ -196,7 +196,7 @@ them lags.
 
 ## When something goes wrong
 
-23. **A lesson becomes a guard.** When the owner corrects you, when a check
+23. **A lesson becomes a guard.** When the maker corrects you, when a check
     or a review catches what a rule should have prevented, or when a
     mistake repeats, record it in [docs/lessons.md](docs/lessons.md) and
     add the guard in the same change: a check before a rule, a sharper
@@ -204,7 +204,7 @@ them lags.
 
 ## Reporting
 
-24. **Report** to the owner in {{OWNER_LANGUAGE}}: the result first, then what
+24. **Report** to the maker in {{MAKER_LANGUAGE}}: the result first, then what
     it depends on, then the decisions you assumed, then what was left
     undone and where it went, and last what was skipped and any risk. Follow
     [docs/writing-style.md](docs/writing-style.md). Never claim a check you
@@ -213,8 +213,8 @@ them lags.
 ## Language
 
 Everything in the repository is in {{REPO_LANGUAGE}}: code, comments,
-documentation, commit messages. Reports to the owner and the dashboard
-are in {{OWNER_LANGUAGE}}.
+documentation, commit messages. Reports to the maker and the dashboard
+are in {{MAKER_LANGUAGE}}.
 
 ## This project
 

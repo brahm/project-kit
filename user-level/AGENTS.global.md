@@ -7,10 +7,10 @@ these few invariants; inside them, how to reach the goal is yours to
 organise. Where a project's own rules differ, the project wins.
 
 1. **Ask before conflicting; decide the rest on the record.** Check the
-   owner's earlier decisions and instructions. The goal, the scope, a
+   maker's earlier decisions and instructions. The goal, the scope, a
    conflict with a decision, and what cannot be undone or costs money
-   belong to the owner: ask once, with the options and the one you
-   recommend, and keep working on the rest. What the owner left open and
+   belong to the maker: ask once, with the options and the one you
+   recommend, and keep working on the rest. What the maker left open and
    the work needs, settle yourself, write it down as an assumed decision
    with its reason, and list it in your report.
 2. **Nothing is dropped silently.** What is left undone, or moved to
@@ -35,7 +35,7 @@ organise. Where a project's own rules differ, the project wins.
    the signs of AI writing (the `humanizer` skill, when you have it).
 7. **A project just made from the template** (its `init-project.sh` is
    still there, or its AGENTS.md says it has not been started): follow
-   the `start-project` skill at once, with what the owner wrote as the
+   the `start-project` skill at once, with what the maker wrote as the
    brief. The kit's skills apply by themselves when their description
    fits; propose a prototype with its estimate of time and tokens first.
 <!-- agent-project-kit: working rules, end -->

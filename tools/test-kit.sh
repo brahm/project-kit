@@ -45,7 +45,7 @@ for name in skills:
     # A skill taken from outside keeps its text as written (docs/kit.md, "Outside skills").
     if len(text.splitlines()) > 70 and name not in ('security-audit', 'humanizer'):
         problems.append(f'{name}: longer than 70 lines; move detail to a page of docs')
-# Every skill is named where an agent or the owner learns that it exists.
+# Every skill is named where an agent or the maker learns that it exists.
 for page in ('project-template/AGENTS.md', 'README.md', 'LEIA-ME.md', 'desktop/project-instructions.md'):
     text = (kit / page).read_text(encoding='utf-8')
     problems += [f'{page} does not name the skill {name}' for name in skills if name not in text]
@@ -149,7 +149,7 @@ done
 step 'init-project.sh fills everything without asking'
 git init -q -b main
 git remote add origin https://github.com/ana/acme.git
-./init-project.sh --summary 'a tool that tests the kit' --owner Ana --owner-lang 'Brazilian Portuguese' \
+./init-project.sh --summary 'a tool that tests the kit' --maker Ana --maker-lang 'Brazilian Portuguese' \
     --dashboard-lang pt-BR --timezone America/Sao_Paulo --license MIT </dev/null >"$WORK/init.log" \
     || { cat "$WORK/init.log"; fail 'init-project.sh'; }
 [ ! -e init-project.sh ] && [ ! -e TEMPLATE.md ] || fail 'init-project.sh did not delete itself and TEMPLATE.md'
@@ -246,7 +246,10 @@ echo '# fitted here' >>docs/engineering.md
 echo '/src/billing/ @ana' >>.github/CODEOWNERS
 echo '# an old line' >>scripts/kit.py
 echo 'old' >scripts/old-tool.py
+mkdir -p .claude/skills/report-to-owner && echo old >.claude/skills/report-to-owner/SKILL.md
+sed -i 's/^maker = /owner = /; s/^maker_language = /owner_language = /' docs/kit.toml   # the keys before 2.0
 out=$(python3 scripts/update-kit.py "$KIT/project-template")
+has "$out" '.claude/skills/report-to-owner/SKILL.md'   # a retired skill, listed
 has "$out" 'scripts/kit.py'
 has "$out" 'scripts/old-tool.py'                  # listed, not deleted
 has "$(cat AGENTS.md)" 'Money in cents'
@@ -577,11 +580,11 @@ has "$page" 'github.com/cloudflare/security-audit-skill'
 [ "$(grep -io 'cloudflare' <<<"$page" | wc -l)" -le 2 ] || fail 'the dashboard names the source of the security audit outside its footer'
 git rm -qf src/util.py && git checkout -q docs/dashboard/sessions.tsv
 
-step 'Decisions assumed and lessons without a guard reach the owner and the agent'
+step 'Decisions assumed and lessons without a guard reach the maker and the agent'
 sed -i 's/^| D-003 | \(.*\) | Current |$/| D-003 | \1 | Current (assumed, not contested) |/' docs/decisions.md
 sed -i 's/^| L-001 | \(.*\) | guarded |$/| L-001 | \1 | open |/' docs/lessons.md
 state=$(python3 scripts/status.py)
-has "$state" 'Decisions assumed and not yet confirmed by the owner: D-003'
+has "$state" 'Decisions assumed and not yet confirmed by the maker: D-003'
 has "$state" 'Lessons without a guard yet: L-001'
 has "$state" 'capture-lesson'
 python3 scripts/check-docs.py
@@ -672,8 +675,8 @@ has "$(cat "$WORK/review.md")" 'não devolveu um resultado utilizável'
 step 'The Second Brain: notes are found, kept well formed and asked for'
 has "$(cat docs/brain/glossary.md)" "Updated: $(date +%F)"
 has "$(python3 scripts/status.py)" 'Second Brain: 1 note in docs/brain'
-has "$(python3 scripts/brain.py find owner)" 'docs/brain/glossary.md: Glossary.'
-has "$(python3 scripts/brain.py find owner confirms)" 'docs/decisions.md:'
+has "$(python3 scripts/brain.py find maker)" 'docs/brain/glossary.md: Glossary.'
+has "$(python3 scripts/brain.py find maker confirms)" 'docs/decisions.md:'
 has "$(python3 scripts/brain.py find quasar)" 'Nothing is known about "quasar" yet'
 printf '# Cache\n\n> The cache is per user, by decisão D-002.\n\nTags: cache\nUpdated: 2026-11-24\n' \
     >docs/brain/cache.md
@@ -893,7 +896,7 @@ echo 'ok'
 step 'The user-level files install, and a second run changes nothing but the rules'
 export HOME="$WORK/home"
 mkdir -p "$HOME/.claude" && echo 'My own notes.' >"$HOME/.claude/CLAUDE.md"
-"$KIT/user-level/install-user.sh" --owner Ana --owner-lang 'Brazilian Portuguese' --dashboard-lang pt-BR \
+"$KIT/user-level/install-user.sh" --maker Ana --maker-lang 'Brazilian Portuguese' --dashboard-lang pt-BR \
     --timezone America/Sao_Paulo --license MIT --github ana </dev/null >/dev/null
 "$KIT/user-level/install-user.sh" </dev/null >"$WORK/second.log"
 for file in "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md" "$HOME/.pi/agent/AGENTS.md"; do
@@ -952,7 +955,7 @@ has "$(cat demo/docs/kit.toml)" 'profile = "frontier"'
     || fail 'the first commit did not reach the new repository'
 [ ! -e demo/init-project.sh ] && has "$(cat demo/docs/dashboard/config.toml)" 'repo = "ana/demo"' || fail 'the project was not filled'
 has "$(cat demo/.github/CODEOWNERS)" '/.github/ @ana'
-has "$(cat demo/AGENTS.md)" "Ana owns"   # the owner, from the defaults of the user
+has "$(cat demo/AGENTS.md)" "Ana is the"   # the maker, from the defaults of the user
 [ "$(cat "$FAKE_GH/token")" = sk-ant-oat01-test-token ] || fail 'the token was not saved as the secret'
 ! grep -q 'sk-ant' "$FAKE_GH/calls.log" || fail 'the token was passed on a command line'
 python3 - "$FAKE_GH/ruleset.json" <<'PY'
@@ -1019,7 +1022,7 @@ for page in README.md LEIA-ME.md INSTALL.md INSTALACAO.md; do
 done
 # Every option the procedure gives the agent exists.
 for option in $(grep -oE -- '--[a-z][a-z-]+' "$KIT/INSTALL-AGENT.md" | sort -u); do
-    case "$option" in --summary|--name|--owner|--owner-lang|--dashboard-lang|--repo-lang|--timezone|--license|--tools|--copy|--install) ;;  # --install is wsl's
+    case "$option" in --summary|--name|--maker|--maker-lang|--dashboard-lang|--repo-lang|--timezone|--license|--tools|--copy|--install) ;;  # --install is wsl's
         *) grep -qF -- "$option)" "$KIT/install.sh" "$KIT/user-level/install-user.sh" \
                || fail "INSTALL-AGENT.md names $option, which no script has" ;;
     esac

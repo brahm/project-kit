@@ -56,7 +56,7 @@ CREDITS_PT = {
     'https://github.com/cloudflare/security-audit-skill':
         '<code>security-audit</code> e <code>security-review</code>: o método de toda revisão e auditoria de segurança.',
     'https://github.com/mattpocock/skills':
-        'As skills que viraram <code>interview-owner</code>, <code>build-prototype</code>, <code>diagnose-bug</code> e <code>write-setup-wizard</code>.',
+        'As skills que viraram <code>interview-maker</code>, <code>build-prototype</code>, <code>diagnose-bug</code> e <code>write-setup-wizard</code>.',
     'https://github.com/blader/humanizer':
         '<code>humanizer</code>: a última revisão de todo texto que o agente escreve, sem os sinais de texto de IA.',
     'https://developers.googleblog.com/agent-distraction/':

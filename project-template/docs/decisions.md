@@ -2,16 +2,16 @@
 
 One row per decision, newest first. A decision is never erased: when
 another replaces it, its status becomes "Replaced by D-nnn" and it moves to
-the second table. The owner of the project takes the decisions; the date is
+the second table. The maker of the project takes the decisions; the date is
 the day they were taken. The reason and the consequences of each one are
 in the [project log](project-log.md#decisions-with-their-reasons-and-consequences).
 
-Agents and contributors do not take the owner's decisions: the goal, the
+Agents and contributors do not take the maker's decisions: the goal, the
 scope, and anything that conflicts with a row of this page. When a task
-conflicts with a current decision, they stop and ask the owner. What the
-owner left unspecified and the work needs, an agent settles so that the
+conflicts with a current decision, they stop and ask the maker. What the
+maker left unspecified and the work needs, an agent settles so that the
 work keeps moving, and records here with its reason and the status
-"Current (assumed, not contested)" until the owner confirms it or replaces
+"Current (assumed, not contested)" until the maker confirms it or replaces
 it. Rule 3 of [AGENTS.md](../AGENTS.md) draws the line.
 
 ## Current

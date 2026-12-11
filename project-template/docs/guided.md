@@ -15,7 +15,7 @@ apply is named in the report as skipped, with the reason.
 2. **Plan.** Follow `plan-task-set`: the list of what the task needs, in
    order, before the first change. Each item has its inventory row.
 3. **Specify.** When the behaviour of an item is not fully defined,
-   follow `specify-work` before building it. A choice the owner did not
+   follow `specify-work` before building it. A choice the maker did not
    make is recorded with `python3 scripts/kit.py decide ... --assumed`.
 4. **Build in small steps.** One item at a time. After each change, run
    the tests of what you changed, and fix a failure before the next item.
@@ -28,6 +28,6 @@ apply is named in the report as skipped, with the reason.
 7. **Close.** Follow `close-task-set`: `python3 scripts/kit.py done`, the
    line in `HISTORY.md`, the entry in the project log, the dashboard, and
    `scripts/check-all.sh` until it passes.
-8. **Report.** Follow `report-to-owner`: the result first, the decisions
+8. **Report.** Follow `report-to-maker`: the result first, the decisions
    you assumed, what was left undone and where it went, and what you
    skipped.
