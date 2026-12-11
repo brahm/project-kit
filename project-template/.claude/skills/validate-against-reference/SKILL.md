@@ -18,7 +18,7 @@ with its reference and the result is recorded.
 3. **Compare.** Automatically where possible (a test that cites the row
    id); by eye otherwise, with screenshots or documents side by side on
    the named machine. If you cannot reach the reference (machine off, no
-   access), do not mark the item done: record it with `defer-work` and say
+   access), do not mark the item done: record it with `scripts/kit.py defer` and say
    so.
 4. **Write the parity document** when the check is by eye: what was
    compared, version and machine, date, what matched, what did not, and

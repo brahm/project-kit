@@ -28,7 +28,7 @@ and records what it finds in [docs/security](../../../docs/security/README.md):
   appends the run to `docs/security/audits.tsv` and its confirmed and
   needs-validation records to `docs/security/findings.tsv`, with no
   detail that would show how to exploit them. Each new record becomes a
-  backlog row (`defer-work`) unless it is fixed in the same phase. After a
+  backlog row (`scripts/kit.py defer`) unless it is fixed in the same phase. After a
   `standard` or `deep` audit, first make its HTML report
   (`scripts/security.py report <output-dir>`), publish it privately, and
   give its address to `record --report`, as that page says.

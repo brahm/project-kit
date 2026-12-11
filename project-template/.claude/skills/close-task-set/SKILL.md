@@ -14,7 +14,7 @@ whole life of the project.
    (with the automatic review on, a small change that touches nothing
    sensitive goes without it, unless the maker asks). Fix every
    critical and high finding and every medium one whose fix is safe, or
-   move it to the backlog with its reason (`defer-work`), and record the
+   move it to the backlog with its reason (`scripts/kit.py defer`), and record the
    review (`scripts/review.py record`); a hook refuses `gh pr create`
    until then when the change needs it. Review its security with `security-review`, which
    prevails on security. A shortcut you took has its `shortcut:` comment
@@ -26,11 +26,11 @@ whole life of the project.
    evidence is. Leave the phase in `phase`.
 3. **Phases**: update `docs/dashboard/phases.tsv` if a phase started
    (`in-progress`, `started` = today) or ended (use `close-phase`).
-4. **Backlog**: every unfinished piece has a row (`defer-work`); rows you
+4. **Backlog**: every unfinished piece has a row (`scripts/kit.py defer`); rows you
    finished are `done` with `closed_by`, and their `TODO(B-nnn)` comments
    are gone. A problem you noticed outside the task has a row, not a fix.
 5. **Lessons**: if the maker had to correct something, or a mistake
-   repeated, it has a row and a guard (`capture-lesson`).
+   repeated, it has a row and a guard (`scripts/kit.py lesson`).
 6. **Second Brain**: the notes of the subjects you touched still say the
    truth, and what this work taught is written (`update-brain`).
 7. **Dashboard**: run
@@ -43,7 +43,7 @@ whole life of the project.
 8. **Project log** (`docs/project-log.md`): a dated timeline entry: what
    was done with its pull requests, what changed, each decision with its
    reason, what followed and the consequences, and what was left undone
-   and where it went. Decisions also go through `record-decision`. If the
+   and where it went. Decisions also go through `scripts/kit.py decide`. If the
    maker keeps a translated copy of the log elsewhere, update it too.
 9. **HISTORY.md**: one line per change under "Changes since" the last
    release: `Added:`, `Changed:`, `Fixed:` or `Removed:`, plain words for
@@ -55,7 +55,7 @@ whole life of the project.
     of `.github/workflows/review.yml` and record it for the dashboard
     (`python3 scripts/review.py record --ci <PR>`). Fix what is critical,
     high or medium, or answer in the pull request why a finding is wrong;
-    a low one not taken that is worth keeping goes to `defer-work`.
+    a low one not taken that is worth keeping goes to `scripts/kit.py defer`.
 12. **Main moved?** When another pull request was merged while yours was
     open (yours shows a conflict, or its records lag), merge the main
     branch into yours with git: the records join by themselves

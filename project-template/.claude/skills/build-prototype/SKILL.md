@@ -24,7 +24,7 @@ the maker once, in one message:
   redo than the prototype costs, the full development otherwise.
 
 Keep working on what does not depend on the answer. On a yes, build it;
-on a no, record it with `record-decision` and go on with the full
+on a no, record it with `scripts/kit.py decide` and go on with the full
 development. When the maker asked for it, that is the yes. Ask at most
 once per question, and propose none when the reference or a decision
 already answers it, or the change follows a screen or a rule the maker
@@ -54,7 +54,7 @@ follow that choice.
 4. **Hand it over** with how to open it and what to look at. The useful
    answers are "that should not be possible" and "the header of B with the
    list of C": change the prototype until the maker can decide.
-5. **Record the verdict** with `record-decision`: the question, the answer,
+5. **Record the verdict** with `scripts/kit.py decide`: the question, the answer,
    and the branch that holds the prototype. Fold what was validated into
    the real work (the inventory rows, the specification of the item);
    the logic module of a logic prototype can be lifted into the code, but

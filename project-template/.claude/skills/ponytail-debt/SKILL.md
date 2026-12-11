@@ -29,7 +29,7 @@ it counts the same.
   with no trigger is the kind that silently rots: `scripts/check-backlog.py`
   (and so `scripts/check-all.sh`) fails on it.
 - It needs no backlog row: the comment is its record. Work the maker
-  asked for and did not get is not a shortcut; it goes to `defer-work`.
+  asked for and did not get is not a shortcut; it goes to `scripts/kit.py defer`.
 
 ## The ledger
 
@@ -39,6 +39,6 @@ report (`scripts/status.py`) and the dashboard show the count.
 
 When a phase closes (`close-phase`), read the ledger once: a shortcut
 whose trigger the project has reached becomes a backlog row for the next
-phase (`defer-work`), and the report to the maker says so. Whenever the
+phase (`scripts/kit.py defer`), and the report to the maker says so. Whenever the
 maker asks, give the ledger as the script prints it, ending with
 `<N> shortcuts, <M> past their trigger.`

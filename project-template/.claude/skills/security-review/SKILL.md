@@ -58,7 +58,7 @@ As [docs/security](../../../docs/security/README.md) says:
 
 - **critical or high**: fix it in this change, with a test that fails first.
 - **medium or low**: fix it now, or a backlog row for a named phase
-  (`defer-work`).
+  (`scripts/kit.py defer`).
 - **needs validation**: a backlog row, and ask the maker for the fact.
 - Register each confirmed or needs-validation finding with
   `python3 scripts/security.py add` (`--fixed <pull request>` when this

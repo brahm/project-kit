@@ -32,12 +32,12 @@ never about the technology: the how is yours (rule 3 of AGENTS.md).
    on another question of the same round waits for the next round.
 4. **Recompute the frontier** after each answer and ask the next round.
    What the maker leaves open after you asked once is yours: settle it as
-   `Current (assumed, not contested)` with `record-decision`.
+   `Current (assumed, not contested)` with `scripts/kit.py decide`.
 5. **Stop when the frontier is empty**, or at once when the maker says
    to decide (the rest goes by step 4). Do not stretch the interview past
    what the plan needs: a short brief for a small project gets one round.
 6. **Write it down as you go**: each answer that is a decision with
-   `record-decision`, each word of the domain in `docs/brain/glossary.md`,
+   `scripts/kit.py decide`, each word of the domain in `docs/brain/glossary.md`,
    and what is ruled out as an inventory row `Out: reason`. Then summarise
    what was settled in five lines or fewer and continue the skill that
    called you.

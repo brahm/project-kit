@@ -21,7 +21,7 @@ reference case, and anything else gets a page.
    For each line that applies and that neither the brief nor
    `docs/engineering.md` answers, you have found a gap.
 4. **Settle each gap** by rule 3 of AGENTS.md. Most are yours: choose
-   what serves the goals best, record it with `record-decision` as
+   what serves the goals best, record it with `scripts/kit.py decide` as
    assumed, and list it under "Assumptions". What belongs to the maker
    (scope, cost, something that cannot be undone, a conflict with a
    decision) goes under "Questions for the maker" with the options and
@@ -29,7 +29,7 @@ reference case, and anything else gets a page.
    depend on the answer. When the open question is how the item should
    look or behave, propose a prototype (`build-prototype`).
 5. **Say what is out of the item**, so that it is not built by accident.
-   What is put off gets a backlog row (`defer-work`).
+   What is put off gets a backlog row (`scripts/kit.py defer`).
 6. **Say how it will be checked**: the tests of each criterion, and the
    reference when there is one.
 7. **Link the page** from the `note` of the inventory row, and cite the

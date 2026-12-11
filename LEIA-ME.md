@@ -332,8 +332,6 @@ perguntar" ou "nenhum".
 | `start-project` | Repositório recém-criado a partir do modelo, ou briefing de projeto novo: marcadores, objetivos, decisões, inventário, roteiro, verificação, e as regras, skills e verificações ajustadas à tecnologia |
 | `plan-task-set` | Antes de qualquer trabalho: achar no plano, ver as decisões, achar o que não foi dito, priorizar |
 | `specify-work` | Item cujo comportamento nenhuma referência define: critérios de aceitação, lacunas, suposições |
-| `record-decision` | O maker decidiu, uma tarefa conflita com uma decisão, ou o agente resolveu o que ficou em aberto |
-| `defer-work` | Algo ficou sem fazer ou mudou de fase |
 | `validate-against-reference` | Antes de dar um comportamento por pronto |
 | `ponytail-debt` | Um atalho deliberado no código: o comentário `shortcut:` com seu gatilho, e a lista deles |
 | `interview-maker` | Um pedido ou objetivo vago (a partir do `start-project` e do `specify-work`), ou quando você pede para ser questionado: rodadas de perguntas numeradas sobre o produto, cada uma com a resposta recomendada |
@@ -348,9 +346,12 @@ perguntar" ou "nenhum".
 | `close-phase` | Fim de fase: pendências zeradas, verificações, previsão, decisões assumidas, lições |
 | `report-to-maker` | Qualquer relatório ou descrição de PR |
 | `humanizer` | Antes de um texto que o agente escreveu entrar num commit ou ser enviado (uma página, o README, uma linha do HISTORY, uma mensagem de commit, um PR, um relatório): a última revisão, que tira os sinais de texto de IA sem mudar o que ele diz |
-| `capture-lesson` | O maker corrigiu o agente, ou um erro se repetiu: a lição e a proteção |
 | `update-brain` | O agente aprendeu algo que a próxima sessão vai precisar: a nota do assunto no Second Brain |
 | `update-from-template` | O modelo mudou, ou uma lição merece ir para ele |
+
+Uma decisão, um trabalho deixado para depois e uma lição são gravados por
+um comando, não por uma skill: `scripts/kit.py decide`, `defer` e `lesson`
+pegam o próximo id, conferem a linha e dizem o que vem em seguida.
 
 Skills de fora não vêm no pacote. O `docs/kit.md` do modelo diz quando
 vale a pena adicionar uma (por exemplo a `webapp-testing`, do

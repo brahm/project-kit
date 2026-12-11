@@ -5,6 +5,18 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.1.4 (2026-12-11)
+
+* Removed: the skills `defer-work`, `record-decision` and
+  `capture-lesson`. The commands `scripts/kit.py defer`, `decide` and
+  `lesson` write those records, and now also print what follows from
+  each: the TODO that cites a backlog row and how the row closes, the
+  pages a decision changes and its line in the scope ledger, the proof
+  that a lesson's guard works. Rule 2 of `AGENTS.md` names the commands
+  at their moments, and the other skills point to them. `update-kit.py`
+  lists the old folders, and a maker who installed the skills in their
+  home folder deletes the three there.
+
 ## Changes in 2.0.0-alpha.1.3 (2026-12-11)
 
 * Changed: the template calls the person who decides the maker, not the

@@ -34,13 +34,13 @@ was not specified, and to keep the records.
    never ask before one except a prototype. When a moment comes, open
    `.claude/skills/NAME/SKILL.md` and follow it, with the skills it names:
 
-   | Moment | Skill |
+   | Moment | Skill or command |
    | --- | --- |
    | The project has not been started | `start-project` |
    | A task arrives, before the first change | `plan-task-set` |
    | The behaviour of an item is not fully defined | `specify-work` |
-   | The maker decides, or a task conflicts with a decision | `record-decision` |
-   | Something is left undone, or moves to a later phase | `defer-work` |
+   | The maker decides, or a task conflicts with a decision | `scripts/kit.py decide` |
+   | Something is left undone, or moves to a later phase | `scripts/kit.py defer` |
    | Before calling behaviour done | `validate-against-reference` |
    | You take a deliberate shortcut in code | `ponytail-debt` |
    | A brief or a goal is too vague to plan | `interview-maker` |
@@ -52,7 +52,7 @@ was not specified, and to keep the records.
    | A pull request, a thread of work or a phase ends | `close-task-set`, `close-phase` |
    | Any report to the maker | `report-to-maker` |
    | Before prose you wrote is committed or sent | `humanizer` |
-   | The maker corrects you, or a mistake repeats | `capture-lesson` |
+   | The maker corrects you, or a mistake repeats | `scripts/kit.py lesson` |
    | You learn something the next session will need | `update-brain` |
    | The template has a newer version | `update-from-template` |
 
