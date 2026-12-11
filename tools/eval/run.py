@@ -24,7 +24,8 @@ The agents:
             OpenRouter or to a model on this computer (OTHER-MODELS.md).
   codex     `codex exec --json`, on the ChatGPT plan Codex is signed in
             with; `--oss` in CODEX_ARGS runs it on a local model.
-  opencode  `opencode run --format json --auto`, on what OpenCode is signed in
+  opencode  `opencode run --format json --auto` (and --standalone from
+            OpenCode 2), on what OpenCode is signed in
             with (a ChatGPT plan, OpenRouter, a local model); --model is
             provider/model.
   pi        `pi --mode json`, on what Pi is signed in with; --model as Pi
@@ -263,7 +264,10 @@ def run_opencode(args, project, prompt, session):
                 data = error.get('data') if isinstance(error.get('data'), dict) else {}
                 error = data.get('message') or error.get('name')
             errors.append(str(error or 'error'))
-    cmd = ['opencode', 'run', '--format', 'json', '--auto', *(['--model', args.model] if args.model else []), prompt]
+    # OpenCode 2 runs a session through a server; --standalone starts its own, which reads the provider's key here.
+    major = re.match(r'v?(\d+)', agent_version('opencode'))
+    own = ['--standalone'] if major and int(major.group(1)) >= 2 else []
+    cmd = ['opencode', 'run', *own, '--format', 'json', '--auto', *(['--model', args.model] if args.model else []), prompt]
     return jsonl_session(cmd, project, args, parse)
 
 

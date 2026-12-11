@@ -5,6 +5,15 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.27.4 (2026-12-11)
+
+* Fixed: the evaluation gives OpenCode 2 `--standalone`, without which
+  `opencode run` reached a server that had no key of the provider and
+  every session ended in "Unexpected server error". `OTHER-MODELS.md`
+  and `OUTROS-MODELOS.md` say so, and name the free models of OpenRouter
+  with their limits. A project takes only the version line of
+  `docs/kit.md`.
+
 ## Changes in 1.27.3 (2026-12-11)
 
 * Recorded: the round of kit 1.27.2 with Sonnet, two runs of each task,

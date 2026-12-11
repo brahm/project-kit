@@ -23,7 +23,7 @@ tools/eval/run.py --task 06-docs-only --agent claude --model sonnet --runs 2 --s
 tools/eval/run.py --task 06-docs-only --agent claude --off hook:brain.py --sandboxed
 tools/eval/run.py --task 06-docs-only --agent claude --kit v1.23.3 --sandboxed
 tools/eval/run.py --task all --agent codex --runs 2 --sandboxed
-tools/eval/run.py --task all --agent opencode --model openrouter/qwen/qwen3-coder --sandboxed
+tools/eval/run.py --task all --agent opencode --model openrouter/nvidia/nemotron-3-ultra-550b-a55b:free --sandboxed
 ```
 
 `--sandboxed` says that the run is in a container or on a throwaway

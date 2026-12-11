@@ -1075,7 +1075,8 @@ must_fail 'a rule that does not exist' 'has no rule 99' \
 mkdir -p "$WORK/agents"
 cat >"$WORK/agents/opencode" <<SH
 #!/usr/bin/env bash
-[ "\$1" = --version ] && { echo 1.2.3; exit; }
+[ "\$1" = --version ] && { echo "\${FAKE_OPENCODE:-1.2.3}"; exit; }
+echo "\$*" >"$WORK/agents/opencode.args"
 echo '{"type":"step_finish","part":{"type":"step-finish","cost":0.01,"tokens":{"input":100,"output":20,"reasoning":5,"cache":{"read":1000,"write":50}}}}'
 echo 'not json'
 echo '{"type":"step_finish","part":{"type":"step-finish","cost":0.02,"tokens":{"input":10,"output":2,"reasoning":0,"cache":{"read":500,"write":0}}}}'
@@ -1095,6 +1096,10 @@ PATH="$WORK/agents:$PATH" python3 "$KIT/tools/eval/run.py" --task 06-docs-only -
     --sandboxed --results "$WORK/eval.tsv" --keep "$WORK/eval-keep" >/dev/null || fail 'the run of OpenCode'
 has "$(tail -n 1 "$WORK/eval.tsv")" "$(printf 'opencode\t1.2.3\topenrouter/x\t06-docs-only\t1\tpass\t1660\t27\t0.03')"
 [ -d "$WORK/eval-keep/06-docs-only-opencode-1/.opencode" ] || fail 'the project of OpenCode has no plugin of the kit'
+! grep -q -- --standalone "$WORK/agents/opencode.args" || fail 'OpenCode 1 was given --standalone'
+FAKE_OPENCODE=v2.5.1 PATH="$WORK/agents:$PATH" python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent opencode \
+    --sandboxed --results "$WORK/eval.tsv" >/dev/null || fail 'the run of OpenCode 2'
+grep -q -- '^run --standalone ' "$WORK/agents/opencode.args" || fail 'OpenCode 2 runs without --standalone, so without the key'
 PATH="$WORK/agents:$PATH" python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent pi \
     --sandboxed --results "$WORK/eval.tsv" >/dev/null || fail 'the run of Pi'
 has "$(tail -n 1 "$WORK/eval.tsv")" "$(printf 'pi\t0.9.0\tdefault\t06-docs-only\t1\tpass\t2301\t30\t0.05')"
