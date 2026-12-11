@@ -9,7 +9,7 @@ your projects up to date. The simplest way is a prompt to your coding
 agent; underneath, everything is done by one script, `install.sh`, on your
 own computer. Everything runs on your Claude Pro or Max plan, with no API
 key. To run it on another provider's models or on a model on your
-computer, see [OTHER-MODELS.md](OTHER-MODELS.md). The
+computer (Ollama, LM Studio, llama.cpp), see [OTHER-MODELS.md](OTHER-MODELS.md). The
 [manual](https://brahm.github.io/project-kit/en/manual/) on the website shows every
 case step by step, with the commands to copy and a picture of each
 screen where you act.

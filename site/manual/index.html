@@ -67,7 +67,7 @@
       <li class="reveal" style="--i:3"><a class="card" href="#github"><h3>GitHub</h3><p>Revisão automática de cada PR, regras da main e o painel publicado.</p></a></li>
       <li class="reveal" style="--i:0"><a class="card" href="#cross"><h3>Revisão cruzada</h3><p>Claude e Codex, cada um no seu plano, revisando o mesmo PR.</p></a></li>
       <li class="reveal" style="--i:1"><a class="card" href="#other-models"><h3>Outros modelos</h3><p>OpenRouter, DeepSeek, GLM, Kimi ou MiniMax no Claude Code.</p></a></li>
-      <li class="reveal" style="--i:2"><a class="card" href="#local-ai"><h3>IA local</h3><p>Um modelo no seu computador, com o Ollama.</p></a></li>
+      <li class="reveal" style="--i:2"><a class="card" href="#local-ai"><h3>IA local</h3><p>Um modelo no seu computador, com o Ollama, o LM Studio ou o llama.cpp.</p></a></li>
       <li class="reveal" style="--i:3"><a class="card" href="#pi-opencode"><h3>Pi e OpenCode</h3><p>Agentes abertos, com qualquer fornecedor.</p></a></li>
     </ul>
     <p class="scenarios__group reveal">Usar</p>
@@ -525,14 +525,19 @@ ollama pull qwen3.5</pre><button class="copy" type="button" aria-live="polite" d
           <button class="replay" type="button" data-replay>Repetir</button>
         </div>
       </div></li>
-      <li class="reveal"><div><h4>Ou com o LM Studio ou o llama.cpp, no Claude Code</h4>
-        <p>Os dois servem a mesma API da Anthropic. Carregue um modelo que use ferramentas, com 64 mil tokens de contexto, e abra o Claude Code nele.</p>
+      <li class="reveal"><div><h4>Ou o Claude Code à mão, no Ollama, no LM Studio ou no llama.cpp</h4>
+        <p>Os três servem a API da Anthropic. Carregue um modelo que use ferramentas, com 64 mil tokens de contexto, e abra o Claude Code nele. A <code>ANTHROPIC_API_KEY</code> fica vazia, para que a sua chave do Claude não vá ao servidor local.</p>
         <div class="tabs" data-tabs>
           <div class="tabs__list" role="tablist" aria-label="Servidor local">
-            <button role="tab" id="tab-lo-lm" aria-controls="lo-lm" aria-selected="true">LM Studio</button>
+            <button role="tab" id="tab-lo-ol" aria-controls="lo-ol" aria-selected="true">Ollama</button>
+            <button role="tab" id="tab-lo-lm" aria-controls="lo-lm" aria-selected="false" tabindex="-1">LM Studio</button>
             <button role="tab" id="tab-lo-ll" aria-controls="lo-ll" aria-selected="false" tabindex="-1">llama.cpp</button>
           </div>
-          <div class="tabs__panel" role="tabpanel" id="lo-lm" aria-labelledby="tab-lo-lm">
+          <div class="tabs__panel" role="tabpanel" id="lo-ol" aria-labelledby="tab-lo-ol">
+            <div class="codebox"><pre id="c-lo-ol">ANTHROPIC_BASE_URL=http://localhost:11434 ANTHROPIC_AUTH_TOKEN=ollama ANTHROPIC_API_KEY= claude --model qwen3.5</pre><button class="copy" type="button" aria-live="polite" data-copy="c-lo-ol">Copiar</button></div>
+            <p class="small">O mesmo que o <code>ollama launch claude</code>, para um script ou um <code>.claude/settings.local.json</code>. O Ollama atende na porta 11434. <a href="https://docs.ollama.com/integrations/claude-code">Documentação do Ollama</a>.</p>
+          </div>
+          <div class="tabs__panel" role="tabpanel" id="lo-lm" aria-labelledby="tab-lo-lm" hidden>
             <div class="codebox"><pre id="c-lo-lm">lms server start --port 1234
 ANTHROPIC_BASE_URL=http://localhost:1234 ANTHROPIC_AUTH_TOKEN=lmstudio ANTHROPIC_API_KEY= claude --model o-modelo-carregado</pre><button class="copy" type="button" aria-live="polite" data-copy="c-lo-lm">Copiar</button></div>
             <p class="small">No app, ligue o servidor em Developer, ou use o comando acima. Troque o nome pelo do modelo carregado. <a href="https://lmstudio.ai/docs/integrations/claude-code">Documentação do LM Studio</a>.</p>
