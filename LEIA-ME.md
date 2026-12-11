@@ -37,7 +37,7 @@ e português do Brasil).
 | **Hobbistas que não programam** | Você descreve o que quer com as suas palavras. O kit pergunta o que precisa, decide o que ficou em aberto e avisa o que assumiu. |
 | **Devs solo** | O processo de um time, sem montar nada: revisão, auditoria, registros e painel. |
 | **Planos Claude Pro e Max** | Tudo roda na sua assinatura, com o `claude setup-token`. Nenhuma chave de API. |
-| **Outros planos e modelos** | Os planos do ChatGPT (Codex) e do Copilot, os planos de programação de outros fornecedores ou um modelo no seu computador, com o que cada um deixa de fora dito de antemão ([Outros modelos](#outros-modelos-e-ia-local)). |
+| **Outros planos e modelos** | Os planos do ChatGPT (Codex) e do Copilot, os planos de programação de outros fornecedores ou um modelo no seu computador (Ollama, LM Studio, llama.cpp), com o que cada um deixa de fora dito de antemão ([Outros modelos](#outros-modelos-e-ia-local)). |
 
 ## Começo rápido
 
@@ -422,13 +422,13 @@ Uma thread de Projeto não roda hooks: ela mesma roda
 ### Outros modelos e IA local
 
 O kit também roda nos modelos de outros fornecedores e num modelo servido
-no seu próprio computador. Quanto dele roda depende do agente:
+no seu próprio computador pelo Ollama, pelo LM Studio ou pelo llama.cpp. Quanto dele roda depende do agente:
 
 | O caminho | O que do kit roda | O que fica de fora |
 | --- | --- | --- |
 | Claude Code apontado para OpenRouter, DeepSeek, Z.ai (GLM), Kimi ou MiniMax (`ANTHROPIC_BASE_URL`) | Tudo, inclusive todos os hooks | O Claude Code é feito para os modelos do Claude; o fornecedor cobra o plano ou os tokens dele |
-| Claude Code num modelo local (`ollama launch claude`) | Tudo | Um modelo que use ferramentas, com pelo menos 64 mil tokens de contexto; o ritmo do seu hardware |
-| Pi ou OpenCode, com qualquer fornecedor ou um modelo local | As regras, as skills, o estado e a trava, pela extensão ou pelo plugin do kit | O registro de cada sessão no painel |
+| Claude Code num modelo local, com o Ollama (`ollama launch claude`), o LM Studio ou o llama.cpp | Tudo | Um modelo que use ferramentas, com pelo menos 64 mil tokens de contexto; o ritmo do seu hardware |
+| Pi ou OpenCode, com qualquer fornecedor ou um modelo local (`ollama launch pi`, `ollama launch opencode`) | As regras, as skills, o estado e a trava, pela extensão ou pelo plugin do kit | O registro de cada sessão no painel |
 
 Em todos os casos a revisão automática no CI roda no Claude, com o token
 de um plano do Claude (sem ele, é pulada com um aviso), e a revisão

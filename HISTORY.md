@@ -5,6 +5,17 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.28.3 (2026-12-11)
+
+* Changed: Ollama stands beside LM Studio and llama.cpp wherever the kit
+  speaks of a local model. `OTHER-MODELS.md` and `OUTROS-MODELOS.md`
+  open their local section with a table of the three servers (address,
+  token, context, documentation) and give Ollama's command by hand; the
+  manual's step 4 has a tab for Ollama; `README.md`, `LEIA-ME.md`,
+  `INSTALL.md`, `INSTALACAO.md`, the landing page and `docs/kit.md` name
+  the three. A project takes the paragraph "Other models" of
+  `docs/kit.md`.
+
 ## Changes in 1.28.2 (2026-12-11)
 
 * Added: the recipes of LM Studio and llama.cpp for Claude Code on a

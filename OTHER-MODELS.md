@@ -150,24 +150,37 @@ What it leaves out:
 
 ## Claude Code on a local model
 
-[Ollama](https://ollama.com) serves models on your computer, with the
-same API as Anthropic's. Install it, pull a model that calls tools, and
-start Claude Code on it:
+Three servers run a model on your computer and speak Anthropic's API, so
+Claude Code talks to them as it does to Claude: [Ollama](https://ollama.com),
+[LM Studio](https://lmstudio.ai) and [llama.cpp](https://github.com/ggml-org/llama.cpp).
+Whichever you choose, load a model that calls tools, with a context of
+64,000 tokens or more.
+
+| Server | `ANTHROPIC_BASE_URL` | `ANTHROPIC_AUTH_TOKEN` | Context | Its documentation |
+| --- | --- | --- | --- | --- |
+| Ollama | `http://localhost:11434` | `ollama` | `OLLAMA_CONTEXT_LENGTH=64000 ollama serve`, or the slider in the app | [Claude Code](https://docs.ollama.com/integrations/claude-code), [Anthropic's API](https://docs.ollama.com/api/anthropic-compatibility) |
+| LM Studio | `http://localhost:1234` | `lmstudio` | When you load the model | [Claude Code](https://lmstudio.ai/docs/integrations/claude-code) |
+| llama.cpp | `http://127.0.0.1:8080` | any word | `-c 65536` | [Announcement](https://huggingface.co/blog/ggml-org/anthropic-messages-api-in-llamacpp) |
+
+In each, `ANTHROPIC_API_KEY` stays empty, so that Claude Code does not
+send your Claude key to the local server.
+
+With Ollama, pull a model and start Claude Code on it; `ollama launch
+claude` sets the variables for that session only:
 
 ```sh
 ollama pull qwen3.5
 ollama launch claude
 ```
 
-`ollama launch claude` sets the variables for that session only. By
-hand, they are `ANTHROPIC_BASE_URL=http://localhost:11434`,
-`ANTHROPIC_AUTH_TOKEN=ollama` and an empty `ANTHROPIC_API_KEY`
-([Ollama's documentation](https://docs.ollama.com/integrations/claude-code)).
+or by hand:
 
-[LM Studio](https://lmstudio.ai) and [llama.cpp](https://github.com/ggml-org/llama.cpp)
-serve the same API. In LM Studio, load a model that calls tools with a
-context of 64,000 tokens or more, start the server and point Claude Code
-to it ([LM Studio's documentation](https://lmstudio.ai/docs/integrations/claude-code)):
+```sh
+ANTHROPIC_BASE_URL=http://localhost:11434 ANTHROPIC_AUTH_TOKEN=ollama ANTHROPIC_API_KEY= claude --model qwen3.5
+```
+
+With LM Studio, load the model, start the server (under Developer in the
+app, or with `lms`) and point Claude Code to it:
 
 ```sh
 lms server start --port 1234
@@ -175,7 +188,7 @@ ANTHROPIC_BASE_URL=http://localhost:1234 ANTHROPIC_AUTH_TOKEN=lmstudio ANTHROPIC
 ```
 
 With llama.cpp, `llama-server` downloads the model and listens on port
-8080 ([llama.cpp's announcement](https://huggingface.co/blog/ggml-org/anthropic-messages-api-in-llamacpp)):
+8080:
 
 ```sh
 llama-server -hf unsloth/Qwen3-Next-80B-A3B-Instruct-GGUF:Q4_K_M -c 65536
@@ -189,8 +202,9 @@ If Claude Code refuses the model's name, give it as above, through
 What it leaves out:
 
 - **The model needs a context of at least 64,000 tokens** and must call
-  tools; Ollama's documentation asks for both. The rules, a skill and the files
-  of a task take a good part of that.
+  tools; Ollama's documentation asks for both. The rules, a skill and the
+  files of a task take a good part of that. Ollama may give less unless you
+  set it; `ollama ps` shows it, in the column CONTEXT.
 - **The hardware sets the pace.** A model small enough for a laptop is
   slow on long tasks and weaker at multi-step procedures; the kit works
   best with the largest model your computer can run.
