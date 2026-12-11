@@ -5,57 +5,17 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
-## Changes in 1.28.3 (2026-12-11)
-
-* Changed: Ollama stands beside LM Studio and llama.cpp wherever the kit
-  speaks of a local model. `OTHER-MODELS.md` and `OUTROS-MODELOS.md`
-  open their local section with a table of the three servers (address,
-  token, context, documentation) and give Ollama's command by hand; the
-  manual's step 4 has a tab for Ollama; `README.md`, `LEIA-ME.md`,
-  `INSTALL.md`, `INSTALACAO.md`, the landing page and `docs/kit.md` name
-  the three. A project takes the paragraph "Other models" of
-  `docs/kit.md`.
-
-## Changes in 1.28.2 (2026-12-11)
-
-* Added: the recipes of LM Studio and llama.cpp for Claude Code on a
-  local model, in `OTHER-MODELS.md`, `OUTROS-MODELOS.md` and step 4 of
-  the manual's local AI section. The manual's section on other models
-  opens with the comparison of agents and the agent for each case, in
-  both languages, and its OpenRouter example names the model through
-  the `sonnet` variables. A project takes only the version line of
-  `docs/kit.md`.
-
-## Changes in 1.28.1 (2026-12-11)
-
-* Recorded: task 6 twice in Claude Code on Nemotron 3 Ultra through
-  OpenRouter, without and with the Stop hook of 1.28.0. Without it both
-  runs failed with no project log (73k and 92k tokens); with it both
-  passed with every record (340k and 462k tokens). A project takes only
-  the version line of `docs/kit.md`.
-
-## Changes in 1.28.0 (2026-12-11)
-
-* Added: a Stop hook of Claude Code, `scripts/check-records.py --stop`,
-  asks the agent once for each set of changed files to write the records
-  (HISTORY.md, the project log, the dashboard) when the change has none,
-  or to finish as it was when the work is not done. In the comparison of
-  1.27.6 all three agents ended task 6 (docs only) without them. A
-  project takes `scripts/check-records.py` and the new Stop entry of
-  `.claude/settings.json`.
-
 ## Changes in 1.27.6 (2026-12-11)
 
-* Recorded: the first comparison of agents, on the maker's computer, in
-  `tools/eval/results.tsv`: the six tasks once in Claude Code, OpenCode
-  and Pi on the same model, NVIDIA Nemotron 3 Ultra through OpenRouter.
-  Claude Code and OpenCode passed 4 of 6, Pi 3 of 6; only Claude Code
-  kept the maker's decision in task 3, and none wrote the project log in
-  task 6 (docs only). `OTHER-MODELS.md` and `OUTROS-MODELOS.md` open with
-  why Claude Code comes first, these numbers and the agent for each case.
-* Fixed: the evaluation records an agent's version as the first word of
-  `--version` with a digit (`opencode v2.5.1` gave `opencode`).
-  A project takes only the version line of `docs/kit.md`.
+* Hardened the review workflows in the template and the kit: pin
+  `actions/checkout`, `actions/setup-python`,
+  `anthropics/claude-code-action` and `fsfe/reuse-action` by commit
+  SHA; install the pinned `open-code-review` CLI with
+  `--ignore-scripts`; and refuse to run `review.py` or
+  `review-report.py` copied from a pull request when the base branch
+  has no trusted copy (the report step runs with review secrets). The
+  checks workflow now exempts only `dependabot[bot]` and
+  `renovate[bot]` from the record/review gates, not any `[bot]` actor.
 
 ## Changes in 1.27.5 (2026-12-11)
 

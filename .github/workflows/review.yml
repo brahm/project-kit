@@ -50,7 +50,7 @@ jobs:
             echo '::notice::Automatic review skipped: the secret CLAUDE_CODE_OAUTH_TOKEN is not set (claude setup-token), or this pull request comes from a fork (project-template/docs/kit.md).'
           fi
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         if: steps.key.outputs.present == 'true'
         with:
           fetch-depth: 0               # the review compares with the base branch
@@ -70,11 +70,16 @@ jobs:
           # The rules of the base branch, so that a pull request cannot weaken its own review.
           git show "origin/$BASE:project-template/.opencodereview/rule.json" >"$RUNNER_TEMP/rule.json" 2>/dev/null \
               || echo '{"rules": []}' >"$RUNNER_TEMP/rule.json"
+          # The script must come from the base branch. A pull request that has
+          # no trusted copy on its base is reviewed by hand; its own copy is
+          # never run, so that it cannot choose what the model is told.
           if ! git show "origin/$BASE:project-template/scripts/review.py" >"$RUNNER_TEMP/review.py" 2>/dev/null; then
-            echo '::warning::The base branch has no project-template/scripts/review.py yet: using the copy in this pull request.'
-            cp project-template/scripts/review.py "$RUNNER_TEMP/review.py"
+            echo '::error::The base branch has no project-template/scripts/review.py. Refusing to run the copy from this pull request. Merge the review feature first, or review this pull request by hand.'
+            exit 1
           fi
-          npm install --global --no-fund --no-audit "@alibaba-group/open-code-review@$OCR_VERSION" >/dev/null 2>&1 \
+          # No lifecycle scripts: the package is only the CLI the plan uses,
+          # and it runs before any secret enters this job.
+          npm install --global --no-fund --no-audit --ignore-scripts "@alibaba-group/open-code-review@$OCR_VERSION" >/dev/null 2>&1 \
               || echo '::warning::The ocr CLI could not be installed: the files are chosen with git.'
           REVIEW_ROOT="$PWD" python3 "$RUNNER_TEMP/review.py" prepare --base "origin/$BASE" \
               --rule "$RUNNER_TEMP/rule.json" --out "$RUNNER_TEMP/plan"
@@ -87,7 +92,7 @@ jobs:
       - name: Review the change
         id: review
         if: steps.key.outputs.present == 'true'
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@8691f69327002595490e21392d8cf8d0308763df # v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -157,13 +162,14 @@ jobs:
         run: |
           printf '%s' "$RESULT" >"$RUNNER_TEMP/review.json"
           # The script of the base branch judges the pull request, so that
-          # the pull request cannot change it. Only the pull request that
-          # adds the review, or brings its current shape, has none on its
-          # base that reads it, and uses its own.
+          # the pull request cannot change it. This step holds the review
+          # secrets, so a copy from the pull request is never run here: a
+          # pull request that has no trusted copy on its base is reviewed by
+          # hand before the review feature is merged.
           if ! git show "origin/$BASE:project-template/scripts/review-report.py" >"$RUNNER_TEMP/review-report.py" 2>/dev/null \
               || ! grep -q 'review-data' "$RUNNER_TEMP/review-report.py"; then
-            echo '::warning::The base branch has no project-template/scripts/review-report.py of this shape yet: using the copy in this pull request.'
-            cp project-template/scripts/review-report.py "$RUNNER_TEMP/review-report.py"
+            echo '::error::The base branch has no trusted project-template/scripts/review-report.py. Refusing to run the copy from this pull request with the review secrets. Merge the review feature first, or review this pull request by hand.'
+            exit 1
           fi
           status=0
           python3 "$RUNNER_TEMP/review-report.py" "$RUNNER_TEMP/review.json" --out "$RUNNER_TEMP/review.md" \
