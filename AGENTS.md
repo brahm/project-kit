@@ -34,9 +34,11 @@ are editing.
    `AGENTS.md` is read at the start of every session of every project, so
    every line there is paid for each time.
 2. **One source, several copies.** The rules live in
-   `project-template/AGENTS.md`. `user-level/AGENTS.global.md` and
-   `desktop/project-instructions.md` restate them for places without a
-   repository, and the tables of `README.md` and `LEIA-ME.md` list them
+   `project-template/AGENTS.md`. `desktop/project-instructions.md`
+   restates them for places without a repository,
+   `user-level/AGENTS.global.md` keeps the few that hold in a project
+   without the kit (it is read in every session of every project, so it
+   stays short), and the tables of `README.md` and `LEIA-ME.md` list them
    and the skills. A change to a rule or a skill changes all of these in
    the same pull request.
 3. **Run `tools/build-kit.py`** after changing a skill or the template's

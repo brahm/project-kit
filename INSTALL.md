@@ -357,7 +357,10 @@ install.sh user
 Adds the kit's working rules to `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`
 and `~/.pi/agent/AGENTS.md` (between marker lines), copies the skills, and
 asks once for your defaults for new projects: your name, languages, time
-zone, licence and GitHub account. `install.sh new` and `existing` use
+zone, licence and GitHub account. The rules are short: seven invariants
+for a project without the kit (a project of the kit follows its own
+`AGENTS.md`), since every session of every project reads them.
+`install.sh new` and `existing` use
 those defaults, so they ask less. It never overwrites a file of yours;
 edit the defaults where it wrote them. `install.sh user --help` lists the
 options. OpenCode reads Claude Code's files while it has no
