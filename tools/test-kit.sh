@@ -773,6 +773,28 @@ echo 'y = 1' >>src_review.py && git commit -qam 'A fix after the review'
 must_fail 'a change made after its review' 'no code review recorded' gate 'gh pr create'
 has "$(python3 scripts/status.py)" 'was on an earlier state of the change'
 has "$(python3 scripts/review.py check 2>&1)" 'warning'
+# Proportional: with the automatic review on the pull requests, a small change of code needs none here.
+has "$(python3 scripts/review.py classify)" 'needs a local review'
+has "$(python3 scripts/review.py classify)" 'the pull requests have no automatic review'
+sed -i 's/^ci_review = false/ci_review = true/' docs/review.toml && git commit -qam 'The automatic review is on'   # docs: the fingerprint stays
+has "$(python3 scripts/review.py classify)" 'no local review needed (4 lines of code'
+must_fail 'a pull request whose checks have not passed, with no review needed' 'check-all.sh has not passed' gate 'gh pr create'
+python3 scripts/review.py checked pass
+gate 'gh pr create' || fail 'the gate asked a local review of a small change that the pull request review covers'
+python3 scripts/review.py classify --head HEAD --require >/dev/null || fail 'the CI asked a review the change does not need'
+must_fail 'the CI, with no automatic review' 'no local review of this change' \
+    python3 scripts/review.py classify --head HEAD --ci-review no --require
+for f in scripts/new-step.sh requirements.txt db/migrations/0002_add.py big.py; do
+    mkdir -p "$(dirname "$f")"; if [ "$f" = big.py ]; then seq 1 201 | sed 's/^/x = /' >"$f"; else echo 'x = 1' >"$f"; fi
+    git add "$f" && git commit -qm "A change to $f"
+    python3 scripts/review.py checked pass
+    case $f in scripts/*) why='is a sensitive path (scripts/**)' ;; requirements.txt) why='changes the dependencies' ;;
+               db/*) why='is a migration' ;; *) why='more than 200 (local_review_lines)' ;; esac
+    must_fail "a pull request of $f with no local review" "$why" gate 'gh pr create'
+    must_fail "the CI, for $f with no local review" 'no local review of this change' \
+        python3 scripts/review.py classify --head HEAD --require
+    git reset -q --hard HEAD~1
+done
 python3 scripts/dashboard.py --no-prs --out "$WORK/site/review.html" >/dev/null
 python3 - "$WORK/site/review.html" <<'PYR'
 import re, sys
@@ -881,6 +903,7 @@ has "$(cat "$FAKE_GH/ruleset.log")" 'POST repos/ana/demo/rulesets'
 # Run again: the secret is kept, the ruleset updated in place.
 "$KIT/install.sh" new demo --no-user </dev/null >"$WORK/again.log" 2>&1 || { cat "$WORK/again.log"; fail 'install.sh new, again'; }
 has "$(cat "$WORK/again.log")" 'already set, kept'
+has "$(cat demo/docs/review.toml)" 'ci_review = true'                 # the pull requests have the automatic review
 has "$(tail -n 1 "$FAKE_GH/ruleset.log")" 'PUT repos/ana/demo/rulesets/7'
 # Without rulesets (GitHub Free, private) or with a token that is not one, it says so and goes on.
 rm "$FAKE_GH/ruleset.json"
