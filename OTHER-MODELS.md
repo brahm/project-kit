@@ -69,7 +69,11 @@ providers have one, and their own documentation:
 
 Each one also names the models to set (`ANTHROPIC_MODEL` and the
 `ANTHROPIC_DEFAULT_*_MODEL` variables); take them from there, because
-they change often.
+they change often. Claude Code takes a model of another provider only under
+one of its own names: `--model qwen/...` alone stops at "Not logged in".
+Set `ANTHROPIC_DEFAULT_SONNET_MODEL`, `ANTHROPIC_DEFAULT_HAIKU_MODEL` and
+`CLAUDE_CODE_SUBAGENT_MODEL` to it and choose `sonnet`, so that no call
+goes to another model, a paid one included.
 
 Keep your Claude plan for your other projects: set the variables for one
 project, not for the whole computer. In that project, write them in

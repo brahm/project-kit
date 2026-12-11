@@ -170,14 +170,16 @@ def run_claude(args, project, prompt, session):
     if args.model:
         cmd += ['--model', args.model]
     try:
+        # As root (a container), Claude Code takes --dangerously-skip-permissions only where IS_SANDBOX says
+        # it is isolated, which --sandboxed has confirmed.
         done = subprocess.run(cmd, cwd=project, capture_output=True, text=True, timeout=args.timeout * 60,
-                              stdin=subprocess.DEVNULL)
+                              stdin=subprocess.DEVNULL, env={**os.environ, 'IS_SANDBOX': '1'})
     except subprocess.TimeoutExpired:
         return {'notes': f'stopped after {args.timeout} minutes'}
     try:
         out = json.loads(done.stdout)
-    except json.JSONDecodeError:
-        return {'notes': 'no JSON from claude: ' + ' '.join((done.stderr or done.stdout).split())[:200]}
+    except json.JSONDecodeError:   # the cause is at the end; warnings come first
+        return {'notes': 'no JSON from claude: ' + ' '.join((done.stderr or done.stdout).split())[-300:]}
     usage = out.get('usage') or {}
     return {
         'input_tokens': sum(usage.get(k) or 0 for k in
