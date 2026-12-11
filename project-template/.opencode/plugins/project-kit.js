@@ -8,28 +8,44 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { Plugin } from "@opencode/plugin";
 
 function python(dir, args, input) {
   return spawnSync("python3", args, { cwd: dir, input, encoding: "utf8", timeout: 30000 });
 }
 
-export const ProjectKit = async ({ worktree, directory }) => {
-  const dir = worktree || directory;
-  const states = new Map();          // one state per session, so the prompt stays the same within it
-  return {
-    "experimental.chat.system.transform": async (input, output) => {
-      if (!existsSync(join(dir, "scripts/status.py"))) return;
-      const key = input.sessionID || "";
-      if (!states.has(key)) {
-        const run = python(dir, ["scripts/status.py"]);
-        states.set(key, `${run.stdout || ""}${run.stderr || ""}`.trim());
+export default Plugin.define({
+  id: "project-kit",
+  async setup(ctx) {
+    const dir = ctx.location?.directory || ctx.worktree || ctx.directory || process.cwd();
+    let state;
+
+    const getState = () => {
+      if (state !== undefined) return state;
+      const script = join(dir, "scripts/status.py");
+      if (!existsSync(script)) {
+        state = "";
+        return state;
       }
-      if (states.get(key)) output.system.push(states.get(key));
-    },
-    "tool.execute.before": async (input, output) => {
-      if (input.tool !== "bash" || !existsSync(join(dir, "scripts/review.py"))) return;
-      const run = python(dir, ["scripts/review.py", "gate"], JSON.stringify({ command: output.args?.command || "" }));
-      if (run.status === 2) throw new Error((run.stderr || "Pull request refused: no code review recorded").trim());
-    },
-  };
-};
+      const run = python(dir, ["scripts/status.py"]);
+      state = `${run.stdout || ""}${run.stderr || ""}`.trim();
+      return state;
+    };
+
+    await ctx.session.hook("context", (event) => {
+      const text = getState();
+      if (text) event.system.push({ type: "text", text });
+    });
+
+    await ctx.tool.hook("execute.before", (event) => {
+      if (event.tool !== "bash") return;
+      const script = join(dir, "scripts/review.py");
+      if (!existsSync(script)) return;
+      const command = event.input?.command || "";
+      const run = python(dir, ["scripts/review.py", "gate"], JSON.stringify({ command }));
+      if (run.status === 2) {
+        throw new Error((run.stderr || "Pull request refused: no code review recorded").trim());
+      }
+    });
+  },
+});
