@@ -5,6 +5,24 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.27.0 (2026-12-11)
+
+* Added: the local review is proportional to the change.
+  `scripts/review.py classify` says whether a change needs a review on
+  the computer before its pull request: every change of code while the
+  pull requests have no automatic review, and with it only a change past
+  `local_review_lines` (200), a path of `sensitive_paths`, a dependency
+  or a migration. `docs/review.toml` gets the three keys (`ci_review`
+  false by default, so nothing changes until the token is set);
+  `scripts/setup-github.sh` sets `ci_review = true` when it saves or
+  keeps the token. The gate of the hooks and the new check "Check the
+  local review of the change" of `checks.yml` follow the same answer.
+  A project updating takes `scripts/review.py`, `scripts/setup-github.sh`,
+  `.github/workflows/checks.yml`, `docs/review.md`, `docs/kit.md`, the
+  skills `open-code-review` and `close-task-set` and `AGENTS.md`, and
+  adds the three keys to its own `docs/review.toml` (`ci_review = true`
+  if its repository has the secret `CLAUDE_CODE_OAUTH_TOKEN`).
+
 ## Changes in 1.26.1 (2026-12-11)
 
 * Changed: the skills `defer-work`, `record-decision` and

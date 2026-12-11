@@ -69,11 +69,28 @@ fi
 [[ "$REPO" =~ ^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$ ]] || die "--repo \"$REPO\" is not owner/name"
 say "Repository: $REPO"
 
+# The pull requests have the automatic review: a small change of code no
+# longer needs a review on the computer first (docs/review.md).
+ci_review_on() {
+    local file=docs/review.toml
+    [ -f "$file" ] && ! grep -qs '^ci_review = true' "$file" || return 0
+    if [ "$DRY" = 1 ]; then say "would: set ci_review = true in $file"; return; fi
+    python3 - "$file" <<'PY'
+import re, sys
+path = sys.argv[1]
+text = open(path, encoding='utf-8').read()
+text, n = re.subn(r'^ci_review\s*=.*$', 'ci_review = true', text, flags=re.M)
+open(path, 'w', encoding='utf-8').write(text if n else text.rstrip('\n') + '\nci_review = true\n')
+PY
+    say "$file: ci_review = true (commit it)."
+}
+
 # 1. The token of the owner's Claude plan, as a secret of the repository.
 token_step() {
     if gh secret list --repo "$REPO" 2>/dev/null | grep -q '^CLAUDE_CODE_OAUTH_TOKEN[[:space:]]' \
         && [ "$REPLACE" = 0 ]; then
         say 'Secret CLAUDE_CODE_OAUTH_TOKEN: already set, kept (--replace-token to replace it).'
+        ci_review_on
         return
     fi
     local token=${CLAUDE_CODE_OAUTH_TOKEN:-}
@@ -111,10 +128,12 @@ token_step() {
     fi
     if [ "$DRY" = 1 ]; then
         say 'would: save the secret CLAUDE_CODE_OAUTH_TOKEN'
+        ci_review_on
         return
     fi
     printf '%s' "$token" | gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo "$REPO" >/dev/null
     say 'Secret CLAUDE_CODE_OAUTH_TOKEN: saved. It lasts about a year; then run this script with --replace-token.'
+    ci_review_on
 }
 
 # 2. The ruleset of the default branch.

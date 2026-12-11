@@ -168,7 +168,7 @@ owner's choice of level for the project is a decision.
 17. **Nothing is dropped silently.** If you do not finish something you were
     asked to do, or you move it to a later phase, record it in
     [the backlog](docs/backlog/README.md) with the reason and the phase it
-    moves to (`python3 scripts/kit.py defer`), and **say so plainly in your
+    moves to (`scripts/kit.py defer`), and **say so plainly in your
     report**: which item, and to which phase it moved.
 18. **A phase closes with its backlog at zero.** Before a phase is marked
     done, every open backlog row that moved to it, or to `end-of-phase`, is
@@ -178,8 +178,9 @@ owner's choice of level for the project is a decision.
 ## When a set of tasks ends
 
 A set of tasks is a pull request, a phase, or a thread of work. Before
-its pull request, review and fix your whole change with
-`open-code-review` and `security-review` (it wins on security). Then keep
+its pull request, review and fix your change with `open-code-review`
+and `security-review` (it wins on security) when `scripts/review.py
+classify` asks. Then keep
 these four records current: `scripts/check-all.sh` fails while one of
 them lags.
 

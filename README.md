@@ -323,7 +323,7 @@ estimate of time and tokens.
 | `diagnose-bug` | Something broke, a test fails for no clear reason, or a fix did not hold: a loop that reproduces the bug, ranked hypotheses, the fix with a test that failed first, the cause recorded |
 | `write-setup-wizard` | A step only the maker can take (an account, a key, a secret, a dashboard): a script that walks them through it and writes each value where it belongs |
 | `ponytail-debt` | A deliberate shortcut in code: the `shortcut:` comment with its trigger, and the ledger of them |
-| `open-code-review` | Before every pull request (a hook waits for it), or when a review is asked: every file of the change by its rules, findings rated critical to low, the behaviour changes, fixed and recorded for the dashboard |
+| `open-code-review` | Before a pull request whose change needs it (a hook waits for it), or when a review is asked: every file of the change by its rules, findings rated critical to low, the behaviour changes, fixed and recorded for the dashboard |
 | `security-review` | Before the last commit of every set of tasks, or when a change touches a trust boundary: the security of the change, each finding checked by an agent that did not find it; prevails over the other reviews on security |
 | `ponytail-audit` | When a phase closes, when the kit is adopted in a project under way, or when an audit is asked: the whole repository, ranked, into backlog rows |
 | `security-audit` | When a phase closes (quick, on what changed), in a phase named `Security audit` that the plan puts before each critical milestone, when the kit is adopted (standard, the whole repository), or when a security audit is asked; findings registered in `docs/security/` |
@@ -377,9 +377,13 @@ itself inside the kit's process.
 
 ### Every pull request is reviewed twice
 
-1. **The agent reviews first.** `open-code-review` lists every file of the
+1. **The agent reviews first, when the change needs it.** `open-code-review` lists every file of the
    change and the rules that match it, and the agent reviews them one by
-   one. A hook lets the pull request out only after that.
+   one. A hook lets the pull request out only after that. With the
+   review in the CI on, a small change that touches no sensitive path,
+   dependency or migration goes straight to it (`scripts/review.py
+   classify`, `docs/review.toml`); without it, every change of code is
+   reviewed first.
 2. **Another model reviews in the CI.** A model that did not write the
    change reviews it again and comments on the pull request, updating the
    comment on every push.

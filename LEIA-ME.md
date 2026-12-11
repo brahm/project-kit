@@ -149,8 +149,10 @@ serve.
   do [open-code-review](https://github.com/alibaba/open-code-review): uma
   etapa determinística lista cada arquivo da mudança e as regras que valem
   para ele, e um modelo revisa um por um, sem deixar arquivo de fora. O
-  agente revisa a própria mudança antes de abrir o pull request (um hook
-  recusa o `gh pr create` até lá), e um modelo que não escreveu a mudança
+  agente revisa a própria mudança antes de abrir o pull request quando
+  ela pede (um hook recusa o `gh pr create` até lá; com a revisão no CI
+  ligada, uma mudança pequena que não toca caminho sensível, dependência
+  nem migração vai direto para ela), e um modelo que não escreveu a mudança
   revisa de novo no pull request. Cada apontamento é crítico, alto, médio
   ou baixo; um crítico ou alto faz a verificação falhar, e o merge não
   acontece por engano. As duas revisões rodam no seu plano Claude Pro ou
@@ -338,7 +340,7 @@ perguntar" ou "nenhum".
 | `build-prototype` | Proposta, com a estimativa de tempo e tokens, ao fim do `start-project` ou no `specify-work` quando há telas ou regras que você ainda não viu: um protótipo descartável num branch próprio, com o veredito registrado como decisão |
 | `diagnose-bug` | Algo quebrou, um teste falha sem motivo claro, ou uma correção não segurou: um teste que reproduz o bug, hipóteses em ordem, a correção com um teste que falhou antes, a causa registrada |
 | `write-setup-wizard` | Um passo que só você pode dar (uma conta, uma chave, um segredo, um painel): um roteiro que te guia e grava cada valor no lugar certo |
-| `open-code-review` | Antes de cada pull request (um hook espera por ela), ou quando pedem uma revisão: cada arquivo da mudança pelas suas regras, apontamentos de crítico a baixo, as mudanças de comportamento, corrigidos e registrados para o painel |
+| `open-code-review` | Antes de um pull request cuja mudança pede (um hook espera por ela), ou quando pedem uma revisão: cada arquivo da mudança pelas suas regras, apontamentos de crítico a baixo, as mudanças de comportamento, corrigidos e registrados para o painel |
 | `ponytail-audit` | Ao fechar uma fase, ao adotar o kit num projeto em andamento, ou quando pedem uma auditoria: o repositório inteiro, em ordem de importância, virando pendências |
 | `security-review` | Antes do último commit de cada conjunto de atividades, ou quando uma mudança toca uma fronteira de confiança: a segurança da mudança, cada achado conferido por um agente que não o encontrou; prevalece sobre as outras revisões em segurança |
 | `security-audit` | Ao fechar uma fase (rápida, no que mudou), numa fase `Security audit` que o plano coloca antes de cada marco crítico, ao adotar o kit (padrão, o repositório inteiro), ou quando pedem uma auditoria de segurança; achados registrados em `docs/security/` |

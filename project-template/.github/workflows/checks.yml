@@ -42,5 +42,14 @@ jobs:
         env:
           BASE: ${{ github.base_ref }}
         run: python3 scripts/check-records.py --base "origin/$BASE"
+      # A change that needs a review before its pull request (docs/review.md)
+      # has it recorded in docs/dashboard/reviews.tsv.
+      - name: Check the local review of the change
+        if: github.event_name == 'pull_request' && !endsWith(github.actor, '[bot]')
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          CI_REVIEW: ${{ (secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '') && 'yes' || 'no' }}
+        run: python3 scripts/review.py classify --base "origin/$BASE" --head "$HEAD" --ci-review "$CI_REVIEW" --require
       - name: REUSE compliance
         uses: fsfe/reuse-action@v5
