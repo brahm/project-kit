@@ -103,6 +103,11 @@ What it leaves out:
 - What you pay is that provider's: its plan's limits, or each token.
   OpenRouter and DeepSeek bill by token; Z.ai, Kimi and MiniMax sell
   monthly coding plans.
+- OpenRouter also has free models, whose names end in `:free`
+  (`opencode models | grep ':free'` lists them). They allow 20 requests a
+  minute, and 50 a day until the account has bought 10 dollars of credit
+  once, then 1,000 a day ([OpenRouter](https://openrouter.ai/collections/free-models)).
+  A task of an agent makes tens of requests, so 50 a day is a few tasks.
 - The automatic review in CI still needs a Claude token; without one it
   is skipped.
 
@@ -169,6 +174,8 @@ included, declared in `opencode.json`
 ([its documentation](https://opencode.ai/docs/providers)). For a local model,
 `ollama launch opencode` does it all
 ([Ollama's documentation](https://docs.ollama.com/integrations/opencode)).
+From OpenCode 2, `opencode run` talks to a server; give it `--standalone`
+to run its own, which reads the provider's key of your shell.
 
 The kit gives OpenCode:
 

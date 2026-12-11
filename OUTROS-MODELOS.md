@@ -104,6 +104,12 @@ O que fica de fora:
 - O que você paga é do fornecedor: os limites do plano dele, ou cada
   token. OpenRouter e DeepSeek cobram por token; Z.ai, Kimi e MiniMax
   vendem planos mensais de programação.
+- O OpenRouter também tem modelos gratuitos, com nome terminado em
+  `:free` (`opencode models | grep ':free'` lista). Eles aceitam 20
+  pedidos por minuto, e 50 por dia até a conta comprar 10 dólares de
+  crédito uma vez; depois, 1.000 por dia ([OpenRouter](https://openrouter.ai/collections/free-models)).
+  Uma tarefa de um agente faz dezenas de pedidos, então 50 por dia dão
+  poucas tarefas.
 - A revisão automática no CI continua pedindo um token do Claude; sem
   ele, é pulada.
 
@@ -172,6 +178,9 @@ inclusive os locais, declarados no `opencode.json`
 ([documentação dele](https://opencode.ai/docs/providers)). Para um modelo local,
 `ollama launch opencode` faz tudo
 ([documentação do Ollama](https://docs.ollama.com/integrations/opencode)).
+A partir do OpenCode 2, o `opencode run` fala com um servidor; passe
+`--standalone` para ele rodar o próprio, que lê a chave do fornecedor do
+seu terminal.
 
 O kit dá ao OpenCode:
 
