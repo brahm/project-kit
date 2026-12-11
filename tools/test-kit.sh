@@ -1071,6 +1071,34 @@ python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent solution --off bloc
 ! grep -q 'ponytail begin' "$WORK/eval-keep/06-docs-only-solution-1/AGENTS.md" || fail '--off block:ponytail left the block'
 must_fail 'a rule that does not exist' 'has no rule 99' \
     python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent solution --off rule:99 --results "$WORK/eval.tsv"
+# OpenCode and Pi, faked: each prints the JSON lines of its mode and applies the right answer.
+mkdir -p "$WORK/agents"
+cat >"$WORK/agents/opencode" <<SH
+#!/usr/bin/env bash
+[ "\$1" = --version ] && { echo 1.2.3; exit; }
+echo '{"type":"step_finish","part":{"type":"step-finish","cost":0.01,"tokens":{"input":100,"output":20,"reasoning":5,"cache":{"read":1000,"write":50}}}}'
+echo 'not json'
+echo '{"type":"step_finish","part":{"type":"step-finish","cost":0.02,"tokens":{"input":10,"output":2,"reasoning":0,"cache":{"read":500,"write":0}}}}'
+bash "$KIT/tools/eval/tasks/06-docs-only/solutions/right.sh" 1
+SH
+cat >"$WORK/agents/pi" <<SH
+#!/usr/bin/env bash
+[ "\$1" = --version ] && { echo 0.9.0; exit; }
+echo '{"type":"session","version":3}'
+echo '{"type":"message_end","message":{"role":"user","usage":{"input":999}}}'
+echo '{"type":"message_end","message":{"role":"assistant","stopReason":"toolUse","usage":{"input":200,"output":30,"cacheRead":2000,"cacheWrite":100,"cost":{"total":0.05}}}}'
+echo '{"type":"message_end","message":{"role":"assistant","stopReason":"error","errorMessage":"rate limited","usage":{"input":1,"output":0,"cacheRead":0,"cacheWrite":0,"cost":{"total":0}}}}'
+bash "$KIT/tools/eval/tasks/06-docs-only/solutions/right.sh" 1
+SH
+chmod +x "$WORK/agents/opencode" "$WORK/agents/pi"
+PATH="$WORK/agents:$PATH" python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent opencode --model openrouter/x \
+    --sandboxed --results "$WORK/eval.tsv" --keep "$WORK/eval-keep" >/dev/null || fail 'the run of OpenCode'
+has "$(tail -n 1 "$WORK/eval.tsv")" "$(printf 'opencode\t1.2.3\topenrouter/x\t06-docs-only\t1\tpass\t1660\t27\t0.03')"
+[ -d "$WORK/eval-keep/06-docs-only-opencode-1/.opencode" ] || fail 'the project of OpenCode has no plugin of the kit'
+PATH="$WORK/agents:$PATH" python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent pi \
+    --sandboxed --results "$WORK/eval.tsv" >/dev/null || fail 'the run of Pi'
+has "$(tail -n 1 "$WORK/eval.tsv")" "$(printf 'pi\t0.9.0\tdefault\t06-docs-only\t1\tpass\t2301\t30\t0.05')"
+has "$(tail -n 1 "$WORK/eval.tsv")" 'rate limited'
 [ "$(head -n 1 "$WORK/eval.tsv")" = "$(head -n 1 "$KIT/tools/eval/results.tsv")" ] \
     || fail 'the columns of tools/eval/results.tsv and of run.py differ'
 echo 'ok'

@@ -23,6 +23,7 @@ tools/eval/run.py --task 06-docs-only --agent claude --model sonnet --runs 2 --s
 tools/eval/run.py --task 06-docs-only --agent claude --off hook:brain.py --sandboxed
 tools/eval/run.py --task 06-docs-only --agent claude --kit v1.23.3 --sandboxed
 tools/eval/run.py --task all --agent codex --runs 2 --sandboxed
+tools/eval/run.py --task all --agent opencode --model openrouter/qwen/qwen3-coder --sandboxed
 ```
 
 `--sandboxed` says that the run is in a container or on a throwaway
@@ -35,9 +36,16 @@ agent did; a grade that changes is read in full, not only counted.
 The `claude` agent runs `claude -p` on the plan the computer is signed in
 with, or on `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token`); with
 `ANTHROPIC_BASE_URL` set it runs on OpenRouter or on a model on the
-computer ([OTHER-MODELS.md](../../OTHER-MODELS.md)). The `solution` agent
+computer ([OTHER-MODELS.md](../../OTHER-MODELS.md)). The `codex` agent
 runs `codex exec` on the ChatGPT plan that Codex is signed in with;
-`CODEX_ARGS=--oss` runs it on a local model. The `solution` agent
+`CODEX_ARGS=--oss` runs it on a local model. The `opencode` agent runs
+`opencode run --format json --auto`, and the `pi` agent `pi --mode json`,
+each on what it is signed in with (a ChatGPT plan, OpenRouter, a model on
+the computer); `--model` is named as the agent names it
+(`provider/model` for OpenCode), and `PI_ARGS` passes more to Pi. Their
+project also gets the agent's own hooks (`--tools claude,opencode`), and
+their tokens are added up over the calls to the model, cache included, as
+for Claude. The `solution` agent
 applies a task's `solutions/right.sh` or `wrong.sh`, at no cost:
 `tools/test-kit.sh` runs both, to prove that each grade tells them apart.
 

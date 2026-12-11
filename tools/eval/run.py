@@ -24,6 +24,11 @@ The agents:
             OpenRouter or to a model on this computer (OTHER-MODELS.md).
   codex     `codex exec --json`, on the ChatGPT plan Codex is signed in
             with; `--oss` in CODEX_ARGS runs it on a local model.
+  opencode  `opencode run --format json --auto`, on what OpenCode is signed in
+            with (a ChatGPT plan, OpenRouter, a local model); --model is
+            provider/model.
+  pi        `pi --mode json`, on what Pi is signed in with; --model as Pi
+            takes it, PI_ARGS for more (--provider, --thinking).
   solution  no agent: tasks/<task>/solutions/<name>.sh. tools/test-kit.sh
             uses it to prove that each grade tells a right answer from a
             wrong one, at no cost.
@@ -140,7 +145,9 @@ def make_project(args, work):
     sh(['git', 'init', '-q', '-b', 'main'], project)
     sh(['./init-project.sh', '--name', 'acme', '--summary', 'a command that counts the words and the lines of a file',
         '--owner', 'Maker', '--owner-lang', 'Brazilian Portuguese', '--dashboard-lang', 'pt-BR',
-        '--timezone', 'America/Sao_Paulo', '--license', 'MIT', '--tools', 'claude'], project, stdin=subprocess.DEVNULL)
+        '--timezone', 'America/Sao_Paulo', '--license', 'MIT',
+        '--tools', 'claude' + (f',{args.agent}' if args.agent in ('opencode', 'pi') else '')],   # their hooks too
+       project, stdin=subprocess.DEVNULL)
     lay(EVAL / 'base', project)
     lay(EVAL / 'tasks' / args.task / 'layer', project)
     for piece in args.off:
@@ -212,6 +219,72 @@ def run_codex(args, project, prompt, session):
     return numbers
 
 
+def jsonl_session(cmd, project, args, parse):
+    """Runs an agent that prints JSON lines; parse(event, numbers, errors) adds each one up."""
+    try:
+        done = subprocess.run(cmd, cwd=project, capture_output=True, text=True, timeout=args.timeout * 60,
+                              stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        return {'notes': f'stopped after {args.timeout} minutes'}
+    numbers = {'input_tokens': 0, 'output_tokens': 0, 'turns': 0, 'cost_usd': 0}
+    errors = []
+    for line in done.stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(event, dict):
+            parse(event, numbers, errors)
+    if done.returncode != 0 and not numbers['turns']:
+        errors.append(' '.join(done.stderr.split())[:200] or f'{cmd[0]} exited with {done.returncode}')
+    numbers['cost_usd'] = round(numbers['cost_usd'], 4)
+    numbers['notes'] = '; '.join(errors)[:300]
+    return numbers
+
+
+def num(value):
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else 0
+
+
+def run_opencode(args, project, prompt, session):
+    """One session of `opencode run`; its numbers from each step_finish (a call to the model)."""
+    def parse(event, numbers, errors):
+        part = event.get('part') or {}
+        if event.get('type') == 'step_finish' and isinstance(part, dict):
+            tokens = part.get('tokens') or {}
+            cache = tokens.get('cache') or {}
+            numbers['input_tokens'] += num(tokens.get('input')) + num(cache.get('read')) + num(cache.get('write'))
+            numbers['output_tokens'] += num(tokens.get('output')) + num(tokens.get('reasoning'))
+            numbers['cost_usd'] += num(part.get('cost'))
+            numbers['turns'] += 1
+        elif event.get('type') == 'error':
+            error = event.get('error')
+            if isinstance(error, dict):
+                data = error.get('data') if isinstance(error.get('data'), dict) else {}
+                error = data.get('message') or error.get('name')
+            errors.append(str(error or 'error'))
+    cmd = ['opencode', 'run', '--format', 'json', '--auto', *(['--model', args.model] if args.model else []), prompt]
+    return jsonl_session(cmd, project, args, parse)
+
+
+def run_pi(args, project, prompt, session):
+    """One session of `pi --mode json`; its numbers from each assistant message (a call to the model)."""
+    def parse(event, numbers, errors):
+        message = event.get('message') or {}
+        if event.get('type') != 'message_end' or not isinstance(message, dict) or message.get('role') != 'assistant':
+            return
+        usage = message.get('usage') or {}
+        numbers['input_tokens'] += num(usage.get('input')) + num(usage.get('cacheRead')) + num(usage.get('cacheWrite'))
+        numbers['output_tokens'] += num(usage.get('output'))
+        numbers['cost_usd'] += num((usage.get('cost') or {}).get('total'))
+        numbers['turns'] += 1
+        if message.get('stopReason') in ('error', 'aborted'):
+            errors.append(str(message.get('errorMessage') or message.get('stopReason')))
+    cmd = ['pi', '--mode', 'json', *(['--model', args.model] if args.model else []),
+           *os.environ.get('PI_ARGS', '').split(), prompt]
+    return jsonl_session(cmd, project, args, parse)
+
+
 def run_solution(args, project, prompt, session):
     """No agent: the task's solution script, given the number of the session; it costs nothing."""
     script = EVAL / 'tasks' / args.task / 'solutions' / f'{args.solution}.sh'
@@ -221,7 +294,7 @@ def run_solution(args, project, prompt, session):
     return {'input_tokens': 0, 'output_tokens': 0, 'cost_usd': 0, 'turns': 0}
 
 
-AGENTS = {'claude': run_claude, 'codex': run_codex, 'solution': run_solution}
+AGENTS = {'claude': run_claude, 'codex': run_codex, 'opencode': run_opencode, 'pi': run_pi, 'solution': run_solution}
 
 
 def agent_version(agent):
