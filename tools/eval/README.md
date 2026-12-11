@@ -22,12 +22,15 @@ tools/eval/run.py --list
 tools/eval/run.py --task 06-docs-only --agent claude --model sonnet --runs 2 --sandboxed
 tools/eval/run.py --task 06-docs-only --agent claude --off hook:brain.py --sandboxed
 tools/eval/run.py --task 06-docs-only --agent claude --kit v1.23.3 --sandboxed
+tools/eval/run.py --task all --agent claude --model sonnet --profile frontier --sandboxed
 tools/eval/run.py --task all --agent codex --runs 2 --sandboxed
 tools/eval/run.py --task all --agent opencode --model openrouter/nvidia/nemotron-3-ultra-550b-a55b:free --sandboxed
 ```
 
 `--sandboxed` says that the run is in a container or on a throwaway
-machine: the agent can run any command. `--off` takes one piece of the kit
+machine: the agent can run any command. `--profile` makes the project
+with the profile `guided` (the default) or `frontier`, from kit 2.0; an
+older kit has none, and its rows say `-`. `--off` takes one piece of the kit
 away before the base commit (`hook:TEXT`, `skill:NAME`, `rule:N`,
 `block:NAME` for a marked block of `AGENTS.md`, such as `block:ponytail`), to
 measure what it is worth. `--keep DIR` keeps each project, to read what the

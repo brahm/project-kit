@@ -23,13 +23,13 @@ goal is yours to organise: the owner counts on you to plan, to notice what
 was not specified, and to keep the records.
 
 1. **Start from the state and from what is known.** `python3
-   scripts/status.py` says in a few lines where the project stands: the
-   phase in progress, what comes next, the open backlog, the decisions
-   waiting for the owner, the skill the state calls for. A hook runs it
-   when a session starts; if none did, run it first. Before a task, and
-   before asking the owner anything, `python3 scripts/brain.py find WORDS`
-   finds what the project already knows about it: the notes of the
-   [Second Brain](docs/brain/README.md), then the records.
+   scripts/status.py` says where the project stands and the skill the
+   state calls for. A hook runs it when a session starts; if none did,
+   run it first. Before a task, and before asking the owner anything,
+   `python3 scripts/brain.py find WORDS` finds what the project already
+   knows: the notes of the [Second Brain](docs/brain/README.md), then the
+   records. With `profile = "guided"` in `docs/kit.toml`, follow
+   [docs/guided.md](docs/guided.md) at every task.
 2. **The skills apply by themselves.** The owner never names one and you
    never ask before one except a prototype. When a moment comes, open
    `.claude/skills/NAME/SKILL.md` and follow it, with the skills it names:

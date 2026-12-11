@@ -24,6 +24,9 @@ on:
       kit:
         description: 'The git ref of the kit to test (a tag or a commit); empty for this branch'
         default: ''
+      profile:
+        description: 'The profile of the kit, from 2.0: guided or frontier'
+        default: guided
       take_away:
         description: 'Pieces to take away, separated by spaces (hook:brain.py skill:humanizer rule:16 block:ponytail)'
         default: ''
@@ -62,6 +65,7 @@ jobs:
           RUNS: ${{ inputs.runs }}
           KIT: ${{ inputs.kit }}
           OFF: ${{ inputs.take_away }}
+          PROFILE: ${{ inputs.profile }}
         run: |
           if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
             echo '::error::The secret CLAUDE_CODE_OAUTH_TOKEN is not set (claude setup-token).'; exit 1
@@ -72,7 +76,7 @@ jobs:
           if ! python3 -c 'import json, sys; d = json.loads(sys.argv[1]); sys.exit(1 if d.get("is_error") else 0)' "$check" 2>/dev/null; then
             echo "::error::Claude Code does not answer with this token and model: $(printf '%s' "$check" | head -c 500)"; exit 1
           fi
-          args=(--task "$TASK" --agent claude --runs "$RUNS" --results results.tsv --sandboxed)
+          args=(--task "$TASK" --agent claude --runs "$RUNS" --profile "$PROFILE" --results results.tsv --sandboxed)
           [ -z "$MODEL" ] || args+=(--model "$MODEL")
           [ -z "$KIT" ] || args+=(--kit "$KIT")
           for piece in $OFF; do args+=(--off "$piece"); done

@@ -210,7 +210,32 @@ def digest():
                '`python3 scripts/brain.py find WORDS`.')
     out.append('Rules: AGENTS.md. Its skills apply by moment (rule 2), unasked: plan-task-set before '
                'the first change of a task.')
+    guided = profile_line()
+    if guided:
+        out.append(guided)
     return out
+
+
+def profile_line():
+    """The steps of docs/guided.md when docs/kit.toml sets the profile guided, or a warning
+    when it names no profile the kit knows; nothing for frontier or a project of kit 1.x."""
+    path = ROOT / 'docs' / 'kit.toml'
+    if not path.exists():
+        return ''
+    try:
+        profile = tomllib.loads(path.read_text(encoding='utf-8')).get('kit', {}).get('profile', 'guided')
+    except tomllib.TOMLDecodeError as error:
+        return f'docs/kit.toml cannot be read ({error}): the profile is unknown.'
+    if profile == 'frontier':
+        return ''
+    if profile != 'guided':
+        return f'Profile "{profile}" in docs/kit.toml is neither guided nor frontier: set one.'
+    try:
+        steps = re.findall(r'^\d+\. \*\*(.+?)\.\*\*', (ROOT / 'docs' / 'guided.md').read_text(encoding='utf-8'), re.M)
+    except OSError:
+        return 'Profile guided, but docs/guided.md is missing: take it from the kit (update-from-template).'
+    return ('Profile guided: at every task, the steps of docs/guided.md: '
+            + '; '.join(f'{n} {s.lower()}' for n, s in enumerate(steps, 1)) + '.')
 
 
 def report():

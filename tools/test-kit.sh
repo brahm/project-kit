@@ -139,7 +139,7 @@ has "$(python3 scripts/status.py)" 'init-project.sh is still at the root'
 python3 scripts/check-docs.py
 
 step 'init-project.sh refuses a bad value before it changes anything'
-for bad in '--dashboard-lang pt' '--timezone Mars/Olympus' '--repo not-a-repo' '--license MIT;rm'; do
+for bad in '--dashboard-lang pt' '--timezone Mars/Olympus' '--repo not-a-repo' '--license MIT;rm' '--profile fast'; do
     # shellcheck disable=SC2086  # each $bad is an option and its value
     must_fail "init-project.sh $bad" 'changed nothing' ./init-project.sh --name Acme $bad </dev/null
 done
@@ -227,6 +227,13 @@ scripts/check-all.sh >/dev/null 2>&1 || true      # its result, for the change a
 
 step 'An update of the kit keeps what belongs to the project'
 has "$(cat docs/kit.toml)" 'name = "acme"'
+has "$(cat docs/kit.toml)" 'profile = "guided"'
+has "$(python3 scripts/status.py)" 'Profile guided: at every task, the steps of docs/guided.md: 1 find what is known; 2 plan;'
+sed -i 's/^profile = "guided"/profile = "frontier"/' docs/kit.toml
+! grep -q 'Profile guided' <<<"$(python3 scripts/status.py)" || fail 'the frontier profile got the guided steps'
+sed -i 's/^profile = "frontier"/profile = "fast"/' docs/kit.toml
+has "$(python3 scripts/status.py)" 'Profile "fast" in docs/kit.toml is neither guided nor frontier'
+sed -i 's/^profile = "fast"/profile = "guided"/' docs/kit.toml
 cp -R . "$WORK/before-update"
 sed -i 's|<!-- project end -->|25. **Money in cents.**\n<!-- project end -->|' AGENTS.md
 printf "step 'Own check'\ntrue\n" >>scripts/project-checks.sh

@@ -11,6 +11,7 @@
 #       [--owner-lang "Brazilian Portuguese"] [--dashboard-lang pt-BR] \
 #       [--timezone America/Sao_Paulo] [--license MIT] \
 #       [--dashboard-url URL] [--tools all|claude,codex,pi,opencode,gemini,copilot,cursor] \
+#       [--profile guided|frontier] \
 #       [--copy] [--keep]
 #   ./init-project.sh --render --year 2026 ...   (scripts/update-kit.py)
 #
@@ -25,7 +26,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-NAME= SUMMARY= OWNER= REPO= REPO_LANG= OWNER_LANG= DASH_LANG= TZ_= LICENSE= DASH_URL= TOOLS=all COPY=0 KEEP=0 RENDER=0 YEAR=
+NAME= SUMMARY= OWNER= REPO= REPO_LANG= OWNER_LANG= DASH_LANG= TZ_= LICENSE= DASH_URL= TOOLS=all COPY=0 KEEP=0 RENDER=0 YEAR= PROFILE=guided
 while [ $# -gt 0 ]; do
     case "$1" in
         --name) NAME=$2; shift 2 ;;
@@ -39,6 +40,7 @@ while [ $# -gt 0 ]; do
         --license) LICENSE=$2; shift 2 ;;
         --dashboard-url) DASH_URL=$2; shift 2 ;;
         --tools) TOOLS=$2; shift 2 ;;
+        --profile) PROFILE=$2; shift 2 ;;
         --copy) COPY=1; shift ;;
         --keep) KEEP=1; shift ;;
         --render) RENDER=1; KEEP=1; shift ;;
@@ -80,9 +82,9 @@ YEAR=${YEAR:-$(date +%Y)}
 
 # Check the values before any file changes: a bad one found later would
 # leave the project half filled, with no placeholders left to run again on.
-python3 - "$DASH_LANG" "$TZ_" "$REPO" "$LICENSE" <<'PY'
+python3 - "$DASH_LANG" "$TZ_" "$REPO" "$LICENSE" "$PROFILE" <<'PY'
 import re, runpy, sys, zoneinfo
-lang, tz, repo, licence = sys.argv[1:]
+lang, tz, repo, licence, profile = sys.argv[1:]
 labels = runpy.run_path('scripts/dashboard.py')['LABELS']
 problems = []
 if lang not in labels:
@@ -95,6 +97,8 @@ if repo and not re.fullmatch(r'[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0
     problems.append(f'--repo "{repo}" is not owner/name')
 if not re.fullmatch(r'[A-Za-z0-9.+-]+(?: (?:AND|OR|WITH) [A-Za-z0-9.+-]+)*', licence):
     problems.append(f'--license "{licence}" is not an SPDX identifier such as MIT or Apache-2.0')
+if profile not in ('guided', 'frontier'):
+    problems.append(f'--profile must be guided or frontier, not "{profile}"')
 if problems:
     sys.exit('init-project.sh changed nothing:\n  ' + '\n  '.join(problems))
 PY
@@ -123,7 +127,7 @@ for path in pathlib.Path('.').rglob('*'):
 PY
 
 # The values, for the updates of the kit (scripts/update-kit.py).
-[ "$RENDER" = 1 ] || python3 - "$TOOLS" "$COPY" <<'PY'
+[ "$RENDER" = 1 ] || python3 - "$TOOLS" "$COPY" "$PROFILE" <<'PY'
 import json, os, sys
 keys = [('name', 'NAME'), ('summary', 'SUMMARY'), ('owner', 'OWNER'), ('repo', 'REPO'),
         ('repo_language', 'REPO_LANG'), ('owner_language', 'OWNER_LANG'),
@@ -133,6 +137,8 @@ lines = ['# The values init-project.sh filled in, read by scripts/update-kit.py 
          '# a newer version of the kit the same way. Edit a value here, and the next',
          '# update of the kit takes it.', '', '[project]']
 lines += [f'{key} = {json.dumps(os.environ[var], ensure_ascii=False)}' for key, var in keys]
+lines += ['', '[kit]', '# guided: the steps of docs/guided.md at every task; frontier: the rules alone.',
+          f'profile = {json.dumps(sys.argv[3])}']
 lines += ['', '[agents]', f'tools = {json.dumps(sys.argv[1])}', f'copy_skills = {"true" if sys.argv[2] == "1" else "false"}']
 open('docs/kit.toml', 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
 PY
