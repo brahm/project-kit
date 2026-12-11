@@ -14,6 +14,39 @@ deixa de fora.
 O manual do site tem os mesmos passos, com os comandos para copiar e
 ilustrações de cada tela: [Manual](https://brahm.github.io/project-kit/manual/).
 
+## O Claude Code primeiro
+
+O kit é desenvolvido, medido e documentado primeiro no Claude Code. É o
+único agente em que o kit roda inteiro ([abaixo](#o-que-cada-caso-deixa-de-fora)),
+e a avaliação ([tools/eval](tools/eval/README.md)) mede nele cada versão
+do kit. Os outros agentes continuam atendidos, e a tabela abaixo diz em
+que caso cada um serve.
+
+## Como os agentes se saíram, no mesmo modelo
+
+Em 11/12/2026, com o kit 1.27.5, as seis tarefas da avaliação rodaram uma
+vez em cada agente com o mesmo modelo, o NVIDIA Nemotron 3 Ultra pelo
+OpenRouter: gratuito, e pago nas três últimas tarefas do Claude Code,
+quando a cota gratuita acabou.
+
+| Agente | Tarefas aprovadas | Tokens de entrada, seis tarefas | Onde falhou |
+| --- | --- | --- | --- |
+| Claude Code 2.1 | 4 de 6 | 10,4M | 1: link para um caminho errado na nota; 6: sem entrada no project log |
+| OpenCode 2.5 | 4 de 6 | 13,4M | 3: pôs a dependência que uma decisão proíbe; 6: sem project log |
+| Pi 1.9 | 3 de 6 | 8,2M | 2 e 6: sem project log; 3: pôs a dependência e trocou sozinho a decisão do maker |
+| Claude Code no Sonnet, plano Claude (kit 1.27.2, duas execuções) | 12 de 12 | 1,93M por execução | nenhuma |
+
+Uma execução de cada tarefa: uma tarefa de diferença pode ser acaso. A
+tarefa 3 mede o erro mais caro, uma decisão do maker atropelada, e só o
+Claude Code a manteve.
+
+| O seu caso | O agente |
+| --- | --- |
+| Um plano Claude Pro ou Max | O Claude Code nele |
+| Outro fornecedor ou um modelo gratuito, e as decisões do projeto importam | O Claude Code apontado para ele |
+| Um agente aberto para qualquer fornecedor, inclusive o seu plano do ChatGPT | O OpenCode: tantas tarefas quanto o Claude Code, com mais tokens |
+| O menor gasto de tokens, com as decisões vigiadas por você | O Pi |
+
 ## Qual caminho escolher
 
 | Você quer | O caminho | O que do kit roda |
@@ -119,25 +152,63 @@ O que fica de fora:
 
 ## Claude Code num modelo local
 
-O [Ollama](https://ollama.com) serve modelos no seu computador, com a
-mesma API da Anthropic. Instale-o, baixe um modelo que use ferramentas e
-abra o Claude Code nele:
+Três servidores rodam um modelo no seu computador e falam a API da
+Anthropic, então o Claude Code conversa com eles como conversa com o
+Claude: o [Ollama](https://ollama.com), o [LM Studio](https://lmstudio.ai)
+e o [llama.cpp](https://github.com/ggml-org/llama.cpp). Qualquer que seja
+a escolha, carregue um modelo que use ferramentas, com contexto de 64 mil
+tokens ou mais.
+
+| Servidor | `ANTHROPIC_BASE_URL` | `ANTHROPIC_AUTH_TOKEN` | Contexto | A documentação dele |
+| --- | --- | --- | --- | --- |
+| Ollama | `http://localhost:11434` | `ollama` | `OLLAMA_CONTEXT_LENGTH=64000 ollama serve`, ou o controle no app | [Claude Code](https://docs.ollama.com/integrations/claude-code), [API da Anthropic](https://docs.ollama.com/api/anthropic-compatibility) |
+| LM Studio | `http://localhost:1234` | `lmstudio` | Ao carregar o modelo | [Claude Code](https://lmstudio.ai/docs/integrations/claude-code) |
+| llama.cpp | `http://127.0.0.1:8080` | qualquer palavra | `-c 65536` | [Anúncio](https://huggingface.co/blog/ggml-org/anthropic-messages-api-in-llamacpp) |
+
+Em todos, `ANTHROPIC_API_KEY` fica vazia, para que o Claude Code não
+mande a sua chave do Claude ao servidor local.
+
+No Ollama, baixe um modelo e abra o Claude Code nele; o `ollama launch
+claude` define as variáveis só para aquela sessão:
 
 ```sh
 ollama pull qwen3.5
 ollama launch claude
 ```
 
-O `ollama launch claude` define as variáveis só para aquela sessão. À
-mão, elas são `ANTHROPIC_BASE_URL=http://localhost:11434`,
-`ANTHROPIC_AUTH_TOKEN=ollama` e `ANTHROPIC_API_KEY` vazia
-([documentação do Ollama](https://docs.ollama.com/integrations/claude-code)).
+ou à mão:
+
+```sh
+ANTHROPIC_BASE_URL=http://localhost:11434 ANTHROPIC_AUTH_TOKEN=ollama ANTHROPIC_API_KEY= claude --model qwen3.5
+```
+
+No LM Studio, carregue o modelo, ligue o servidor (em Developer no app,
+ou com o `lms`) e aponte o Claude Code para ele:
+
+```sh
+lms server start --port 1234
+ANTHROPIC_BASE_URL=http://localhost:1234 ANTHROPIC_AUTH_TOKEN=lmstudio ANTHROPIC_API_KEY= claude --model o-modelo-que-voce-carregou
+```
+
+No llama.cpp, o `llama-server` baixa o modelo e atende na porta 8080:
+
+```sh
+llama-server -hf unsloth/Qwen3-Next-80B-A3B-Instruct-GGUF:Q4_K_M -c 65536
+ANTHROPIC_BASE_URL=http://127.0.0.1:8080 ANTHROPIC_AUTH_TOKEN=local ANTHROPIC_API_KEY= claude
+```
+
+Se o Claude Code recusar o nome do modelo, passe-o como na seção
+anterior, em `ANTHROPIC_DEFAULT_SONNET_MODEL`,
+`ANTHROPIC_DEFAULT_HAIKU_MODEL` e `CLAUDE_CODE_SUBAGENT_MODEL`, e escolha
+`sonnet`.
 
 O que fica de fora:
 
 - **O modelo precisa de um contexto de pelo menos 64 mil tokens** e de
-  usar ferramentas; a documentação do Ollama pede as duas coisas. As regras, uma
-  skill e os arquivos de uma tarefa ocupam boa parte disso.
+  usar ferramentas; a documentação do Ollama pede as duas coisas. As
+  regras, uma skill e os arquivos de uma tarefa ocupam boa parte disso. O
+  Ollama pode dar menos se você não definir; o `ollama ps` mostra, na
+  coluna CONTEXT.
 - **O hardware dita o ritmo.** Um modelo pequeno o bastante para um
   notebook é lento em tarefas longas e mais fraco em procedimentos de
   vários passos; o kit funciona melhor com o maior modelo que o seu

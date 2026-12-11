@@ -67,7 +67,7 @@
       <li class="reveal" style="--i:3"><a class="card" href="#github"><h3>GitHub</h3><p>Revisão automática de cada PR, regras da main e o painel publicado.</p></a></li>
       <li class="reveal" style="--i:0"><a class="card" href="#cross"><h3>Revisão cruzada</h3><p>Claude e Codex, cada um no seu plano, revisando o mesmo PR.</p></a></li>
       <li class="reveal" style="--i:1"><a class="card" href="#other-models"><h3>Outros modelos</h3><p>OpenRouter, DeepSeek, GLM, Kimi ou MiniMax no Claude Code.</p></a></li>
-      <li class="reveal" style="--i:2"><a class="card" href="#local-ai"><h3>IA local</h3><p>Um modelo no seu computador, com o Ollama.</p></a></li>
+      <li class="reveal" style="--i:2"><a class="card" href="#local-ai"><h3>IA local</h3><p>Um modelo no seu computador, com o Ollama, o LM Studio ou o llama.cpp.</p></a></li>
       <li class="reveal" style="--i:3"><a class="card" href="#pi-opencode"><h3>Pi e OpenCode</h3><p>Agentes abertos, com qualquer fornecedor.</p></a></li>
     </ul>
     <p class="scenarios__group reveal">Usar</p>
@@ -371,6 +371,31 @@ agent-kit update --cross-review on</pre><button class="copy" type="button" aria-
   <div class="wrap">
     <div class="guide__head reveal"><span class="dot dot--blue">6</span><h2>Outros modelos no Claude Code</h2></div>
     <p class="guide__intro reveal">O Claude Code conversa com qualquer servidor que fale a API da Anthropic. Apontado para outro fornecedor, ele roda o kit inteiro, com todos os hooks. Configure só no projeto, em <code>.claude/settings.local.json</code>, que fica fora do git, e mantenha o seu plano do Claude nos outros projetos.</p>
+    <h3 class="reveal">Qual agente para cada caso</h3>
+    <p class="reveal">O kit é feito, medido e documentado primeiro no Claude Code, o único agente em que ele roda inteiro. Em 11/12/2026, as seis tarefas da avaliação rodaram uma vez em cada agente, no mesmo modelo (Nemotron 3 Ultra, pelo OpenRouter):</p>
+    <div class="table-wrap reveal">
+      <table class="says">
+        <thead><tr><th scope="col">Agente</th><th scope="col">Tarefas</th><th scope="col">Tokens de entrada</th></tr></thead>
+        <tbody>
+          <tr><td>Claude Code</td><td>4 de 6</td><td>10,4 milhões</td></tr>
+          <tr><td>OpenCode</td><td>4 de 6</td><td>13,4 milhões</td></tr>
+          <tr><td>Pi</td><td>3 de 6</td><td>8,2 milhões</td></tr>
+          <tr><td>Claude Code no Sonnet, plano do Claude</td><td>12 de 12</td><td>1,93 milhão por rodada</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap reveal">
+      <table class="says">
+        <thead><tr><th scope="col">O seu caso</th><th scope="col">O agente</th></tr></thead>
+        <tbody>
+          <tr><td>Um plano Pro ou Max do Claude</td><td>Claude Code nele</td></tr>
+          <tr><td>Outro fornecedor ou um modelo gratuito, e as decisões do projeto importam</td><td>Claude Code apontado para ele; só ele manteve a decisão do maker na tarefa 3</td></tr>
+          <tr><td>Um agente aberto para qualquer fornecedor, o plano do ChatGPT incluído</td><td>OpenCode: tantas tarefas quanto o Claude Code, com mais tokens</td></tr>
+          <tr><td>O menor gasto de tokens, com as decisões vigiadas por você</td><td>Pi</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small reveal">Uma rodada por tarefa: um ponto de diferença pode ser acaso. Os números e as falhas de cada agente estão no <a href="{{repo_url}}/blob/main/OUTROS-MODELOS.md">OUTROS-MODELOS.md</a>.</p>
     <div class="tabs reveal" data-tabs>
       <div class="tabs__list" role="tablist" aria-label="Fornecedor">
         <button role="tab" id="tab-pr-or" aria-controls="pr-or" aria-selected="true">OpenRouter</button>
@@ -384,10 +409,14 @@ agent-kit update --cross-review on</pre><button class="copy" type="button" aria-
   "env": {
     "ANTHROPIC_BASE_URL": "https://openrouter.ai/api",
     "ANTHROPIC_AUTH_TOKEN": "sua chave do OpenRouter",
-    "ANTHROPIC_API_KEY": ""
+    "ANTHROPIC_API_KEY": "",
+    "ANTHROPIC_MODEL": "sonnet",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "nvidia/nemotron-3-ultra-550b-a55b:free"
   }
 }</pre><button class="copy" type="button" aria-live="polite" data-copy="c-or">Copiar</button></div>
-        <p class="small">Cobra por token. O OpenRouter só garante o Claude Code com os modelos da Anthropic. <a href="https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration">Documentação do OpenRouter</a>.</p>
+        <p class="small">Cobra por token; os modelos que terminam em <code>:free</code> são gratuitos, com limite diário. Troque o nome do modelo nas três variáveis: o Claude Code só aceita outro modelo sob o nome <code>sonnet</code>. O OpenRouter só garante o Claude Code com os modelos da Anthropic. <a href="https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration">Documentação do OpenRouter</a>.</p>
       </div>
       <div class="tabs__panel" role="tabpanel" id="pr-ds" aria-labelledby="tab-pr-ds" hidden>
         <div class="codebox"><pre id="c-ds">{
@@ -455,7 +484,7 @@ agent-kit update --cross-review on</pre><button class="copy" type="button" aria-
 <!-- 7. IA local -->
 <section class="guide" id="local-ai">
   <div class="wrap">
-    <div class="guide__head reveal"><span class="dot dot--blue">7</span><h2>IA local, com o Ollama</h2></div>
+    <div class="guide__head reveal"><span class="dot dot--blue">7</span><h2>IA local, com o Ollama, o LM Studio ou o llama.cpp</h2></div>
     <p class="guide__intro reveal">O código não sai do seu computador e nada é cobrado. Em troca, o hardware dita o ritmo, e o modelo precisa usar ferramentas e ter pelo menos 64 mil tokens de contexto.</p>
     <ol class="gsteps">
       <li class="reveal"><div><h4>Instale o Ollama e baixe um modelo que use ferramentas</h4>
@@ -494,6 +523,30 @@ ollama pull qwen3.5</pre><button class="copy" type="button" aria-live="polite" d
           <div class="terminal__bar" aria-hidden="true"><i></i><i></i><i></i></div>
           <pre><span class="l t" style="--d:0"><span class="p">$</span> ollama launch claude</span><span class="l c" style="--d:1"># o Claude Code abre no modelo local; cole o prompt de instalação</span><span class="l t" style="--d:3"><span class="p">$</span> agent-kit detect</span><span class="l" style="--d:4">Models:       <span class="ask">a model on this computer (localhost), through ANTHROPIC_BASE_URL (OTHER-MODELS.md)</span></span></pre>
           <button class="replay" type="button" data-replay>Repetir</button>
+        </div>
+      </div></li>
+      <li class="reveal"><div><h4>Ou o Claude Code à mão, no Ollama, no LM Studio ou no llama.cpp</h4>
+        <p>Os três servem a API da Anthropic. Carregue um modelo que use ferramentas, com 64 mil tokens de contexto, e abra o Claude Code nele. A <code>ANTHROPIC_API_KEY</code> fica vazia, para que a sua chave do Claude não vá ao servidor local.</p>
+        <div class="tabs" data-tabs>
+          <div class="tabs__list" role="tablist" aria-label="Servidor local">
+            <button role="tab" id="tab-lo-ol" aria-controls="lo-ol" aria-selected="true">Ollama</button>
+            <button role="tab" id="tab-lo-lm" aria-controls="lo-lm" aria-selected="false" tabindex="-1">LM Studio</button>
+            <button role="tab" id="tab-lo-ll" aria-controls="lo-ll" aria-selected="false" tabindex="-1">llama.cpp</button>
+          </div>
+          <div class="tabs__panel" role="tabpanel" id="lo-ol" aria-labelledby="tab-lo-ol">
+            <div class="codebox"><pre id="c-lo-ol">ANTHROPIC_BASE_URL=http://localhost:11434 ANTHROPIC_AUTH_TOKEN=ollama ANTHROPIC_API_KEY= claude --model qwen3.5</pre><button class="copy" type="button" aria-live="polite" data-copy="c-lo-ol">Copiar</button></div>
+            <p class="small">O mesmo que o <code>ollama launch claude</code>, para um script ou um <code>.claude/settings.local.json</code>. O Ollama atende na porta 11434. <a href="https://docs.ollama.com/integrations/claude-code">Documentação do Ollama</a>.</p>
+          </div>
+          <div class="tabs__panel" role="tabpanel" id="lo-lm" aria-labelledby="tab-lo-lm" hidden>
+            <div class="codebox"><pre id="c-lo-lm">lms server start --port 1234
+ANTHROPIC_BASE_URL=http://localhost:1234 ANTHROPIC_AUTH_TOKEN=lmstudio ANTHROPIC_API_KEY= claude --model o-modelo-carregado</pre><button class="copy" type="button" aria-live="polite" data-copy="c-lo-lm">Copiar</button></div>
+            <p class="small">No app, ligue o servidor em Developer, ou use o comando acima. Troque o nome pelo do modelo carregado. <a href="https://lmstudio.ai/docs/integrations/claude-code">Documentação do LM Studio</a>.</p>
+          </div>
+          <div class="tabs__panel" role="tabpanel" id="lo-ll" aria-labelledby="tab-lo-ll" hidden>
+            <div class="codebox"><pre id="c-lo-ll">llama-server -hf unsloth/Qwen3-Next-80B-A3B-Instruct-GGUF:Q4_K_M -c 65536
+ANTHROPIC_BASE_URL=http://127.0.0.1:8080 ANTHROPIC_AUTH_TOKEN=local ANTHROPIC_API_KEY= claude</pre><button class="copy" type="button" aria-live="polite" data-copy="c-lo-ll">Copiar</button></div>
+            <p class="small">O <code>llama-server</code> baixa o modelo e atende na porta 8080; <code>-c</code> dá o contexto. <a href="https://huggingface.co/blog/ggml-org/anthropic-messages-api-in-llamacpp">Anúncio do llama.cpp</a>.</p>
+          </div>
         </div>
       </div></li>
     </ol>

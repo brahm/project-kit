@@ -9,7 +9,7 @@ kit e os seus projetos atualizados. O jeito mais simples é um prompt para
 o seu agente de código; por baixo, tudo é feito por um script só, o
 `install.sh`, no seu próprio computador. Tudo roda no seu plano Claude
 Pro ou Max, sem chave de API. Para rodar nos modelos de outro fornecedor
-ou num modelo do seu computador, veja o
+ou num modelo do seu computador (Ollama, LM Studio, llama.cpp), veja o
 [OUTROS-MODELOS.md](OUTROS-MODELOS.md). O
 [manual](https://brahm.github.io/project-kit/manual/) do site mostra cada caso passo
 a passo, com os comandos para copiar e uma ilustração de cada tela em que
@@ -54,9 +54,9 @@ no GitHub o CI continua conferindo cada pull request.
   o instalador só pergunta quando encontra as duas prontas.
 - Opcional, no lugar de um plano do Claude ou ao lado dele: os modelos de
   outro fornecedor (OpenRouter, DeepSeek, GLM, Kimi, MiniMax) ou um
-  modelo no seu computador (Ollama), com o Claude Code, o Pi ou o
-  OpenCode. O que cada um roda do kit, e o que deixa de fora, está no
-  [OUTROS-MODELOS.md](OUTROS-MODELOS.md).
+  modelo no seu computador (Ollama, LM Studio, llama.cpp), com o Claude
+  Code, o Pi ou o OpenCode. O que cada um roda do kit, e o que deixa de
+  fora, está no [OUTROS-MODELOS.md](OUTROS-MODELOS.md).
 
 ## A partir de um prompt (o mais simples)
 

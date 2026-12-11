@@ -310,7 +310,7 @@ def agent_version(agent):
         out = subprocess.run([agent, '--version'], capture_output=True, text=True, timeout=60).stdout
     except (OSError, subprocess.SubprocessError):
         return '?'
-    return (out.split() or ['?'])[0]
+    return next((w for w in out.split() if any(c.isdigit() for c in w)), '?')   # 'opencode v2.5.1' or '2.1.341 (Claude Code)'
 
 
 def kit_version(project):

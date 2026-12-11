@@ -652,10 +652,22 @@ has "$(echo 'not json' | python3 scripts/brain.py nudge)" '"decision": "block"'
 echo '- One more word.' >>docs/brain/glossary.md && echo 'print(3)' >tool3.py
 [ -z "$(echo '{}' | python3 scripts/brain.py nudge)" ] || fail 'the nudge spoke although a note changed'
 git checkout -q docs/brain/glossary.md && rm tool.py tool2.py tool3.py
+# The records hook asks once when a change has no records, and stays quiet once they are written.
+[ -z "$(echo '{}' | python3 scripts/check-records.py --stop)" ] || fail 'the records hook spoke with nothing changed'
+echo 'One more line.' >>README.md
+has "$(echo '{}' | python3 scripts/check-records.py --stop)" 'HISTORY.md has no line'
+[ -z "$(echo '{}' | python3 scripts/check-records.py --stop)" ] || fail 'the records hook asked twice for the same files'
+echo 'Two more lines.' >>README.md && echo 'x' >tool.py
+[ -z "$(echo '{"stop_hook_active": true}' | python3 scripts/check-records.py --stop)" ] || fail 'the records hook looped'
+echo '* Changed: the README.' >>HISTORY.md
+printf '\n### 2026-11-17: README\n\n- The README.\n' >>docs/project-log.md
+[ -z "$(echo '{}' | python3 scripts/check-records.py --stop)" ] || fail 'the records hook spoke although the records were written'
+git checkout -q README.md HISTORY.md docs/project-log.md && rm tool.py
 python3 - <<'PYJ'
 import json
 hooks = json.load(open('.claude/settings.json'))['hooks']
 assert 'brain.py" nudge' in hooks['Stop'][0]['hooks'][0]['command'], 'the Stop hook does not run the nudge'
+assert 'check-records.py" --stop' in hooks['Stop'][1]['hooks'][0]['command'], 'the Stop hook does not ask for the records'
 PYJ
 echo 'ok'
 

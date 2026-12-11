@@ -52,7 +52,7 @@ picture of every screen, is on the website.
 | **Hobbyists who do not code** | You describe what you want in your own words. The kit asks what it needs, settles what you left open, and tells you what it assumed. |
 | **Solo developers** | The process of a team, with nothing to set up: reviews, audits, records and a dashboard. |
 | **Claude Pro and Max plans** | Everything runs on your subscription, with `claude setup-token`. No API key. |
-| **Other plans and models** | ChatGPT (Codex) and Copilot plans, other providers' coding plans, or a model on your computer, with what each leaves out said up front ([Other models](#other-models-and-local-ai)). |
+| **Other plans and models** | ChatGPT (Codex) and Copilot plans, other providers' coding plans, or a model on your computer (Ollama, LM Studio, llama.cpp), with what each leaves out said up front ([Other models](#other-models-and-local-ai)). |
 
 ## Why
 
@@ -509,7 +509,7 @@ session opens and refuse a pull request without a review.
 
 | Agent | What it reads | What the script does |
 | --- | --- | --- |
-| Claude Code | `CLAUDE.md` (imports `AGENTS.md`), `.claude/skills/`, `.claude/settings.json` (the hooks that print the state when a session starts, give the rules to every subagent, recall the Second Brain and record the session for the dashboard when the agent stops, refuse a pull request without a code review, and the allowed check scripts) | Keeps them |
+| Claude Code | `CLAUDE.md` (imports `AGENTS.md`), `.claude/skills/`, `.claude/settings.json` (the hooks that print the state when a session starts, give the rules to every subagent, recall the Second Brain, ask for the records of a change that has none, and record the session for the dashboard when the agent stops, refuse a pull request without a code review, and the allowed check scripts) | Keeps them |
 | Codex CLI (and Codex in ChatGPT) | `AGENTS.md`; skills in `.agents/skills/`; hooks in `.codex/hooks.json` | Links `.agents/skills` to `.claude/skills`; writes the hooks that print the state when a session starts, record each session for the dashboard and refuse a pull request without a code review (trust them once in `/hooks`) |
 | Gemini CLI | `GEMINI.md` by default; skills in `.agents/skills/` | Links `.agents/skills`; writes `.gemini/settings.json` so it reads `AGENTS.md`, with the hooks that print the state when a session starts and refuse a pull request without a code review. Gemini asks before it loads a skill |
 | GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md`, skills in `.claude/skills/`, `.github/hooks/` | Writes a pointer, and the hooks that print the state when a session starts and refuse a pull request without a code review |
@@ -535,13 +535,13 @@ and `scripts/check-all.sh` itself.
 ### Other models and local AI
 
 The kit also runs on other providers' models and on a model served on
-your own computer. How much of it runs depends on the agent:
+your own computer by Ollama, LM Studio or llama.cpp. How much of it runs depends on the agent:
 
 | The way | What of the kit runs | What it leaves out |
 | --- | --- | --- |
 | Claude Code pointed to OpenRouter, DeepSeek, Z.ai (GLM), Kimi or MiniMax (`ANTHROPIC_BASE_URL`) | All of it, every hook included | Claude Code is made for Claude's models; the provider bills its plan or its tokens |
-| Claude Code on a local model (`ollama launch claude`) | All of it | A model that calls tools, with at least 64,000 tokens of context; the pace of your hardware |
-| Pi or OpenCode, with any provider or a local model | The rules, the skills, the state and the gate, by the kit's extension or plugin | The record of each session in the dashboard |
+| Claude Code on a local model, with Ollama (`ollama launch claude`), LM Studio or llama.cpp | All of it | A model that calls tools, with at least 64,000 tokens of context; the pace of your hardware |
+| Pi or OpenCode, with any provider or a local model (`ollama launch pi`, `ollama launch opencode`) | The rules, the skills, the state and the gate, by the kit's extension or plugin | The record of each session in the dashboard |
 
 In every case the automatic review in CI runs on Claude, with the token of
 a Claude plan (without it, it is skipped with a notice), and the cross

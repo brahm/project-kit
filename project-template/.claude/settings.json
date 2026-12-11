@@ -41,6 +41,15 @@
         "hooks": [
           {
             "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/scripts/check-records.py\" --stop 2>/dev/null || true",
+            "timeout": 60
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
             "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/scripts/sessions.py\" record 2>/dev/null || true",
             "timeout": 60
           }

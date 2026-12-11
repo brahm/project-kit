@@ -9,7 +9,7 @@ your projects up to date. The simplest way is a prompt to your coding
 agent; underneath, everything is done by one script, `install.sh`, on your
 own computer. Everything runs on your Claude Pro or Max plan, with no API
 key. To run it on another provider's models or on a model on your
-computer, see [OTHER-MODELS.md](OTHER-MODELS.md). The
+computer (Ollama, LM Studio, llama.cpp), see [OTHER-MODELS.md](OTHER-MODELS.md). The
 [manual](https://brahm.github.io/project-kit/en/manual/) on the website shows every
 case step by step, with the commands to copy and a picture of each
 screen where you act.
@@ -50,8 +50,9 @@ and on a repository on GitHub the CI still checks each pull request.
   the installer asks about it only when it finds both ready.
 - Optional, instead of a Claude plan or beside it: another provider's
   models (OpenRouter, DeepSeek, GLM, Kimi, MiniMax) or a model on your
-  computer (Ollama), with Claude Code, Pi or OpenCode. What each runs of
-  the kit, and what it leaves out, is in [OTHER-MODELS.md](OTHER-MODELS.md).
+  computer (Ollama, LM Studio, llama.cpp), with Claude Code, Pi or
+  OpenCode. What each runs of the kit, and what it leaves out, is in
+  [OTHER-MODELS.md](OTHER-MODELS.md).
 
 ## From a prompt (the simplest)
 
