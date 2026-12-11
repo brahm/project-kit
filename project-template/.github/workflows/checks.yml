@@ -20,10 +20,10 @@ jobs:
     name: Backlog, dashboard, pages, records and licences
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0    # the records check compares with the base branch
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
       - name: Check the backlog register
@@ -35,17 +35,23 @@ jobs:
       - name: Check the evidence of the items done
         run: python3 scripts/check-evidence.py
       # A pull request must record the dashboard and add its HISTORY line
-      # and its project log entry. Pull requests opened by a bot (dependency
-      # updates) are let through.
+      # and its project log entry. Only the dependency-update bots the owner
+      # trusts are let through; any other automation is checked like a person.
       - name: Check the records of the set of tasks
-        if: github.event_name == 'pull_request' && !endsWith(github.actor, '[bot]')
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.actor != 'dependabot[bot]' &&
+          github.actor != 'renovate[bot]'
         env:
           BASE: ${{ github.base_ref }}
         run: python3 scripts/check-records.py --base "origin/$BASE"
       # A change that needs a review before its pull request (docs/review.md)
       # has it recorded in docs/dashboard/reviews.tsv.
       - name: Check the local review of the change
-        if: github.event_name == 'pull_request' && !endsWith(github.actor, '[bot]')
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.actor != 'dependabot[bot]' &&
+          github.actor != 'renovate[bot]'
         env:
           BASE: ${{ github.base_ref }}
           HEAD: ${{ github.event.pull_request.head.sha }}

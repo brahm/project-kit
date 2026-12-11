@@ -5,6 +5,17 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.27.6 (2026-12-11)
+
+* Hardened the review workflows in the template and the kit: pin
+  `actions/checkout`, `actions/setup-python` and
+  `anthropics/claude-code-action` by commit SHA; install the pinned
+  `open-code-review` CLI with `--ignore-scripts`; and refuse to run
+  `review.py` or `review-report.py` copied from a pull request when the
+  base branch has no trusted copy (the report step runs with review
+  secrets). The checks workflow now exempts only `dependabot[bot]` and
+  `renovate[bot]` from the record/review gates, not any `[bot]` actor.
+
 ## Changes in 1.27.5 (2026-12-11)
 
 * Fixed: the evaluation runs Claude Code with `IS_SANDBOX=1`, which
