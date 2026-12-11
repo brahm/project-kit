@@ -5,6 +5,16 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.28.2 (2026-12-11)
+
+* Added: the recipes of LM Studio and llama.cpp for Claude Code on a
+  local model, in `OTHER-MODELS.md`, `OUTROS-MODELOS.md` and step 4 of
+  the manual's local AI section. The manual's section on other models
+  opens with the comparison of agents and the agent for each case, in
+  both languages, and its OpenRouter example names the model through
+  the `sonnet` variables. A project takes only the version line of
+  `docs/kit.md`.
+
 ## Changes in 1.28.1 (2026-12-11)
 
 * Recorded: task 6 twice in Claude Code on Nemotron 3 Ultra through
