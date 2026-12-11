@@ -232,6 +232,7 @@ sed -i 's|<!-- project end -->|25. **Money in cents.**\n<!-- project end -->|' A
 printf "step 'Own check'\ntrue\n" >>scripts/project-checks.sh
 mkdir -p .claude/skills/run-app && printf -- '---\nname: run-app\ndescription: Use to run it.\n---\n' >.claude/skills/run-app/SKILL.md
 echo '# fitted here' >>docs/engineering.md
+echo '/src/billing/ @ana' >>.github/CODEOWNERS
 echo '# an old line' >>scripts/kit.py
 echo 'old' >scripts/old-tool.py
 out=$(python3 scripts/update-kit.py "$KIT/project-template")
@@ -240,6 +241,8 @@ has "$out" 'scripts/old-tool.py'                  # listed, not deleted
 has "$(cat AGENTS.md)" 'Money in cents'
 has "$(cat scripts/project-checks.sh)" 'Own check'
 has "$(cat docs/engineering.md)" '# fitted here'
+has "$(cat .github/CODEOWNERS)" '/src/billing/ @ana'
+has "$(cat .github/CODEOWNERS)" '/.github/ @ana'
 [ -f .claude/skills/run-app/SKILL.md ] && [ -f scripts/old-tool.py ] || fail 'the update removed a file of the project'
 ! grep -q 'an old line' scripts/kit.py || fail 'the update left a kit file as it was'
 python3 scripts/update-kit.py "$KIT/project-template" >"$WORK/update2.txt"

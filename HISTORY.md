@@ -15,8 +15,9 @@ the project's, and an update of the kit by copying files.
   fills a template again with them.
 * Added: `scripts/update-kit.py TEMPLATE` (`kit.py update`) copies the
   kit's files over the project's and keeps what is the project's: the
-  block of `AGENTS.md` between the `project` markers, the files given
-  once, and the skills the project added. It lists the kit's files the
+  block of `AGENTS.md` between the `project` markers, the lines the
+  project added to `.github/CODEOWNERS`, the files given once, and the
+  skills the project added. It lists the kit's files the
   template no longer has, and deletes none. `update-from-template` uses
   it.
 * Added: `scripts/project-checks.sh` and `.github/workflows/project.yml`

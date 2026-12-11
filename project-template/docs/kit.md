@@ -77,6 +77,8 @@ except what is the project's inside them:
   of this project only go (from `start-project` and the lessons);
 - `scripts/project-checks.sh` and `.github/workflows/project.yml`, the
   checks of the project's language;
+- the lines the project added to `.github/CODEOWNERS`, kept after the
+  kit's;
 - the skills the project added, and `.claude/settings.local.json`.
 
 `CONTRIBUTING.md`, `REUSE.toml`, `docs/engineering.md`,

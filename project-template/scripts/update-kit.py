@@ -12,6 +12,7 @@ the kit's files over this project's. What is the project's is kept:
 
 - the block of AGENTS.md between the `project` markers, the project's own
   rules, and the "not started" section once the project has started;
+- the lines the project added to .github/CODEOWNERS (MERGED below);
 - the files the kit gives once and the project then owns (ONCE below),
   among them scripts/project-checks.sh and .github/workflows/project.yml;
 - every other file: docs, records, the Second Brain, the code, and the
@@ -47,6 +48,8 @@ ONCE = {'scripts/project-checks.sh', '.github/workflows/project.yml', 'CONTRIBUT
         'docs/dashboard/reviews.tsv', 'docs/dashboard/scope.tsv'}
 # Never the kit's, even inside one of its folders.
 NEVER = {'.claude/settings.local.json'}
+# The kit's lines, with the lines the project added kept after them.
+MERGED = {'.github/CODEOWNERS'}
 OPTIONS = [('name', '--name'), ('summary', '--summary'), ('owner', '--owner'), ('repo', '--repo'),
            ('repo_language', '--repo-lang'), ('owner_language', '--owner-lang'),
            ('dashboard_language', '--dashboard-lang'), ('timezone', '--timezone'),
@@ -143,6 +146,15 @@ def main():
                     if not args.dry_run:
                         mine.write_text(text, encoding='utf-8')
                 continue
+            if rel in MERGED and mine.is_file():
+                kit_lines = path.read_text(encoding='utf-8').splitlines()
+                own = [line for line in mine.read_text(encoding='utf-8').splitlines() if line not in kit_lines]
+                text = '\n'.join(kit_lines + own) + '\n'
+                if text != mine.read_text(encoding='utf-8'):
+                    changed.append(rel)
+                    if not args.dry_run:
+                        mine.write_text(text, encoding='utf-8')
+                continue
             if mine.is_file() and filecmp.cmp(path, mine, shallow=False):
                 continue
             (changed if mine.exists() else added).append(rel)
@@ -155,7 +167,7 @@ def main():
         for mine in sorted(mine_kit):
             rel = mine.relative_to(ROOT).as_posix()
             if ('__pycache__' in mine.parts or mine.is_dir()
-                    or not is_kit(rel) or rel in ONCE or (new / rel).exists() or (new / rel).is_symlink()):
+                    or not is_kit(rel) or rel in ONCE or rel in MERGED or (new / rel).exists() or (new / rel).is_symlink()):
                 continue
             if rel.startswith('.claude/skills/') and not (new / pathlib.Path(rel).parts[0] / 'skills'
                                                           / pathlib.Path(rel).parts[2]).exists():
