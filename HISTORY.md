@@ -5,6 +5,19 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.27.6 (2026-12-11)
+
+* Recorded: the first comparison of agents, on the maker's computer, in
+  `tools/eval/results.tsv`: the six tasks once in Claude Code, OpenCode
+  and Pi on the same model, NVIDIA Nemotron 3 Ultra through OpenRouter.
+  Claude Code and OpenCode passed 4 of 6, Pi 3 of 6; only Claude Code
+  kept the maker's decision in task 3, and none wrote the project log in
+  task 6 (docs only). `OTHER-MODELS.md` and `OUTROS-MODELOS.md` open with
+  why Claude Code comes first, these numbers and the agent for each case.
+* Fixed: the evaluation records an agent's version as the first word of
+  `--version` with a digit (`opencode v2.5.1` gave `opencode`).
+  A project takes only the version line of `docs/kit.md`.
+
 ## Changes in 1.27.5 (2026-12-11)
 
 * Fixed: the evaluation runs Claude Code with `IS_SANDBOX=1`, which

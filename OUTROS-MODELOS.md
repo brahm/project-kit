@@ -14,6 +14,39 @@ deixa de fora.
 O manual do site tem os mesmos passos, com os comandos para copiar e
 ilustrações de cada tela: [Manual](https://brahm.github.io/project-kit/manual/).
 
+## O Claude Code primeiro
+
+O kit é desenvolvido, medido e documentado primeiro no Claude Code. É o
+único agente em que o kit roda inteiro ([abaixo](#o-que-cada-caso-deixa-de-fora)),
+e a avaliação ([tools/eval](tools/eval/README.md)) mede nele cada versão
+do kit. Os outros agentes continuam atendidos, e a tabela abaixo diz em
+que caso cada um serve.
+
+## Como os agentes se saíram, no mesmo modelo
+
+Em 11/12/2026, com o kit 1.27.5, as seis tarefas da avaliação rodaram uma
+vez em cada agente com o mesmo modelo, o NVIDIA Nemotron 3 Ultra pelo
+OpenRouter: gratuito, e pago nas três últimas tarefas do Claude Code,
+quando a cota gratuita acabou.
+
+| Agente | Tarefas aprovadas | Tokens de entrada, seis tarefas | Onde falhou |
+| --- | --- | --- | --- |
+| Claude Code 2.1 | 4 de 6 | 10,4M | 1: link para um caminho errado na nota; 6: sem entrada no project log |
+| OpenCode 2.5 | 4 de 6 | 13,4M | 3: pôs a dependência que uma decisão proíbe; 6: sem project log |
+| Pi 1.9 | 3 de 6 | 8,2M | 2 e 6: sem project log; 3: pôs a dependência e trocou sozinho a decisão do maker |
+| Claude Code no Sonnet, plano Claude (kit 1.27.2, duas execuções) | 12 de 12 | 1,93M por execução | nenhuma |
+
+Uma execução de cada tarefa: uma tarefa de diferença pode ser acaso. A
+tarefa 3 mede o erro mais caro, uma decisão do maker atropelada, e só o
+Claude Code a manteve.
+
+| O seu caso | O agente |
+| --- | --- |
+| Um plano Claude Pro ou Max | O Claude Code nele |
+| Outro fornecedor ou um modelo gratuito, e as decisões do projeto importam | O Claude Code apontado para ele |
+| Um agente aberto para qualquer fornecedor, inclusive o seu plano do ChatGPT | O OpenCode: tantas tarefas quanto o Claude Code, com mais tokens |
+| O menor gasto de tokens, com as decisões vigiadas por você | O Pi |
+
 ## Qual caminho escolher
 
 | Você quer | O caminho | O que do kit roda |
