@@ -191,7 +191,8 @@ assert 'not-started' not in text
 p.write_text(text)
 PY
 python3 scripts/dashboard.py --record --no-prs --out "$WORK/site/index.html" --artifact "$WORK/site/fragment.html"
-python3 scripts/check-evidence.py >/dev/null      # its first run lists the items done so far
+must_fail 'a list of legacy never committed, in CI' 'legacy.txt is missing' env CI=true python3 scripts/check-evidence.py
+python3 scripts/check-evidence.py --init >/dev/null      # its first run lists the items done so far
 git add -A && git commit -qm 'Start the project'
 git update-ref refs/remotes/origin/main HEAD
 state=$(python3 scripts/status.py)

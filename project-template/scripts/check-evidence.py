@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: {{LICENSE}}
 """Checks that every item done in the inventory points to its evidence.
 
-Usage: scripts/check-evidence.py [--list]
+Usage: scripts/check-evidence.py [--list] [--init]
 
 An item counts as done when its scope is In, its status Done and its
 review `-` (docs/inventory/README.md). Its evidence is one of:
@@ -21,11 +21,14 @@ id of the item (`F-012 AC-2`).
 
 The items that were done before this check existed are not asked for
 evidence: the first run in a project started writes them to
-docs/inventory/legacy.txt, to be committed. An id leaves that list when the item gets its evidence; none
+docs/inventory/legacy.txt, to be committed. In CI (the variable CI set)
+a missing list is not written but fails, so that a list never committed
+cannot excuse every item; --init writes it there too. An id leaves that list when the item gets its evidence; none
 is added to it by hand.
 
 --list prints, for each item done, its evidence or that it is legacy.
 """
+import os
 import pathlib
 import re
 import subprocess
@@ -117,6 +120,9 @@ def main():
     legacy = read_legacy()
     if legacy is None:
         legacy = [item for item in items if found[item] is None]
+        if legacy and os.environ.get('CI') and '--init' not in sys.argv[1:]:
+            sys.exit(f'docs/inventory/legacy.txt is missing and {len(legacy)} item(s) done have no evidence: '
+                     'run scripts/check-evidence.py on your computer and commit the list it writes')
         LEGACY.write_text(LEGACY_HEAD + ''.join(f'{i}\n' for i in legacy), encoding='utf-8')
         print(f'docs/inventory/legacy.txt written: {len(legacy)} item(s) done before this check '
               'are not asked for evidence. Commit it.')

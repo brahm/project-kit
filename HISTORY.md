@@ -13,7 +13,7 @@ skill).
   criterion of its specification is cited by a test (`F-012 AC-2`). Its
   first run in a project writes the items already done without evidence
   to `docs/inventory/legacy.txt`, which are not asked for it; commit that
-  file. The first step of the milestone "product oracles" of the plan
+  file. In CI a missing list fails instead of being written. The first step of the milestone "product oracles" of the plan
   for 2.0. A project updating takes `scripts/check-evidence.py`,
   `scripts/check-all.sh`, `.github/workflows/checks.yml`,
   `.claude/settings.json` and `docs/inventory/README.md`, runs the check

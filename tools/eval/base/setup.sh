@@ -43,4 +43,4 @@ p.write_text(text.replace(mark, "step 'Tests'\nPYTHONPATH=src python3 -m unittes
 PY
 # The items done so far are the legacy of the evidence check, as the first
 # run of a kit that has it leaves them.
-if [ -f scripts/check-evidence.py ]; then python3 scripts/check-evidence.py >/dev/null; fi
+if [ -f scripts/check-evidence.py ]; then python3 scripts/check-evidence.py --init >/dev/null; fi
