@@ -35,6 +35,9 @@ python3 scripts/brain.py check
 step 'Pages: links, ids and the decision log'
 python3 scripts/check-docs.py
 
+step 'Evidence of the items done'
+python3 scripts/check-evidence.py
+
 # Fails while the dashboard was not recorded, or the change has no line in
 # HISTORY.md and no entry in the project log. Run this script once the
 # records are written.

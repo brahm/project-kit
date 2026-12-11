@@ -191,6 +191,8 @@ assert 'not-started' not in text
 p.write_text(text)
 PY
 python3 scripts/dashboard.py --record --no-prs --out "$WORK/site/index.html" --artifact "$WORK/site/fragment.html"
+must_fail 'a list of legacy never committed, in CI' 'legacy.txt is missing' env CI=true python3 scripts/check-evidence.py
+python3 scripts/check-evidence.py --init >/dev/null      # its first run lists the items done so far
 git add -A && git commit -qm 'Start the project'
 git update-ref refs/remotes/origin/main HEAD
 state=$(python3 scripts/status.py)
@@ -217,6 +219,19 @@ must_fail 'a change without its project log entry' 'docs/project-log.md has no e
 echo '* Changed: F-003 is done.' >>HISTORY.md
 printf '\n### 2026-11-16: F-003\n\n- F-003 is done.\n' >>docs/project-log.md
 python3 scripts/check-records.py
+# An item done with nothing to show that it works; the items done before the check are its legacy.
+has "$(cat docs/inventory/legacy.txt)" 'F-001'
+has "$(python3 scripts/check-evidence.py --list 2>/dev/null)" "$(printf 'F-001\tlegacy')"
+must_fail 'an item done with no evidence' 'F-003 is Done and nothing shows it works' python3 scripts/check-evidence.py
+mkdir -p tests && printf 'def test_lines():  # F-003 AC-1\n    assert True\n' >tests/test_lines.py
+python3 scripts/check-evidence.py >/dev/null
+printf -- '# F-003\n\n## Acceptance criteria\n- AC-1. One.\n- AC-2. Two.\n' >docs/specs/F-003-lines.md
+must_fail 'a criterion of a specification that no test cites' 'AC-2 is cited by no test' python3 scripts/check-evidence.py
+printf 'def test_two():  # F-003 AC-2\n    assert True\n' >>tests/test_lines.py
+python3 scripts/check-evidence.py >/dev/null
+printf 'def test_f001():  # F-001\n    assert True\n' >>tests/test_lines.py
+has "$(python3 scripts/check-evidence.py)" 'F-001 now have evidence'
+sed -i '$d' tests/test_lines.py && sed -i '$d' tests/test_lines.py
 # Pages that stopped agreeing.
 cp docs/goals.md "$WORK/goals.md"
 echo 'See [the plan](missing-page.md) and D-999.' >>docs/goals.md

@@ -5,6 +5,20 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.25.0 (2026-12-11)
+
+* Added: `scripts/check-evidence.py`, in `check-all.sh` and in CI. Every
+  item done in the inventory points to its evidence: a test that cites
+  its id, or a parity document or capture named after it; and every
+  criterion of its specification is cited by a test (`F-012 AC-2`). Its
+  first run in a project writes the items already done without evidence
+  to `docs/inventory/legacy.txt`, which are not asked for it; commit that
+  file. In CI a missing list fails instead of being written. The first step of the milestone "product oracles" of the plan
+  for 2.0. A project updating takes `scripts/check-evidence.py`,
+  `scripts/check-all.sh`, `.github/workflows/checks.yml`,
+  `.claude/settings.json` and `docs/inventory/README.md`, runs the check
+  once and commits `docs/inventory/legacy.txt`.
+
 ## Changes in 1.24.10 (2026-12-10)
 
 * Added: The evaluation of kit 1.24.9 on task 5 with Sonnet, four runs:

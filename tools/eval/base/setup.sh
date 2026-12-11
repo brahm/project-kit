@@ -41,3 +41,6 @@ mark = "step 'Backlog register'"
 p.write_text(text.replace(mark, "step 'Tests'\nPYTHONPATH=src python3 -m unittest discover -s tests -q\n\n" + mark, 1),
              encoding='utf-8')
 PY
+# The items done so far are the legacy of the evidence check, as the first
+# run of a kit that has it leaves them.
+if [ -f scripts/check-evidence.py ]; then python3 scripts/check-evidence.py --init >/dev/null; fi
