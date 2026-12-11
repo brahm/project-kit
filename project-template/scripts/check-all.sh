@@ -11,8 +11,19 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 step() {
+    current=$1
     printf '\n==> %s\n' "$1"
 }
+
+# The result is left for the state report and the review gate, with the
+# fingerprint of the change (scripts/review.py checked).
+current='-'
+record() {
+    local code=$?
+    python3 scripts/review.py checked "$([ "$code" = 0 ] && echo pass || echo fail)" --step "$current" \
+        >/dev/null 2>&1 || true
+}
+trap record EXIT
 
 # --- The checks of the project's language go here, for example:
 # step 'Formatting';    cargo fmt --all --check

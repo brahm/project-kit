@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 1.25.1 |
+| Kit version | 1.25.2 |
 
 ## How the pieces fit
 
@@ -28,7 +28,7 @@ project, and how the project and the template stay in step.
 | `scripts/status.py` | The state of the project in a few lines, so that an agent does not read five pages to learn it, with the skill the state calls for (`start-project`, `close-phase`, `capture-lesson`) | At the start of a session, by a hook, an extension or a plugin of each agent that has one |
 | `docs/brain/` and `scripts/brain.py` | The Second Brain: what the project knows, one note per subject; `find` searches the notes and the records at once, `index` lists the notes, `check` keeps them well formed ([brain/README.md](brain/README.md)) | `find` before a task; the notes are written by `update-brain` as the agent learns |
 | `scripts/code-graph.sh` | Optional: a graph of the code, built by [Graphify](https://github.com/Graphify-Labs/graphify) from the code alone, with no model, so that the agent asks it which functions a task touches and who calls them instead of reading files one by one ([below](#the-code-graph)) | When a task touches code the agent has not read; built in seconds by each session, never committed |
-| `scripts/check-all.sh` | Every check: the language's, the backlog, the dashboard sources, the docs, the records, the licences | Once before a set of tasks ends, and in CI |
+| `scripts/check-all.sh` | Every check: the language's, the backlog, the dashboard sources, the docs, the evidence, the records, the licences; it leaves its result with the fingerprint of the change for the state report and the review gate | Once before a set of tasks ends, and in CI |
 | `scripts/check-docs.py` | Links between pages resolve, ids cited exist, the decision log is well formed, no placeholder is left | In `check-all.sh` |
 | `scripts/check-evidence.py` | Every item done points to its evidence: a test that cites its id, or a parity document or capture named after it; every criterion of its specification is cited by a test. Items done before the check are listed once in `docs/inventory/legacy.txt` | In `check-all.sh` and in CI |
 | `scripts/check-records.py` | The dashboard was recorded, and a change comes with its HISTORY line and its project log entry | In `check-all.sh` and on pull requests |
@@ -165,9 +165,12 @@ the skill `open-code-review`, and the hooks make sure it does not
 forget. `scripts/review.py prepare` lists the files and the rules,
 `record` checks the result and adds a row to
 `docs/dashboard/reviews.tsv`, and `gate` refuses `gh pr create` and
-`gh pr ready` while the change has no review recorded, or a critical or
-high finding left open. A fix made after the review needs a new one; the
-records written after it (`docs/`, `HISTORY.md`) do not.
+`gh pr ready` while the change has no review recorded, a critical or
+high finding left open, or no passing run of `scripts/check-all.sh` on
+the change as it is (`check-all.sh` leaves its result in
+`.review/checks.json`, and the state report shows it). A fix made after
+the review needs a new review and a new run; the records written after
+them (`docs/`, `HISTORY.md`) do not.
 
 | Agent | Where the gate runs |
 | --- | --- |

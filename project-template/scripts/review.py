@@ -10,6 +10,7 @@ Usage:
   scripts/review.py cross [--by claude|codex]              (a second opinion from another provider)
   scripts/review.py gate [--format plain|cursor|copilot]   (a hook: reads the tool call on stdin)
   scripts/review.py check                                  (the pre-push hook: warns only)
+  scripts/review.py checked pass|fail [--step NAME]        (check-all.sh records its result)
 
 `prepare` lists the files of the change against the main branch and the
 review rules of each, with the `ocr` CLI in delegation mode when it is
@@ -33,6 +34,11 @@ high finding left open. It never blocks anything else, and an error of its
 own lets the command through. `check` says the same before a push, for
 every agent and for people, without blocking it.
 
+`checked` is how `scripts/check-all.sh` leaves its last result, with the
+fingerprint of the change, in `.review/checks.json` (not committed): the
+state report opens the next session with it, and `gate` also refuses a
+pull request while the checks have not passed on the change as it is.
+
 The change is known by its fingerprint: a hash of its diff against the
 merge base, without `docs/` and `HISTORY.md`, so that the records written
 after the review do not make it stale while a fix to the code does.
@@ -55,6 +61,7 @@ import zoneinfo
 
 ROOT = pathlib.Path(os.environ.get('REVIEW_ROOT') or pathlib.Path(__file__).resolve().parent.parent)  # the CI runs a copy
 LEDGER = ROOT / 'docs/dashboard/reviews.tsv'
+CHECKS = ROOT / '.review' / 'checks.json'
 COLUMNS = ['date', 'source', 'pr', 'head', 'fingerprint', 'engine', 'files', 'reviewed', 'skipped',
            'critical', 'high', 'medium', 'low', 'fixed', 'deferred', 'dismissed', 'open',
            'open_blocking', 'behavior_changes', 'categories']
@@ -511,7 +518,49 @@ def verdict(base=None):
     if int(rows[-1].get('open_blocking') or 0):
         return ('the last review of this change left findings open; fix every critical or high one, '
                 'or move it to the backlog (defer-work), and record the review again.')
+    last = last_checks()
+    if not last or not last['current'] or last.get('result') != 'pass':
+        return ('scripts/check-all.sh has not passed on this change as it is. Run it, fix what it reports, '
+                'and run it again until it passes.')
     return None
+
+
+def checked(args):
+    """Records the result of scripts/check-all.sh for the change as it is now."""
+    try:
+        print_ = fingerprint(base_ref())
+    except RuntimeError:            # no main branch to compare with: nothing to tie the result to
+        print_ = None
+    CHECKS.parent.mkdir(exist_ok=True)
+    CHECKS.write_text(json.dumps({'fingerprint': print_, 'result': args.result, 'step': args.step,
+                                  'at': datetime.datetime.now().astimezone().isoformat(timespec='minutes')}) + '\n',
+                      encoding='utf-8')
+    return 0
+
+
+def last_checks():
+    """The last result of check-all.sh, with 'current' telling whether it is of the change as it is now; or None."""
+    try:
+        last = json.loads(CHECKS.read_text(encoding='utf-8'))
+        last['current'] = last.get('fingerprint') is not None and last['fingerprint'] == fingerprint(base_ref())
+        return last
+    except (OSError, ValueError, RuntimeError, AttributeError):
+        return None
+
+
+def checks_line():
+    """One line for the state report about the last run of check-all.sh, or None."""
+    last = last_checks()
+    if not last:
+        return None
+    when = str(last.get('at', ''))[:16].replace('T', ' ')
+    if not last['current']:
+        return (f'Checks: the last run of scripts/check-all.sh ({when}) was on an earlier state of the change; '
+                'run it again before the pull request.')
+    if last.get('result') == 'pass':
+        return f'Checks: scripts/check-all.sh passed on the change as it is ({when}).'
+    return (f'Checks: scripts/check-all.sh failed on the change as it is ({when}), at "{last.get("step")}": '
+            'fix that before anything else.')
 
 
 def command_of(payload):
@@ -576,9 +625,13 @@ def main():
     g = sub.add_parser('gate')
     g.add_argument('--format', choices=['plain', 'cursor', 'copilot'], default='plain')
     sub.add_parser('check')
+    k = sub.add_parser('checked')
+    k.add_argument('result', choices=['pass', 'fail'])
+    k.add_argument('--step', default='-')
     args = parser.parse_args()
     try:
-        return {'prepare': prepare, 'record': record, 'cross': cross, 'gate': gate, 'check': check}[args.cmd](args)
+        return {'prepare': prepare, 'record': record, 'cross': cross, 'gate': gate, 'check': check,
+                'checked': checked}[args.cmd](args)
     except (RuntimeError, subprocess.CalledProcessError) as e:
         print(f'review: {getattr(e, "stderr", "") or e}', file=sys.stderr)
         return 2

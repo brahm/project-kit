@@ -177,6 +177,14 @@ def digest():
                    + (f'; {ev["missing"]} show nothing (`python3 scripts/check-evidence.py`)' if ev['missing'] else '')
                    + '.')
 
+    try:
+        import review
+        line = review.checks_line()
+    except Exception:       # never lose the rest of the state for it
+        line = None
+    if line:
+        out.append(line)
+
     _, pending = dk.load_changes(dk.snapshot_now(items, phases, backlog), today)
     if pending:
         out.append(f'{len(pending)} changes of status are not recorded yet: run '

@@ -202,6 +202,7 @@ has "$state" 'Nothing is left in P0: close it now with the close-phase skill'
 has "$state" 'Rules: AGENTS.md'
 [ "$(wc -l <<<"$state")" -le 30 ] || fail 'the state report is longer than 30 lines'
 scripts/check-all.sh >"$WORK/check.log" 2>&1 || { cat "$WORK/check.log"; fail 'check-all.sh on a project under way'; }
+has "$(python3 scripts/status.py)" 'Checks: scripts/check-all.sh passed on the change as it is'
 
 step 'Each guard catches the mistake it exists for'
 # A session that changed nothing but its own record, which the hook writes, owes no history line.
@@ -620,6 +621,9 @@ git checkout -qb review-test
 printf 'def f(x=[]):\n    x.append(1)\n    return x\n' >src_review.py
 git add -A && git commit -qm 'A change to review'
 gate() { printf '{"tool_name": "Bash", "tool_input": {"command": "%s"}}' "$1" | python3 scripts/review.py gate; }
+scripts/check-all.sh >/dev/null 2>&1 && fail 'check-all.sh passed a change without its records'
+has "$(python3 scripts/status.py)" 'failed on the change as it is'
+has "$(python3 scripts/status.py)" 'at "Records of the set of tasks"'
 gate 'ls -la' || fail 'the gate blocked a command that opens no pull request'
 gate 'gh pr ready 12 --undo' || fail 'the gate blocked turning a pull request back into a draft'
 must_fail 'a pull request through another shell' 'no code review recorded' gate "bash -lc 'gh -R ana/acme pr create'"
@@ -719,9 +723,12 @@ must_fail 'a high finding left open' 'left findings open' gate 'gh pr create'
 sed -i 's/"open"}/"fixed"}/' .review/result.json
 python3 scripts/review.py record .review/result.json >/dev/null
 git add -A && git commit -qm 'Record the review'                   # the record itself does not make it stale
+must_fail 'a pull request whose checks have not passed' 'check-all.sh has not passed' gate 'gh pr create'
+python3 scripts/review.py checked pass
 gate 'git push && gh pr create --fill' || fail 'the gate blocked a reviewed change'
 echo 'y = 1' >>src_review.py && git commit -qam 'A fix after the review'
 must_fail 'a change made after its review' 'no code review recorded' gate 'gh pr create'
+has "$(python3 scripts/status.py)" 'was on an earlier state of the change'
 has "$(python3 scripts/review.py check 2>&1)" 'warning'
 python3 scripts/dashboard.py --no-prs --out "$WORK/site/review.html" >/dev/null
 python3 - "$WORK/site/review.html" <<'PYR'

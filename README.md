@@ -98,7 +98,7 @@ loses track.
 
 | | What it does in the kit |
 | --- | --- |
-| **Harness** | Hooks print the state when a session opens and refuse a pull request with no code review. `scripts/check-all.sh` and the CI fail when a record is missing. The review of every pull request fails on a critical or high finding. Each skill has fixed steps for its moment |
+| **Harness** | Hooks print the state when a session opens, with the last result of the checks, and refuse a pull request with no code review or whose checks have not passed on the change as it is. `scripts/check-all.sh` and the CI fail when a record is missing. The review of every pull request fails on a critical or high finding. Each skill has fixed steps for its moment |
 | **Grounding** | `scripts/status.py` gives the state before the first step. `scripts/brain.py find` returns what the project already knows, before a task and before any question to the maker. The goals, decisions and scope in `docs/` come before a choice. The code graph answers who calls what from the code as it is today. A bug is reproduced by a test before any theory, a security finding counts only with a concrete result, and behaviour is compared with its reference before it is called done |
 
 Each needs the other. The harness makes the grounding happen: a hook shows
