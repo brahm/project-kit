@@ -394,9 +394,11 @@ mesmo.
    nova e diz o que fazer.
 
 O projeto em si é atualizado pelo agente dele: diga "atualize o kit". Ele
-lê o `HISTORY.md` do kit a partir da versão do projeto, traz cada mudança
-sem perder o que foi ajustado ao projeto (a skill `update-from-template`),
-roda as verificações e abre um pull request.
+lê o `HISTORY.md` do kit a partir da versão do projeto, copia os arquivos
+do kit com o `scripts/update-kit.py`, que mantém o que é do projeto (as
+regras próprias num bloco marcado do `AGENTS.md`, as verificações no
+`scripts/project-checks.sh`, a documentação e os registros), roda as
+verificações e abre um pull request (a skill `update-from-template`).
 
 ## Começar pelo "Use this template" do GitHub
 

@@ -1,0 +1,27 @@
+# The checks of this project's language: scripts/project-checks.sh, with
+# the setup its tools need (a toolchain, a cache) added before it. This
+# file is the project's: an update of the kit never replaces it.
+name: Project checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  project:
+    name: Format, lint, tests and documentation
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      # The setup of the language goes here, for example:
+      # - uses: dtolnay/rust-toolchain@stable
+      - name: Run the project's checks
+        run: scripts/project-checks.sh

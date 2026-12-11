@@ -1,6 +1,6 @@
 # The checks of the project rules: backlog register, dashboard sources,
-# pages, records and licences. Add the build, lint and test jobs of your
-# language beside them.
+# pages, records and licences. The checks of the project's language run in
+# .github/workflows/project.yml, which is the project's own.
 name: Checks
 
 on:

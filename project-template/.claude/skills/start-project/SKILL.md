@@ -45,12 +45,12 @@ unprompted. Read the pages you fill; scripts and skills need no reading now.
    the project as a whole. Delete the sections that do not apply, and
    fill "The technology of this project". Each choice the owner did not
    make is a decision `Current (assumed, not contested)` with its reason.
-7. **Fit the checks.** Put the format, lint, test and documentation commands
-   of the technology in `scripts/check-all.sh` and `.github/workflows/checks.yml`,
-   the build and test commands in `CONTRIBUTING.md`, the technology's entries
-   in `.gitignore`, and its review rules by path in `.opencodereview/rule.json`.
-   The checks must pass on the empty project. Keep `.github/workflows/review.yml`; with
-   no token yet, the report says to run `scripts/setup-github.sh`.
+7. **Fit the checks**, in the project's own files (`docs/kit.md`): format,
+   lint, test and doc commands in `scripts/project-checks.sh`, their setup
+   in `.github/workflows/project.yml`, build and test in `CONTRIBUTING.md`,
+   `.gitignore`, review rules by path in `.opencodereview/rule.json`, and
+   a rule only this project needs in the `project` block of `AGENTS.md`.
+   They pass on the empty project (no token yet: `scripts/setup-github.sh`).
 8. **Fit the skills** (`docs/kit.md`). They suit any technology: do not
    read them all looking for changes. Add a skill for a procedure this
    project will repeat (running it, a reference case, a release), and an

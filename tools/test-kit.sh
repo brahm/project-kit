@@ -60,8 +60,12 @@ version = re.search(r'\| Kit version \| (\S+) \|', (kit / 'project-template/docs
 history = (kit / 'HISTORY.md').read_text(encoding='utf-8')
 # Two pull requests open at once can both take the next version: the one
 # merged second takes the one after (AGENTS.md, "Changing the kit").
-versions = [tuple(map(int, v.split('.'))) for v in re.findall(r'^## Changes in (\d+\.\d+\.\d+) ', history, re.M)]
-if not version or not versions or versions[0] != tuple(map(int, version.group(1).split('.'))):
+def order(v):   # 2.0.0-alpha.1 comes before 2.0.0
+    core, _, pre = v.partition('-')
+    return (*map(int, core.split('.')), 0 if pre else 1,
+            tuple((0, int(p), '') if p.isdigit() else (1, 0, p) for p in pre.split('.')) if pre else ())
+versions = [order(v) for v in re.findall(r'^## Changes in (\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?) ', history, re.M)]
+if not version or not versions or versions[0] != order(version.group(1)):
     problems.append('the kit version of project-template/docs/kit.md is not the first heading of HISTORY.md')
 if versions != sorted(set(versions), reverse=True):
     problems.append('HISTORY.md: a version has two headings, or they are out of order; take the next version')
@@ -203,14 +207,52 @@ has "$state" 'Rules: AGENTS.md'
 [ "$(wc -l <<<"$state")" -le 30 ] || fail 'the state report is longer than 30 lines'
 scripts/check-all.sh >"$WORK/check.log" 2>&1 || { cat "$WORK/check.log"; fail 'check-all.sh on a project under way'; }
 has "$(python3 scripts/status.py)" 'Checks: scripts/check-all.sh passed on the change as it is'
-has "$(python3 scripts/status.py)" 'No tests: scripts/check-all.sh runs no check of the project'"'"'s language'
-has "$(python3 scripts/check-evidence.py 2>&1)" 'warning: scripts/check-all.sh runs no check'
-cp scripts/check-all.sh "$WORK/check-all.sh"
-sed -i "s/^step 'Backlog register'/step 'Tests'\ntrue\n\nstep 'Backlog register'/" scripts/check-all.sh
+has "$(python3 scripts/status.py)" 'No tests: the project runs no check of its language'
+has "$(python3 scripts/check-evidence.py 2>&1)" 'warning: the project runs no check of its language'
+cp scripts/project-checks.sh "$WORK/project-checks.sh"
+printf "step 'Tests'\ntrue\n" >>scripts/project-checks.sh
 case "$(python3 scripts/status.py) $(python3 scripts/check-evidence.py 2>&1)" in
     *'No tests'*|*warning*) fail 'the warning of a project without tests stayed after a step of tests was added' ;;
 esac
+has "$(scripts/check-all.sh 2>&1)" '==> Tests'          # check-all.sh runs the project's checks
+cp "$WORK/project-checks.sh" scripts/project-checks.sh
+# A project of kit 1.x keeps its checks in check-all.sh.
+mv scripts/project-checks.sh "$WORK/project-checks.sh"
+cp scripts/check-all.sh "$WORK/check-all.sh"
+sed -i "s/^step 'Backlog register'/step 'Tests'\ntrue\n\nstep 'Backlog register'/" scripts/check-all.sh
+[ -z "$(python3 scripts/check-evidence.py 2>&1 | grep warning)" ] || fail 'the checks of a 1.x project in check-all.sh were not seen'
 cp "$WORK/check-all.sh" scripts/check-all.sh
+mv "$WORK/project-checks.sh" scripts/project-checks.sh
+scripts/check-all.sh >/dev/null 2>&1 || true      # its result, for the change as it is again
+
+step 'An update of the kit keeps what belongs to the project'
+has "$(cat docs/kit.toml)" 'name = "acme"'
+cp -R . "$WORK/before-update"
+sed -i 's|<!-- project end -->|25. **Money in cents.**\n<!-- project end -->|' AGENTS.md
+printf "step 'Own check'\ntrue\n" >>scripts/project-checks.sh
+mkdir -p .claude/skills/run-app && printf -- '---\nname: run-app\ndescription: Use to run it.\n---\n' >.claude/skills/run-app/SKILL.md
+echo '# fitted here' >>docs/engineering.md
+echo '/src/billing/ @ana' >>.github/CODEOWNERS
+echo '# an old line' >>scripts/kit.py
+echo 'old' >scripts/old-tool.py
+out=$(python3 scripts/update-kit.py "$KIT/project-template")
+has "$out" 'scripts/kit.py'
+has "$out" 'scripts/old-tool.py'                  # listed, not deleted
+has "$(cat AGENTS.md)" 'Money in cents'
+has "$(cat scripts/project-checks.sh)" 'Own check'
+has "$(cat docs/engineering.md)" '# fitted here'
+has "$(cat .github/CODEOWNERS)" '/src/billing/ @ana'
+has "$(cat .github/CODEOWNERS)" '/.github/ @ana'
+[ -f .claude/skills/run-app/SKILL.md ] && [ -f scripts/old-tool.py ] || fail 'the update removed a file of the project'
+! grep -q 'an old line' scripts/kit.py || fail 'the update left a kit file as it was'
+python3 scripts/update-kit.py "$KIT/project-template" >"$WORK/update2.txt"
+! grep -qE '^(Changed|Added)' "$WORK/update2.txt" || fail 'a second update changed files'
+rm -rf ./* ./.[!.]* && cp -R "$WORK/before-update/." . && rm -rf "$WORK/before-update"
+mv docs/kit.toml "$WORK/kit.toml"
+must_fail 'an update without the values of the project' 'docs/kit.toml cannot be read' python3 scripts/update-kit.py "$KIT/project-template"
+mv "$WORK/kit.toml" docs/kit.toml
+must_fail 'an update from a folder that is not the template' 'is not the folder project-template' python3 scripts/update-kit.py "$WORK"
+echo 'ok'
 
 step 'Each guard catches the mistake it exists for'
 # A session that changed nothing but its own record, which the hook writes, owes no history line.

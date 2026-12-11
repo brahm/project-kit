@@ -28,7 +28,7 @@ report needs (the id, the phase, the reason), never a sentence for it:
 The scripts, by short name: status, brain, dashboard, backlog
 (check-backlog.py), docs (check-docs.py), evidence (check-evidence.py),
 records (check-records.py), check (check-all.sh), review, security,
-sessions, ponytail, graph (code-graph.sh).
+sessions, ponytail, graph (code-graph.sh), update (update-kit.py).
 """
 import argparse
 import pathlib
@@ -46,7 +46,7 @@ PHASES = ROOT / 'docs' / 'dashboard' / 'phases.tsv'
 SCRIPTS = {'status': 'status.py', 'brain': 'brain.py', 'dashboard': 'dashboard.py', 'backlog': 'check-backlog.py',
            'docs': 'check-docs.py', 'evidence': 'check-evidence.py', 'records': 'check-records.py',
            'check': 'check-all.sh', 'review': 'review.py', 'security': 'security.py', 'sessions': 'sessions.py',
-           'ponytail': 'ponytail.py', 'graph': 'code-graph.sh'}
+           'ponytail': 'ponytail.py', 'graph': 'code-graph.sh', 'update': 'update-kit.py'}
 ASSUMED = 'Current (assumed, not contested)'
 
 

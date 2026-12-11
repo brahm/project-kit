@@ -385,9 +385,11 @@ same.
    newest, and says what to do.
 
 The project itself is updated by its agent: say "update the kit". It reads
-the kit's `HISTORY.md` from the project's version on, takes each change
-without losing what was fitted to the project (the `update-from-template`
-skill), runs the checks and opens a pull request.
+the kit's `HISTORY.md` from the project's version on, copies the kit's
+files with `scripts/update-kit.py`, which keeps what belongs to the
+project (its own rules in a marked block of `AGENTS.md`, its checks in
+`scripts/project-checks.sh`, its docs and records), runs the checks and
+opens a pull request (the `update-from-template` skill).
 
 ## Starting from GitHub's "Use this template"
 

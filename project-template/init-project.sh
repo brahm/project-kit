@@ -12,16 +12,20 @@
 #       [--timezone America/Sao_Paulo] [--license MIT] \
 #       [--dashboard-url URL] [--tools all|claude,codex,pi,opencode,gemini,copilot,cursor] \
 #       [--copy] [--keep]
+#   ./init-project.sh --render --year 2026 ...   (scripts/update-kit.py)
 #
 # Values not given are asked for at a terminal, and otherwise take their
 # default: the name of the folder, the git user, the `origin` remote.
 # --copy copies the skills for each agent instead of linking them (use it
-# on Windows). Needs bash, sed and python3.
+# on Windows). The values are kept in docs/kit.toml, from which
+# scripts/update-kit.py fills a newer template the same way; --render fills
+# the files and sets up each agent's, and does nothing else. Needs bash,
+# sed and python3.
 
 set -euo pipefail
 cd "$(dirname "$0")"
 
-NAME= SUMMARY= OWNER= REPO= REPO_LANG= OWNER_LANG= DASH_LANG= TZ_= LICENSE= DASH_URL= TOOLS=all COPY=0 KEEP=0
+NAME= SUMMARY= OWNER= REPO= REPO_LANG= OWNER_LANG= DASH_LANG= TZ_= LICENSE= DASH_URL= TOOLS=all COPY=0 KEEP=0 RENDER=0 YEAR=
 while [ $# -gt 0 ]; do
     case "$1" in
         --name) NAME=$2; shift 2 ;;
@@ -37,7 +41,9 @@ while [ $# -gt 0 ]; do
         --tools) TOOLS=$2; shift 2 ;;
         --copy) COPY=1; shift ;;
         --keep) KEEP=1; shift ;;
-        -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
+        --render) RENDER=1; KEEP=1; shift ;;
+        --year) YEAR=$2; shift 2 ;;
+        -h|--help) sed -n '2,23p' "$0"; exit 0 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
 done
@@ -69,7 +75,7 @@ ask LICENSE 'SPDX licence of the project' 'MIT'
 ask DASH_URL 'Address of a hosted copy of the dashboard (empty for none)' ''
 
 TODAY=$(date +%F)
-YEAR=$(date +%Y)
+YEAR=${YEAR:-$(date +%Y)}
 [ -n "$DASH_URL" ] || DASH_URL='none yet (set it here when the owner creates one)'
 
 # Check the values before any file changes: a bad one found later would
@@ -114,6 +120,21 @@ for path in pathlib.Path('.').rglob('*'):
         new = new.replace(key, os.environ[var])
     if new != text:
         path.write_text(new, encoding='utf-8')
+PY
+
+# The values, for the updates of the kit (scripts/update-kit.py).
+[ "$RENDER" = 1 ] || python3 - "$TOOLS" "$COPY" <<'PY'
+import json, os, sys
+keys = [('name', 'NAME'), ('summary', 'SUMMARY'), ('owner', 'OWNER'), ('repo', 'REPO'),
+        ('repo_language', 'REPO_LANG'), ('owner_language', 'OWNER_LANG'),
+        ('dashboard_language', 'DASH_LANG'), ('timezone', 'TZ_'), ('license', 'LICENSE'),
+        ('dashboard_url', 'DASH_URL'), ('year', 'YEAR')]
+lines = ['# The values init-project.sh filled in, read by scripts/update-kit.py to fill',
+         '# a newer version of the kit the same way. Edit a value here, and the next',
+         '# update of the kit takes it.', '', '[project]']
+lines += [f'{key} = {json.dumps(os.environ[var], ensure_ascii=False)}' for key, var in keys]
+lines += ['', '[agents]', f'tools = {json.dumps(sys.argv[1])}', f'copy_skills = {"true" if sys.argv[2] == "1" else "false"}']
+open('docs/kit.toml', 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
 PY
 
 # Give each agent the shared skills and a pointer to AGENTS.md.
@@ -217,6 +238,9 @@ if [ -n "$REPO" ]; then
 else
     echo 'No GitHub repository given: write .github/CODEOWNERS when there is one (docs/kit.md).'
 fi
+
+# A render for an update of the kit stops here: the rest is done once.
+[ "$RENDER" = 0 ] || exit 0
 
 # Every agent, Pi included, and every person: a warning before a push whose
 # change has no code review recorded. An existing pre-push hook is kept.
