@@ -5,6 +5,17 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.27.5 (2026-12-11)
+
+* Fixed: the evaluation runs Claude Code with `IS_SANDBOX=1`, which
+  `--sandboxed` confirms, since as root (a container) Claude Code refuses
+  `--dangerously-skip-permissions` without it; and a session without JSON
+  shows the end of its error, where the cause is, instead of the warnings
+  before it. `OTHER-MODELS.md` and `OUTROS-MODELOS.md` say that Claude
+  Code takes a model of another provider only under one of its own names
+  (`ANTHROPIC_DEFAULT_SONNET_MODEL` and `--model sonnet`). A project
+  takes only the version line of `docs/kit.md`.
+
 ## Changes in 1.27.4 (2026-12-11)
 
 * Fixed: the evaluation gives OpenCode 2 `--standalone`, without which

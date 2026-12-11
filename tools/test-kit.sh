@@ -1091,7 +1091,15 @@ echo '{"type":"message_end","message":{"role":"assistant","stopReason":"toolUse"
 echo '{"type":"message_end","message":{"role":"assistant","stopReason":"error","errorMessage":"rate limited","usage":{"input":1,"output":0,"cacheRead":0,"cacheWrite":0,"cost":{"total":0}}}}'
 bash "$KIT/tools/eval/tasks/06-docs-only/solutions/right.sh" 1
 SH
-chmod +x "$WORK/agents/opencode" "$WORK/agents/pi"
+cat >"$WORK/agents/claude" <<SH
+#!/usr/bin/env bash
+[ "\$1" = --version ] && { echo 2.9.0; exit; }
+echo 'Ignoring permissions.allow entries: this workspace has not been trusted.' >&2
+[ "\$IS_SANDBOX" = 1 ] || { echo 'the skip of permissions cannot be used as root' >&2; exit 1; }
+bash "$KIT/tools/eval/tasks/06-docs-only/solutions/right.sh" 1
+echo '{"type":"result","is_error":false,"num_turns":3,"total_cost_usd":0,"usage":{"input_tokens":10,"cache_creation_input_tokens":20,"cache_read_input_tokens":30,"output_tokens":4}}'
+SH
+chmod +x "$WORK/agents/opencode" "$WORK/agents/pi" "$WORK/agents/claude"
 PATH="$WORK/agents:$PATH" python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent opencode --model openrouter/x \
     --sandboxed --results "$WORK/eval.tsv" --keep "$WORK/eval-keep" >/dev/null || fail 'the run of OpenCode'
 has "$(tail -n 1 "$WORK/eval.tsv")" "$(printf 'opencode\t1.2.3\topenrouter/x\t06-docs-only\t1\tpass\t1660\t27\t0.03')"
@@ -1104,6 +1112,10 @@ PATH="$WORK/agents:$PATH" python3 "$KIT/tools/eval/run.py" --task 06-docs-only -
     --sandboxed --results "$WORK/eval.tsv" >/dev/null || fail 'the run of Pi'
 has "$(tail -n 1 "$WORK/eval.tsv")" "$(printf 'pi\t0.9.0\tdefault\t06-docs-only\t1\tpass\t2301\t30\t0.05')"
 has "$(tail -n 1 "$WORK/eval.tsv")" 'rate limited'
+# Claude Code as root takes no --dangerously-skip-permissions without IS_SANDBOX, which --sandboxed sets.
+PATH="$WORK/agents:$PATH" python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent claude \
+    --sandboxed --results "$WORK/eval.tsv" >/dev/null || fail "the run of Claude Code: $(tail -n 1 "$WORK/eval.tsv")"
+has "$(tail -n 1 "$WORK/eval.tsv")" "$(printf 'claude\t2.9.0\tdefault\t06-docs-only\t1\tpass\t60\t4')"
 [ "$(head -n 1 "$WORK/eval.tsv")" = "$(head -n 1 "$KIT/tools/eval/results.tsv")" ] \
     || fail 'the columns of tools/eval/results.tsv and of run.py differ'
 echo 'ok'

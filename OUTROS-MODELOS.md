@@ -70,7 +70,11 @@ Vários fornecedores têm um, e a sua própria documentação:
 
 Cada uma também diz quais modelos configurar (`ANTHROPIC_MODEL` e as
 variáveis `ANTHROPIC_DEFAULT_*_MODEL`); pegue-os de lá, porque mudam com
-frequência.
+frequência. O Claude Code só aceita um modelo de outro fornecedor no lugar
+de um nome dele: `--model qwen/...` sozinho para em "Not logged in".
+Aponte `ANTHROPIC_DEFAULT_SONNET_MODEL`, `ANTHROPIC_DEFAULT_HAIKU_MODEL` e
+`CLAUDE_CODE_SUBAGENT_MODEL` para ele e escolha `sonnet`, para nenhuma
+chamada ir para outro modelo, pago inclusive.
 
 Mantenha o seu plano do Claude nos outros projetos: configure as
 variáveis para um projeto, não para o computador todo. Nesse projeto,
