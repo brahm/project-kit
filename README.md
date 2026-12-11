@@ -509,7 +509,7 @@ session opens and refuse a pull request without a review.
 
 | Agent | What it reads | What the script does |
 | --- | --- | --- |
-| Claude Code | `CLAUDE.md` (imports `AGENTS.md`), `.claude/skills/`, `.claude/settings.json` (the hooks that print the state when a session starts, give the rules to every subagent, recall the Second Brain and record the session for the dashboard when the agent stops, refuse a pull request without a code review, and the allowed check scripts) | Keeps them |
+| Claude Code | `CLAUDE.md` (imports `AGENTS.md`), `.claude/skills/`, `.claude/settings.json` (the hooks that print the state when a session starts, give the rules to every subagent, recall the Second Brain, ask for the records of a change that has none, and record the session for the dashboard when the agent stops, refuse a pull request without a code review, and the allowed check scripts) | Keeps them |
 | Codex CLI (and Codex in ChatGPT) | `AGENTS.md`; skills in `.agents/skills/`; hooks in `.codex/hooks.json` | Links `.agents/skills` to `.claude/skills`; writes the hooks that print the state when a session starts, record each session for the dashboard and refuse a pull request without a code review (trust them once in `/hooks`) |
 | Gemini CLI | `GEMINI.md` by default; skills in `.agents/skills/` | Links `.agents/skills`; writes `.gemini/settings.json` so it reads `AGENTS.md`, with the hooks that print the state when a session starts and refuse a pull request without a code review. Gemini asks before it loads a skill |
 | GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md`, skills in `.claude/skills/`, `.github/hooks/` | Writes a pointer, and the hooks that print the state when a session starts and refuse a pull request without a code review |

@@ -5,6 +5,16 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.28.0 (2026-12-11)
+
+* Added: a Stop hook of Claude Code, `scripts/check-records.py --stop`,
+  asks the agent once for each set of changed files to write the records
+  (HISTORY.md, the project log, the dashboard) when the change has none,
+  or to finish as it was when the work is not done. In the comparison of
+  1.27.6 all three agents ended task 6 (docs only) without them. A
+  project takes `scripts/check-records.py` and the new Stop entry of
+  `.claude/settings.json`.
+
 ## Changes in 1.27.6 (2026-12-11)
 
 * Recorded: the first comparison of agents, on the maker's computer, in

@@ -396,7 +396,7 @@ O `init-project.sh`, que o instalador roda, prepara cada agente
 
 | Agente | O que ele lê | O que o script faz |
 | --- | --- | --- |
-| Claude Code | `CLAUDE.md` (que importa o `AGENTS.md`), `.claude/skills/` e `.claude/settings.json` (os hooks que mostram o estado no início da sessão, passam as regras a cada subagente, lembram do Second Brain e registram a sessão para o painel quando o agente para, recusam um pull request sem revisão de código, e os scripts de verificação liberados) | Mantém |
+| Claude Code | `CLAUDE.md` (que importa o `AGENTS.md`), `.claude/skills/` e `.claude/settings.json` (os hooks que mostram o estado no início da sessão, passam as regras a cada subagente, lembram do Second Brain, pedem os registros de uma mudança que não tem nenhum, e registram a sessão para o painel quando o agente para, recusam um pull request sem revisão de código, e os scripts de verificação liberados) | Mantém |
 | Codex CLI (e o Codex no ChatGPT) | `AGENTS.md`; skills em `.agents/skills/`; hooks em `.codex/hooks.json` | Liga `.agents/skills` a `.claude/skills`; escreve os hooks que mostram o estado no início da sessão, registram cada sessão para o painel e recusam um pull request sem revisão de código (confie neles uma vez em `/hooks`) |
 | Pi | `AGENTS.md`; skills em `.pi/skills/`; extensões em `.pi/extensions/` | Liga `.pi/skills` a `.claude/skills`; escreve a extensão que mostra o estado no início da sessão e recusa um pull request sem revisão de código (o Pi carrega as skills e a extensão depois que você confia no projeto) |
 | OpenCode | `AGENTS.md`, skills em `.claude/skills/`, plugins em `.opencode/plugins/` | Escreve o plugin que dá o estado em cada sessão e recusa um pull request sem revisão de código |
