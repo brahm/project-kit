@@ -166,24 +166,27 @@ def lesson(args):
 
 
 def done(args):
-    found = set()
+    tracks, found = [], {}
     for track in sorted(INVENTORY.glob('*.tsv')):
         comments, head, rows = tsv(track)
-        changed = False
-        for row in rows:
-            if row.get('id') in args.items:
-                if row.get('scope') != 'In':
-                    sys.exit(f'kit.py: {row["id"]} is not in scope ({row.get("scope")}); a decision brings it back')
-                row['status'], row['review'] = 'Done', '-'
-                found.add(row['id'])
-                changed = True
-                print(f'{row["id"]}\tDone\tphase {row.get("phase", "-")}\t{row.get("item", "")}')
-        if changed:
-            track.write_text('\n'.join(comments + ['\t'.join(head)] + ['\t'.join(r.get(c, '') for c in head)
-                                                                      for r in rows]) + '\n', encoding='utf-8')
+        mine = [r for r in rows if r.get('id') in args.items]
+        for row in mine:
+            if row.get('scope') != 'In':
+                sys.exit(f'kit.py: {row["id"]} is not in scope ({row.get("scope")}); a decision brings it back.'
+                         ' Nothing was written.')
+            found[row['id']] = row
+        if mine:
+            tracks.append((track, comments, head, rows))
     missing = [i for i in args.items if i not in found]
     if missing:
-        sys.exit(f'kit.py: no inventory row {", ".join(missing)}')
+        sys.exit(f'kit.py: no inventory row {", ".join(missing)}. Nothing was written.')
+    for track, comments, head, rows in tracks:
+        for row in rows:
+            if row.get('id') in found:
+                row['status'], row['review'] = 'Done', '-'
+                print(f'{row["id"]}\tDone\tphase {row.get("phase", "-")}\t{row.get("item", "")}')
+        track.write_text('\n'.join(comments + ['\t'.join(head)] + ['\t'.join(r.get(c, '') for c in head)
+                                                                  for r in rows]) + '\n', encoding='utf-8')
     import runpy
     evidence = runpy.run_path(str(HERE / 'check-evidence.py'))
     _, shown, _ = evidence['survey']()

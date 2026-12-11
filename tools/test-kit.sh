@@ -323,6 +323,8 @@ has "$(python3 scripts/kit.py lesson 'A test was skipped' --cause 'no check' --g
 has "$(sed -n '/^## The register/,/^| Column/p' docs/lessons.md)" '| L-002 |'
 python3 scripts/check-docs.py >/dev/null
 cp docs/inventory/main.tsv "$WORK/main-kit.tsv"
+must_fail 'marking done a list with one unknown item' 'Nothing was written' python3 scripts/kit.py done F-003 F-099
+cmp -s docs/inventory/main.tsv "$WORK/main-kit.tsv" || fail 'a refused done still wrote the inventory'
 has "$(python3 scripts/kit.py done F-003)" "$(printf 'F-003\tevidence: tests/test_lines.py')"
 must_fail 'marking done an item that does not exist' 'no inventory row F-099' python3 scripts/kit.py done F-099
 must_fail 'marking done an item out of scope' 'is not in scope' python3 scripts/kit.py done F-007
