@@ -367,7 +367,9 @@ install.sh user
 Acrescenta as regras de trabalho do kit em `~/.claude/CLAUDE.md`,
 `~/.codex/AGENTS.md` e `~/.pi/agent/AGENTS.md` (entre linhas marcadoras),
 copia as skills, e pergunta uma única vez os seus padrões para projetos
-novos: nome, idiomas, fuso horário, licença e conta do GitHub. O
+novos: nome, idiomas, fuso horário, licença e conta do GitHub. As regras
+são curtas: sete invariantes para um projeto sem o kit (um projeto do kit
+segue o próprio `AGENTS.md`), porque toda sessão de todo projeto as lê. O
 `install.sh new` e o `existing` usam esses padrões, e assim perguntam
 menos. Ele nunca sobrescreve um arquivo seu; edite os padrões onde ele os
 gravou. `install.sh user --help` lista as opções. O OpenCode lê os

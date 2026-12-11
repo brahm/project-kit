@@ -5,6 +5,17 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.27.1 (2026-12-11)
+
+* Changed: `user-level/AGENTS.global.md`, read in every session of every
+  project, keeps only seven invariants for a project without the kit
+  (decisions on the record, nothing dropped silently, honest tests, the
+  smallest complete change reviewed, lean work, the report, and
+  `start-project` in a new project); a project of the kit follows its own
+  `AGENTS.md`. From 5.3 kB to 2.5 kB. The defaults of the maker stay as
+  they are. `install.sh update` replaces the rules on the computer; a
+  project takes only the version line of `docs/kit.md`.
+
 ## Changes in 1.27.0 (2026-12-11)
 
 * Added: the local review is proportional to the change.
