@@ -5,6 +5,14 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.28.1 (2026-12-11)
+
+* Recorded: task 6 twice in Claude Code on Nemotron 3 Ultra through
+  OpenRouter, without and with the Stop hook of 1.28.0. Without it both
+  runs failed with no project log (73k and 92k tokens); with it both
+  passed with every record (340k and 462k tokens). A project takes only
+  the version line of `docs/kit.md`.
+
 ## Changes in 1.28.0 (2026-12-11)
 
 * Added: a Stop hook of Claude Code, `scripts/check-records.py --stop`,
