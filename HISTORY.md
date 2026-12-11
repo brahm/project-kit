@@ -5,6 +5,19 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.1.1 (2026-12-11)
+
+* Added: profiles. `docs/kit.toml` has `[kit] profile = "guided"` or
+  `"frontier"`, set by `init-project.sh --profile` (guided when not
+  given). Guided adds the eight steps of the new `docs/guided.md` at
+  every task, which rule 1 of `AGENTS.md` sends to and `status.py`
+  repeats when a session starts; frontier leaves the rules alone. The
+  scripts, the checks and the CI are the same in both.
+* Added: `tools/eval/run.py --profile` and the input `profile` of the
+  evaluation's workflow; the column `profile` of `results.tsv` now holds
+  it (`-` for a kit before 2.0). The tests of the evaluation's project go
+  in `scripts/project-checks.sh` when the kit has it.
+
 ## Changes in 2.0.0-alpha.1 (2026-12-11)
 
 The first cut of 2.0, on the branch `v2`: what is the kit's and what is

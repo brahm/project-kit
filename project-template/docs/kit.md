@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 2.0.0-alpha.1 |
+| Kit version | 2.0.0-alpha.1.1 |
 
 ## How the pieces fit
 
@@ -30,6 +30,7 @@ project, and how the project and the template stay in step.
 | `docs/brain/` and `scripts/brain.py` | The Second Brain: what the project knows, one note per subject; `find` searches the notes and the records at once, `index` lists the notes, `check` keeps them well formed ([brain/README.md](brain/README.md)) | `find` before a task; the notes are written by `update-brain` as the agent learns |
 | `scripts/code-graph.sh` | Optional: a graph of the code, built by [Graphify](https://github.com/Graphify-Labs/graphify) from the code alone, with no model, so that the agent asks it which functions a task touches and who calls them instead of reading files one by one ([below](#the-code-graph)) | When a task touches code the agent has not read; built in seconds by each session, never committed |
 | `scripts/project-checks.sh` and `.github/workflows/project.yml` | The checks of the project's language (format, lint, tests, documentation) and the CI that runs them with the setup of their tools; the project's own, written by `start-project` | The script first in `check-all.sh`; the workflow on every push to a pull request |
+| `docs/kit.toml` and `docs/guided.md` | The profile of the project ([below](#profiles)): `guided` adds the steps of `guided.md` at every task, which `status.py` repeats when a session starts; `frontier` leaves the rules alone | Read by `status.py` and by the agent, by rule 1 |
 | `scripts/update-kit.py` and `docs/kit.toml` | Brings a newer version of the kit by copying files: fills the template with the values init-project.sh kept in `kit.toml` and copies the kit's files, keeping what is the project's ([below](#the-files-that-come-from-the-kit)) | By `update-from-template` |
 | `scripts/check-all.sh` | Every check: the language's (`project-checks.sh`), the backlog, the dashboard sources, the docs, the evidence, the records, the licences; it leaves its result with the fingerprint of the change for the state report and the review gate | Once before a set of tasks ends, and in CI |
 | `scripts/check-docs.py` | Links between pages resolve, ids cited exist, the decision log is well formed, no placeholder is left | In `check-all.sh` |
@@ -68,7 +69,7 @@ agent reading what the rules point to.
 `AGENTS.md`, `CLAUDE.md`, `.gitattributes`, `.claude/`, `scripts/`,
 `.github/`, the files of the other agents (`.codex/`, `.gemini/`,
 `.cursor/`, `.pi/extensions/`, `.opencode/plugins/`), and in `docs`:
-`README.md`, `writing-style.md`, `review.md`, `kit.md`, and the
+`README.md`, `writing-style.md`, `review.md`, `kit.md`, `guided.md`, and the
 `README.md` of `backlog`, `brain`, `dashboard`, `inventory`, `security`
 and `specs`. `scripts/update-kit.py` replaces them with the template's,
 except what is the project's inside them:
@@ -90,6 +91,29 @@ what is fitted to the project goes in the project's files, never in a
 kit's one, where the next update would replace it: a workflow of its own
 goes in `project.yml` or in a file of its own name, which the update
 lists and leaves.
+
+## Profiles
+
+The profile says how much structure the agent gets around the rules,
+by the model that does most of the work. It is one line of
+`docs/kit.toml`:
+
+```toml
+[kit]
+profile = "guided"
+```
+
+- **guided**, the default: on top of the rules, the agent follows the
+  steps of [guided.md](guided.md) at every task, from finding what is
+  known to the report, with the skill of each step. `status.py` repeats
+  the steps when a session starts. It suits a model that skips steps
+  when left to plan alone.
+- **frontier**: the rules alone, with the skills there to be used. It
+  suits a model that plans well, and spends fewer tokens.
+
+The scripts, the checks and the CI are the same in both. Changing the
+profile is changing that line; `init-project.sh --profile` sets it at the
+start.
 
 ## The automatic review
 

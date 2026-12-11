@@ -39,7 +39,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent      # --project changes i
 KIT = ['AGENTS.md', 'CLAUDE.md', '.gitattributes', '.claude/', 'scripts/', '.github/',
        '.pi/extensions/', '.opencode/plugins/', '.codex/', '.gemini/', '.cursor/',
        '.agents/skills/', '.pi/skills/',
-       'docs/README.md', 'docs/writing-style.md', 'docs/review.md', 'docs/kit.md',
+       'docs/README.md', 'docs/writing-style.md', 'docs/review.md', 'docs/kit.md', 'docs/guided.md',
        'docs/backlog/README.md', 'docs/brain/README.md', 'docs/dashboard/README.md',
        'docs/inventory/README.md', 'docs/security/README.md', 'docs/specs/README.md']
 # Given once, when the project has none, and then the project's.

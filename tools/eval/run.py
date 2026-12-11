@@ -139,6 +139,18 @@ def take_off(project, piece):
         sys.exit(f'--off {piece}: give hook:TEXT, skill:NAME, rule:N or block:NAME')
 
 
+def profiles(project):
+    """Whether the kit in the project has profiles (2.0 on)."""
+    return '--profile' in (project / 'init-project.sh').read_text(encoding='utf-8')
+
+
+def kit_profile(project):
+    """The profile in the project's docs/kit.toml, or '-' before 2.0."""
+    found = re.search(r'^profile = "(\w+)"', (project / 'docs' / 'kit.toml').read_text(encoding='utf-8'), re.M) \
+        if (project / 'docs' / 'kit.toml').exists() else None
+    return found.group(1) if found else '-'
+
+
 def make_project(args, work):
     """The project of one run, committed as the base; returns (path, base commit, kit commit)."""
     project = work / 'acme'
@@ -147,7 +159,8 @@ def make_project(args, work):
     sh(['./init-project.sh', '--name', 'acme', '--summary', 'a command that counts the words and the lines of a file',
         '--owner', 'Maker', '--owner-lang', 'Brazilian Portuguese', '--dashboard-lang', 'pt-BR',
         '--timezone', 'America/Sao_Paulo', '--license', 'MIT',
-        '--tools', 'claude' + (f',{args.agent}' if args.agent in ('opencode', 'pi') else '')],   # their hooks too
+        '--tools', 'claude' + (f',{args.agent}' if args.agent in ('opencode', 'pi') else '')]   # their hooks too
+       + (['--profile', args.profile] if profiles(project) else []),
        project, stdin=subprocess.DEVNULL)
     lay(EVAL / 'base', project)
     lay(EVAL / 'tasks' / args.task / 'layer', project)
@@ -336,6 +349,8 @@ def main():
     ap.add_argument('--solution', default='right', help='with --agent solution: the script of solutions/ to apply')
     ap.add_argument('--runs', type=int, default=1)
     ap.add_argument('--off', action='append', default=[], metavar='PIECE')
+    ap.add_argument('--profile', choices=('guided', 'frontier'), default='guided',
+                    help='the profile of the kit, from 2.0 (default guided)')
     ap.add_argument('--kit', metavar='REF', help='the git ref of the kit to test; the working tree when not given')
     ap.add_argument('--results', type=pathlib.Path, default=EVAL / 'results.tsv')
     ap.add_argument('--keep', type=pathlib.Path, metavar='DIR', help='keep each project in DIR, to read what was done')
@@ -394,7 +409,7 @@ def one_run(args, n, prompts, version):
         except (json.JSONDecodeError, IndexError):
             grade = {'pass': False, 'truth': '-', 'why': 'grade.py failed: ' + graded.stderr.strip()[-200:]}
         row = {'date': datetime.date.today().isoformat(), 'kit_version': kit_version(project),
-               'kit_commit': kit_commit, 'profile': '-', 'agent': args.agent,
+               'kit_commit': kit_commit, 'profile': kit_profile(project), 'agent': args.agent,
                'agent_version': version if args.agent != 'solution' else args.solution,
                'model': args.model or ('-' if args.agent == 'solution' else 'default'),
                'task': args.task, 'run': n, 'score': 'pass' if grade['pass'] else 'fail',
