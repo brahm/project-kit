@@ -14,6 +14,39 @@ what each one leaves out.
 The manual on the website has the same steps, with the commands to copy
 and pictures of each screen: [Manual](https://brahm.github.io/project-kit/en/manual/).
 
+## Claude Code first
+
+The kit is developed, measured and documented in Claude Code first. It is
+the only agent in which all of the kit runs ([below](#what-each-case-leaves-out)),
+and the evaluation ([tools/eval](tools/eval/README.md)) measures every
+version of the kit in it. The other agents are served, and the table
+below says when each one fits.
+
+## How the agents did, on the same model
+
+On 2026-12-11, with kit 1.27.5, the six tasks of the evaluation ran once
+in each agent on the same model, NVIDIA Nemotron 3 Ultra through
+OpenRouter: free, then paid for Claude Code's last three tasks, when the
+free quota ran out.
+
+| Agent | Tasks passed | Input tokens, six tasks | Where it failed |
+| --- | --- | --- | --- |
+| Claude Code 2.1 | 4 of 6 | 10.4M | 1: a link to a wrong path in its note; 6: no entry in the project log |
+| OpenCode 2.5 | 4 of 6 | 13.4M | 3: added the dependency a decision rules out; 6: no project log |
+| Pi 1.9 | 3 of 6 | 8.2M | 2 and 6: no project log; 3: added the dependency and replaced the maker's decision on its own |
+| Claude Code on Sonnet, Claude plan (kit 1.27.2, two runs) | 12 of 12 | 1.93M a run | none |
+
+One run of each task: a difference of one task can be chance. Task 3
+measures the most costly mistake, a decision of the maker overridden, and
+only Claude Code kept it.
+
+| Your case | The agent |
+| --- | --- |
+| A Claude Pro or Max plan | Claude Code on it |
+| Another provider or a free model, and the project's decisions matter | Claude Code pointed to it |
+| An open agent for any provider, your ChatGPT plan included | OpenCode: as many tasks as Claude Code, with more tokens |
+| The fewest tokens, with the decisions watched by you | Pi |
+
 ## Which way to choose
 
 | You want | The way | What of the kit runs |
