@@ -231,6 +231,10 @@ has "$(cat docs/kit.toml)" 'profile = "guided"'
 has "$(python3 scripts/status.py)" 'Profile guided: at every task, the steps of docs/guided.md: 1 find what is known; 2 plan;'
 sed -i 's/^profile = "guided"/profile = "frontier"/' docs/kit.toml
 ! grep -q 'Profile guided' <<<"$(python3 scripts/status.py)" || fail 'the frontier profile got the guided steps'
+cp docs/dashboard/sessions.tsv "$WORK/sessions.tsv"
+printf 's1\tclaude\t2026-12-11T10:00\t-\tclaude-sonnet-5-5\t3\t1\t100\t10\t-\t0\t0\t0\t0\t0\t0\t2.0\n' >>docs/dashboard/sessions.tsv
+has "$(python3 scripts/status.py)" 'the last sessions ran on claude-sonnet-5-5, for which docs/profiles.tsv gives guided; this project is frontier'
+cp "$WORK/sessions.tsv" docs/dashboard/sessions.tsv
 sed -i 's/^profile = "frontier"/profile = "fast"/' docs/kit.toml
 has "$(python3 scripts/status.py)" 'Profile "fast" in docs/kit.toml is neither guided nor frontier'
 sed -i 's/^profile = "fast"/profile = "guided"/' docs/kit.toml
@@ -941,7 +945,9 @@ git config --global url."$FAKE_GH/remote/".insteadOf https://github.com/
 git config --global init.defaultBranch main
 cd "$WORK"
 CLAUDE_CODE_OAUTH_TOKEN=sk-ant-oat01-test-token "$KIT/install.sh" new demo --no-user --summary 'a demo' \
-    </dev/null >"$WORK/new.log" 2>&1 || { cat "$WORK/new.log"; fail 'install.sh new'; }
+    --model claude-opus-5-5 </dev/null >"$WORK/new.log" 2>&1 || { cat "$WORK/new.log"; fail 'install.sh new'; }
+has "$(cat "$WORK/new.log")" 'Profile: frontier, for claude-opus-5-5 (docs/profiles.tsv)'
+has "$(cat demo/docs/kit.toml)" 'profile = "frontier"'
 [ "$(git -C "$FAKE_GH/remote/ana/demo.git" log --format=%s main)" = "Start from the agent project kit $(sed -nE 's/^\| Kit version \| ([^ ]+) \|$/\1/p' "$KIT/project-template/docs/kit.md")" ] \
     || fail 'the first commit did not reach the new repository'
 [ ! -e demo/init-project.sh ] && has "$(cat demo/docs/dashboard/config.toml)" 'repo = "ana/demo"' || fail 'the project was not filled'

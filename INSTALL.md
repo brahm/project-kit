@@ -280,8 +280,10 @@ to create it under an organisation, `--no-github` to stay on your computer,
 `--no-git` to keep the files without a git repository, `--cross-review on`
 for a second review by the other provider, `--summary "a tool
 that ..."`, `--tools claude,codex` for the agents you use (`claude`,
-`codex`, `pi`, `opencode`, `gemini`, `copilot`, `cursor`; all by default), `--copy` if
-links are a problem. `install.sh --help` lists them all.
+`codex`, `pi`, `opencode`, `gemini`, `copilot`, `cursor`; all by default),
+`--model opus` for the model that will do most of the work, which picks
+the profile (`guided` or `frontier`) and names the agent for that case,
+`--copy` if links are a problem. `install.sh --help` lists them all.
 
 If something fails halfway (no network, a typo in the token), fix it and
 run the same command again: the steps already done are kept.
