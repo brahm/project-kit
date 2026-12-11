@@ -5,6 +5,16 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.25.1 (2026-12-11)
+
+* Added: The maker sees the evidence of the items done. The state report
+  says in one line how many items done point to a test, a parity
+  document or a capture, how many were done before the check and how
+  many show nothing; the dashboard shows the same as the fifth layer of
+  "Trust". A project updating takes `scripts/check-evidence.py`,
+  `scripts/status.py`, `scripts/dashboard.py` and
+  `docs/dashboard/README.md`.
+
 ## Changes in 1.25.0 (2026-12-11)
 
 * Added: `scripts/check-evidence.py`, in `check-all.sh` and in CI. Every

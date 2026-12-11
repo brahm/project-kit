@@ -37,6 +37,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 INVENTORY = ROOT / 'docs' / 'inventory'
 LEGACY = INVENTORY / 'legacy.txt'
+SPECS = ROOT / 'docs' / 'specs'
 SKIP_DIRS = {'.git', 'graphify-out', 'node_modules', 'target', 'dist', 'build', '_site', 'vendor', '.venv', 'venv',
              '__pycache__', 'LICENSES'}
 TEST_DIRS = {'test', 'tests', '__tests__', 'e2e'}
@@ -89,12 +90,13 @@ def read_legacy():
     return [l.strip() for l in LEGACY.read_text(encoding='utf-8').splitlines() if l.strip() and not l.startswith('#')]
 
 
-def main():
-    listing = '--list' in sys.argv[1:]
+def not_started():
     rules = ROOT / 'AGENTS.md'
-    if rules.exists() and '<!-- kit:not-started begin -->' in rules.read_text(encoding='utf-8'):
-        print('The project has not been started: its inventory is the example of the template.')
-        return
+    return rules.exists() and '<!-- kit:not-started begin -->' in rules.read_text(encoding='utf-8')
+
+
+def survey():
+    """The items done, the evidence of each (a path, or None) and the text of the tests."""
     items = done_items()
     all_files = files()
     tests = {}
@@ -103,20 +105,40 @@ def main():
             tests[path] = path.read_text(encoding='utf-8')
         except (UnicodeDecodeError, OSError):
             continue
-    specs = ROOT / 'docs' / 'specs'
 
     def evidence(item):
         """The first file that is evidence of the item, or None."""
-        cited = re.compile(rf'(?<![\w-]){re.escape(item)}(?![\w-]|-\d)')
+        cited = re.compile(rf'(?<![\w-]){re.escape(item)}(?![\w-])')
         for path, text in tests.items():
             if cited.search(text):
                 return path
         for path in all_files:
-            if cited.search(path.name) and specs not in path.parents and INVENTORY not in path.parents:
+            if cited.search(path.name) and SPECS not in path.parents and INVENTORY not in path.parents:
                 return path
         return None
 
-    found = {item: evidence(item) for item in items}
+    return items, {item: evidence(item) for item in items}, tests
+
+
+def coverage():
+    """For the state report and the dashboard: the items done, how many have evidence, how many are
+    legacy and how many lack it; None before the project is started or before the first run."""
+    legacy = read_legacy()
+    if not_started() or legacy is None:
+        return None
+    items, found, _ = survey()
+    shown = sum(f is not None for f in found.values())
+    old = sum(found[i] is None and i in legacy for i in items)
+    return {'done': len(items), 'evidence': shown, 'legacy': old, 'missing': len(items) - shown - old}
+
+
+def main():
+    listing = '--list' in sys.argv[1:]
+    if not_started():
+        print('The project has not been started: its inventory is the example of the template.')
+        return
+    items, found, tests = survey()
+    specs = SPECS
     legacy = read_legacy()
     if legacy is None:
         legacy = [item for item in items if found[item] is None]

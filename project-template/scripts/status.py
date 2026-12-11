@@ -166,6 +166,17 @@ def digest():
     except Exception as error:      # never lose the rest of the state for it
         out.append(f'Security register unreadable ({type(error).__name__}): run `python3 scripts/security.py check`.')
 
+    try:
+        import runpy
+        ev = runpy.run_path(str(ROOT / 'scripts' / 'check-evidence.py'))['coverage']()
+    except Exception:       # never lose the rest of the state for it
+        ev = None
+    if ev and ev['done']:
+        out.append(f'Evidence: {ev["evidence"]} of {ev["done"]} items done point to a test, a parity document '
+                   f'or a capture' + (f'; {ev["legacy"]} done before the check' if ev['legacy'] else '')
+                   + (f'; {ev["missing"]} show nothing (`python3 scripts/check-evidence.py`)' if ev['missing'] else '')
+                   + '.')
+
     _, pending = dk.load_changes(dk.snapshot_now(items, phases, backlog), today)
     if pending:
         out.append(f'{len(pending)} changes of status are not recorded yet: run '
