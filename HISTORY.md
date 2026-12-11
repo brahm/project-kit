@@ -5,6 +5,32 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.1 (2026-12-11)
+
+The first cut of 2.0, on the branch `v2`: what is the kit's and what is
+the project's, and an update of the kit by copying files.
+
+* Added: `docs/kit.toml`, written by `init-project.sh`, keeps the values
+  the template was filled with, and `init-project.sh --render --year`
+  fills a template again with them.
+* Added: `scripts/update-kit.py TEMPLATE` (`kit.py update`) copies the
+  kit's files over the project's and keeps what is the project's: the
+  block of `AGENTS.md` between the `project` markers, the files given
+  once, and the skills the project added. It lists the kit's files the
+  template no longer has, and deletes none. `update-from-template` uses
+  it.
+* Added: `scripts/project-checks.sh` and `.github/workflows/project.yml`
+  hold the checks of the project's language; `check-all.sh` runs the
+  script first. `start-project` and `capture-lesson` put the project's
+  checks and rules there and in the `project` block, never in a kit's
+  file. `check-evidence.py` and `status.py` look for the project's tests
+  there, and in `check-all.sh` for a project of 1.x.
+* Changed: `CONTRIBUTING.md`, `REUSE.toml` and `docs/engineering.md` come
+  once and are then the project's; the project adds skills of its own
+  instead of editing the kit's.
+* A project of 1.x has no `docs/kit.toml`: the migration comes with
+  2.0.0.
+
 ## Changes in 1.28.2 (2026-12-11)
 
 * Added: the recipes of LM Studio and llama.cpp for Claude Code on a

@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 1.28.2 |
+| Kit version | 2.0.0-alpha.1 |
 
 ## How the pieces fit
 
@@ -29,7 +29,9 @@ project, and how the project and the template stay in step.
 | `scripts/status.py` | The state of the project in a few lines, so that an agent does not read five pages to learn it, with the skill the state calls for (`start-project`, `close-phase`, `capture-lesson`) | At the start of a session, by a hook, an extension or a plugin of each agent that has one |
 | `docs/brain/` and `scripts/brain.py` | The Second Brain: what the project knows, one note per subject; `find` searches the notes and the records at once, `index` lists the notes, `check` keeps them well formed ([brain/README.md](brain/README.md)) | `find` before a task; the notes are written by `update-brain` as the agent learns |
 | `scripts/code-graph.sh` | Optional: a graph of the code, built by [Graphify](https://github.com/Graphify-Labs/graphify) from the code alone, with no model, so that the agent asks it which functions a task touches and who calls them instead of reading files one by one ([below](#the-code-graph)) | When a task touches code the agent has not read; built in seconds by each session, never committed |
-| `scripts/check-all.sh` | Every check: the language's, the backlog, the dashboard sources, the docs, the evidence, the records, the licences; it leaves its result with the fingerprint of the change for the state report and the review gate | Once before a set of tasks ends, and in CI |
+| `scripts/project-checks.sh` and `.github/workflows/project.yml` | The checks of the project's language (format, lint, tests, documentation) and the CI that runs them with the setup of their tools; the project's own, written by `start-project` | The script first in `check-all.sh`; the workflow on every push to a pull request |
+| `scripts/update-kit.py` and `docs/kit.toml` | Brings a newer version of the kit by copying files: fills the template with the values init-project.sh kept in `kit.toml` and copies the kit's files, keeping what is the project's ([below](#the-files-that-come-from-the-kit)) | By `update-from-template` |
+| `scripts/check-all.sh` | Every check: the language's (`project-checks.sh`), the backlog, the dashboard sources, the docs, the evidence, the records, the licences; it leaves its result with the fingerprint of the change for the state report and the review gate | Once before a set of tasks ends, and in CI |
 | `scripts/check-docs.py` | Links between pages resolve, ids cited exist, the decision log is well formed, no placeholder is left | In `check-all.sh` |
 | `scripts/check-evidence.py` | Every item done points to its evidence: a test that cites its id, or a parity document or capture named after it; every criterion of its specification is cited by a test. Items done before the check are listed once in `docs/inventory/legacy.txt`. It warns while `check-all.sh` runs no test of the project's language (a failure from 2.0) | In `check-all.sh` and in CI |
 | `scripts/check-records.py` | The dashboard was recorded, and a change comes with its HISTORY line and its project log entry | In `check-all.sh` and on pull requests |
@@ -63,16 +65,27 @@ agent reading what the rules point to.
 
 ## The files that come from the kit
 
-`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `.claude/`, `scripts/`,
-`.github/`, `.gitattributes`, `.pi/extensions/`, `.opencode/plugins/`, and in `docs`: `README.md`, `engineering.md`,
-`writing-style.md`, `kit.md`, and the `README.md` of `backlog`, `brain`,
-`dashboard`, `inventory`, `security` and `specs` (after taking the one of `brain`, run
-`python3 scripts/brain.py index` to list the project's notes in it). The
-notes of `docs/brain`, the other pages of `docs` and
-`HISTORY.md` hold the project's own content and are never replaced by the
-template's. `.opencodereview/rule.json`, `docs/review.toml`,
-`docs/dashboard/reviews.tsv` and `docs/dashboard/scope.tsv` come once, when the project has none, and then
-are the project's.
+`AGENTS.md`, `CLAUDE.md`, `.gitattributes`, `.claude/`, `scripts/`,
+`.github/`, the files of the other agents (`.codex/`, `.gemini/`,
+`.cursor/`, `.pi/extensions/`, `.opencode/plugins/`), and in `docs`:
+`README.md`, `writing-style.md`, `review.md`, `kit.md`, and the
+`README.md` of `backlog`, `brain`, `dashboard`, `inventory`, `security`
+and `specs`. `scripts/update-kit.py` replaces them with the template's,
+except what is the project's inside them:
+
+- the block of `AGENTS.md` between the `project` markers, where the rules
+  of this project only go (from `start-project` and the lessons);
+- `scripts/project-checks.sh` and `.github/workflows/project.yml`, the
+  checks of the project's language;
+- the skills the project added, and `.claude/settings.local.json`.
+
+`CONTRIBUTING.md`, `REUSE.toml`, `docs/engineering.md`,
+`docs/review.toml`, `.opencodereview/rule.json`,
+`docs/dashboard/reviews.tsv` and `docs/dashboard/scope.tsv` come once,
+when the project has none, and then are the project's, as are the notes
+of `docs/brain`, the other pages of `docs`, `HISTORY.md` and the code. So
+what is fitted to the project goes in the project's files, never in a
+kit's one, where the next update would replace it.
 
 ## The automatic review
 
@@ -304,10 +317,11 @@ tokens as the code grows. The skills `plan-task-set`, `diagnose-bug` and
 
 ## Fitting the skills to the project
 
-The skills are the project's own from the first day: an agent edits them
-when the project calls something by another name, and adds one when a
-procedure will be repeated (how to run the application, how to make a
-reference case, how to release). A skill here is written this way:
+The kit's skills are replaced by each update of the kit, so the project
+does not edit them: it adds a skill of its own when a procedure will be
+repeated (how to run the application, how to make a reference case, how
+to release), and says in the `project` block of `AGENTS.md` what differs
+here (another name for a thing, a step the kit's skill misses). A skill here is written this way:
 
 - A folder `.claude/skills/NAME/` with a `SKILL.md`. Its header gives the
   `name` and a `description` that starts with "Use" and names every
@@ -318,8 +332,8 @@ reference case, how to release). A skill here is written this way:
 - It says what to do at that moment and where the result is recorded. It
   does not repeat the rules of AGENTS.md, and it leaves the how to the
   agent.
-- A new skill gets a row in rule 2 of AGENTS.md, so that every agent
-  knows its moment, and the skill that runs just before it names it.
+- A new skill gets a line in the `project` block of AGENTS.md with its
+  moment, so that every agent knows it.
 
 ## Outside skills
 
@@ -365,8 +379,9 @@ in its folder. `LICENSES/` holds the texts of those licences and
 ## Keeping in step with the template
 
 The template improves as its projects learn. The `update-from-template`
-skill brings its newer rules, skills and scripts into this project
-without losing what was fitted here, and takes the lessons of this
+skill brings its newer rules, skills and scripts into this project with
+`scripts/update-kit.py`, without losing what was fitted here, and takes the lessons of this
 project marked `proposed` in [lessons.md](lessons.md) the other way. It
 runs when the owner says the template changed and when a phase closes.
-After an update, the kit version above is set to the template's.
+The copy brings the template's `docs/kit.md`, and with it its kit
+version.

@@ -14,7 +14,8 @@
       "Bash(python3 scripts/ponytail.py *)",
       "Bash(python3 scripts/sessions.py *)",
       "Bash(python3 scripts/review.py *)",
-      "Bash(python3 scripts/security.py *)"
+      "Bash(python3 scripts/security.py *)",
+      "Bash(scripts/project-checks.sh *)"
     ]
   },
   "hooks": {

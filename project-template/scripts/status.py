@@ -175,8 +175,8 @@ def digest():
     except Exception:       # never lose the rest of the state for it
         pass
     if warn:
-        out.append('No tests: scripts/check-all.sh runs no check of the project\'s language; add its tests where '
-                   'its comment says (a warning now, a failure from kit 2.0).')
+        out.append('No tests: the project runs no check of its language; add its tests to '
+                   'scripts/project-checks.sh (a warning now, a failure from kit 2.0).')
     if ev and ev['done']:
         out.append(f'Evidence: {ev["evidence"]} of {ev["done"]} items done point to a test, a parity document '
                    f'or a capture' + (f'; {ev["legacy"]} done before the check' if ev['legacy'] else '')

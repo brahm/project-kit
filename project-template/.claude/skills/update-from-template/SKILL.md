@@ -15,15 +15,19 @@ of the kit it has, and the files that come from the kit.
    cannot be reached, say so in one line and stop.
 2. **Read its `HISTORY.md`** from this project's kit version onwards. If
    there is nothing newer, say so in one line and stop.
-3. **Take each change.** Compare the template's file with the project's,
-   for the files `docs/kit.md` lists as coming from the kit. A file the
-   project never changed takes the template's version. A file that was
-   fitted to the project (by `start-project` or by a lesson) is merged by
-   hand, keeping what was fitted. The project's own pages are never
-   replaced. A new rule that conflicts with a decision of the project is
-   a question for the owner.
-4. **Check and record**: run `scripts/check-all.sh`, set the kit version
-   in `docs/kit.md`, and add a HISTORY line (`Changed: Updated the agent
+3. **Copy it in**: `python3 scripts/update-kit.py TEMPLATE_FOLDER`. It
+   fills the template with this project's values (`docs/kit.toml`) and
+   copies the kit's files, keeping the `project` block of `AGENTS.md`, the
+   files the project owns (`scripts/project-checks.sh`,
+   `.github/workflows/project.yml`, the docs, the records) and the skills
+   the project added. Read `git diff`: put back with git anything of the
+   project's that a kit's file held (a line fitted into a kit skill or
+   script goes to the project's own files), and judge each file it lists
+   as no longer in the template by the template's `HISTORY.md`. A new rule
+   that conflicts with a decision of the project is a question for the
+   owner.
+4. **Check and record**: run `scripts/check-all.sh` (the kit version in
+   `docs/kit.md` came with the copy), and add a HISTORY line (`Changed: Updated the agent
    kit to version X`). Report what came in, and what you left out and why.
 
 ## Taking lessons to the template

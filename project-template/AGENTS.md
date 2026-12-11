@@ -3,10 +3,7 @@
 You are working on {{PROJECT_NAME}}, {{PROJECT_SUMMARY}}. {{OWNER}} owns
 the project: they decide, supervise and approve; you plan, write the code,
 the tests and the documentation. Read these rules before changing anything.
-They are short on purpose and point to the full pages in [docs](docs/README.md).
-
-This file is the single source of the rules. `CLAUDE.md` and the files of
-other agents only point here.
+They point to the full pages in [docs](docs/README.md).
 
 <!-- kit:not-started begin -->
 ## This project has not been started
@@ -218,3 +215,8 @@ them lags.
 Everything in the repository is in {{REPO_LANGUAGE}}: code, comments,
 documentation, commit messages. Reports to the owner and the dashboard
 are in {{OWNER_LANGUAGE}}.
+
+## This project
+
+<!-- project begin: the rules of this project only, kept by kit updates -->
+<!-- project end -->

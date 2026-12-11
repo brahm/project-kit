@@ -16,7 +16,9 @@ going yourself: the owner should not have to write the rule.
 3. **Choose the cheapest guard that would have caught it**, in the order
    of `docs/lessons.md`: a check that `scripts/check-all.sh` runs; a line
    in a skill; a sharper wording of an existing rule of `AGENTS.md`; a
-   new rule only as the last resort. A default of design or code goes in
+   new rule only as the last resort. A check goes in
+   `scripts/project-checks.sh`, and a rule in the `project` block at the
+   end of `AGENTS.md`: the updates of the kit replace the rest. A default of design or code goes in
    `docs/engineering.md`.
 4. **Make the guard in the same change**, and show that it works: the
    new check fails on the old mistake.
