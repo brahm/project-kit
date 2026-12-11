@@ -5,6 +5,18 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.27.3 (2026-12-11)
+
+* Recorded: the round of kit 1.27.2 with Sonnet, two runs of each task,
+  in `tools/eval/results.tsv`: 12 of 12 passed, as at 1.25.3, with 1.93M
+  input tokens over the six tasks (mean of the two runs), down from 2.07M
+  at 1.25.3 and near the 1.89M of the 1.23.3 baseline. Task 1 fell from
+  418k to 313k and task 5 from 415k to 346k. Task 6 (docs only) took
+  229k, against 219k at the baseline: its two runs (188k and 270k) are
+  further apart than the difference, and the proportional review cannot
+  change it, since a change of pages alone never needed a local review.
+  A project takes only the version line of `docs/kit.md`.
+
 ## Changes in 1.27.2 (2026-12-11)
 
 * Added: the evaluation runs OpenCode (`--agent opencode`, `opencode run
