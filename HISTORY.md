@@ -5,6 +5,18 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.25.3 (2026-12-11)
+
+* Added: A project started whose `scripts/check-all.sh` runs no check of
+  its own language gets a warning from `scripts/check-evidence.py` and a
+  line in the state report: no test runs, so no item can show that it
+  works. It becomes a failure with the kit 2.0.
+* Added: `docs/dashboard/sessions.tsv` has a column `kit`, the version of
+  the kit each session ran on (from `docs/kit.md`); older rows read `-`.
+  A project updating takes `scripts/check-evidence.py`,
+  `scripts/status.py`, `scripts/sessions.py` and
+  `docs/dashboard/README.md`.
+
 ## Changes in 1.25.2 (2026-12-11)
 
 * Added: `scripts/check-all.sh` leaves its last result, with the
