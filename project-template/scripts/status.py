@@ -171,6 +171,14 @@ def digest():
         ev = runpy.run_path(str(ROOT / 'scripts' / 'check-evidence.py'))['coverage']()
     except Exception:       # never lose the rest of the state for it
         ev = None
+    try:
+        import runpy
+        warn = not runpy.run_path(str(ROOT / 'scripts' / 'check-evidence.py'))['runs_tests']()
+    except Exception:
+        warn = False
+    if warn:
+        out.append('No tests: scripts/check-all.sh runs no check of the project\'s language; add its tests where '
+                   'its comment says (a warning now, a failure from kit 2.0).')
     if ev and ev['done']:
         out.append(f'Evidence: {ev["evidence"]} of {ev["done"]} items done point to a test, a parity document '
                    f'or a capture' + (f'; {ev["legacy"]} done before the check' if ev['legacy'] else '')

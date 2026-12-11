@@ -203,6 +203,14 @@ has "$state" 'Rules: AGENTS.md'
 [ "$(wc -l <<<"$state")" -le 30 ] || fail 'the state report is longer than 30 lines'
 scripts/check-all.sh >"$WORK/check.log" 2>&1 || { cat "$WORK/check.log"; fail 'check-all.sh on a project under way'; }
 has "$(python3 scripts/status.py)" 'Checks: scripts/check-all.sh passed on the change as it is'
+has "$(python3 scripts/status.py)" 'No tests: scripts/check-all.sh runs no check of the project'"'"'s language'
+has "$(python3 scripts/check-evidence.py 2>&1)" 'warning: scripts/check-all.sh runs no check'
+cp scripts/check-all.sh "$WORK/check-all.sh"
+sed -i "s/^step 'Backlog register'/step 'Tests'\ntrue\n\nstep 'Backlog register'/" scripts/check-all.sh
+case "$(python3 scripts/status.py) $(python3 scripts/check-evidence.py 2>&1)" in
+    *'No tests'*|*warning*) fail 'the warning of a project without tests stayed after a step of tests was added' ;;
+esac
+cp "$WORK/check-all.sh" scripts/check-all.sh
 
 step 'Each guard catches the mistake it exists for'
 # A session that changed nothing but its own record, which the hook writes, owes no history line.
@@ -453,6 +461,9 @@ assert (c['build'], c['check'], c['fix']) == ('6200', '6200', '0'), c
 assert (f['tokens'], f['build'], f['check'], f['fix'], f['tests']) == ('18600', '0', '6200', '6200', 'fail 1'), f
 assert (x['build'], x['check'], x['fix']) == ('-', '-', '-'), x                # Codex does not log it
 assert 'add a total' not in open('docs/dashboard/sessions.tsv').read()   # no prompt text is kept
+import re
+kit = re.search(r'^\| Kit version \| (\S+) \|', open('docs/kit.md').read(), re.M).group(1)
+assert c['kit'] == x['kit'] == kit, (c, kit)      # each session names the kit it ran on
 PY
 printf '<<<<<<< HEAD\nnot-a-date\tclaude\tx\n' >>docs/dashboard/sessions.tsv   # a merge gone wrong
 python3 scripts/dashboard.py --no-prs --date 2026-11-20 --out "$WORK/site/index.html" >/dev/null

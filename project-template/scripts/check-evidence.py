@@ -27,6 +27,10 @@ cannot excuse every item; --init writes it there too. An id leaves that list whe
 is added to it by hand.
 
 --list prints, for each item done, its evidence or that it is legacy.
+
+A project started whose scripts/check-all.sh runs no check of its own
+language (no step before the kit's own) gets a warning: no test runs, so
+no item can show that it works. It becomes a failure with the kit 2.0.
 """
 import os
 import pathlib
@@ -95,6 +99,20 @@ def not_started():
     return rules.exists() and '<!-- kit:not-started begin -->' in rules.read_text(encoding='utf-8')
 
 
+NO_TESTS = ('scripts/check-all.sh runs no check of the project\'s language: add its tests where the comment '
+            'says, so that an item can show that it works (a warning now; a failure from kit 2.0)')
+
+
+def runs_tests():
+    """Whether scripts/check-all.sh has a step of its own before the checks of the kit."""
+    try:
+        text = (ROOT / 'scripts' / 'check-all.sh').read_text(encoding='utf-8')
+    except OSError:
+        return True             # no script to judge: say nothing
+    own = text.split("step 'Backlog register'")[0]
+    return bool(re.search(r"^\s*step\s+['\"]", own, re.M))
+
+
 def survey():
     """The items done, the evidence of each (a path, or None) and the text of the tests."""
     items = done_items()
@@ -139,6 +157,8 @@ def main():
         return
     items, found, tests = survey()
     specs = SPECS
+    if not runs_tests():
+        print(f'warning: {NO_TESTS}', file=sys.stderr)
     legacy = read_legacy()
     if legacy is None:
         legacy = [item for item in items if found[item] is None]
