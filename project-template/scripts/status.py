@@ -166,16 +166,14 @@ def digest():
     except Exception as error:      # never lose the rest of the state for it
         out.append(f'Security register unreadable ({type(error).__name__}): run `python3 scripts/security.py check`.')
 
+    ev, warn = None, False
     try:
         import runpy
-        ev = runpy.run_path(str(ROOT / 'scripts' / 'check-evidence.py'))['coverage']()
+        evidence = runpy.run_path(str(ROOT / 'scripts' / 'check-evidence.py'))
+        warn = not evidence['runs_tests']()
+        ev = evidence['coverage']()
     except Exception:       # never lose the rest of the state for it
-        ev = None
-    try:
-        import runpy
-        warn = not runpy.run_path(str(ROOT / 'scripts' / 'check-evidence.py'))['runs_tests']()
-    except Exception:
-        warn = False
+        pass
     if warn:
         out.append('No tests: scripts/check-all.sh runs no check of the project\'s language; add its tests where '
                    'its comment says (a warning now, a failure from kit 2.0).')
