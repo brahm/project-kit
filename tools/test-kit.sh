@@ -232,6 +232,10 @@ python3 scripts/check-evidence.py >/dev/null
 printf 'def test_f001():  # F-001\n    assert True\n' >>tests/test_lines.py
 has "$(python3 scripts/check-evidence.py)" 'F-001 now have evidence'
 sed -i '$d' tests/test_lines.py && sed -i '$d' tests/test_lines.py
+has "$(python3 scripts/status.py)" 'Evidence: 1 of 2 items done point to a test, a parity document or a capture; 1 done before the check.'
+python3 scripts/dashboard.py --no-prs --out "$WORK/site/evidence.html" >/dev/null 2>&1
+has "$(cat "$WORK/site/evidence.html")" '5 · Evidência'
+has "$(cat "$WORK/site/evidence.html")" '1 ficou pronto antes da verificação e ainda não tem.'
 # Pages that stopped agreeing.
 cp docs/goals.md "$WORK/goals.md"
 echo 'See [the plan](missing-page.md) and D-999.' >>docs/goals.md

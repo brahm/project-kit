@@ -435,7 +435,8 @@ python3 scripts/dashboard.py --out dashboard.html
   the backlog.
 - **Cost and trust**: the tokens, what they would cost at API prices and
   where they went, what is left to spend, the tests, the code review,
-  security, the risks and the deliberate shortcuts.
+  security, the evidence of the items done, the risks and the
+  deliberate shortcuts.
 
 It is written for a maker who does not read code: plain words, a
 glossary, and next to each number what to do about it. A change of scope

@@ -151,10 +151,11 @@ such: a Pro or Max plan does not bill it, and a session without a price
 page does not know the limits or the price of the maker's plan, so it
 shows neither.
 
-"Trust" names four layers between the agent saying "done" and the maker
+"Trust" names five layers between the agent saying "done" and the maker
 counting on it: the last test run, the code reviews of the last 30 days,
-the security register, and the items `Done` whose `review` column asks
-for a second look. "Risks" are worked out from the records, each with
+the security register, the items `Done` whose `review` column asks
+for a second look, and how many items done point to their evidence
+(`scripts/check-evidence.py`), with those done before the check apart. "Risks" are worked out from the records, each with
 what to do: a forecast outside the margin, a scope more than 20% over
 its start, a change of scope not recorded, a decision assumed for more
 than a week, failing tests, a shortcut without a trigger, backlog due in
