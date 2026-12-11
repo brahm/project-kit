@@ -225,7 +225,7 @@ agente perde o fio.
 
 | | O que faz no kit |
 | --- | --- |
-| **Harness** | Hooks mostram o estado quando a sessão abre e recusam um pull request sem revisão de código. O `scripts/check-all.sh` e o CI falham quando falta um registro. A revisão de todo pull request falha com um achado crítico ou alto. Cada skill tem passos fixos para o seu momento |
+| **Harness** | Hooks mostram o estado quando a sessão abre, com o último resultado das verificações, e recusam um pull request sem revisão de código ou cujas verificações não passaram na mudança como ela está. O `scripts/check-all.sh` e o CI falham quando falta um registro. A revisão de todo pull request falha com um achado crítico ou alto. Cada skill tem passos fixos para o seu momento |
 | **Grounding** | O `scripts/status.py` dá o estado antes do primeiro passo. O `scripts/brain.py find` traz o que o projeto já sabe, antes de uma tarefa e antes de qualquer pergunta ao maker. Os objetivos, as decisões e o escopo em `docs/` vêm antes de uma escolha. O grafo do código responde quem chama o quê a partir do código como ele está hoje. Um bug é reproduzido por um teste antes de qualquer teoria, um achado de segurança só conta com resultado concreto, e o comportamento é comparado com a sua referência antes de ser dado como pronto |
 
 Um precisa do outro. O harness faz o grounding acontecer: um hook mostra

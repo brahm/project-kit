@@ -5,6 +5,17 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.25.2 (2026-12-11)
+
+* Added: `scripts/check-all.sh` leaves its last result, with the
+  fingerprint of the change, in `.review/checks.json`
+  (`scripts/review.py checked`). The state report opens the next session
+  with it (passed, failed at which step, or run on an earlier state of
+  the change), and the review gate refuses `gh pr create` and
+  `gh pr ready` until the checks have passed on the change as it is. A
+  project updating takes `scripts/check-all.sh` (keeping its own steps),
+  `scripts/review.py`, `scripts/status.py` and `docs/kit.md`.
+
 ## Changes in 1.25.1 (2026-12-11)
 
 * Added: The maker sees the evidence of the items done. The state report
