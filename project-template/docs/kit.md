@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 2.0.0-alpha.1.1 |
+| Kit version | 2.0.0-alpha.1.2 |
 
 ## How the pieces fit
 
@@ -113,7 +113,12 @@ profile = "guided"
 
 The scripts, the checks and the CI are the same in both. Changing the
 profile is changing that line; `init-project.sh --profile` sets it at the
-start.
+start, and the installer picks it by the model that will do most of the
+work, from the table [profiles.tsv](profiles.tsv), which also names the
+agent for that case. `status.py` says when the model of the last sessions
+gets the other profile in that table. The rows of the table say whether
+the evaluation measured them; until it does, every model but the largest
+gets `guided`.
 
 ## The automatic review
 

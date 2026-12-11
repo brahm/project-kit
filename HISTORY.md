@@ -5,6 +5,19 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.1.2 (2026-12-11)
+
+* Added: `docs/profiles.tsv`, the profile and the agent for each model,
+  by a pattern on its name. Until the evaluation measures them, Opus and
+  Fable get `frontier` and every other model `guided`.
+* Added: `install.sh --model NAME` (or its question at a terminal) picks
+  the profile from that table and names the agent for the case, with its
+  page of `OTHER-MODELS.md`; with no model, `guided`. `--profile` passes
+  through to `init-project.sh`. `INSTALL-AGENT.md` has the agent give its
+  own model.
+* Added: `status.py` says when the model of most of the last ten
+  sessions gets the other profile in the table.
+
 ## Changes in 2.0.0-alpha.1.1 (2026-12-11)
 
 * Added: profiles. `docs/kit.toml` has `[kit] profile = "guided"` or

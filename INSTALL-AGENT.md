@@ -112,8 +112,10 @@ what neither `detect` nor the defaults answered:
 - Project under way: whether `main` may be protected, so that from then
   on it changes only through pull requests whose checks pass (yes); and,
   when it has no git, whether it may become a repository (yes).
-- Both: values missing from the defaults (the maker's name, languages,
-  time zone, licence), and whether to also install the kit's rules and
+- Both: the model that will do most of the work (the one you run on, unless
+  they say another), for `--model`: it picks the profile of the kit and
+  names the agent for that case. Values missing from the defaults (the
+  maker's name, languages, time zone, licence), and whether to also install the kit's rules and
   skills for all their projects (no, unless they ask).
 - On the maker's computer, whether they have a Claude plan and a ChatGPT
   plan and want the cross review: before each pull request the other
@@ -132,7 +134,7 @@ pass `--tools` with your own name only if they want just one.
 ## 4. Run the installer
 
 ```sh
-"$KIT/install.sh" auto . --no-user [--summary "..."] [--name ...] [--public] \
+"$KIT/install.sh" auto . --no-user --model MODEL [--summary "..."] [--name ...] [--public] \
     [--github-owner ORG] [--no-git] [--no-rules] [--cross-review on|off] \
     [--owner ... --owner-lang ... --dashboard-lang en|pt-BR --repo-lang ... --timezone ... --license ...]
 ```

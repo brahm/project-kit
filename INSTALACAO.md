@@ -289,7 +289,10 @@ computador, `--no-git` para manter os arquivos sem repositório git,
 `--cross-review on` para uma segunda revisão pelo outro fornecedor,
 `--summary "uma ferramenta que ..."`, `--tools claude,codex`
 para os agentes que você usa (`claude`, `codex`, `pi`, `opencode`,
-`gemini`, `copilot`, `cursor`; todos por padrão), `--copy` se os links derem problema. `install.sh --help`
+`gemini`, `copilot`, `cursor`; todos por padrão), `--model opus` para
+o modelo que vai fazer a maior parte do trabalho, que escolhe o perfil
+(`guided` ou `frontier`) e indica o agente desse caso, `--copy` se os
+links derem problema. `install.sh --help`
 lista todas.
 
 Se algo falhar no meio (sem rede, um erro no token), corrija e rode o

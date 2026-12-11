@@ -36,8 +36,11 @@
 #                         Claude Code) before each pull request; without it,
 #                         asked only on a computer that has both CLIs
 #                         (also with update)
+#   --model NAME          the model that does most of the work (opus,
+#                         sonnet, a model of OpenRouter, a local one): it
+#                         picks the profile and the agent (docs/profiles.tsv)
 #   --name, --summary, --owner, --repo-lang, --owner-lang, --dashboard-lang,
-#   --timezone, --license, --dashboard-url, --tools, --copy
+#   --timezone, --license, --dashboard-url, --tools, --profile, --copy
 #                         passed to init-project.sh; a value not given comes
 #                         from your defaults (install-user.sh), or is asked
 #
@@ -137,7 +140,7 @@ KIT=$here
 TEMPLATE=$KIT/project-template
 KIT_VERSION=$(sed -nE 's/^\| Kit version \| ([^ ]+) \|$/\1/p' "$TEMPLATE/docs/kit.md")
 
-usage() { sed -n '2,56p' "$KIT/install.sh"; }
+usage() { sed -n '2,59p' "$KIT/install.sh"; }
 COMMAND=auto
 case "${1:-}" in
     new|existing|update|github|user|auto|detect|-h|--help|help) COMMAND=$1; shift ;;
@@ -147,7 +150,7 @@ case "$COMMAND" in
     user) exec "$KIT/user-level/install-user.sh" "$@" ;;
 esac
 
-TARGET= PUBLIC=0 GITHUB=1 RULES=1 USER_STEP=ask GH_OWNER= NO_GIT=0 CROSS=ask
+TARGET= PUBLIC=0 GITHUB=1 RULES=1 USER_STEP=ask GH_OWNER= NO_GIT=0 CROSS=ask MODEL=
 INIT_ARGS=()
 GIVEN=' '    # the options of init-project.sh given here (no associative array: macOS has bash 3.2)
 while [ $# -gt 0 ]; do
@@ -163,7 +166,8 @@ while [ $# -gt 0 ]; do
             case "${2:-}" in on|off) CROSS=$2 ;; *) die '--cross-review needs on or off' ;; esac
             shift 2 ;;
         --copy) INIT_ARGS+=(--copy); shift ;;
-        --name|--summary|--owner|--repo-lang|--owner-lang|--dashboard-lang|--timezone|--license|--dashboard-url|--tools)
+        --model) [ $# -ge 2 ] || die "$1 needs a value"; MODEL=$2; shift 2 ;;
+        --name|--summary|--owner|--repo-lang|--owner-lang|--dashboard-lang|--timezone|--license|--dashboard-url|--tools|--profile)
             [ $# -ge 2 ] || die "$1 needs a value"
             INIT_ARGS+=("$1" "$2"); GIVEN="$GIVEN$1 "; shift 2 ;;
         -h|--help) usage; exit 0 ;;
@@ -228,7 +232,36 @@ PY
 }
 
 given() { [[ "$GIVEN" == *" $1 "* ]]; }
+# The profile by the model that does most of the work, from the kit's table;
+# guided when no model is named. Says the agent the table gives for it.
+choose_profile() {
+    given --profile && return 0
+    local model=$MODEL fit profile agent guide
+    if [ -z "$model" ] && tty; then
+        read -r -p 'Which model will do most of the work (opus, sonnet, a model of OpenRouter, a local one)? Empty if you are not sure: ' model
+    fi
+    fit=$(python3 - "$TEMPLATE/docs/profiles.tsv" "$model" <<'PY'
+import re, sys
+path, model = sys.argv[1], sys.argv[2].strip().lower()
+for line in open(path, encoding='utf-8').read().splitlines():
+    cells = line.split('\t')
+    if not model or line.startswith('#') or len(cells) < 4 or cells[0] == 'match':
+        continue
+    if re.search(cells[0], model):
+        print('\t'.join(cells[1:4]))
+        break
+PY
+)
+    if [ -z "$fit" ]; then
+        profile=guided; say 'Profile: guided, the default when no model is named (docs/kit.md, "Profiles").'
+    else
+        IFS=$'\t' read -r profile agent guide <<<"$fit"
+        say "Profile: $profile, for $model (docs/profiles.tsv). The agent for this case: $agent$([ "$guide" = - ] || printf ' (%s)' "$guide")."
+    fi
+    INIT_ARGS+=(--profile "$profile"); GIVEN="$GIVEN--profile "
+}
 init() {  # init DIR: runs its init-project.sh with the values gathered (an empty array is unbound in bash 3.2)
+    choose_profile
     [ "$NO_GIT" = 0 ] || INIT_ARGS+=(--copy)   # no links in a folder that may be a network mount
     (cd "$1" && KIT_INSTALLER=1 ./init-project.sh ${INIT_ARGS[@]+"${INIT_ARGS[@]}"})
 }
