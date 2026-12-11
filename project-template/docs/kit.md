@@ -87,7 +87,9 @@ except what is the project's inside them:
 when the project has none, and then are the project's, as are the notes
 of `docs/brain`, the other pages of `docs`, `HISTORY.md` and the code. So
 what is fitted to the project goes in the project's files, never in a
-kit's one, where the next update would replace it.
+kit's one, where the next update would replace it: a workflow of its own
+goes in `project.yml` or in a file of its own name, which the update
+lists and leaves.
 
 ## The automatic review
 
