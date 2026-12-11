@@ -54,9 +54,9 @@ no GitHub o CI continua conferindo cada pull request.
   o instalador só pergunta quando encontra as duas prontas.
 - Opcional, no lugar de um plano do Claude ou ao lado dele: os modelos de
   outro fornecedor (OpenRouter, DeepSeek, GLM, Kimi, MiniMax) ou um
-  modelo no seu computador (Ollama), com o Claude Code, o Pi ou o
-  OpenCode. O que cada um roda do kit, e o que deixa de fora, está no
-  [OUTROS-MODELOS.md](OUTROS-MODELOS.md).
+  modelo no seu computador (Ollama, LM Studio, llama.cpp), com o Claude
+  Code, o Pi ou o OpenCode. O que cada um roda do kit, e o que deixa de
+  fora, está no [OUTROS-MODELOS.md](OUTROS-MODELOS.md).
 
 ## A partir de um prompt (o mais simples)
 

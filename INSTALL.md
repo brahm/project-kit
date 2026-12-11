@@ -50,8 +50,9 @@ and on a repository on GitHub the CI still checks each pull request.
   the installer asks about it only when it finds both ready.
 - Optional, instead of a Claude plan or beside it: another provider's
   models (OpenRouter, DeepSeek, GLM, Kimi, MiniMax) or a model on your
-  computer (Ollama), with Claude Code, Pi or OpenCode. What each runs of
-  the kit, and what it leaves out, is in [OTHER-MODELS.md](OTHER-MODELS.md).
+  computer (Ollama, LM Studio, llama.cpp), with Claude Code, Pi or
+  OpenCode. What each runs of the kit, and what it leaves out, is in
+  [OTHER-MODELS.md](OTHER-MODELS.md).
 
 ## From a prompt (the simplest)
 

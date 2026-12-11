@@ -166,6 +166,29 @@ mão, elas são `ANTHROPIC_BASE_URL=http://localhost:11434`,
 `ANTHROPIC_AUTH_TOKEN=ollama` e `ANTHROPIC_API_KEY` vazia
 ([documentação do Ollama](https://docs.ollama.com/integrations/claude-code)).
 
+O [LM Studio](https://lmstudio.ai) e o [llama.cpp](https://github.com/ggml-org/llama.cpp)
+servem a mesma API. No LM Studio, carregue um modelo que use ferramentas,
+com contexto de 64 mil tokens ou mais, ligue o servidor e aponte o Claude
+Code para ele ([documentação do LM Studio](https://lmstudio.ai/docs/integrations/claude-code)):
+
+```sh
+lms server start --port 1234
+ANTHROPIC_BASE_URL=http://localhost:1234 ANTHROPIC_AUTH_TOKEN=lmstudio ANTHROPIC_API_KEY= claude --model o-modelo-que-voce-carregou
+```
+
+No llama.cpp, o `llama-server` baixa o modelo e atende na porta 8080
+([anúncio do llama.cpp](https://huggingface.co/blog/ggml-org/anthropic-messages-api-in-llamacpp)):
+
+```sh
+llama-server -hf unsloth/Qwen3-Next-80B-A3B-Instruct-GGUF:Q4_K_M -c 65536
+ANTHROPIC_BASE_URL=http://127.0.0.1:8080 ANTHROPIC_AUTH_TOKEN=local ANTHROPIC_API_KEY= claude
+```
+
+Se o Claude Code recusar o nome do modelo, passe-o como na seção
+anterior, em `ANTHROPIC_DEFAULT_SONNET_MODEL`,
+`ANTHROPIC_DEFAULT_HAIKU_MODEL` e `CLAUDE_CODE_SUBAGENT_MODEL`, e escolha
+`sonnet`.
+
 O que fica de fora:
 
 - **O modelo precisa de um contexto de pelo menos 64 mil tokens** e de
