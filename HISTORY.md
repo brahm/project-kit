@@ -5,6 +5,16 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.25.4 (2026-12-11)
+
+* Added: The medium round of the evaluation that closes the milestone
+  "product oracles", kit 1.25.3 with Sonnet, two runs of each task:
+  12 of 12, against 11 of 12 with 1.24.7. The input tokens, summed over
+  the tasks by the mean of their two runs, rose from 1.84 million to
+  2.07 million: task 1 now writes a test for each criterion of its
+  specification, and one run of task 4 took twice the other. Nothing
+  for a project to take.
+
 ## Changes in 1.25.3 (2026-12-11)
 
 * Added: A project started whose `scripts/check-all.sh` runs no check of
