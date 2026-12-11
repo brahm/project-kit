@@ -12,8 +12,8 @@ written when it is learned is asked again later.
 1. **Is it knowledge?** It must stay true until something changes it,
    and someone will need it again. A decision, a date, an estimate, a
    status, work left undone and a mistake have their own records
-   (`record-decision`, the roadmap and dashboard, the inventory,
-   `defer-work`, `capture-lesson`): write them there, and here only the
+   (`scripts/kit.py decide`, the roadmap and dashboard, the inventory,
+   `scripts/kit.py defer`, `scripts/kit.py lesson`): write them there, and here only the
    lasting knowledge they produced, citing the id. A secret is never
    written anywhere in the repository. If nothing lasting was learned,
    stop here.

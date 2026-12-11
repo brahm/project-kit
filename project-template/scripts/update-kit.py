@@ -51,7 +51,7 @@ ONCE = {'scripts/project-checks.sh', '.github/workflows/project.yml', 'CONTRIBUT
 NEVER = {'.claude/settings.local.json'}
 # The kit's lines, with the lines the project added kept after them.
 MERGED = {'.github/CODEOWNERS'}
-RETIRED = {'interview-owner', 'report-to-owner'}  # skills of the kit renamed or removed
+RETIRED = {'interview-owner', 'report-to-owner', 'defer-work', 'record-decision', 'capture-lesson'}  # skills of the kit renamed or removed
 OPTIONS = [('name', '--name'), ('summary', '--summary'), ('maker', '--maker'), ('repo', '--repo'),
            ('repo_language', '--repo-lang'), ('maker_language', '--maker-lang'),
            ('dashboard_language', '--dashboard-lang'), ('timezone', '--timezone'),

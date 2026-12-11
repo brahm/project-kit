@@ -117,6 +117,9 @@ def defer(args):
         sys.exit(f'kit.py: the row was not kept, check-backlog.py refused it:\n{check.stdout}{check.stderr}')
     print(f'{row_id}\tphase {to}\trows {rows}\treason: {reason}')
     print(f'In the report, on a line of its own: the item, {row_id}, the phase {to} and the reason.')
+    print(f'A note left in the code cites the row, {row_id}, in parentheses after its marker '
+          '(scripts/check-backlog.py). When the row is finished, set it done with closed_by the commit or '
+          'pull request, and remove its notes in the same change.')
 
 
 def table_rows(text, section):
@@ -151,7 +154,9 @@ def decide(args):
     print(f'{row_id}\t{status}' + (f'\treplaces {args.replaces}' if args.replaces else ''))
     print('Next: its entry in docs/project-log.md (Decision, Why, What followed, Consequences)'
           + (', and a paragraph in "What changed direction"' if args.replaces else '')
-          + ('; list it in the report as assumed.' if args.assumed else '.'))
+          + ('; list it in the report as assumed.' if args.assumed else
+             '; update the pages it changes (goals, roadmap, engineering, specs, inventory and backlog rows);'
+             ' if it changes the scope, scripts/dashboard.py --scope WHAT --decision ' + row_id + ' --days N.'))
 
 
 def lesson(args):
@@ -163,6 +168,9 @@ def lesson(args):
     text = text[:end] + f'| {row_id} | {today()} | {" | ".join(cells)} | {args.status} |\n' + text[end:]
     LESSONS.write_text(text, encoding='utf-8')
     print(f'{row_id}\t{args.status}\tguard: {cells[2]}')
+    print('Next: show that the guard catches the old mistake, in the same change (a check goes in '
+          'scripts/project-checks.sh, a rule in the project block of AGENTS.md); --status proposed if it '
+          'would help any project; one line in the report: what went wrong and what now prevents it.')
 
 
 def done(args):

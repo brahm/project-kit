@@ -44,7 +44,7 @@ how to rate it and how to write it are in [docs/review.md](../../../docs/review.
    positive, and rate the rest critical, high, medium or low.
 6. **Fix.** Fix every critical and high finding, and every medium one
    whose fix is safe and well defined; low ones when trivial. One you
-   cannot fix moves to the backlog (`defer-work`); one you judge wrong is
+   cannot fix moves to the backlog (`scripts/kit.py defer`); one you judge wrong is
    dismissed with its reason. Run the tests of what you fixed.
 7. **Record.** Write `.review/result.json` in the shape of docs/review.md,
    "The record", with the outcome of each finding, and run `python3

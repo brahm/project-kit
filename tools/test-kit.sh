@@ -586,7 +586,7 @@ sed -i 's/^| L-001 | \(.*\) | guarded |$/| L-001 | \1 | open |/' docs/lessons.md
 state=$(python3 scripts/status.py)
 has "$state" 'Decisions assumed and not yet confirmed by the maker: D-003'
 has "$state" 'Lessons without a guard yet: L-001'
-has "$state" 'capture-lesson'
+has "$state" 'give each its guard (rule 23)'
 python3 scripts/check-docs.py
 python3 scripts/dashboard.py --no-prs --out "$WORK/site/index.html" >/dev/null
 page=$(cat "$WORK/site/index.html")
@@ -906,13 +906,13 @@ for file in "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md" "$HOME/.pi/agent/
 done
 has "$(cat "$HOME/.claude/CLAUDE.md")" 'My own notes.'
 has "$(cat "$WORK/second.log")" 'kept yours'
-[ -f "$HOME/.claude/skills/capture-lesson/SKILL.md" ] || fail 'the skills were not copied'
+[ -f "$HOME/.claude/skills/close-task-set/SKILL.md" ] || fail 'the skills were not copied'
 [ ! -e "$HOME/.config/opencode" ] || fail 'the files of OpenCode, which is not here'
 # OpenCode reads Claude's files while it has none of its own; alone, it gets its own.
 has "$("$KIT/user-level/install-user.sh" --tools claude,opencode </dev/null)" 'opencode -> reads'
 "$KIT/user-level/install-user.sh" --tools opencode </dev/null >/dev/null
 has "$(cat "$HOME/.config/opencode/AGENTS.md")" 'owner defaults, begin'
-[ -f "$HOME/.config/opencode/skills/capture-lesson/SKILL.md" ] || fail 'the skills of OpenCode'
+[ -f "$HOME/.config/opencode/skills/close-task-set/SKILL.md" ] || fail 'the skills of OpenCode'
 echo 'ok'
 
 step 'The installer makes a new project, puts it on GitHub and turns the review on'

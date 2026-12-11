@@ -36,11 +36,11 @@ phase only with the reason written in the report.
 6. **Fix at the root**: the shrunken case becomes a test that fails, at a
    place where it exercises the real path; then the fix, then the test
    passes and the loop of step 2 is green. If no such place exists, that is
-   a finding: a backlog row (`defer-work`).
+   a finding: a backlog row (`scripts/kit.py defer`).
 7. **Clean up and record**: no `[DEBUG-` left, no throwaway harness left
    in the code. The cause goes in the pull request and, when it can come
    back or teach the next session, in its note (`update-brain`). A bug
-   that came back is also a lesson (`capture-lesson`).
+   that came back is also a lesson (`scripts/kit.py lesson`).
 
 Never print a secret while you diagnose: write `<REDACTED>` in its place
 and quote only the lines that carry the signal.

@@ -211,7 +211,7 @@ def record(out, moment, scope, report, today):
           f'{audit["rejected"]} rejected; validators: {validated}.')
     for row in added:
         print(f'{row["id"]} {row["verdict"]} {row["severity"]} {row["class"]} in {row["where"]}: '
-              'give it a backlog row (defer-work) unless it is fixed in this phase, and write its id in `backlog`.')
+              'give it a backlog row (scripts/kit.py defer) unless it is fixed in this phase, and write its id in `backlog`.')
 
 
 REPORT_FILES = ['REPORT.md', 'FINDINGS-DETAIL.md', 'NEEDS-VALIDATION.md']
@@ -367,7 +367,7 @@ def check_findings(findings, backlog):
             problems.append(f'{at}: a {r["status"]} finding needs closed (the day and the pull request)')
         if r['verdict'] in VERDICTS and needs_backlog(r) and r['backlog'] not in backlog:
             problems.append(f'{at}: an open {r["severity"] if r["severity"] != "-" else "needs_validation"} '
-                            'finding needs a row of docs/backlog/deferred.tsv in backlog (defer-work)')
+                            'finding needs a row of docs/backlog/deferred.tsv in backlog (scripts/kit.py defer)')
     return problems
 
 

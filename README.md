@@ -302,12 +302,15 @@ estimate of time and tokens.
 
 | Plan | Build | Review and audit | Record | Close and evolve |
 | --- | --- | --- | --- | --- |
-| `start-project` | `validate-against-reference` | `open-code-review` | `record-decision` | `close-task-set` |
-| `plan-task-set` | `diagnose-bug` | `security-review` | `defer-work` | `close-phase` |
-| `specify-work` | `write-setup-wizard` | `ponytail-audit` | `capture-lesson` | `update-from-template` |
-| `interview-maker` | `ponytail-debt` | `security-audit` | `update-brain` | |
-| `build-prototype` (asks) | | | `report-to-maker` | |
-| | | | `humanizer` | |
+| `start-project` | `validate-against-reference` | `open-code-review` | `update-brain` | `close-task-set` |
+| `plan-task-set` | `diagnose-bug` | `security-review` | `report-to-maker` | `close-phase` |
+| `specify-work` | `write-setup-wizard` | `ponytail-audit` | `humanizer` | `update-from-template` |
+| `interview-maker` | `ponytail-debt` | `security-audit` | | |
+| `build-prototype` (asks) | | | | |
+
+A decision, a piece of work left for later and a lesson are written by a
+command, not a skill: `scripts/kit.py decide`, `defer` and `lesson` take
+the next id, check the row and print what follows from it.
 
 <details>
 <summary>When each skill runs</summary>
@@ -327,9 +330,6 @@ estimate of time and tokens.
 | `security-review` | Before the last commit of every set of tasks, or when a change touches a trust boundary: the security of the change, each finding checked by an agent that did not find it; prevails over the other reviews on security |
 | `ponytail-audit` | When a phase closes, when the kit is adopted in a project under way, or when an audit is asked: the whole repository, ranked, into backlog rows |
 | `security-audit` | When a phase closes (quick, on what changed), in a phase named `Security audit` that the plan puts before each critical milestone, when the kit is adopted (standard, the whole repository), or when a security audit is asked; findings registered in `docs/security/` |
-| `record-decision` | The maker decides, a task conflicts with a decision, or the agent settles what was left open |
-| `defer-work` | Something is left undone or moves phase |
-| `capture-lesson` | The maker corrects the agent, or a mistake repeats: the lesson and its guard |
 | `update-brain` | The agent learned something the next session will need: the note of its subject in the Second Brain |
 | `report-to-maker` | Any report or pull request description |
 | `humanizer` | Before any prose the agent wrote is committed or sent (a page, the README, a HISTORY line, a commit message, a pull request, a report): the last pass, which removes the signs of AI writing without changing what the text says |
@@ -486,7 +486,7 @@ docs/backlog/deferred.tsv B-012
 - **Every `TODO` cites a backlog item**, `# TODO(B-012): support XLSX`,
   and goes away when the item closes.
 - **A correction becomes a lesson, and a lesson becomes a check**
-  (`capture-lesson`, `L-002`).
+  (`scripts/kit.py lesson`, `L-002`).
 
 ## What it costs on your plan
 

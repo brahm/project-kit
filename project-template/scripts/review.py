@@ -616,7 +616,7 @@ def verdict(base=None):
                 'then python3 scripts/review.py record RESULT.json. A change made after the review needs a new one.')
     if rows and int(rows[-1].get('open_blocking') or 0):
         return ('the last review of this change left findings open; fix every critical or high one, '
-                'or move it to the backlog (defer-work), and record the review again.')
+                'or move it to the backlog (scripts/kit.py defer), and record the review again.')
     last = last_checks()
     if not last or not last['current'] or last.get('result') != 'pass':
         return ('scripts/check-all.sh has not passed on this change as it is. Run it, fix what it reports, '

@@ -149,7 +149,7 @@ def digest():
     lessons = open_lessons()
     if lessons:
         out.append('Lessons without a guard yet: ' + ', '.join(lessons)
-                   + ' (docs/lessons.md); give each its guard with the capture-lesson skill.')
+                   + ' (docs/lessons.md); give each its guard (rule 23) and set its status to guarded.')
 
     import ponytail
     marks = ponytail.shortcuts()
