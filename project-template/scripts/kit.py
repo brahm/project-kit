@@ -57,9 +57,9 @@ def today():
 
 
 def one_line(text, what):
-    """A value that fits one cell: no tab, no newline, no pipe of a Markdown table, not empty."""
+    """A value that fits one cell: no tab, no newline, not empty."""
     text = ' '.join(str(text).split())
-    if not text or '\t' in text:
+    if not text:
         sys.exit(f'kit.py: {what} is empty')
     return text
 
@@ -166,27 +166,36 @@ def lesson(args):
 
 
 def done(args):
-    tracks, found = [], {}
+    """Set status Done and review - on the rows of the ids, and keep every other byte of the tracks."""
+    plans, found = [], {}
     for track in sorted(INVENTORY.glob('*.tsv')):
-        comments, head, rows = tsv(track)
-        mine = [r for r in rows if r.get('id') in args.items]
-        for row in mine:
-            if row.get('scope') != 'In':
-                sys.exit(f'kit.py: {row["id"]} is not in scope ({row.get("scope")}); a decision brings it back.'
+        lines = track.read_text(encoding='utf-8').split('\n')
+        head = next((l.split('\t') for l in lines if l and not l.startswith('#')), None)
+        if not head or not {'id', 'scope', 'status', 'review'} <= set(head):
+            continue
+        at = {c: head.index(c) for c in ('id', 'scope', 'status', 'review')}
+        mine = []
+        for n, line in enumerate(lines):
+            cells = line.split('\t')
+            if line.startswith('#') or len(cells) <= max(at.values()) or cells[at['id']] not in args.items:
+                continue
+            if cells[at['scope']] != 'In':
+                sys.exit(f'kit.py: {cells[at["id"]]} is not in scope ({cells[at["scope"]]}); a decision brings it back.'
                          ' Nothing was written.')
-            found[row['id']] = row
+            found[cells[at['id']]] = True
+            mine.append((n, cells))
         if mine:
-            tracks.append((track, comments, head, rows))
+            plans.append((track, lines, head, at, mine))
     missing = [i for i in args.items if i not in found]
     if missing:
         sys.exit(f'kit.py: no inventory row {", ".join(missing)}. Nothing was written.')
-    for track, comments, head, rows in tracks:
-        for row in rows:
-            if row.get('id') in found:
-                row['status'], row['review'] = 'Done', '-'
-                print(f'{row["id"]}\tDone\tphase {row.get("phase", "-")}\t{row.get("item", "")}')
-        track.write_text('\n'.join(comments + ['\t'.join(head)] + ['\t'.join(r.get(c, '') for c in head)
-                                                                  for r in rows]) + '\n', encoding='utf-8')
+    for track, lines, head, at, mine in plans:
+        for n, cells in mine:
+            cells[at['status']], cells[at['review']] = 'Done', '-'
+            lines[n] = '\t'.join(cells)
+            row = dict(zip(head, cells))
+            print(f'{row["id"]}\tDone\tphase {row.get("phase", "-")}\t{row.get("item", "")}')
+        track.write_text('\n'.join(lines), encoding='utf-8')
     import runpy
     evidence = runpy.run_path(str(HERE / 'check-evidence.py'))
     _, shown, _ = evidence['survey']()
