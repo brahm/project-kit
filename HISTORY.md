@@ -5,6 +5,15 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.27.2 (2026-12-11)
+
+* Added: the evaluation runs OpenCode (`--agent opencode`, `opencode run
+  --format json --auto`) and Pi (`--agent pi`, `pi --mode json`) on what
+  each is signed in with, their tokens added up over the calls to the
+  model, cache included, as for Claude; their project also gets their
+  own hooks. `tools/test-kit.sh` checks both with fake agents. A project
+  takes only the version line of `docs/kit.md`.
+
 ## Changes in 1.27.1 (2026-12-11)
 
 * Changed: `user-level/AGENTS.global.md`, read in every session of every
