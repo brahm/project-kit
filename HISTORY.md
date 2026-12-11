@@ -5,6 +5,17 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.26.1 (2026-12-11)
+
+* Changed: the skills `defer-work`, `record-decision` and
+  `capture-lesson` name the moment and the command (`kit.py defer`,
+  `kit.py decide`, `kit.py lesson`) instead of the columns of each
+  register; `close-task-set` and `validate-against-reference` mark items
+  done with `kit.py done`, `plan-task-set` records an assumed decision
+  with `kit.py decide --assumed`, and rule 17 of `AGENTS.md` names
+  `kit.py defer`. A project updating takes the six skills and
+  `AGENTS.md`.
+
 ## Changes in 1.26.0 (2026-12-11)
 
 * Added: `scripts/kit.py`, the one entry to the scripts of the kit. Its

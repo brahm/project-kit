@@ -40,7 +40,7 @@ written plan.
    reference defines, use `specify-work`. What the owner left open and
    the work needs (a size, a limit, a behaviour they would notice), you
    settle and record in `docs/decisions.md` as assumed (rule 3 of
-   AGENTS.md, `record-decision`), not only in a note, a specification
+   AGENTS.md, `kit.py decide --assumed`), not only in a note, a specification
    or the code; a line of the scope ledger it causes cites it
    (`--decision D-nnn`). Only what belongs to the owner becomes a
    question. Name the skills the pieces
