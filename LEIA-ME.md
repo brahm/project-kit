@@ -270,6 +270,11 @@ valendo a cada pull request.
   qual item e para qual fase foi.
 - **Uma fase só fecha com as pendências zeradas** (`scripts/check-backlog.py --phase`)
   e com a auditoria de segurança registrada (`scripts/security.py check --phase`).
+- **Pronto quer dizer que funciona, com prova**: todo item pronto do
+  inventário aponta um teste que cita o id dele, ou um documento de
+  paridade ou uma captura, e todo critério da especificação é citado por
+  um teste (`scripts/check-evidence.py`). Os itens prontos antes da
+  verificação entram uma vez numa lista de legado.
 - **Em segurança, `docs/security` prevalece**: um achado precisa de uma
   fronteira de confiança cruzada e de um resultado concreto; crítico e
   alto são corrigidos antes do merge.

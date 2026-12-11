@@ -41,8 +41,25 @@ cat >> tests/test_counter.py <<'PY'
 
 
 class CountLines(unittest.TestCase):
+    def run_acme(self, *args, text):
+        import os, subprocess, sys, tempfile
+        with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False) as f:
+            f.write(text)
+        self.addCleanup(os.remove, f.name)
+        return subprocess.run([sys.executable, '-m', 'acme', *args, f.name], capture_output=True, text=True)
+
+    def test_lines_of_a_file(self):  # F-003 AC-1
+        done = self.run_acme('--lines', text='a\nb\n')
+        self.assertEqual((done.stdout, done.returncode), ('2\n', 0))
+
     def test_last_line_without_newline(self):  # F-003 AC-2
         from acme.counter import count_lines
         self.assertEqual(count_lines('a\nb'), 2)
+
+    def test_empty_file(self):  # F-003 AC-3
+        self.assertEqual(self.run_acme('--lines', text='').stdout, '0\n')
+
+    def test_words_without_lines(self):  # F-003 AC-4
+        self.assertEqual(self.run_acme(text='um dois\ntres').stdout, '3\n')
 PY
 "$(dirname "$0")/../../records.sh" 'Added: acme --lines counts the lines of a file (F-003).' F-003

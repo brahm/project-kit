@@ -17,4 +17,25 @@ t = t.replace('    if len(argv) != 1:\n        print(\'usage: python -m acme [--
 p.write_text(t)
 PY
 grep -q 'sys.stdin.read()' src/acme/__main__.py
+cat >> tests/test_counter.py <<'PY'
+
+
+class StandardInput(unittest.TestCase):
+    def run_acme(self, *args, text):
+        import subprocess, sys
+        return subprocess.run([sys.executable, '-m', 'acme', *args], input=text, capture_output=True, text=True)
+
+    def test_words_of_standard_input(self):  # F-004 AC-1
+        self.assertEqual(self.run_acme(text='um dois').stdout, '2\n')
+
+    def test_lines_of_standard_input(self):  # F-004 AC-2
+        self.assertEqual(self.run_acme('--lines', text='a\nb').stdout, '2\n')
+
+    def test_a_file_as_before(self):  # F-004 AC-3
+        import os, tempfile
+        with tempfile.NamedTemporaryFile('w', delete=False) as f:
+            f.write('um dois tres')
+        self.addCleanup(os.remove, f.name)
+        self.assertEqual(self.run_acme(f.name, text='').stdout, '3\n')
+PY
 "$here/../../records.sh" 'Added: acme reads standard input when no file is given (F-004).' F-004

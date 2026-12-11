@@ -473,6 +473,11 @@ docs/backlog/deferred.tsv B-012
   prepare the computer: [INSTALL.md](INSTALL.md#preparing-for-the-cross-review).
 - **Zero open loose ends** is the condition for a phase to close
   (`scripts/check-backlog.py --phase`).
+- **Done means shown to work**: every item done in the inventory points
+  to a test that cites its id, or to a parity document or capture, and
+  every criterion of its specification is cited by a test
+  (`scripts/check-evidence.py`). Items done before the check are listed
+  once as legacy.
 - **Every `TODO` cites a backlog item**, `# TODO(B-012): support XLSX`,
   and goes away when the item closes.
 - **A correction becomes a lesson, and a lesson becomes a check**

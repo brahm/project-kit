@@ -32,6 +32,8 @@ jobs:
         run: python3 scripts/dashboard.py --check
       - name: Check the pages (links, ids, decision log)
         run: python3 scripts/check-docs.py
+      - name: Check the evidence of the items done
+        run: python3 scripts/check-evidence.py
       # A pull request must record the dashboard and add its HISTORY line
       # and its project log entry. Pull requests opened by a bot (dependency
       # updates) are let through.
