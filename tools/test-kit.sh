@@ -301,6 +301,34 @@ has "$page" 'Começou com 6 e mudou 1 vez.'
 cp "$WORK/main.tsv" docs/inventory/main.tsv && git checkout -q docs/dashboard/scope.tsv
 python3 scripts/dashboard.py --check >/dev/null
 
+step 'scripts/kit.py: one entry, and commands that write the registers'
+has "$(python3 scripts/kit.py --help)" 'defer ITEM --reason WHY'
+has "$(python3 scripts/kit.py status)" 'Phase in progress'                     # a script by its short name
+cp docs/backlog/deferred.tsv "$WORK/deferred.tsv"; cp docs/decisions.md "$WORK/decisions.md"; cp docs/lessons.md "$WORK/lessons.md"
+out=$(python3 scripts/kit.py defer 'Export to PDF' --reason 'needs a library' --to P2 --rows F-003)
+has "$out" "$(printf 'B-002\tphase P2\trows F-003\treason: needs a library')"
+has "$(tail -n 1 docs/backlog/deferred.tsv)" "$(printf '\tExport to PDF\tF-003\t')"
+has "$(tail -n 1 docs/backlog/deferred.tsv)" "$(printf '\tneeds a library\tP0\tP2\topen\t-')"   # from the phase in progress
+must_fail 'a deferral to a phase that does not exist' 'is not a phase' python3 scripts/kit.py defer 'x' --reason 'y' --to P9
+must_fail 'a deferral with no reason' 'is empty' python3 scripts/kit.py defer 'x' --reason ' ' --to P2
+python3 scripts/check-backlog.py >/dev/null
+has "$(python3 scripts/kit.py decide 'Counts are kept in memory' --assumed)" "$(printf 'D-004\tCurrent (assumed, not contested)')"
+has "$(python3 scripts/kit.py decide 'Counts go to SQLite' --replaces D-004)" "$(printf 'D-005\tCurrent\treplaces D-004')"
+has "$(cat docs/decisions.md)" '| D-004 | '"$(date +%Y)"
+has "$(sed -n '/^## Replaced/,$p' docs/decisions.md)" 'Counts are kept in memory | Replaced by D-005 |'
+[ "$(grep -c 'D-004' docs/decisions.md)" = 1 ] || fail 'the replaced decision was not moved, or was copied'
+must_fail 'replacing a decision that does not exist' 'is not a current decision' python3 scripts/kit.py decide 'x' --replaces D-099
+python3 scripts/check-docs.py >/dev/null
+has "$(python3 scripts/kit.py lesson 'A test was skipped' --cause 'no check' --guard 'check-evidence.py')" "$(printf 'L-002\tguarded')"
+has "$(sed -n '/^## The register/,/^| Column/p' docs/lessons.md)" '| L-002 |'
+python3 scripts/check-docs.py >/dev/null
+cp docs/inventory/main.tsv "$WORK/main-kit.tsv"
+has "$(python3 scripts/kit.py done F-003)" "$(printf 'F-003\tevidence: tests/test_lines.py')"
+must_fail 'marking done an item that does not exist' 'no inventory row F-099' python3 scripts/kit.py done F-099
+must_fail 'marking done an item out of scope' 'is not in scope' python3 scripts/kit.py done F-007
+cp "$WORK/main-kit.tsv" docs/inventory/main.tsv
+cp "$WORK/deferred.tsv" docs/backlog/deferred.tsv; cp "$WORK/decisions.md" docs/decisions.md; cp "$WORK/lessons.md" docs/lessons.md
+
 step 'Two pull requests open at once: their records join, and the sums stay right'
 git clone -q . "$WORK/parallel"
 (
