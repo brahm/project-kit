@@ -141,7 +141,7 @@ def stop():
     print(json.dumps({'decision': 'block', 'reason': (
         'Records: ' + '; '.join(problems) + '. If this set of tasks is done, write them now '
         '(rules 19 to 22 of AGENTS.md, the close-task-set skill) and run scripts/check-all.sh. '
-        'If the work is not done, or you are waiting on the owner, finish as you were. '
+        'If the work is not done, or you are waiting on the maker, finish as you were. '
         'This reminder comes once for this set of files.')}))
 
 

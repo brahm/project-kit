@@ -17,7 +17,7 @@ report needs (the id, the phase, the reason), never a sentence for it:
   defer   a row of docs/backlog/deferred.tsv, `open`, left by this set of
           tasks; the phase it came from is the phase in progress.
   decide  a row at the top of "Current" in docs/decisions.md, dated today;
-          --assumed for what the owner left open (rule 3 of AGENTS.md);
+          --assumed for what the maker left open (rule 3 of AGENTS.md);
           --replaces moves the old decision to "Replaced", never erased.
           Its reason and consequences still go to the project log.
   lesson  a row of docs/lessons.md: what went wrong, the cause, the guard

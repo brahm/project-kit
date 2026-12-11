@@ -2,10 +2,10 @@
 
 What went wrong in {{PROJECT_NAME}}, and the guard that now prevents it.
 The rules of [AGENTS.md](../AGENTS.md) were born this way: a complication
-or a failure that the owner caught became a rule. This page keeps that
-going without the owner having to write the rule.
+or a failure that the maker caught became a rule. This page keeps that
+going without the maker having to write the rule.
 
-A row is added when the owner corrects an agent or has to repeat an
+A row is added when the maker corrects an agent or has to repeat an
 instruction, when a check or a review catches what a rule should have
 prevented, when the same mistake happens twice, or when work is redone
 because something was not specified.
@@ -41,6 +41,6 @@ a rule needs detail, the detail goes to a page of `docs` or to a skill.
 ## Taking a lesson to the template
 
 A lesson that would help any project, not only this one, gets the status
-`proposed`, and the owner is told. The `update-from-template` skill says
+`proposed`, and the maker is told. The `update-from-template` skill says
 how it travels to the template this project was made from
 ([kit.md](kit.md)).

@@ -1,6 +1,6 @@
 ---
 name: close-task-set
-description: Use at the end of every set of tasks (a pull request, a phase or a thread of work), before the last commit and the final report. Reviews the change, updates the inventory, backlog, dashboard, project log and HISTORY.md, runs the checks, then reports to the owner.
+description: Use at the end of every set of tasks (a pull request, a phase or a thread of work), before the last commit and the final report. Reviews the change, updates the inventory, backlog, dashboard, project log and HISTORY.md, runs the checks, then reports to the maker.
 ---
 
 # Close a set of tasks
@@ -12,7 +12,7 @@ whole life of the project.
    change against the main branch, once it is committed, when
    `python3 scripts/review.py classify` says it needs a local review
    (with the automatic review on, a small change that touches nothing
-   sensitive goes without it, unless the owner asks). Fix every
+   sensitive goes without it, unless the maker asks). Fix every
    critical and high finding and every medium one whose fix is safe, or
    move it to the backlog with its reason (`defer-work`), and record the
    review (`scripts/review.py record`); a hook refuses `gh pr create`
@@ -29,7 +29,7 @@ whole life of the project.
 4. **Backlog**: every unfinished piece has a row (`defer-work`); rows you
    finished are `done` with `closed_by`, and their `TODO(B-nnn)` comments
    are gone. A problem you noticed outside the task has a row, not a fix.
-5. **Lessons**: if the owner had to correct something, or a mistake
+5. **Lessons**: if the maker had to correct something, or a mistake
    repeated, it has a row and a guard (`capture-lesson`).
 6. **Second Brain**: the notes of the subjects you touched still say the
    truth, and what this work taught is written (`update-brain`).
@@ -38,13 +38,13 @@ whole life of the project.
    commit what it wrote in `docs/dashboard/`. If it stops because the
    scope changed, record the change first with the `--scope` command it
    names.
-   If the owner has a hosted page (see `docs/dashboard/README.md`),
+   If the maker has a hosted page (see `docs/dashboard/README.md`),
    republish the file **at the same address**; never create a second page.
 8. **Project log** (`docs/project-log.md`): a dated timeline entry: what
    was done with its pull requests, what changed, each decision with its
    reason, what followed and the consequences, and what was left undone
    and where it went. Decisions also go through `record-decision`. If the
-   owner keeps a translated copy of the log elsewhere, update it too.
+   maker keeps a translated copy of the log elsewhere, update it too.
 9. **HISTORY.md**: one line per change under "Changes since" the last
    release: `Added:`, `Changed:`, `Fixed:` or `Removed:`, plain words for
    a visitor, with the pull request number.
@@ -64,7 +64,7 @@ whole life of the project.
     right one) or a number both took (give yours the next free one, and
     change where you cited it). Then run `--record` and
     `scripts/check-all.sh` again and push.
-13. **Report** with `report-to-owner`, with the verdict of both reviews.
+13. **Report** with `report-to-maker`, with the verdict of both reviews.
 
 The prose of steps 6, 8 and 9, the commit messages and the pull request
 description go through `humanizer` before they are committed or sent.

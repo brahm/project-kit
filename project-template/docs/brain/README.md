@@ -34,7 +34,7 @@ installed.
 The brain is not a map of the code. Where a function is and who calls
 it, the code graph answers (`scripts/code-graph.sh`, rebuilt from the
 code by each session); a note says what the code does not: why it is so,
-what the owner explained, what an outside service does.
+what the maker explained, what an outside service does.
 
 ## What goes in, and what stays in its record
 
@@ -49,7 +49,7 @@ register, where the note can point to it.
 | Outside systems: services, accounts, APIs, their limits and quirks (never a secret) | Dates, estimates and changes of schedule: the [roadmap](../roadmap.md) and the [dashboard](../dashboard/README.md) |
 | The cause of a problem once it is found, and how to recognise it | The status of an item: the [inventory](../inventory/README.md) |
 | How to do something that is done now and then but is not worth a skill | Work left undone: the [backlog](../backlog/README.md) |
-| What the owner explained about the context, the users or their preferences, when it is not a decision | Mistakes and their guards: [lessons.md](../lessons.md) |
+| What the maker explained about the context, the users or their preferences, when it is not a decision | Mistakes and their guards: [lessons.md](../lessons.md) |
 | Where something is, when its place is not obvious | The rules: [AGENTS.md](../../AGENTS.md) |
 
 So a decision is in the brain only as the knowledge it produced. The

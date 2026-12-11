@@ -5,6 +5,19 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.1.3 (2026-12-11)
+
+* Changed: the template calls the person who decides the maker, not the
+  owner: the rules, the pages and the skills, the placeholders
+  `{{MAKER}}` and `{{MAKER_LANGUAGE}}`, the keys `maker` and
+  `maker_language` of `docs/kit.toml`, and the options `--maker` and
+  `--maker-lang` of `init-project.sh`, `install.sh` and
+  `install-user.sh`. The old options still work, and `update-kit.py`
+  reads the old keys.
+* Changed: the skills `interview-owner` and `report-to-owner` are now
+  `interview-maker` and `report-to-maker`. `update-kit.py` lists the
+  old folders among the files not in the template: delete them.
+
 ## Changes in 2.0.0-alpha.1.2 (2026-12-11)
 
 * Added: `docs/profiles.tsv`, the profile and the agent for each model,

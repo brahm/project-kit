@@ -241,7 +241,7 @@ def nudge():
     print(json.dumps({'decision': 'block', 'reason': (
         f'Second Brain: this work changed {len(changed)} files and no note of docs/brain. If it taught '
         'something the next session will need (how a part works, a fact of the domain or of an outside '
-        'service, the cause of a problem, context the owner gave), write it now by the update-brain '
+        'service, the cause of a problem, context the maker gave), write it now by the update-brain '
         'skill. If it taught nothing lasting, finish as you were. This reminder comes once for this '
         'set of files.')}))
 

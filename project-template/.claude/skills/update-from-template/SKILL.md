@@ -1,6 +1,6 @@
 ---
 name: update-from-template
-description: Use when the owner says the template changed, when a phase closes, or when a lesson of this project is worth taking to the template. Brings the template's newer rules, skills and scripts into the project without losing what was fitted to it, and takes the project's proposed lessons the other way.
+description: Use when the maker says the template changed, when a phase closes, or when a lesson of this project is worth taking to the template. Brings the template's newer rules, skills and scripts into the project without losing what was fitted to it, and takes the project's proposed lessons the other way.
 ---
 
 # Keep the project and the template in step
@@ -11,7 +11,7 @@ of the kit it has, and the files that come from the kit.
 ## Bringing the template's changes in
 
 1. **Get the template**: a shallow clone of the address in `docs/kit.md`
-   into a temporary folder, or the local copy the owner points to. If it
+   into a temporary folder, or the local copy the maker points to. If it
    cannot be reached, say so in one line and stop.
 2. **Read its `HISTORY.md`** from this project's kit version onwards. If
    there is nothing newer, say so in one line and stop.
@@ -25,7 +25,7 @@ of the kit it has, and the files that come from the kit.
    script goes to the project's own files), and judge each file it lists
    as no longer in the template by the template's `HISTORY.md`. A new rule
    that conflicts with a decision of the project is a question for the
-   owner.
+   maker.
 4. **Check and record**: run `scripts/check-all.sh` (the kit version in
    `docs/kit.md` came with the copy), and add a HISTORY line (`Changed: Updated the agent
    kit to version X`). Report what came in, and what you left out and why.
@@ -38,8 +38,8 @@ of the kit it has, and the files that come from the kit.
    project's names or subject.
 3. **Send it.** With write access to the template's repository, open one
    pull request there with the changes, a line in its `HISTORY.md`, and
-   its tests run. Without it, give the owner the text to apply. A pull
-   request to another repository is opened only when the owner asked for
+   its tests run. Without it, give the maker the text to apply. A pull
+   request to another repository is opened only when the maker asked for
    it or agreed to it.
 4. **Mark the rows** `in template` with the pull request once it is
    merged.

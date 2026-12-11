@@ -3,11 +3,11 @@
 # needs (docs/kit.md, "The automatic review"), so that nobody has to click
 # through the settings:
 #
-#   1. the secret CLAUDE_CODE_OAUTH_TOKEN, the token of the owner's Claude
+#   1. the secret CLAUDE_CODE_OAUTH_TOKEN, the token of the maker's Claude
 #      Pro or Max plan, made by `claude setup-token`;
 #   2. a ruleset on the default branch: changes arrive by pull request, the
 #      checks `Review` and those of checks.yml must pass, and a change to
-#      the files of .github/CODEOWNERS waits for the owner.
+#      the files of .github/CODEOWNERS waits for the maker.
 #
 # Usage: scripts/setup-github.sh [--repo owner/name] [--check NAME]...
 #            [--replace-token] [--no-token] [--no-rules] [--dir DIR] [--dry-run]
@@ -24,7 +24,7 @@
 # through a pipe: never to a file, never on a command line.
 #
 # A personal account cannot approve its own pull request, so the ruleset
-# asks for no approval count; the repository's admins (the owner) may merge
+# asks for no approval count; the repository's admins (the maker) may merge
 # a pull request that waits for a Code Owner with the bypass, knowing why.
 # GitHub Free has no rulesets for private repositories: the script then
 # says so, and the review still comments on every pull request.
@@ -85,7 +85,7 @@ PY
     say "$file: ci_review = true (commit it)."
 }
 
-# 1. The token of the owner's Claude plan, as a secret of the repository.
+# 1. The token of the maker's Claude plan, as a secret of the repository.
 token_step() {
     if gh secret list --repo "$REPO" 2>/dev/null | grep -q '^CLAUDE_CODE_OAUTH_TOKEN[[:space:]]' \
         && [ "$REPLACE" = 0 ]; then
@@ -147,7 +147,7 @@ rules_step() {
             CHECKS=$CHECKS$rules_job$'\n'
         fi
     fi
-    [ -f .github/CODEOWNERS ] || say 'Note: there is no .github/CODEOWNERS here, so no file waits for the owner (docs/kit.md).'
+    [ -f .github/CODEOWNERS ] || say 'Note: there is no .github/CODEOWNERS here, so no file waits for the maker (docs/kit.md).'
     local body
     body=$(CHECKS=$CHECKS NAME=$RULESET_NAME python3 - <<'PY'
 import json, os
@@ -157,7 +157,7 @@ print(json.dumps({
     'target': 'branch',
     'enforcement': 'active',
     'conditions': {'ref_name': {'include': ['~DEFAULT_BRANCH'], 'exclude': []}},
-    # The repository's admins (the owner) may merge a pull request that
+    # The repository's admins (the maker) may merge a pull request that
     # waits for them, through the pull request only: never a direct push.
     'bypass_actors': [{'actor_id': 5, 'actor_type': 'RepositoryRole', 'bypass_mode': 'pull_request'}],
     'rules': [
@@ -165,7 +165,7 @@ print(json.dumps({
         {'type': 'non_fast_forward'},
         {'type': 'pull_request', 'parameters': {
             'required_approving_review_count': 0,   # a personal account cannot approve its own
-            'require_code_owner_review': True,       # .github/ and the review's judge wait for the owner
+            'require_code_owner_review': True,       # .github/ and the review's judge wait for the maker
             'dismiss_stale_reviews_on_push': False,
             'require_last_push_approval': False,
             'required_review_thread_resolution': False}},
@@ -191,7 +191,7 @@ PY
     fi
     [ -n "${RULES_FAILED:-}" ] && return
     say "Ruleset \"$RULESET_NAME\": $action. Changes to the default branch need a pull request"
-    say "  whose checks pass (${CHECKS//$'\n'/; }); a change to the files of CODEOWNERS waits for the owner."
+    say "  whose checks pass (${CHECKS//$'\n'/; }); a change to the files of CODEOWNERS waits for the maker."
 }
 rules_failed() {
     RULES_FAILED=1

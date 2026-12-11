@@ -4,7 +4,7 @@
 When I start a project, use these without asking, unless the brief says
 otherwise. Ask me only for what is still written as "ask me".
 
-- Owner: OWNER_NAME
+- Maker: OWNER_NAME
 - Language of reports and of the dashboard: OWNER_LANGUAGE (dashboard code DASHBOARD_LANG)
 - Language of the repository (code, comments, documentation, commits): REPO_LANGUAGE
 - Time zone: TIMEZONE

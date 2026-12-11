@@ -1,6 +1,6 @@
 ---
 name: diagnose-bug
-description: Use by itself when the owner reports that something is broken, throws, fails or got slow, when a test fails and its cause is not obvious, and when a fix did not hold (the same bug came back, or a first fix failed). Finds the cause through a loop that goes red on this bug before any theory, fixes it once at its root with a test that failed first, and records the cause.
+description: Use by itself when the maker reports that something is broken, throws, fails or got slow, when a test fails and its cause is not obvious, and when a fix did not hold (the same bug came back, or a first fix failed). Finds the cause through a loop that goes red on this bug before any theory, fixes it once at its root with a test that failed first, and records the cause.
 ---
 
 <!-- Adapted from the diagnosing-bugs skill of mattpocock/skills by Matt Pocock
@@ -20,15 +20,15 @@ phase only with the reason written in the report.
    how the entry point reaches the code that fails.
 2. **Build a loop that goes red on this bug**: one command you have run
    (a failing test, a script, a request, a command with a fixture) that
-   shows the owner's exact symptom, gives the same verdict every run and
-   takes seconds. No theory before it exists. When only the owner can
+   shows the maker's exact symptom, gives the same verdict every run and
+   takes seconds. No theory before it exists. When only the maker can
    trigger the bug (a click, a device, an account), drive them with
    [hitl-loop.template.sh](hitl-loop.template.sh); when no loop can be
    built, say what you tried and ask for access, a log or a recording.
-3. **Reproduce and shrink**: confirm it is the bug the owner described,
+3. **Reproduce and shrink**: confirm it is the bug the maker described,
    then cut inputs and steps one at a time until each one left is needed.
 4. **Rank three to five hypotheses**, each with the prediction that would
-   prove it wrong, and show them to the owner in one message, in plain
+   prove it wrong, and show them to the maker in one message, in plain
    words, before testing; go on with your order if they are away.
 5. **Probe one variable at a time**, each probe tied to a prediction. Tag
    every temporary log with one prefix (`[DEBUG-a4f2]`) so that a `grep`

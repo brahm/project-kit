@@ -17,7 +17,7 @@ State each rule an agent must keep, as a sentence it can check:
 2. Libraries meant for reuse depend on no other part of the project.
 3. Every change to user data goes through one place, and can be undone.
 
-A change that needs to break a boundary is a decision for the owner.
+A change that needs to break a boundary is a decision for the maker.
 
 ## How data flows
 

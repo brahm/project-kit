@@ -136,7 +136,7 @@ pass `--tools` with your own name only if they want just one.
 ```sh
 "$KIT/install.sh" auto . --no-user --model MODEL [--summary "..."] [--name ...] [--public] \
     [--github-owner ORG] [--no-git] [--no-rules] [--cross-review on|off] \
-    [--owner ... --owner-lang ... --dashboard-lang en|pt-BR --repo-lang ... --timezone ... --license ...]
+    [--maker ... --maker-lang ... --dashboard-lang en|pt-BR --repo-lang ... --timezone ... --license ...]
 ```
 
 Give the folder `detect` chose, when it is not `.`. Send the output to a
@@ -146,7 +146,7 @@ under way), or copies the files (no git); it saves nothing as a secret,
 because the token needs a terminal. If it stops, fix the cause and run
 the same command again; what is done is kept. For the maker's rules and
 skills, for every project, if wanted and on their computer:
-`"$KIT/user-level/install-user.sh"` with `--owner`, `--owner-lang`,
+`"$KIT/user-level/install-user.sh"` with `--maker`, `--maker-lang`,
 `--dashboard-lang`, `--repo-lang`, `--timezone`, `--license` and `--github`.
 
 In a Claude Project with no repository, give the maker the line the

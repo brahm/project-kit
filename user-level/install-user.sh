@@ -5,7 +5,7 @@
 # project does not ask what it could already know.
 #
 # Usage: user-level/install-user.sh [--tools all|claude,codex,pi,opencode] [--dry-run]
-#            [--owner NAME] [--owner-lang LANGUAGE] [--dashboard-lang en|pt-BR]
+#            [--maker NAME] [--maker-lang LANGUAGE] [--dashboard-lang en|pt-BR]
 #            [--repo-lang LANGUAGE] [--timezone ZONE] [--license SPDX]
 #            [--github ACCOUNT] [--replace-skills]
 #
@@ -28,8 +28,8 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --tools) TOOLS=$2; shift 2 ;;
         --dry-run) DRY=1; shift ;;
-        --owner) OWNER=$2; shift 2 ;;
-        --owner-lang) OWNER_LANG=$2; shift 2 ;;
+        --maker|--owner) OWNER=$2; shift 2 ;;
+        --maker-lang|--owner-lang) OWNER_LANG=$2; shift 2 ;;
         --dashboard-lang) DASH_LANG=$2; shift 2 ;;
         --repo-lang) REPO_LANG=$2; shift 2 ;;
         --timezone) TZ_=$2; shift 2 ;;

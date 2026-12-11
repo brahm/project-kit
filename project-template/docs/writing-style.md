@@ -1,7 +1,7 @@
 # Writing style
 
 How documentation, comments, commit messages, history lines and reports to
-the owner are written in {{PROJECT_NAME}}. The aim is text that a person
+the maker are written in {{PROJECT_NAME}}. The aim is text that a person
 reads once and understands, and that is still true a month later.
 
 Every piece of prose an agent writes ends with a pass of the
@@ -55,8 +55,8 @@ differ, this page wins.
 | Pull request | What it does, the rows it covers, how it was tested, what it left undone and where it went. |
 | HISTORY line | `Added:`, `Changed:`, `Fixed:` or `Removed:`, one change in plain words for a visitor, with the pull request. |
 | Project log | A dated entry: what was done, each decision with its reason, what followed, what was left undone. |
-| Specification | The goal in the owner's words, numbered acceptance criteria a test can check, what is out, what was assumed, and the questions for the owner. |
-| Report to the owner | The outcome first; then what it depends on; then the decisions assumed; then what was left undone, naming each item and the phase it moved to; then, at most once, a suggested next step. In {{OWNER_LANGUAGE}}. |
+| Specification | The goal in the maker's words, numbered acceptance criteria a test can check, what is out, what was assumed, and the questions for the maker. |
+| Report to the maker | The outcome first; then what it depends on; then the decisions assumed; then what was left undone, naming each item and the phase it moved to; then, at most once, a suggested next step. In {{MAKER_LANGUAGE}}. |
 
 ## Words to avoid
 

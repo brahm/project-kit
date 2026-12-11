@@ -27,7 +27,7 @@ run when not given.
 `report` turns REPORT.md, FINDINGS-DETAIL.md and NEEDS-VALIDATION.md of
 the output directory into one HTML page with no outside resource
 (OUTPUT_DIR/report.html by default). It holds the full account, so it is
-never committed: it is published to a private page of the owner, whose
+never committed: it is published to a private page of the maker, whose
 address `--report` keeps in audits.tsv for the dashboard to link.
 
 `check` fails on a malformed row, and on an open finding that needs a
