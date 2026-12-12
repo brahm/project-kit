@@ -1073,11 +1073,12 @@ def load_scope(in_scope, today, start=None):
     """
     path = HERE / 'scope.tsv'
     rows = read_tsv(path) if path.exists() else []
-    # Two branches that both wrote the start keep both copies when they merge (merge=union): the
-    # start is the row whose items have no sign, and only the first of it counts.
-    first_row = next((r for r in rows if re.fullmatch(r'\d+', (r.get('items') or '').strip())), None)
-    rows = sorted([r for n, r in enumerate(rows) if r != first_row or rows.index(r) == n],
-                  key=lambda r: r.get('date') or '')
+    # Two branches that both wrote the start keep both copies when they merge (merge=union), on
+    # the same day or not: the start is a row whose items have no sign, and only the earliest counts.
+    starts = [r for r in rows if re.fullmatch(r'\d+', (r.get('items') or '').strip())]
+    first_row = min(starts, key=lambda r: r.get('date') or '', default=None)
+    rows = sorted([r for r in rows if r is first_row or not any(s is r for s in starts)],
+                  key=lambda r: (r.get('date') or '', r is not first_row))
     totals = 'items' not in tsv_columns(path)
     blank = dict.fromkeys(SCOPE_COLUMNS, '-')
     if not rows:
@@ -2834,7 +2835,6 @@ def main():
     in_scope = sum(totals[k] for k in STATES)
     if args.record:
         print('dashboard.py: --record is no longer needed: the history comes from git.', file=sys.stderr)
-    days = [d for d in past(cfg['tracks'], tz) if d[0] <= today]
     ledger = load_scope(in_scope, today, lambda: start_scope(cfg['tracks']))
     if args.scope is not None:
         row = add_scope(args, ledger, in_scope, totals['done'], today)
@@ -2855,6 +2855,7 @@ def main():
         commit = '-'
 
     row = day_row(today, items, phases, backlog)
+    days = [d for d in past(cfg['tracks'], tz) if d[0] <= today]
     changes = load_changes(days, snapshot_now(items, phases, backlog), today)
 
     import ponytail

@@ -507,6 +507,9 @@ git clone -q . "$WORK/parallel"
     printf 'F-009\tCore\tA second addition\tIn\tMissing\t-\tP1\t-\n' >>docs/inventory/main.tsv
     sed -i 's/^F-003\tCore\t\(.*\)\tIn\tMissing/F-003\tCore\t\1\tIn\tDone/' docs/inventory/main.tsv
     python3 scripts/dashboard.py --scope 'A second addition' >/dev/null 2>&1
+    # This branch wrote the start on another day: the merge keeps both starts, and one counts.
+    sed -i -E 's/^[0-9-]+(\t-\t[0-9]+\t)/2000-01-01\1/' docs/dashboard/scope.tsv
+    grep -q '^2000-01-01' docs/dashboard/scope.tsv || fail 'the start of the scope was not moved back a day'
     git commit -qam 'Two'
     git checkout -q one
     git merge -q --no-edit two || fail 'two branches that both wrote the records conflict'
