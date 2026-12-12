@@ -880,14 +880,27 @@ if (on.tool_call({ toolName: 'bash', input: { command: 'ls' } }, ctx)) throw new
 on.session_start();
 if (!on.before_agent_start({}, ctx)?.message?.content) throw new Error('pi gave no state');
 if (on.before_agent_start({}, ctx)) throw new Error('pi gave the state twice');
-const oc = await (await load('.opencode/plugins/project-kit.js')).ProjectKit({ worktree: dir, directory: dir });
-await oc['tool.execute.before']({ tool: 'bash' }, { args: { command: 'ls' } });
+const plugin = (await load('.opencode/plugins/project-kit.js')).default;
+// OpenCode 2: setup() registers a hook on the context of each call and one before each tool.
+const hooks = {};
+const hook = (domain) => async (name, f) => { hooks[`${domain}.${name}`] = f; };
+await plugin.setup({ location: { directory: dir }, session: { hook: hook('session') }, tool: { hook: hook('tool') } });
+hooks['tool.execute.before']({ tool: 'shell', input: { command: 'ls' } });
 let refused = '';
+try { hooks['tool.execute.before']({ tool: 'shell', input: { command: 'gh pr create' } }); } catch (e) { refused = e.message; }
+if (!refused.includes('no code review recorded')) throw new Error('opencode 2 let it through');
+const context = { sessionID: 's', system: [] };
+hooks['session.context'](context);
+if (!context.system[0]?.text?.trim()) throw new Error('opencode 2 gave no state');
+// OpenCode 1: server() returns its hooks.
+const oc = await plugin.server({ worktree: dir, directory: dir });
+await oc['tool.execute.before']({ tool: 'bash' }, { args: { command: 'ls' } });
+refused = '';
 try { await oc['tool.execute.before']({ tool: 'bash' }, { args: { command: 'gh pr create' } }); } catch (e) { refused = e.message; }
-if (!refused.includes('no code review recorded')) throw new Error('opencode let it through');
+if (!refused.includes('no code review recorded')) throw new Error('opencode 1 let it through');
 const out = { system: [] };
 await oc['experimental.chat.system.transform']({ sessionID: 's' }, out);
-if (!out.system.join('').trim()) throw new Error('opencode gave no state');
+if (!out.system.join('').trim()) throw new Error('opencode 1 gave no state');
 JS
 fi
 printf '{"toolName": "bash", "toolArgs": "{\\"command\\": \\"gh pr ready 3\\"}"}' \

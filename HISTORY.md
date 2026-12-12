@@ -5,6 +5,18 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.3.4 (2026-12-12)
+
+* Fixed: the kit's plugin for OpenCode runs in OpenCode 2, whose plugin
+  API replaced the old one: it gives the state in the system prompt of
+  each call to the model and refuses a pull request without a review
+  through the tool `shell`, OpenCode 2's name for `bash`. OpenCode 2 had
+  skipped the old plugin without a word, so its sessions of the
+  evaluation ran without the state or the gate. The same file still
+  serves OpenCode 1 from 1.18.29 on. Checked with OpenCode 2.5.1 against
+  a local model server: the state reached the prompt, and `gh pr create`
+  was refused.
+
 ## Changes in 2.0.0-alpha.3.3 (2026-12-12)
 
 * Changed: the state at the start of a session (`scripts/status.py`)
