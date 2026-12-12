@@ -791,7 +791,12 @@ def check(_args):
         if situation()[0] != 'local' or os.environ.get('KIT_REVIEW_GATE') == 'off':
             return 0
         # No server runs the checks of this project: the hook does, and refuses the push while they fail.
-        done = subprocess.run(['bash', str(ROOT / 'scripts' / 'check-all.sh')], cwd=ROOT)
+        script = ROOT / 'scripts' / 'check-all.sh'
+        if not script.is_file():
+            raise FileNotFoundError('scripts/check-all.sh is missing')
+        done = subprocess.run(['bash', str(script)], cwd=ROOT)
+        if done.returncode < 0 or done.returncode in (126, 127):
+            raise OSError(f'bash stopped with {done.returncode}')
     except Exception as error:
         print(f'review: the checks could not run before the push ({error}); run scripts/check-all.sh.',
               file=sys.stderr)

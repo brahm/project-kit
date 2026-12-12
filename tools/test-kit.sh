@@ -960,6 +960,10 @@ must_fail 'a push with a red check and no server' 'push refused' .git/hooks/pre-
 mv scripts/review.py "$WORK/review.py.bak"          # an error of the hook itself lets the push through
 .git/hooks/pre-push backup /srv/acme.git </dev/null >/dev/null 2>&1 || fail 'an error of the hook refused a push'
 mv "$WORK/review.py.bak" scripts/review.py
+mv scripts/check-all.sh "$WORK/check-all.sh.bak"
+has "$(.git/hooks/pre-push backup /srv/acme.git </dev/null 2>&1)" 'the checks could not run before the push' \
+    || fail 'a missing check-all.sh refused a push'
+mv "$WORK/check-all.sh.bak" scripts/check-all.sh
 # No git: only the report, which opens with what is red.
 cp -R . "$WORK/no-git" && rm -rf "$WORK/no-git/.git"
 out=$(cd "$WORK/no-git" && python3 scripts/status.py)
