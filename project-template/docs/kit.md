@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 2.0.0-alpha.2.1 |
+| Kit version | 2.0.0-alpha.2.2 |
 
 ## How the pieces fit
 
@@ -247,7 +247,7 @@ review recorded.
 | GitHub Copilot | `preToolUse` hook of `.github/hooks/review-gate.json` |
 | Pi | `tool_call` handler of `.pi/extensions/project-kit.js` |
 | OpenCode | `tool.execute.before` hook of `.opencode/plugins/project-kit.js` |
-| Other agents, and people | a warning from the git `pre-push` hook that `init-project.sh` writes when there is none |
+| Other agents, and people | a warning from the git `pre-push` hook that `init-project.sh` writes when there is none; with no remote on GitHub, the hook also runs `check-all.sh` and refuses the push while it fails |
 
 The review needs no API key: the agent reviews with its own login. The
 `ocr` CLI (`npm install -g @alibaba-group/open-code-review`) makes the
@@ -257,6 +257,26 @@ path, and `merge_system_rule` keeps the built-in rules of `ocr` beside
 them. `ocr review`, which runs its own model, needs a provider key of
 its own and is not part of the kit. To turn the gate off for one
 command, a person sets `KIT_REVIEW_GATE=off` in the agent's environment.
+
+## Guarantees
+
+What stops a change with red checks from reaching main depends on where
+the project lives. `python3 scripts/review.py guard` names the situation,
+and the state report says it when no server stops the change. Where the
+server can block, the hooks of the agents are a shortcut that saves a
+round trip. Where it cannot, the state report runs the fast checks at
+every start and opens with what is red.
+
+| Situation | What stops the error | What shows the error |
+| --- | --- | --- |
+| GitHub with required checks (`github-rules`: a public repository, or GitHub Pro) | The ruleset of `setup-github.sh`: the review, the checks, the evidence and the prose must pass | The same check, red in the pull request |
+| GitHub without them (`github-open`: a private repository on GitHub Free) | Nothing on the server: the gate of the agent refuses the pull request, and the `pre-push` hook warns | The CI on main after the merge; the state report, which opens with the fast checks that are red; the dashboard |
+| Git with no remote on GitHub (`local`) | The `pre-push` hook runs `check-all.sh` and refuses the push while it fails | The state report and the dashboard |
+| No git (`none`) | Nothing | The state report, with the checks the agent runs |
+
+The answer of GitHub comes from `gh` and is kept a day in
+`.review/guard.json`. When `gh` cannot answer, the situation is `github`,
+and the report asks for `check-all.sh` before each merge.
 
 ## The cross review
 

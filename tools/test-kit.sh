@@ -14,6 +14,9 @@ set -euo pipefail
 KIT=$(cd "$(dirname "$0")/.." && pwd)
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
+# GitHub is never asked: a gh that cannot answer, until the fake one below.
+mkdir -p "$WORK/no-gh" && printf '#!/bin/sh\nexit 1\n' >"$WORK/no-gh/gh" && chmod +x "$WORK/no-gh/gh"
+export PATH="$WORK/no-gh:$PATH"
 export GIT_AUTHOR_NAME=Tester GIT_AUTHOR_EMAIL=tester@example.invalid
 export GIT_COMMITTER_NAME=Tester GIT_COMMITTER_EMAIL=tester@example.invalid
 
@@ -925,6 +928,52 @@ assert 'open-code-review' not in page.replace(re.search(r'<p class="foot">[^\n]*
     'open-code-review is named outside the footer'
 PYR
 git checkout -q main && git branch -qD review-test && rm -rf .review
+
+step 'Where the guarantees of main live, one situation at a time (docs/kit.md, "Guarantees")'
+# A gh that answers what GitHub would for ana/acme: rules that require checks when FAKE_RULES is set.
+mkdir -p "$WORK/guard-gh"
+cat >"$WORK/guard-gh/gh" <<'SH'
+#!/bin/sh
+case "$2" in
+    */rules/branches/main) if [ -n "${FAKE_RULES:-}" ]; then echo '[{"type": "required_status_checks"}]'
+                           else echo 'gh: Upgrade to GitHub Pro or make this repository public (HTTP 403)' >&2; exit 1; fi ;;
+    */branches/main/protection/required_status_checks) echo 'gh: Branch not protected (HTTP 404)' >&2; exit 1 ;;
+    *) exit 1 ;;
+esac
+SH
+chmod +x "$WORK/guard-gh/gh"
+guard_status() { rm -f .review/guard.json; PATH="$WORK/guard-gh:$PATH" python3 scripts/status.py; }
+printf 'B-999\tnot a row\n' >>docs/backlog/deferred.tsv          # a check that is red
+# GitHub requires the checks: the pull request shows them red, and the report says nothing of it.
+out=$(FAKE_RULES=1 guard_status)
+! grep -q '^Guard:' <<<"$out" || fail 'the report warned although GitHub requires the checks'
+[ "$(python3 scripts/review.py guard)" = github-rules ] || fail 'the guard of GitHub with rules'
+# GitHub Free, private: nothing stops the merge; the report opens with what is red and says so.
+out=$(guard_status)
+[[ "$(head -n 1 <<<"$out")" == 'RED: Backlog register fails now'* ]] || fail "the report does not open with the red check: $out"
+has "$out" 'GitHub does not stop a merge into main here'
+.git/hooks/pre-push origin https://github.com/ana/acme.git </dev/null >/dev/null 2>&1 \
+    || fail 'the pre-push hook refused a push that GitHub checks'
+# Git with no remote on GitHub: the pre-push hook runs the checks and refuses the push.
+git remote remove origin
+has "$(python3 scripts/status.py)" 'no remote on GitHub, so no server runs the checks'
+must_fail 'a push with a red check and no server' 'push refused' .git/hooks/pre-push backup /srv/acme.git
+mv scripts/review.py "$WORK/review.py.bak"          # an error of the hook itself lets the push through
+.git/hooks/pre-push backup /srv/acme.git </dev/null >/dev/null 2>&1 || fail 'an error of the hook refused a push'
+mv "$WORK/review.py.bak" scripts/review.py
+mv scripts/check-all.sh "$WORK/check-all.sh.bak"
+has "$(.git/hooks/pre-push backup /srv/acme.git </dev/null 2>&1)" 'the checks could not run before the push' \
+    || fail 'a missing check-all.sh refused a push'
+mv "$WORK/check-all.sh.bak" scripts/check-all.sh
+# No git: only the report, which opens with what is red.
+cp -R . "$WORK/no-git" && rm -rf "$WORK/no-git/.git"
+out=$(cd "$WORK/no-git" && python3 scripts/status.py)
+[[ "$(head -n 1 <<<"$out")" == 'RED: Backlog register'* ]] && has "$out" 'no git here' || fail "the report without git: $out"
+rm -rf "$WORK/no-git" .review/guard.json
+git remote add origin https://github.com/ana/acme.git
+git checkout -q docs/backlog/deferred.tsv
+! grep -q '^RED:' <<<"$(python3 scripts/status.py)" || fail 'a red check is left'
+echo 'ok'
 
 step 'A source that disagrees is reported, and the session still starts'
 sed -i 's/^P2\tnot-started/P9\tnot-started/' docs/dashboard/phases.tsv

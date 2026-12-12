@@ -9,7 +9,8 @@ Usage:
   scripts/review.py record --ci PR
   scripts/review.py cross [--by claude|codex]              (a second opinion from another provider)
   scripts/review.py gate [--format plain|cursor|copilot]   (a hook: reads the tool call on stdin)
-  scripts/review.py check                                  (the pre-push hook: warns only)
+  scripts/review.py check                                  (the pre-push hook)
+  scripts/review.py guard                                  (where the guarantees of main live)
   scripts/review.py checked pass|fail [--step NAME]        (check-all.sh records its result)
   scripts/review.py classify [--base REF] [--head REF] [--ci-review yes|no] [--require]
 
@@ -33,7 +34,16 @@ Code, Codex, Gemini CLI, Cursor and Copilot): it refuses `gh pr create` and
 `gh pr ready` while the change has no review recorded, or a critical or
 high finding left open. It never blocks anything else, and an error of its
 own lets the command through. `check` says the same before a push, for
-every agent and for people, without blocking it.
+every agent and for people, without blocking it; in a project with no
+remote on GitHub, where no server runs the checks, it also runs
+`scripts/check-all.sh` and refuses the push while it fails.
+
+`guard` says where the guarantees of the main branch live (docs/kit.md,
+"Guarantees"): `github-rules` when GitHub requires checks to merge into
+it, `github-open` when it does not (a private repository on GitHub Free),
+`github` when GitHub cannot be asked (no `gh`, not signed in), `local` for
+git with no remote on GitHub, and `none` without git. The answer of GitHub
+is kept a day in `.review/guard.json`, and its silence an hour.
 
 `classify` says whether the change needs a review here before its pull
 request, by `docs/review.toml`: every change of code does while the
@@ -65,6 +75,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import tomllib
 import urllib.parse
 import zoneinfo
@@ -662,6 +673,83 @@ def checks_line():
             'fix that before anything else.')
 
 
+GITHUB_URL = re.compile(r'^(?:https?://(?:[^@/]+@)?|git@|ssh://git@)github\.com[:/]([^/\s]+/[^/\s]+?)(?:\.git)?/?$')
+GUARD = ROOT / '.review' / 'guard.json'
+
+
+def situation():
+    """('none' | 'local' | 'github', owner/name or ''): no git, git with no remote on GitHub, or GitHub."""
+    top = git('rev-parse', '--show-toplevel', check=False).strip()
+    if not top or pathlib.Path(top).resolve() != ROOT.resolve():
+        return 'none', ''
+    # The URLs as written, before any url.insteadOf.
+    for line in git('config', '--get-regexp', r'^remote\..*\.url$', check=False).splitlines():
+        found = GITHUB_URL.match(line.split(' ', 1)[-1].strip())
+        if found:
+            return 'github', found[1]
+    return 'local', ''
+
+
+def github_guards(repo, branch):
+    """True when GitHub requires checks to merge into branch, False when not, None when it cannot be asked."""
+    try:
+        kept = json.loads(GUARD.read_text(encoding='utf-8'))
+        if kept['repo'] == repo and kept['branch'] == branch \
+                and time.time() - kept['at'] < (86400 if kept['guarded'] is not None else 3600):
+            return kept['guarded']
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    ask = lambda path: json.loads(subprocess.run(['gh', 'api', path], capture_output=True, text=True,
+                                                 timeout=5, check=True).stdout)
+    where = f'repos/{repo}/{{}}/{urllib.parse.quote(branch, safe="")}'
+
+    def unless_absent(path, empty):
+        try:
+            return ask(path)
+        except subprocess.CalledProcessError as error:
+            if re.search(r'HTTP 40[34]', error.stderr or ''):
+                return empty        # 404: no such rule; 403: not on this plan (GitHub Free, private)
+            raise
+
+    try:
+        # A ruleset, or the classic protection, that requires checks: not one that only asks for a review.
+        guarded = any(r.get('type') == 'required_status_checks'
+                      for r in unless_absent(where.format('rules/branches'), [])) \
+            or bool(unless_absent(where.format('branches') + '/protection/required_status_checks', {}))
+    except (OSError, ValueError, AttributeError, subprocess.SubprocessError):
+        guarded = None              # asked again in an hour, not at every start
+    GUARD.parent.mkdir(exist_ok=True)
+    GUARD.write_text(json.dumps({'repo': repo, 'branch': branch, 'guarded': guarded, 'at': int(time.time())}) + '\n',
+                     encoding='utf-8')
+    return guarded
+
+
+def guard():
+    """Where the guarantees of main live: github-rules, github-open, github, local or none."""
+    kind, repo = situation()
+    if kind != 'github':
+        return kind
+    try:
+        branch = base_ref().removeprefix('origin/')
+    except RuntimeError:
+        branch = 'main'
+    guarded = github_guards(repo, branch)
+    return 'github' if guarded is None else 'github-rules' if guarded else 'github-open'
+
+
+GUARD_LINES = {
+    'github-open': 'Guard: GitHub does not stop a merge into main here (a private repository on GitHub Free), '
+                   'so the checks run on main only after the merge. Run scripts/check-all.sh before each merge '
+                   '(docs/kit.md, "Guarantees").',
+    'github': 'Guard: GitHub could not be asked whether it requires the checks on main (gh missing or not '
+              'signed in). Run scripts/check-all.sh before each merge (docs/kit.md, "Guarantees").',
+    'local': 'Guard: no remote on GitHub, so no server runs the checks; the pre-push hook runs '
+             'scripts/check-all.sh and refuses a push while it fails (docs/kit.md, "Guarantees").',
+    'none': 'Guard: no git here, so nothing checks a change but you. Run scripts/check-all.sh before you call '
+            'a task done (docs/kit.md, "Guarantees").',
+}
+
+
 def command_of(payload):
     """The shell command in the hook input of Claude Code, Codex, Gemini CLI, Cursor or Copilot."""
     if not isinstance(payload, dict):
@@ -697,12 +785,37 @@ def gate(args):
 
 
 def check(_args):
+    """The pre-push hook. Only a failure of check-all.sh refuses a push, never an error of the hook."""
     try:
         why = verdict()
     except Exception:
-        return 0
+        why = None
     if why:
         print(f'review: warning: {why}', file=sys.stderr)
+    try:
+        if situation()[0] != 'local' or os.environ.get('KIT_REVIEW_GATE') == 'off':
+            return 0
+        # No server runs the checks of this project: the hook does, and refuses the push while they fail.
+        script = ROOT / 'scripts' / 'check-all.sh'
+        if not script.is_file():
+            raise FileNotFoundError('scripts/check-all.sh is missing')
+        done = subprocess.run(['bash', str(script)], cwd=ROOT)
+        if done.returncode < 0 or done.returncode in (126, 127):
+            raise OSError(f'bash stopped with {done.returncode}')
+    except Exception as error:
+        print(f'review: the checks could not run before the push ({error}); run scripts/check-all.sh.',
+              file=sys.stderr)
+        return 0
+    if done.returncode:
+        print('review: push refused: scripts/check-all.sh fails, and no server checks this project. '
+              'Fix what it reports and push again.', file=sys.stderr)
+        return 3                    # the hook refuses on 3 alone, so that a traceback (1) lets the push through
+    return 0
+
+
+def guard_cmd(_args):
+    kind = guard()
+    print(kind + (': ' + GUARD_LINES[kind] if kind in GUARD_LINES else ''))
     return 0
 
 
@@ -724,6 +837,7 @@ def main():
     g = sub.add_parser('gate')
     g.add_argument('--format', choices=['plain', 'cursor', 'copilot'], default='plain')
     sub.add_parser('check')
+    sub.add_parser('guard')
     k = sub.add_parser('checked')
     k.add_argument('result', choices=['pass', 'fail'])
     k.add_argument('--step', default='-')
@@ -735,7 +849,7 @@ def main():
     s.add_argument('--require', action='store_true', help='fail when the change needs a local review not recorded')
     args = parser.parse_args()
     try:
-        return {'prepare': prepare, 'record': record, 'cross': cross, 'gate': gate, 'check': check,
+        return {'prepare': prepare, 'record': record, 'cross': cross, 'gate': gate, 'check': check, 'guard': guard_cmd,
                 'checked': checked, 'classify': classify_cmd}[args.cmd](args)
     except (RuntimeError, subprocess.CalledProcessError) as e:
         print(f'review: {getattr(e, "stderr", "") or e}', file=sys.stderr)
