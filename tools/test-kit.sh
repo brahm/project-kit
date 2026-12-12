@@ -360,7 +360,9 @@ must_fail 'bold used as a label in HTML' 'FAIL bold-label' \
     python3 scripts/check-prose.py --stdin page.html <<<'<ul><li><strong>Speed:</strong> it is fast.</li></ul>'
 has "$(python3 scripts/check-prose.py --stdin page.html <<<'<p>Call <code>delve()</code> here.</p>')" '0 failures'
 has "$(python3 scripts/check-prose.py --stdin page.html \
-    <<<'<!-- prose: ok: quotes the word --><p>The owner, as GitHub says.</p><p>The maker.</p>')" '0 failures, 0 warnings, 1 exceptions'
+    <<<'<p>First.</p><!-- prose: ok: quotes the word --><p>The owner, as GitHub says.</p>')" '0 failures, 0 warnings, 1 exceptions'
+must_fail 'a block after the first one, under an HTML exception that comes first' 'forbidden-word' \
+    python3 scripts/check-prose.py --stdin page.html <<<'<!-- prose: ok: quotes it --><p>The owner.</p><p>The owner again.</p>'
 must_fail 'a block after the one an HTML exception covers' 'forbidden-word' python3 scripts/check-prose.py --stdin page.html \
     <<<'<p>First.</p><!-- prose: ok: quotes it --><p>The owner.</p><p>The owner again.</p>'
 long='The script that the hook runs when a new session of the coding agent starts reads every register of the project and then prints the state of it.'
