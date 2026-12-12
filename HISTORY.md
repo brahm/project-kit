@@ -5,6 +5,17 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.2.2 (2026-12-12)
+
+* Added: where the guarantees of main live, by situation (`docs/kit.md`,
+  "Guarantees"). `scripts/review.py guard` asks GitHub whether it
+  requires the checks on main. The state report says so when no server
+  stops a change, and it runs the fast checks at every start and opens
+  with what is red. With no remote on GitHub, the `pre-push` hook runs
+  `check-all.sh` and refuses the push while it fails. A project made
+  before this keeps its hook: replace its line with
+  `exec python3 scripts/review.py check`.
+
 ## Changes in 2.0.0-alpha.2.1 (2026-12-12)
 
 * Added: `scripts/brain.py stale` names a note of the Second Brain that

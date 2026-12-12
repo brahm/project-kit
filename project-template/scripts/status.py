@@ -21,7 +21,10 @@ start the project.
 
 The numbers come from the same functions as the dashboard
 (scripts/dashboard.py), so the two cannot disagree. The script never fails:
-a problem in the sources is printed as the first thing to fix.
+a problem in the sources is printed as the first thing to fix, and so is
+any of the fast checks of scripts/check-all.sh that fails now (FAST). Where
+no server stops a change with red checks, a line says so (docs/kit.md,
+"Guarantees").
 """
 import collections
 import datetime
@@ -38,6 +41,10 @@ NOT_STARTED_MARK = '<!-- kit:not-started begin -->'
 START_SKILL = '.claude/skills/start-project/SKILL.md'
 MAX_ITEMS = 8          # rows listed per phase before "and N more"
 MAX_TEXT = 90          # characters of an item's sentence that are shown
+# The checks of scripts/check-all.sh that take a second, run at every start.
+FAST = [('Backlog register', ['check-backlog.py']), ('Security register', ['security.py', 'check']),
+        ('Second Brain', ['brain.py', 'check']), ('Pages', ['check-docs.py']),
+        ('Evidence of the items done', ['check-evidence.py'])]
 
 
 def not_started():
@@ -68,6 +75,23 @@ def git(*args):
                               timeout=20).stdout
     except (OSError, subprocess.SubprocessError):
         return ''
+
+
+def red_checks():
+    """One line for each fast check that fails now, with its last words; [] when all pass."""
+    out = []
+    for name, args in FAST:
+        try:
+            done = subprocess.run([sys.executable, str(ROOT / 'scripts' / args[0]), *args[1:]], cwd=ROOT,
+                                  capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if done.returncode:
+            said = [line.strip() for line in (done.stderr + done.stdout).splitlines() if line.strip()]
+            out.append(f'RED: {name} fails now: {(said or ["no message"])[-1][:200]}')
+    if out:
+        out.append('Fix what is red before other work: `bash scripts/check-all.sh` shows each check.')
+    return out
 
 
 def open_lessons():
@@ -205,6 +229,13 @@ def digest():
         last = git('log', '-1', '--format=%cs %s').strip()
         out.append(f'Git: branch {branch}' + (f', {dirty} files changed and not committed' if dirty else '')
                    + (f'; last commit {short(last)}' if last else '') + '.')
+    try:
+        import review
+        guard = review.GUARD_LINES.get(review.guard())
+    except Exception:       # never lose the rest of the state for it
+        guard = None
+    if guard:
+        out.append(guard)
     notes = [p for p in (ROOT / 'docs' / 'brain').glob('*.md') if p.name != 'README.md']
     out.append(f'Second Brain: {len(notes)} note{"" if len(notes) == 1 else "s"} in docs/brain. Before a task: '
                '`python3 scripts/brain.py find WORDS`.')
@@ -288,13 +319,14 @@ def report():
     start = not_started()
     if start:
         return start
+    red = red_checks()
     try:
-        return '\n'.join(digest())
+        return '\n'.join(red + digest())
     except SystemExit as stop:      # the loaders of the dashboard stop with a message
-        return f'STATE: THE SOURCES DISAGREE. Fix this before other work: {stop.code}'
+        return '\n'.join(red + [f'STATE: THE SOURCES DISAGREE. Fix this before other work: {stop.code}'])
     except Exception as error:      # never break the start of a session
-        return (f'scripts/status.py could not read the project ({type(error).__name__}: {error}). '
-                'Run `python3 scripts/dashboard.py --check` to see why.')
+        return '\n'.join(red + [f'scripts/status.py could not read the project ({type(error).__name__}: {error}). '
+                                 'Run `python3 scripts/dashboard.py --check` to see why.'])
 
 
 # The JSON that the session-start hook of each agent reads: its stdout must

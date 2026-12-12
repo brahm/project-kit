@@ -249,10 +249,11 @@ fi
 [ "$RENDER" = 0 ] || exit 0
 
 # Every agent, Pi included, and every person: a warning before a push whose
-# change has no code review recorded. An existing pre-push hook is kept.
+# change has no code review recorded; with no remote on GitHub, the checks,
+# which refuse the push while they fail. An existing pre-push hook is kept.
 if hooks=$(git rev-parse --git-path hooks 2>/dev/null) && [ ! -e "$hooks/pre-push" ]; then
     mkdir -p "$hooks"
-    printf '#!/bin/sh\n# Written by init-project.sh: warns, never blocks (scripts/review.py check).\npython3 scripts/review.py check || true\n' \
+    printf '#!/bin/sh\n# Written by init-project.sh (scripts/review.py check, docs/kit.md "Guarantees").\nexec python3 scripts/review.py check\n' \
         >"$hooks/pre-push"
     chmod +x "$hooks/pre-push"
 fi

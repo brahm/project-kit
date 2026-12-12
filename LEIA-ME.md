@@ -407,7 +407,7 @@ O `init-project.sh`, que o instalador roda, prepara cada agente
 | Gemini CLI | `GEMINI.md` por padrão; skills em `.agents/skills/` | Liga `.agents/skills`; cria `.gemini/settings.json` para ele ler o `AGENTS.md`, com os hooks que mostram o estado no início da sessão e recusam um pull request sem revisão de código. O Gemini pede sua confirmação antes de carregar uma skill |
 | GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md`, skills em `.claude/skills/` e `.github/hooks/` | Cria um apontador e os hooks que mostram o estado no início da sessão e recusam um pull request sem revisão de código |
 | Cursor | `AGENTS.md`, `.cursor/rules/`, skills em `.agents/skills/` e `.cursor/hooks.json` | Liga `.agents/skills`; cria uma regra apontando para o `AGENTS.md` e os hooks que mostram o estado no início da sessão e recusam um pull request sem revisão de código |
-| Outros (Aider, Zed, Amp, Jules...) | Em geral `AGENTS.md`; se não, aponte para ele (Aider: `--read AGENTS.md`) | Nada; o hook `pre-push` do git avisa de uma mudança sem revisão de código |
+| Outros (Aider, Zed, Amp, Jules...) | Em geral `AGENTS.md`; se não, aponte para ele (Aider: `--read AGENTS.md`) | Nada; o hook `pre-push` do git avisa de uma mudança sem revisão de código e, sem remoto no GitHub, roda as checagens e recusa o push enquanto falham |
 
 No Windows, rode no WSL ([INSTALACAO.md](INSTALACAO.md#windows)). O
 Claude Code pergunta uma vez se você confia na pasta; aceite, senão os

@@ -516,7 +516,7 @@ session opens and refuse a pull request without a review.
 | Cursor | `AGENTS.md`, `.cursor/rules/`, skills in `.agents/skills/`, `.cursor/hooks.json` | Links `.agents/skills`; writes a rule pointing to `AGENTS.md`, and the hooks that print the state when a session starts and refuse a pull request without a code review |
 | Pi | `AGENTS.md`; skills in `.pi/skills/`; extensions in `.pi/extensions/` | Links `.pi/skills` to `.claude/skills`; writes the extension that prints the state when a session starts and refuses a pull request without a code review (Pi loads the skills and the extension once you trust the project) |
 | OpenCode | `AGENTS.md`, skills in `.claude/skills/`, plugins in `.opencode/plugins/` | Writes the plugin that gives the state in each session and refuses a pull request without a code review |
-| Others (Aider, Zed, Amp, Jules...) | Usually `AGENTS.md`; otherwise point them to it (Aider: `--read AGENTS.md`) | Nothing needed; the git `pre-push` hook warns of a change without a code review |
+| Others (Aider, Zed, Amp, Jules...) | Usually `AGENTS.md`; otherwise point them to it (Aider: `--read AGENTS.md`) | Nothing needed; the git `pre-push` hook warns of a change without a code review, and with no remote on GitHub it runs the checks and refuses a push while they fail |
 
 On Windows, run it in WSL ([INSTALL.md](INSTALL.md#windows)). Claude Code
 asks once whether you trust the folder; accept it, or the project's
