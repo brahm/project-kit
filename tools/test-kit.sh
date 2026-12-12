@@ -1065,6 +1065,38 @@ cp -R "$KIT/project-template" "$WORK/gem"
     || fail 'init-project.sh --tools gemini gives the files of Antigravity'
 echo 'ok'
 
+step 'A project of the kit 1.x goes to 2.0 by a script'
+old=$(awk -F'\t' '$1 == "1.28.3" {print $2}' "$KIT/tools/kit-versions.tsv")
+git -C "$KIT" cat-file -e "$old^{commit}" 2>/dev/null || git -C "$KIT" fetch -q --depth 1 origin "$old"
+mkdir -p "$WORK/one" && git -C "$KIT" archive "$old" project-template | tar -x -C "$WORK/one"
+(
+    cd "$WORK/one/project-template"
+    git init -q && git config user.email kit@example.com && git config user.name Kit
+    ./init-project.sh --name Acme --summary 'a tool, that counts lines' --owner Ana --repo ana/acme \
+        --repo-lang English --owner-lang 'Brazilian Portuguese' --dashboard-lang pt-BR \
+        --timezone America/Sao_Paulo --license MIT </dev/null >/dev/null 2>&1 || fail 'the template 1.28.3'
+    # A started project, with a rule of its own in the middle of the kit's.
+    python3 -c "import re, pathlib; p = pathlib.Path('AGENTS.md'); t = p.read_text(); \
+t = re.sub(r'<!-- kit:not-started begin -->.*?<!-- kit:not-started end -->\n*', '', t, flags=re.S); \
+p.write_text(t.replace('## Language', '## Our rules\n\nRun make lint before a commit.\n\n## Language'))"
+    git add -A && git commit -qm 'The project of 1.x'
+    echo dirty >>README.md
+    must_fail 'a migration over uncommitted work' 'uncommitted changes' python3 "$KIT/tools/migrate-1x.py" .
+    git checkout -q README.md
+    python3 "$KIT/tools/migrate-1x.py" . >"$WORK/migrate.log" 2>&1 || { tail -n 30 "$WORK/migrate.log"; fail 'the migration'; }
+    has "$(cat docs/kit.toml)" 'maker = "Ana"'
+    has "$(cat docs/kit.toml)" 'summary = "a tool, that counts lines"'
+    has "$(sed -n '/<!-- project begin/,/<!-- project end/p' AGENTS.md)" 'Run make lint before a commit.'
+    has "$(cat docs/kit.md)" "| Kit version | $(sed -nE 's/^\| Kit version \| ([^ ]+) \|$/\1/p' "$KIT/project-template/docs/kit.md") |"
+    has "$(cat HISTORY.md)" "<!-- records: begin, after $(git rev-parse --short HEAD) -->"
+    [ ! -e docs/dashboard/history.tsv ] && [ ! -e scripts/check-records.py ] && [ ! -e .gemini ] \
+        && [ ! -e .claude/skills/humanizer ] && [ -f .agents/hooks.json ] && [ -f docs/inventory/legacy.txt ] \
+        || fail 'the migration left a file of 1.x, or missed one of 2.0'
+    python3 "$KIT/tools/migrate-1x.py" . --check >/dev/null || fail 'the check of a migrated project'
+    must_fail 'a second migration' 'not a project of the kit 1.x' python3 "$KIT/tools/migrate-1x.py" .
+)
+rm -rf "$WORK/one"
+
 step 'The user-level files install, and a second run changes nothing but the rules'
 export HOME="$WORK/home"
 mkdir -p "$HOME/.claude" && echo 'My own notes.' >"$HOME/.claude/CLAUDE.md"

@@ -398,6 +398,13 @@ mesmo.
    skills dele pela versão nova, mantendo os seus padrões.
 3. Num projeto, compara a versão do kit dele (`docs/kit.md`) com a mais
    nova e diz o que fazer.
+4. Um projeto do kit 1.x vai para a 2.0 por um script
+   (`tools/migrate-1x.py`), num branch novo, `agent-kit-2.0`. Ele grava o
+   `docs/kit.toml` com os valores com que o modelo foi preenchido, leva as
+   linhas próprias do `AGENTS.md` para o bloco do projeto, copia o kit
+   novo, traz o texto novo do modelo para as páginas do projeto e marca
+   onde termina o histórico escrito à mão. No fim, roda as verificações.
+   Ele não faz commit: o agente revisa a mudança e abre o pull request.
 
 O projeto em si é atualizado pelo agente dele: diga "atualize o kit". Ele
 lê o `HISTORY.md` do kit a partir da versão do projeto, copia os arquivos

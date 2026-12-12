@@ -14,7 +14,11 @@ of the kit it has, and the files that come from the kit.
    into a temporary folder, or the local copy the maker points to. If it
    cannot be reached, say so in one line and stop.
 2. Read its `HISTORY.md` from this project's kit version onwards. If
-   there is nothing newer, say so in one line and stop.
+   there is nothing newer, say so in one line and stop. A project of 1.x
+   (no `docs/kit.toml`) goes to 2.0 by
+   `python3 KIT/tools/migrate-1x.py .`, KIT being the copy of step 1,
+   instead of step 3: it does that step and the records, and lists what
+   it could not settle.
 3. Copy it in: `python3 scripts/update-kit.py TEMPLATE_FOLDER`. It
    fills the template with this project's values (`docs/kit.toml`) and
    copies the kit's files, keeping the `project` block of `AGENTS.md`, the

@@ -187,4 +187,7 @@ yet.
 
 When the kit is already there, `"$KIT/install.sh" auto .` runs the
 update; if the project's kit version is older, follow its
-`update-from-template` skill with `$KIT` as the template.
+`update-from-template` skill with `$KIT` as the template. A project of
+1.x is taken to 2.0 by `install.sh` itself, on a branch
+`agent-kit-2.0`: then review the change as that skill says, and open
+the pull request.

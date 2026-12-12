@@ -388,6 +388,14 @@ same.
    skills with the new version, keeping your defaults.
 3. In a project, compares its kit version (`docs/kit.md`) with the
    newest, and says what to do.
+4. A project of the kit 1.x goes to 2.0 by a script
+   (`tools/migrate-1x.py`), on a new branch `agent-kit-2.0`. It writes
+   `docs/kit.toml` with the values the template was filled with, moves
+   the project's own lines of `AGENTS.md` into its block, copies the new
+   kit, brings the new text of the template into the project's pages,
+   marks where the history written by hand ends, and runs the checks.
+   It commits nothing: the agent reviews the change and opens the pull
+   request.
 
 The project itself is updated by its agent: say "update the kit". It reads
 the kit's `HISTORY.md` from the project's version on, copies the kit's

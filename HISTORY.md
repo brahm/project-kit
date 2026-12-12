@@ -5,6 +5,22 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.3.2 (2026-12-12)
+
+* Added: `tools/migrate-1x.py` takes a project of the kit 1.x to 2.0,
+  and `install.sh update` runs it on a new branch `agent-kit-2.0`. It
+  fetches the template of the project's version (the commit of
+  `tools/kit-versions.tsv`) and reads back the values it was filled
+  with, to write `docs/kit.toml`. It moves the lines of `AGENTS.md` that
+  the old template did not have into the `project` block, and copies the
+  kit in with `update-kit.py`. It deletes the old kit's files that the
+  project never changed, and the dashboard's records of 1.x. It merges
+  the new text of the template into the project's pages, three ways,
+  where the project kept the old one, and adds the `records` markers
+  after the last commit. Then it writes the list of legacy items and
+  runs the checks. `--check` says whether a project is one of this kit.
+  `update-from-template` sends a project of 1.x to it.
+
 ## Changes in 2.0.0-alpha.3.1 (2026-12-12)
 
 * Changed: Antigravity takes the place of Gemini CLI, which no longer

@@ -16,7 +16,8 @@
 #                                      the current folder), without
 #                                      overwriting any file of yours
 #   install.sh update [DIR]            the newest kit for your user, and what
-#                                      to do in the project DIR
+#                                      to do in the project DIR (a project
+#                                      of 1.x is taken to 2.0 on a branch)
 #   install.sh github [DIR]            only the GitHub part: the secret of the
 #                                      review and the rules of main
 #   install.sh user [options]          only the rules and skills for your user
@@ -649,6 +650,19 @@ cmd_update() {
         [ "$CROSS" = ask ] || cross_step "$dir"
         if [ "$have" = "$KIT_VERSION" ]; then
             say "It has the kit $have, the newest."
+        elif [ "${have%%.*}" = 1 ] && [ "${KIT_VERSION%%.*}" != 1 ]; then
+            # The kit 2.0 lays a project out anew: a script takes it there, on a branch of its own.
+            say "It has the kit $have; the kit $KIT_VERSION lays a project out anew, so a script takes it there."
+            if git -C "$dir" rev-parse -q --verify HEAD >/dev/null 2>&1; then
+                [ -z "$(git -C "$dir" status --porcelain)" ] || die "$dir has uncommitted changes: commit them first"
+                ! git -C "$dir" rev-parse -q --verify refs/heads/agent-kit-2.0 >/dev/null \
+                    || die "$dir already has a branch agent-kit-2.0: finish or delete it first"
+                git -C "$dir" switch -q -c agent-kit-2.0
+                say 'On a new branch, agent-kit-2.0.'
+            fi
+            python3 "$KIT/tools/migrate-1x.py" "$dir" || die "the migration did not finish: read what it says above"
+            say 'Open your coding agent there and say "review the update of the kit": it reads the change with'
+            say 'git diff, takes back what was the project'"'"'s, and opens the pull request (update-from-template).'
         else
             say "It has the kit $have; the newest is $KIT_VERSION."
             say 'Open your coding agent there and say "update the kit" (or "atualize o kit"): it reads'
