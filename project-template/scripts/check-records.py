@@ -6,21 +6,15 @@
 Usage: scripts/check-records.py [--base REF]
        scripts/check-records.py --stop     (the hook at the end of a turn)
 
-AGENTS.md asks for four records at the end of each set of tasks: the
-inventory and phases, the dashboard, the project log and HISTORY.md. They
-are the first thing forgotten when a session is long, so this script
-fails while one of them is behind:
+AGENTS.md asks for records at the end of each set of tasks. HISTORY.md
+and the timeline of the project log are built from the commits of main
+(scripts/records.py), so what is left to forget is the dashboard: this
+script fails while an item, a phase or a backlog row changed status
+since the last `scripts/dashboard.py --record`.
 
-  1. the dashboard was not recorded: an item, a phase or a backlog row
-     changed status since the last `scripts/dashboard.py --record`;
-  2. the change has no line in HISTORY.md;
-  3. the change has no entry in docs/project-log.md.
-
-Checks 2 and 3 compare the working tree with the branch the work started
-from: --base names it (the CI passes the base branch of the pull
-request); without it, the default branch of `origin` is used. On the
-default branch itself, or without git, they are skipped and the script
-says so. A change that touches nothing but the records passes.
+--base names the branch the work started from (the CI passes the base
+branch of the pull request); the Stop hook asks once for each set of
+files changed since it.
 
 Run it through scripts/check-all.sh once the records are written
 (the `close-task-set` skill does it in that order). With --stop it is the
@@ -111,11 +105,6 @@ def problems_of(ref):
     base, note = base_commit(ref)
     if base is not None:
         changed = changed_since(base)
-        if changed - RECORDS:
-            if HISTORY not in changed:
-                problems.append(f'{HISTORY} has no line for this set of tasks (rule "History" of AGENTS.md)')
-            if LOG not in changed and (ROOT / LOG).exists():
-                problems.append(f'{LOG} has no entry for this set of tasks (rule "Project log" of AGENTS.md)')
     return problems, changed, note
 
 
@@ -156,9 +145,7 @@ def main():
         except Exception:                       # a hook must never stop the session
             pass
         return
-    problems, _, note = problems_of(args.base)
-    if note:
-        print(f'(HISTORY.md and the project log were not compared: {note})')
+    problems, _, _ = problems_of(args.base)
     for p in problems:
         print(p, file=sys.stderr)
     if problems:

@@ -57,9 +57,9 @@ unprompted. Read the pages you fill; scripts and skills need no reading now.
    outside skill only when the technology clearly needs it.
 9. Remove the template's marks: the example rows (inventory, backlog,
    `docs/lessons.md`) and the `kit:not-started` section of `AGENTS.md`.
-10. First records: the first timeline entry of the project log with
-    the reasons of the first decisions, and the first lines of
-    `HISTORY.md`. Seed the Second Brain (`update-brain`): the words of the
+10. First records: the reasons of the first decisions in the project
+    log, and its timeline and `HISTORY.md` built from main
+    (`python3 scripts/records.py`). Seed the Second Brain (`update-brain`): the words of the
     domain in `docs/brain/glossary.md`, and a note for each subject of the
     brief that will be needed again (the reference, the users, an outside
     service). Run `python3 scripts/dashboard.py --record` and

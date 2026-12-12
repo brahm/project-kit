@@ -345,6 +345,9 @@ What it sets on the repository:
   account cannot approve its own pull request; when a change waits for
   you as `Code Owner`, you merge it with the bypass, which works only
   through a pull request, never by a direct push.
+- A squash merge takes the title and the description of the pull request
+  as its commit message. `HISTORY.md` and the project log are built from
+  those messages (`scripts/records.py`).
 
 GitHub Free has no rulesets for private repositories. The script then
 says so and goes on: the review still comments on every pull request, but

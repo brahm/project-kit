@@ -355,6 +355,9 @@ O que ele configura no repositório:
   pessoal não consegue aprovar o próprio pull request; quando uma mudança
   espera por você como `Code Owner`, você faz o merge com o bypass, que só
   funciona por pull request, nunca com um push direto.
+- Um merge com squash usa o título e a descrição do pull request como
+  mensagem do commit. O `HISTORY.md` e o log do projeto são feitos dessas
+  mensagens (`scripts/records.py`).
 
 O GitHub Free não tem rulesets para repositórios privados. Nesse caso o
 script avisa e segue: a revisão continua comentando em cada pull request,

@@ -10,6 +10,7 @@
       "Bash(python3 scripts/check-prose.py *)",
       "Bash(python3 scripts/check-evidence.py *)",
       "Bash(python3 scripts/check-records.py *)",
+      "Bash(python3 scripts/records.py *)",
       "Bash(scripts/check-all.sh *)",
       "Bash(scripts/code-graph.sh *)",
       "Bash(python3 scripts/ponytail.py *)",
