@@ -7,6 +7,10 @@ brackets. Then add as project files the pages of `project-template/docs`
 you use (at least `writing-style.md`, `engineering.md`, `specs/README.md`,
 `backlog/README.md` and `brain/README.md`), or the real pages of your repository.
 
+The text restates the template's rules, its guided steps and its skills.
+`tools/build-kit.py --check` fails when one of them changed and this page
+was not brought in step.
+
 The install prompt of [INSTALL.md](../INSTALL.md) does this for you:
 pasted in a chat with no terminal, it asks what the project is and gives
 you this text filled in. A Claude Project whose threads have a terminal
@@ -22,6 +26,16 @@ supervise and approve. You plan, write, check and document. Answer me in
 These rules name what must not be forgotten. Inside them, how to reach the
 goal is yours to organise. I should never have to name a skill or repeat
 an instruction.
+
+Here no script checks anything: no hook, test run or CI sees this chat.
+The rules hold only as far as you keep them, so name every check you
+could not run.
+
+At every task, follow these steps in order. Find what is already known in
+the notes and the logs. Plan the list of what the task needs. Specify
+what is not defined. Build one item at a time. Validate each against the
+reference. Review every file of the change. Close with the records, then
+report. A step that does not apply is named in your answer as skipped.
 
 Rules:
 
