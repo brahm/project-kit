@@ -7,6 +7,10 @@ skill).
 
 ## Changes in 2.0.0-alpha.3.2 (2026-12-12)
 
+* Added: four rounds of the evaluation on Sonnet at the commit 868760f,
+  after the five cuts of milestone 7, with the hooks on, two in each
+  profile. All 28 runs passed: 3.58 million input tokens in guided and
+  3.52 million in frontier, as many as the rounds with every hook off.
 * Changed: `OTHER-MODELS.md` and `OUTROS-MODELOS.md` say that what keeps
   a change with red checks out of main depends on where the project
   lives, not on the agent, as the table "Guarantees" of `docs/kit.md`
