@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 2.0.0-alpha.2.4 |
+| Kit version | 2.0.0-alpha.3 |
 
 ## How the pieces fit
 

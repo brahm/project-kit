@@ -108,7 +108,8 @@ def take_off(project, piece):
                 settings = json.loads(path.read_text(encoding='utf-8'))
                 settings.pop('hooks', None)
                 path.write_text(json.dumps(settings, indent=2) + '\n', encoding='utf-8')
-        for name in ('.codex/hooks.json', '.cursor/hooks.json', '.github/hooks/review-gate.json', '.git/hooks/pre-push',
+        for name in ('.codex/hooks.json', '.cursor/hooks.json', '.github/hooks/review-gate.json', '.github/hooks/status.json',
+                     '.git/hooks/pre-push',
                      '.pi/extensions/project-kit.js', '.opencode/plugins/project-kit.js'):
             (project / name).unlink(missing_ok=True)
     elif kind == 'hook':

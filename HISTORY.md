@@ -5,6 +5,18 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.3 (2026-12-12)
+
+* Added: the evaluation takes away every hook with `--off hooks`: the
+  hooks of each agent and the git hook. The test of the kit runs the
+  right answer of each task that way too, so a task passes with the
+  checks alone.
+* Added: four rounds of the evaluation on Sonnet at the commit 85c2ab6,
+  with every hook off, two in each profile. All 28 runs passed, with
+  fewer tokens per run than the rounds with the hooks: 3.58 million
+  input tokens in guided, 3.39 million in frontier. The evaluation also
+  takes away the session hook of Copilot with them.
+
 ## Changes in 2.0.0-alpha.2.4 (2026-12-12)
 
 * Changed: the dashboard reads its history from git. The last commit of
@@ -18,10 +30,6 @@ skill).
   before this may delete those three files. The ledger of the scope
   starts at the first commit of the inventory, and the dashboard
   workflow fetches the whole history.
-* Added: the evaluation takes away every hook with `--off hooks`: the
-  hooks of each agent and the git hook. The test of the kit runs the
-  right answer of each task that way too, so a task passes with the
-  checks alone.
 
 ## Changes in 2.0.0-alpha.2.3 (2026-12-12)
 
