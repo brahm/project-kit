@@ -5,6 +5,19 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.3.1 (2026-12-12)
+
+* Changed: Antigravity takes the place of Gemini CLI, which no longer
+  serves the Google AI Pro and Ultra plans. `init-project.sh --tools
+  antigravity` links `.agents/skills` and writes `.agents/hooks.json`: a
+  `SessionStart` hook that gives the state (`status.py --hook
+  antigravity`) and a `PreToolUse` hook on `run_command` that refuses a
+  pull request without a code review (`review.py gate --format
+  antigravity`). Antigravity stops a tool when its hook fails, so both
+  hooks print their JSON whatever happens, and only the gate's `deny`
+  refuses. `--tools gemini` now gives these files. A project that had
+  Gemini CLI may delete `.gemini/settings.json`.
+
 ## Changes in 2.0.0-alpha.3 (2026-12-12)
 
 * Added: the evaluation takes away every hook with `--off hooks`: the

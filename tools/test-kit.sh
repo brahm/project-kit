@@ -165,7 +165,7 @@ git remote add origin https://github.com/ana/acme.git
 has "$(cat README.md)" '# acme'                             # the name of the folder
 has "$(cat docs/dashboard/config.toml)" 'repo = "ana/acme"'   # the origin remote
 [ -L .agents/skills ] && [ -f .agents/skills/start-project/SKILL.md ] || fail 'the Codex skills link'
-[ -L .pi/skills ] && [ -f .gemini/settings.json ] && [ -f .cursor/rules/project.mdc ] \
+[ -L .pi/skills ] && [ -f .agents/hooks.json ] && [ -f .cursor/rules/project.mdc ] \
     && [ -f .github/copilot-instructions.md ] && [ -f .pi/extensions/project-kit.js ] \
     && [ -f .opencode/plugins/project-kit.js ] || fail 'the files of the other agents'
 has "$(cat .github/CODEOWNERS)" '/.github/ @ana'                # the review guarded by the owner
@@ -174,14 +174,14 @@ has "$(cat .github/CODEOWNERS)" '/docs/review.md @ana'                 # what th
 has "$(cat .github/CODEOWNERS)" '/.claude/skills/open-code-review/ @ana'
 has "$(cat .github/CODEOWNERS)" '/.opencodereview/ @ana'                # the rules of the review
 has "$(cat .github/CODEOWNERS)" '/scripts/review.py @ana'
-for f in .codex/hooks.json .gemini/settings.json .cursor/hooks.json .github/hooks/review-gate.json; do
+for f in .codex/hooks.json .agents/hooks.json .cursor/hooks.json .github/hooks/review-gate.json; do
     has "$(cat "$f")" 'scripts/review.py' && python3 -m json.tool "$f" >/dev/null || fail "the review gate of $f"
 done
 [ -x .git/hooks/pre-push ] && has "$(cat .git/hooks/pre-push)" 'review.py check' || fail 'the pre-push warning'
 # Every agent with hooks gets the state report when a session starts, in the
 # form it reads: plain text for Codex, JSON for the others.
 has "$(cat .codex/hooks.json)" '"SessionStart"'
-for hook in 'gemini .gemini/settings.json hookSpecificOutput' 'copilot .github/hooks/status.json additionalContext' \
+for hook in 'antigravity .agents/hooks.json injectSteps' 'copilot .github/hooks/status.json additionalContext' \
             'cursor .cursor/hooks.json additional_context'; do
     set -- $hook
     has "$(cat "$2")" "status.py"; has "$(cat "$2")" "--hook $1"
@@ -877,6 +877,17 @@ fi
 printf '{"toolName": "bash", "toolArgs": "{\\"command\\": \\"gh pr ready 3\\"}"}' \
     | python3 scripts/review.py gate --format copilot >"$WORK/gate.json" 2>/dev/null && fail 'the Copilot gate let it through'
 has "$(cat "$WORK/gate.json")" '"permissionDecision": "deny"'
+# Antigravity stops the tool when its hook fails or prints no JSON: the hook prints its decision, and only deny refuses.
+ag_gate() {
+    python3 -c "import json; print(json.load(open('.agents/hooks.json'))['project-kit']['PreToolUse'][0]['hooks'][0]['command'])" \
+        >"$WORK/ag.sh"
+    printf '{"toolCall": {"name": "run_command", "args": {"CommandLine": "%s"}}}' "$1" | bash "$WORK/ag.sh"
+}
+has "$(ag_gate 'gh pr create --fill')" '"decision": "deny"'
+has "$(ag_gate 'ls')" '"decision": "allow"'
+mv scripts/review.py "$WORK/review.py"
+has "$(ag_gate 'gh pr create --fill')" '"decision": "allow"'       # an old branch without the gate
+mv "$WORK/review.py" scripts/review.py
 echo dirty >>src_review.py
 must_fail 'a review of uncommitted work' 'commit the work first' python3 scripts/review.py prepare
 git checkout -q src_review.py
@@ -1037,11 +1048,12 @@ cp -R "$KIT/project-template" "$WORK/solo"
 (cd "$WORK/solo" && ./init-project.sh --name Solo --tools claude,codex --copy </dev/null >/dev/null \
     && [ -d .agents/skills ] && [ ! -L .agents/skills ] && [ ! -e .pi ] && [ ! -e .cursor ] && [ ! -e .opencode ] \
     && python3 scripts/check-docs.py >/dev/null) || fail 'init-project.sh --tools claude,codex --copy'
-# Gemini CLI and Cursor read the skills in .agents/skills too.
+# Antigravity and Cursor read the skills in .agents/skills too; --tools gemini, of Gemini CLI, now means Antigravity.
 cp -R "$KIT/project-template" "$WORK/gem"
 (cd "$WORK/gem" && ./init-project.sh --name Gem --tools gemini </dev/null >/dev/null \
-    && [ -f .agents/skills/build-prototype/SKILL.md ] && [ ! -e .codex ] && [ ! -e CLAUDE.md ]) \
-    || fail 'init-project.sh --tools gemini links .agents/skills'
+    && [ -f .agents/skills/build-prototype/SKILL.md ] && [ -f .agents/hooks.json ] && [ ! -e .gemini ] \
+    && [ ! -e .codex ] && [ ! -e CLAUDE.md ] && grep -q 'tools = "antigravity"' docs/kit.toml) \
+    || fail 'init-project.sh --tools gemini gives the files of Antigravity'
 echo 'ok'
 
 step 'The user-level files install, and a second run changes nothing but the rules'

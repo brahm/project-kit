@@ -62,7 +62,7 @@ GitHub, o CI continua conferindo cada pull request.
 
 Abra o seu agente de código onde o projeto está: uma pasta vazia para
 um projeto novo, o projeto que você já tem, ou um Projeto do Claude.
-Serve qualquer um destes: Claude Code, Codex, Gemini CLI, Copilot,
+Serve qualquer um destes: Claude Code, Codex, Antigravity, Copilot,
 Cursor, OpenCode ou Pi, no terminal ou num app desktop (a aba Code do app
 do Claude, o app do Codex, o Cursor, o VS Code), e também uma thread de
 um Projeto do Claude. Você não precisa informar pasta nem repositório.
@@ -289,7 +289,7 @@ computador, `--no-git` para manter os arquivos sem repositório git,
 `--cross-review on` para uma segunda revisão pelo outro fornecedor,
 `--summary "uma ferramenta que ..."`, `--tools claude,codex`
 para os agentes que você usa (`claude`, `codex`, `pi`, `opencode`,
-`gemini`, `copilot`, `cursor`; todos por padrão), `--model opus` para
+`antigravity`, `copilot`, `cursor`; todos por padrão), `--model opus` para
 o modelo que vai fazer a maior parte do trabalho, que escolhe o perfil
 (`guided` ou `frontier`) e indica o agente desse caso, `--copy` se os
 links derem problema. `install.sh --help`

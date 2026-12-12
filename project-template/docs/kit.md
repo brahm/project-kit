@@ -8,17 +8,17 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 2.0.0-alpha.3 |
+| Kit version | 2.0.0-alpha.3.1 |
 
 ## How the pieces fit
 
 | Piece | What it does | When it runs |
 | --- | --- | --- |
 | `AGENTS.md` | The rules, each with what proves it: who decides, what must hold, writing and reporting, and where things are | Read by every agent at the start of a session |
-| `.claude/skills/` | One short procedure per moment: starting, interviewing the maker, planning, specifying, proposing a prototype, diagnosing a bug, walking the maker through a setup, validating, marking a shortcut, reviewing a change and its security, auditing the repository and its security, closing, reporting, a last pass on the prose the agent writes, learning, keeping the Second Brain | Opened by the agent when the moment comes, found by its description or, in the guided profile, by the table of `docs/guided.md`, without asking first (a prototype is proposed, with its estimate of time and tokens); the maker does not invoke them. `.agents/skills` (Codex, Gemini CLI, Cursor) and `.pi/skills` link to them; OpenCode reads them where they are |
+| `.claude/skills/` | One short procedure per moment: starting, interviewing the maker, planning, specifying, proposing a prototype, diagnosing a bug, walking the maker through a setup, validating, marking a shortcut, reviewing a change and its security, auditing the repository and its security, closing, reporting, a last pass on the prose the agent writes, learning, keeping the Second Brain | Opened by the agent when the moment comes, found by its description or, in the guided profile, by the table of `docs/guided.md`, without asking first (a prototype is proposed, with its estimate of time and tokens); the maker does not invoke them. `.agents/skills` (Codex, Antigravity, Cursor) and `.pi/skills` link to them; OpenCode reads them where they are |
 | `.claude/settings.json` | Runs `scripts/status.py` when a Claude Code session starts, records the session for the dashboard (`scripts/sessions.py record`), refuses a pull request whose change needs a code review here and has none recorded (`scripts/review.py gate`), and lets the project's own check scripts run without asking | By Claude Code, at the start of a session, before each shell command, and when the agent stops |
 | `.codex/hooks.json` | Prints the state when a session starts, records each Codex session for the dashboard and refuses a pull request without a code review, as the hooks of Claude Code do; Codex asks once to trust it (`/hooks`) | By Codex, at the start of a session, before each shell command and when the agent stops |
-| `.gemini/settings.json`, `.cursor/hooks.json`, `.github/hooks/` | The same state at the start of a session (`scripts/status.py --hook`, in the JSON each agent reads) and the same refusal of a pull request without a code review, for Gemini CLI, Cursor and Copilot ([below](#the-review-before-the-pull-request)) | At the start of a session, and before each shell command |
+| `.agents/hooks.json`, `.cursor/hooks.json`, `.github/hooks/` | The same state at the start of a session (`scripts/status.py --hook`, in the JSON each agent reads) and the same refusal of a pull request without a code review, for Antigravity, Cursor and Copilot ([below](#the-review-before-the-pull-request)) | At the start of a session, and before each shell command |
 | `.pi/extensions/project-kit.js`, `.opencode/plugins/project-kit.js` | The same state at the start of a session and the same refusal of a pull request without a code review, for Pi (once the maker trusts the project) and OpenCode ([below](#other-models)) | At the start of a session, and before each shell command |
 | `scripts/review.py`, `.opencodereview/rule.json` and `docs/review.toml` | The code review's deterministic half: the files of the change and the rules of each (`prepare`), the second opinion of another provider when the project turns it on (`cross`, [below](#the-cross-review)), the record of the result in `docs/dashboard/reviews.tsv` (`record`), whether the change needs a review here (`classify`), and the gate of the hooks (`gate`) ([below](#the-review-before-the-pull-request)) | Before every pull request, and in CI |
 | `scripts/ponytail.py` and `docs/review.md` | The ledger of deliberate `shortcut:` comments (`debt`), the ponytail section as a hook's output (`context`, no longer run by the kit since 2.0), and how a change or the repository is reviewed | `debt` in the state report, the checks and the dashboard; the review at the end of every set of tasks and in CI; the audit when a phase closes |
@@ -68,7 +68,7 @@ agent reading what the rules point to.
 ## The files that come from the kit
 
 `AGENTS.md`, `CLAUDE.md`, `.gitattributes`, `.claude/`, `scripts/`,
-`.github/`, the files of the other agents (`.codex/`, `.gemini/`,
+`.github/`, the files of the other agents (`.codex/`, `.agents/hooks.json`,
 `.cursor/`, `.pi/extensions/`, `.opencode/plugins/`), and in `docs`:
 `README.md`, `writing-style.md`, `review.md`, `kit.md`, `guided.md`, and the
 `README.md` of `backlog`, `brain`, `dashboard`, `inventory`, `security`
@@ -247,7 +247,7 @@ review recorded.
 | --- | --- |
 | Claude Code | `PreToolUse` hook of `.claude/settings.json` |
 | Codex | `PreToolUse` hook of `.codex/hooks.json` (trust it once in `/hooks`) |
-| Gemini CLI | `BeforeTool` hook of `.gemini/settings.json` |
+| Antigravity | `PreToolUse` hook of `.agents/hooks.json` on `run_command` |
 | Cursor | `beforeShellExecution` hook of `.cursor/hooks.json` |
 | GitHub Copilot | `preToolUse` hook of `.github/hooks/review-gate.json` |
 | Pi | `tool_call` handler of `.pi/extensions/project-kit.js` |

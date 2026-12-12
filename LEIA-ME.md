@@ -10,7 +10,7 @@ O Project Kit é um modelo de projeto e um conjunto de regras para
 desenvolver software com agentes de código. Eles vêm de um projeto real
 em que o maker decide e aprova, e um modelo de IA planeja e escreve o
 código, os testes e a documentação. Funciona com Claude Code, Codex CLI,
-Gemini CLI, GitHub Copilot, Cursor, Pi, OpenCode e qualquer outro agente
+Antigravity, GitHub Copilot, Cursor, Pi, OpenCode e qualquer outro agente
 que lê o `AGENTS.md`, no seu computador ou na nuvem. Funciona também com
 os Projetos do Claude e os apps desktop do Claude e do ChatGPT. Também roda em outros modelos:
 OpenRouter, DeepSeek, GLM, Kimi, MiniMax ou um modelo no seu próprio
@@ -69,14 +69,14 @@ digite `agent-kit` (ou `agent-kit detect`, que só diz o que faria),
 com `--no-git`, só os arquivos, sem repositório. Depois:
 
 ```sh
-cd meu-projeto && claude                       # ou codex, pi, gemini...
+cd meu-projeto && claude                       # ou codex, pi, agy...
 ```
 
 e diga ao agente, com as suas palavras, o que você quer construir. Ele faz
 o resto e relata o que assumiu.
 
 Ou a partir de um prompt: abra o seu agente onde o projeto está (Claude
-Code, Codex, Gemini CLI, Copilot, Cursor, OpenCode ou Pi, no terminal ou
+Code, Codex, Antigravity, Copilot, Cursor, OpenCode ou Pi, no terminal ou
 num app desktop, ou uma thread de um Projeto do Claude) e cole
 
 ```text
@@ -134,7 +134,7 @@ uma skill curta no momento certo, e uma regra só quando nada mais serve.
   no painel, para você confirmar ou substituir.
 - A sessão começa pelo estado. O `scripts/status.py`
   mostra em umas vinte linhas a fase, o que vem a seguir, as pendências e
-  o que espera por você. O Claude Code, o Codex, o Gemini CLI, o Copilot
+  o que espera por você. O Claude Code, o Codex, o Antigravity, o Copilot
   e o Cursor rodam o script sozinhos ao abrir a sessão.
 - O que costuma ser esquecido vira verificação. Link quebrado, id que
   não existe, item pronto sem evidência, página com prosa ruim: o
@@ -315,7 +315,7 @@ Cada uma chega ao agente por três caminhos:
 | Caminho | Como |
 | --- | --- |
 | A tabela do `docs/guided.md` | O perfil guided segue |
-| A descrição de cada skill | Claude Code, Codex, Gemini CLI, Copilot, Cursor e Pi escolhem a skill por ela |
+| A descrição de cada skill | Claude Code, Codex, Antigravity, Copilot, Cursor e Pi escolhem a skill por ela |
 | O relatório de estado no início da sessão | Diz a skill que o estado pede: iniciar o projeto, fechar uma fase, dar guarda a uma lição |
 Uma skill chama a seguinte: `plan-task-set` diz as skills que a
 tarefa pede, `close-task-set` as revisões e os registros, `close-phase`
@@ -406,7 +406,7 @@ O `init-project.sh`, que o instalador roda, prepara cada agente
 | Codex CLI (e o Codex no ChatGPT) | `AGENTS.md`; skills em `.agents/skills/`; hooks em `.codex/hooks.json` | Liga `.agents/skills` a `.claude/skills`; escreve os hooks que mostram o estado no início da sessão, registram cada sessão para o painel e recusam um pull request sem revisão de código (confie neles uma vez em `/hooks`) |
 | Pi | `AGENTS.md`; skills em `.pi/skills/`; extensões em `.pi/extensions/` | Liga `.pi/skills` a `.claude/skills`; escreve a extensão que mostra o estado no início da sessão e recusa um pull request sem revisão de código (o Pi carrega as skills e a extensão depois que você confia no projeto) |
 | OpenCode | `AGENTS.md`, skills em `.claude/skills/`, plugins em `.opencode/plugins/` | Escreve o plugin que dá o estado em cada sessão e recusa um pull request sem revisão de código |
-| Gemini CLI | `GEMINI.md` por padrão; skills em `.agents/skills/` | Liga `.agents/skills`; cria `.gemini/settings.json` para ele ler o `AGENTS.md`, com os hooks que mostram o estado no início da sessão e recusam um pull request sem revisão de código. O Gemini pede sua confirmação antes de carregar uma skill |
+| Antigravity (app e CLI `agy`; o Gemini CLI não atende mais os planos Google AI) | `AGENTS.md`; skills em `.agents/skills/`; hooks em `.agents/hooks.json` | Liga `.agents/skills`; cria os hooks que mostram o estado no início da sessão e recusam um pull request sem revisão de código. `--tools gemini` dá esses arquivos |
 | GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md`, skills em `.claude/skills/` e `.github/hooks/` | Cria um apontador e os hooks que mostram o estado no início da sessão e recusam um pull request sem revisão de código |
 | Cursor | `AGENTS.md`, `.cursor/rules/`, skills em `.agents/skills/` e `.cursor/hooks.json` | Liga `.agents/skills`; cria uma regra apontando para o `AGENTS.md` e os hooks que mostram o estado no início da sessão e recusam um pull request sem revisão de código |
 | Outros (Aider, Zed, Amp, Jules...) | Em geral `AGENTS.md`; se não, aponte para ele (Aider: `--read AGENTS.md`) | Nada; o hook `pre-push` do git avisa de uma mudança sem revisão de código e, sem remoto no GitHub, roda as checagens e recusa o push enquanto falham |

@@ -3,14 +3,14 @@
 # SPDX-License-Identifier: {{LICENSE}}
 """Says where the project stands, in a few lines, for an agent starting a session.
 
-Usage: scripts/status.py [--hook gemini|copilot|cursor]
+Usage: scripts/status.py [--hook antigravity|copilot|cursor]
 
 An agent that starts work needs to know the phase in progress, what comes
 next, what was left undone and what waits for the maker. Reading the pages
 that hold those facts costs thousands of tokens each session; this script
 reads them and prints the answer in about twenty lines, with the skill the
 state calls for. A hook runs it when a session starts: Claude Code and Codex
-take its text as it is; Gemini CLI, Copilot and Cursor take it as JSON, which
+take its text as it is; Antigravity, Copilot and Cursor take it as JSON, which
 --hook writes in their form. Other agents run it first, as rule 4 of
 AGENTS.md says.
 
@@ -335,7 +335,7 @@ def report():
 # The JSON that the session-start hook of each agent reads: its stdout must
 # hold nothing else.
 HOOKS = {
-    'gemini': lambda text: {'hookSpecificOutput': {'hookEventName': 'SessionStart', 'additionalContext': text}},
+    'antigravity': lambda text: {'injectSteps': [{'systemMessage': {'systemMessage': text}}]},
     'copilot': lambda text: {'additionalContext': text},
     'cursor': lambda text: {'additional_context': text},
 }
