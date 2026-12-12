@@ -113,8 +113,10 @@ what neither `detect` nor the defaults answered:
   on it changes only through pull requests whose checks pass (yes); and,
   when it has no git, whether it may become a repository (yes).
 - Both: the model that will do most of the work (the one you run on, unless
-  they say another), for `--model`: it picks the profile of the kit and
-  names the agent for that case. Values missing from the defaults (the
+  they say another), for `--model`: it picks the profile of the kit
+  (`guided`, with fixed steps at every task, or `frontier`, the rules
+  alone; [INSTALL.md](INSTALL.md#the-profile)) and names the agent for
+  that case. If the maker names a profile, pass `--profile` instead. Values missing from the defaults (the
   maker's name, languages, time zone, licence), and whether to also install the kit's rules and
   skills for all their projects (no, unless they ask).
 - On the maker's computer, whether they have a Claude plan and a ChatGPT
@@ -134,7 +136,7 @@ pass `--tools` with your own name only if they want just one.
 ## 4. Run the installer
 
 ```sh
-"$KIT/install.sh" auto . --no-user --model MODEL [--summary "..."] [--name ...] [--public] \
+"$KIT/install.sh" auto . --no-user --model MODEL [--profile guided|frontier] [--summary "..."] [--name ...] [--public] \
     [--github-owner ORG] [--no-git] [--no-rules] [--cross-review on|off] \
     [--maker ... --maker-lang ... --dashboard-lang en|pt-BR --repo-lang ... --timezone ... --license ...]
 ```
@@ -179,15 +181,31 @@ way. Your session loaded its settings before the kit was there, so the
 kit's hooks and skills start working in the maker's next session; until
 then, read the skill files yourself. A Claude Project thread runs no hooks
 at all: there, run `python3 scripts/status.py` and `scripts/check-all.sh`
-yourself. Then report: what was found, what was installed, what you
-assumed, and the commands left for the maker, if they have not run them
-yet.
+yourself. Then report: what was found, what was installed, the profile
+and the agent the installer named for the model (its line `Profile:`),
+what you assumed, and the commands left for the maker, if they have not
+run them yet.
 
 ## Updating
 
 When the kit is already there, `"$KIT/install.sh" auto .` runs the
-update; if the project's kit version is older, follow its
-`update-from-template` skill with `$KIT` as the template. A project of
-1.x is taken to 2.0 by `install.sh` itself, on a branch
-`agent-kit-2.0`: then review the change as that skill says, and open
-the pull request.
+update. If the project's kit version is an older 2.x, follow its
+`update-from-template` skill with `$KIT` as the template: it copies the
+kit's files with `scripts/kit.py update` and keeps the project's.
+
+A project of 1.x is taken to 2.0 by `install.sh` itself, on a branch
+`agent-kit-2.0`, through `tools/migrate-1x.py`. It refuses a working
+tree with changes: ask the maker before you commit or stash anything of
+theirs. Then review the change as `update-from-template` says. Read
+`git diff` and what the script printed. A page it left as it was, since
+both the project and the template changed it, may need the new text by
+hand. A file of the kit that the project had changed now holds the new
+text: move the project's part into its own files (the `project` block of
+`AGENTS.md`, `scripts/project-checks.sh`, a skill of its own). The
+project starts on `guided`; when the model you named gets `frontier` in
+`docs/profiles.tsv`, set it in `docs/kit.toml`. Run
+`scripts/check-all.sh`, title the pull request `Update the agent kit to
+version X`, X being the kit's version, and tell the maker which old skills to delete from their
+home folder, if they installed the kit's skills there (`defer-work`,
+`record-decision`, `capture-lesson`, `humanizer`, `interview-owner`,
+`report-to-owner`).

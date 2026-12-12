@@ -5,6 +5,25 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.1 (2026-12-12)
+
+* Changed: the pages of the kit describe 2.0 and its way of use.
+  `README.md`, `LEIA-ME.md` and the landing page have a section on what
+  changed from 1.28.2, the version 2.0 started from, with the steps to
+  take a project of 1.x to 2.0. They explain the profiles, the state with
+  the decisions in force, what keeps red checks out of main, the records
+  built from the pull requests and the evaluation. `INSTALL.md` and
+  `INSTALACAO.md` have a section on the profile and the steps of the
+  migration, and say what an update keeps of the project.
+  `INSTALL-AGENT.md` has the agent pass `--profile`, report the profile
+  the installer chose, and review a migration. `OTHER-MODELS.md` and
+  `OUTROS-MODELOS.md` give the launch round of 2.0 and say that the
+  OpenCode plugin runs in OpenCode 2. The manual's update example is a
+  migration.
+* Fixed: the credits date the use of humanizer to 2.0.0-alpha.1.9, and
+  the landing page in Portuguese gives it too. A project takes only the
+  version line of `docs/kit.md`.
+
 ## Changes in 2.0.0 (2026-12-12)
 
 The kit 2.0: what is the kit's and what is the project's, two profiles,

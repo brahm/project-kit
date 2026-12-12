@@ -298,6 +298,28 @@ lista todas.
 Se algo falhar no meio (sem rede, um erro no token), corrija e rode o
 mesmo comando de novo: os passos já feitos são mantidos.
 
+## O perfil
+
+O kit dá ao agente tanta estrutura quanto o modelo dele precisa, por um
+perfil guardado numa linha do `docs/kit.toml` do projeto
+(`profile = "guided"` em `[kit]`):
+
+- `guided`, o padrão: além das regras, o agente segue os oito passos do
+  `docs/guided.md` em cada tarefa, com a skill de cada passo. Serve para
+  um modelo que pula etapas quando planeja sozinho.
+- `frontier`: só as regras, com as skills à disposição. Serve para um
+  modelo que planeja bem, e gasta menos tokens.
+
+O `--model NOME` escolhe o perfil pela tabela `docs/profiles.tsv` e diz
+qual agente serve para esse caso, com a página dele no
+[OUTROS-MODELOS.md](OUTROS-MODELOS.md). O Opus e o Fable ficam com
+`frontier`, e todos os outros modelos com `guided`; a tabela diz quais
+linhas a avaliação já mediu. O `--profile guided` ou `--profile frontier` define o perfil
+direto, e sem nenhum dos dois ele é `guided`. Os scripts, as
+verificações, os hooks e o CI são os mesmos nos dois. Para trocar
+depois, edite aquela linha; o relatório de estado avisa quando o modelo
+das últimas sessões pede o outro perfil.
+
 ## Um projeto em andamento
 
 Na pasta do projeto, ou indicando a pasta:
@@ -406,12 +428,45 @@ mesmo.
    onde termina o histórico escrito à mão. No fim, roda as verificações.
    Ele não faz commit: o agente revisa a mudança e abre o pull request.
 
-O projeto em si é atualizado pelo agente dele: diga "atualize o kit". Ele
-lê o `HISTORY.md` do kit a partir da versão do projeto, copia os arquivos
-do kit com o `scripts/update-kit.py`, que mantém o que é do projeto (as
-regras próprias num bloco marcado do `AGENTS.md`, as verificações no
-`scripts/project-checks.sh`, a documentação e os registros), roda as
-verificações e abre um pull request (a skill `update-from-template`).
+Para um projeto 1.x, na ordem:
+
+1. Faça commit do que está em aberto: a migração recusa uma árvore de
+   trabalho com mudanças, e um branch `agent-kit-2.0` que sobrou de uma
+   tentativa anterior.
+2. Rode `install.sh update` no projeto. Ele diz o que apagou, as páginas
+   que receberam o texto novo do modelo, as que deixou como estavam e os
+   arquivos do kit que o projeto tinha mudado.
+3. Abra o agente ali e diga "revise a atualização do kit". Ele lê a
+   mudança com `git diff`, devolve o que era do projeto para os arquivos
+   do próprio projeto e abre o pull request.
+
+O projeto começa no perfil `guided`; troque a linha do `docs/kit.toml`
+para `frontier` se quiser ([O perfil](#o-perfil)).
+`python3 ~/.agent-kit/tools/migrate-1x.py CAMINHO --check` diz se um
+projeto já é do 2.0 e roda as verificações dele. Se as skills do kit
+estão instaladas na sua pasta pessoal, apague lá as pastas das skills
+que o 2.0 tirou ou renomeou: `defer-work`, `record-decision`,
+`capture-lesson`, `humanizer`, `interview-owner` e `report-to-owner`.
+
+Do 2.0 em diante, o projeto em si é atualizado pelo agente dele: diga
+"atualize o kit". Ele lê o `HISTORY.md` do kit a partir da versão do
+projeto, copia os arquivos do kit com o `scripts/kit.py update`
+(`scripts/update-kit.py`), que mantém o que é do projeto, roda as
+verificações e abre um pull request (a skill `update-from-template`). O
+que é do projeto:
+
+- as regras próprias, no bloco do `AGENTS.md` entre os marcadores
+  `project`;
+- as verificações, em `scripts/project-checks.sh` e
+  `.github/workflows/project.yml`;
+- as linhas que ele acrescentou ao `.github/CODEOWNERS`, e as skills que
+  acrescentou;
+- os arquivos que o kit entrega uma vez só (`CONTRIBUTING.md`,
+  `REUSE.toml`, `docs/engineering.md`, `docs/review.toml`), a
+  documentação, os registros e o código.
+
+A atualização preenche o modelo com os valores do `docs/kit.toml`, então
+não pergunta nada.
 
 ## Começar pelo "Use this template" do GitHub
 

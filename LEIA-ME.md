@@ -4,6 +4,7 @@
 [English](README.md) ·
 [Manual](https://brahm.github.io/project-kit/manual/) ·
 [Manual de instalação](INSTALACAO.md) ·
+[Novidades do 2.0](#o-que-mudou-do-1x-para-o-20) ·
 [Histórico](HISTORY.md)
 
 O Project Kit é um modelo de projeto e um conjunto de regras para
@@ -19,6 +20,9 @@ passo a passo, com os comandos para copiar e uma ilustração de cada tela,
 está no site. Nos termos usados para agentes, o
 kit é um harness, e boa parte dele faz o grounding do agente nos
 registros do próprio projeto ([Harness e grounding](#harness-e-grounding)).
+Ele se ajusta ao modelo também: um projeto segue o perfil `guided`, com
+passos fixos em cada tarefa, ou o perfil `frontier`, só com as regras
+([Dois perfis](#dois-perfis-conforme-o-modelo)).
 
 O conteúdo do modelo está em inglês. Os relatórios ao maker e o painel
 saem no idioma que você escolher ao iniciar o projeto (o painel tem inglês
@@ -116,6 +120,53 @@ os comandos para copiar e uma ilustração de cada tela, e o
 | `tools/`, `AGENTS.md`, `HISTORY.md` | Para trabalhar no próprio kit: as regras, o script que refaz os .zip, o teste que cria um projeto a partir do modelo e as versões do kit | Quem altera o kit |
 | `site/` | A página do kit, [brahm.github.io/project-kit](https://brahm.github.io/project-kit/), em português do Brasil e em inglês, com tema claro e escuro | O GitHub Pages do kit |
 
+## O que mudou do 1.x para o 2.0
+
+A versão 2.0.0 saiu em 12/12/2026. O trabalho dela partiu da 1.28.2, a
+última versão antes do branch do 2.0. A 1.28.3, feita nesse meio-tempo,
+só colocou o Ollama ao lado do LM Studio e do llama.cpp nas páginas, e o
+2.0 já tem isso. O [HISTORY.md](HISTORY.md) traz cada mudança das versões
+2.0.0-alpha.
+
+| | 1.28 | 2.0 |
+| --- | --- | --- |
+| Os arquivos do kit e os do projeto | Uma atualização mesclava o modelo no projeto página por página, e as regras do próprio projeto ficavam em qualquer lugar do `AGENTS.md` | O `docs/kit.toml` guarda os valores com que o modelo foi preenchido. O `scripts/kit.py update` copia os arquivos do kit e mantém os do projeto: o bloco `project` do `AGENTS.md`, o `scripts/project-checks.sh` e o `.github/workflows/project.yml`, os docs, os registros e as skills que ele acrescentou |
+| A estrutura em volta do modelo | Um jeito só para todo modelo | Dois perfis: o `guided` segue os passos do `docs/guided.md` em cada tarefa, o `frontier` fica só com as regras. O instalador escolhe um pelo modelo, a partir do `docs/profiles.tsv` |
+| As regras | 24 regras no `AGENTS.md` | 14 regras, cada uma com o que a comprova, em cerca de 40% das palavras. A tabela de momentos, a escada completa de como o código é escrito e o trabalho enxuto foram para o `docs/guided.md` |
+| O estado no início da sessão | A fase, o que vem a seguir, as pendências e o que espera pelo maker | Também as decisões do maker em vigor, onde ficam as garantias da `main`, as verificações rápidas que estão vermelhas e as notas do Second Brain que uma mudança posterior pode ter deixado falsas |
+| Os agentes | Gemini CLI; um plugin para o OpenCode 1 | O Antigravity no lugar do Gemini CLI, e um plugin que roda no OpenCode 2. Claude Code, Codex, OpenCode, Pi, Antigravity, Copilot e Cursor recebem o estado e recusam um pull request sem revisão |
+| O HISTORY e o log do projeto | O agente escrevia uma linha do HISTORY e uma entrada do log para cada mudança, e um hook de Stop cobrava as duas | O título e a descrição do pull request viram o `HISTORY.md` e a linha do tempo do log (`scripts/records.py`). O painel lê o seu histórico do git |
+| Decisões, pendências e lições | Três skills: `record-decision`, `defer-work`, `capture-lesson` | Comandos: `scripts/kit.py decide`, `defer`, `lesson` e `done` pegam o próximo id, conferem a linha e dizem o que vem em seguida |
+| A escrita | A skill `humanizer` | O `scripts/check-prose.py` reprova os sinais de texto de IA nas páginas, nos pull requests e nos commits, e a skill `fix-prose` mostra as correções |
+| A pessoa que decide | Chamada por outra palavra nas skills e opções (`interview-owner`, `report-to-owner`, `--owner`) | Chamada de maker em todo lugar (`interview-maker`, `report-to-maker`, `--maker`); as opções antigas continuam valendo |
+| O que segura verificações vermelhas fora da `main` | A trava do agente e o CI | O mesmo, e o `scripts/review.py guard` diz qual é a situação. Sem remoto no GitHub, o hook `pre-push` roda as verificações e recusa o push enquanto elas falham |
+| Skills | 22 | 19 |
+| A avaliação | Seis tarefas, no Claude Code, no Codex, no OpenCode e no Pi | Sete tarefas, com uma de escrita, nos dois perfis, com todos os hooks desligados quando se pede, e também no Antigravity |
+
+### Levar um projeto do 1.x para o 2.0
+
+1. Faça commit do que o projeto tem em aberto: a migração recusa uma
+   árvore de trabalho com mudanças.
+2. Na pasta do projeto, rode `agent-kit update`. Ele atualiza o kit e
+   roda o `tools/migrate-1x.py` num branch novo, `agent-kit-2.0`. O
+   script escreve o `docs/kit.toml` e move as linhas próprias do projeto
+   no `AGENTS.md` para o bloco dele. Copia o kit novo, apaga os arquivos
+   do kit antigo que o projeto nunca mudou e traz o texto novo para as
+   páginas que tinham o antigo. Depois marca onde termina o histórico
+   escrito à mão e roda as verificações. Ele não faz commit.
+3. Abra o agente ali e diga "revise a atualização do kit". Ele lê a
+   mudança com `git diff`, devolve o que era do projeto e abre o pull
+   request (`update-from-template`).
+
+Um projeto levado ao 2.0 começa no perfil `guided`. Com um modelo que
+planeja bem, como o Opus, troque a linha `profile` do `docs/kit.toml`
+para `frontier`. Se você instalou as skills do kit na sua pasta pessoal,
+o `agent-kit update` as substitui; apague lá as pastas das skills antigas
+(`defer-work`, `record-decision`, `capture-lesson`, `humanizer`,
+`interview-owner`, `report-to-owner`). Do 2.0 em diante, atualizar é
+copiar: diga "atualize o kit", e o agente roda o `scripts/kit.py update`
+com o modelo novo.
+
 ## Como ele funciona
 
 O kit deixa ao agente o como planejar e programar, que um bom modelo faz
@@ -124,8 +175,9 @@ o que não pode ser esquecido quando uma pessoa trabalha com um agente, e
 confere que não seja. Usa uma verificação automática onde ela resolve,
 uma skill curta no momento certo, e uma regra só quando nada mais serve.
 
-- Você nunca invoca uma skill. O `AGENTS.md` lista o momento de cada
-  uma, e o agente abre a skill quando o momento chega. Um repositório
+- Você nunca invoca uma skill. A descrição de cada uma diz o seu
+  momento, o perfil guided segue a tabela do `docs/guided.md`, e o
+  agente abre a skill quando o momento chega. Um repositório
   recém-criado a partir do modelo diz "não iniciado", e o agente planeja
   o projeto a partir da sua primeira mensagem.
 - O agente decide o que você deixou em aberto, e avisa. O objetivo, o
@@ -134,8 +186,15 @@ uma skill curta no momento certo, e uma regra só quando nada mais serve.
   no painel, para você confirmar ou substituir.
 - A sessão começa pelo estado. O `scripts/status.py`
   mostra em umas vinte linhas a fase, o que vem a seguir, as pendências e
-  o que espera por você. O Claude Code, o Codex, o Antigravity, o Copilot
-  e o Cursor rodam o script sozinhos ao abrir a sessão.
+  o que espera por você. Lista também as decisões em vigor, para que uma
+  tarefa contra uma delas pare e pergunte, e abre com as verificações
+  vermelhas quando nenhum servidor protege a `main`. O Claude Code, o
+  Codex, o Antigravity, o Copilot, o Cursor, o Pi e o OpenCode rodam o
+  script sozinhos ao abrir a sessão.
+- Dois perfis, conforme o modelo. No `guided`, o padrão, o agente segue
+  os oito passos do `docs/guided.md` em cada tarefa. No `frontier`, fica
+  só com as regras, para um modelo que planeja bem e gasta menos tokens
+  ([Dois perfis](#dois-perfis-conforme-o-modelo)).
 - O que costuma ser esquecido vira verificação. Link quebrado, id que
   não existe, item pronto sem evidência, página com prosa ruim: o
   `scripts/check-all.sh` e o CI falham.
@@ -184,10 +243,24 @@ uma skill curta no momento certo, e uma regra só quando nada mais serve.
 - O que o projeto aprende fica guardado e é fácil de achar. O
   Second Brain (`docs/brain/`) tem uma nota em Markdown por assunto: como
   uma parte funciona, os fatos do domínio, as manias de um serviço, a
-  causa de um problema. O agente escreve enquanto aprende, um hook
-  lembra, e `scripts/brain.py find PALAVRAS` busca nas notas e em todos
-  os registros de uma vez. Decisões, datas e mudanças ficam nos seus
-  logs; as notas citam o id em vez de copiar.
+  causa de um problema. O agente escreve enquanto aprende, e
+  `scripts/brain.py find PALAVRAS` busca nas notas e em todos os
+  registros de uma vez. Decisões, datas e mudanças ficam nos seus logs;
+  as notas citam o id em vez de copiar. O `scripts/brain.py stale` aponta
+  a nota cujo arquivo citado mudou depois dela, e o relatório de estado
+  repete o aviso.
+- O histórico se escreve sozinho. O título e a descrição de cada pull
+  request, com merge por squash, viram a linha do `HISTORY.md` e a
+  entrada da linha do tempo do log do projeto (`scripts/records.py`). O
+  painel lê o seu histórico do git, então dois pull requests abertos ao
+  mesmo tempo não têm registro para mesclar.
+- O que segura uma mudança vermelha fora da `main` depende de onde o
+  projeto mora. No GitHub com verificações obrigatórias (repositório
+  público ou GitHub Pro), o ruleset segura. Num repositório privado no
+  GitHub Free, nada no servidor segura: a trava do agente recusa o pull
+  request e o relatório de estado abre com o que está vermelho. Sem
+  remoto no GitHub, o hook `pre-push` roda as verificações e recusa o
+  push. O `scripts/review.py guard` diz qual é o caso.
 - O grafo do código economiza leitura. Com o `uv` na máquina,
   `scripts/code-graph.sh explain NOME` (ou `path A B`, `query PALAVRAS`)
   pergunta a um grafo do código, montado pelo
@@ -306,6 +379,33 @@ valendo a cada pull request.
   mostra. Palavras simples, resultado primeiro. Todo texto que o agente
   escreve passa pelo `check-prose.py` antes do commit ou do envio.
 
+## Dois perfis, conforme o modelo
+
+O kit dá ao agente tanta estrutura quanto o modelo dele precisa. O perfil
+é uma linha do `docs/kit.toml`:
+
+```toml
+[kit]
+profile = "guided"
+```
+
+- `guided`, o padrão: além das regras, o agente segue os oito passos do
+  `docs/guided.md` em cada tarefa, com a skill de cada passo, e o
+  relatório de estado repete os passos ao abrir a sessão. Serve para um
+  modelo que pula etapas quando planeja sozinho.
+- `frontier`: só as regras, com as skills à disposição. Serve para um
+  modelo que planeja bem, e gasta menos tokens.
+
+Os scripts, as verificações, os hooks e o CI são os mesmos nos dois.
+`agent-kit new meu-app --model opus` escolhe o perfil pelo
+`docs/profiles.tsv` e diz qual agente usar nesse caso, e `--profile`
+define o perfil direto. Depois, trocar de perfil é trocar aquela linha,
+e o relatório de estado avisa quando o modelo das últimas sessões pede o
+outro perfil. O Opus e o Fable ficam com `frontier`, e todos os outros
+modelos com `guided`. No Sonnet, os dois perfis passaram em todas as
+tarefas da avaliação, e o Sonnet fica no `guided`, assim como o
+Nemotron 3 Ultra.
+
 ## As skills
 
 O agente aplica cada uma no seu momento, sem perguntar antes; você não
@@ -377,7 +477,7 @@ resumo:
 | `install.sh detect [PASTA]` | Só diz o que encontrou e o comando que rodaria |
 | `install.sh new NOME` | Um projeto novo na pasta `NOME`: o modelo preenchido com os seus padrões, um repositório privado no GitHub (`--public`, `--no-github`), o primeiro commit enviado, a revisão automática ligada |
 | `install.sh existing [PASTA]` | O kit num projeto em andamento, num branch `agent-kit`, sem sobrescrever nenhum arquivo: o seu `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `.gitignore`, `.gitattributes` e `CODEOWNERS` recebem a parte do kit; um workflow de mesmo nome chega como `kit-NOME.yml`; depois o agente adota o kit (`start-project`) |
-| `install.sh update [PASTA]` | O kit mais novo (`git pull`), as regras e skills dele para todos os seus projetos, e a versão do kit do projeto `PASTA` comparada com a mais nova |
+| `install.sh update [PASTA]` | O kit mais novo (`git pull`), as regras e skills dele para todos os seus projetos, e a versão do kit do projeto `PASTA` comparada com a mais nova. Um projeto 1.x vai para o 2.0 num branch `agent-kit-2.0` ([acima](#levar-um-projeto-do-1x-para-o-20)) |
 | `install.sh github [PASTA]` | Só a parte do GitHub, `scripts/setup-github.sh`: o segredo `CLAUDE_CODE_OAUTH_TOKEN` e o ruleset da `main` |
 | `install.sh user` | Só as regras e skills para todos os seus projetos, `user-level/install-user.sh` |
 
@@ -386,7 +486,10 @@ repositório: serve para uma pasta que você mantém sem git e para um
 Projeto do Claude sem repositório. Com `--cross-review on` (também no
 `update`), antes de cada pull request a CLI do outro fornecedor (Codex
 ou Claude Code) também revisa a mudança; sem a opção, o instalador
-pergunta só num computador que tenha as duas.
+pergunta só num computador que tenha as duas. Com `--model NOME` (`opus`,
+`sonnet`, um modelo do OpenRouter, um local), o `new` e o `existing`
+escolhem o perfil e dizem o agente para esse caso; `--profile guided` ou
+`frontier` define o perfil direto.
 
 Rode com a linha do começo rápido, que guarda o kit em `~/.agent-kit` e
 cria o comando `agent-kit` (`curl ... | sh -s -- new meu-projeto` já dá o
@@ -405,7 +508,7 @@ O `init-project.sh`, que o instalador roda, prepara cada agente
 | Claude Code | `CLAUDE.md` (que importa o `AGENTS.md`), `.claude/skills/` e `.claude/settings.json` (os hooks que mostram o estado no início da sessão e registram a sessão para o painel quando o agente para, recusam um pull request sem revisão de código, e os scripts de verificação liberados) | Mantém |
 | Codex CLI (e o Codex no ChatGPT) | `AGENTS.md`; skills em `.agents/skills/`; hooks em `.codex/hooks.json` | Liga `.agents/skills` a `.claude/skills`; escreve os hooks que mostram o estado no início da sessão, registram cada sessão para o painel e recusam um pull request sem revisão de código (confie neles uma vez em `/hooks`) |
 | Pi | `AGENTS.md`; skills em `.pi/skills/`; extensões em `.pi/extensions/` | Liga `.pi/skills` a `.claude/skills`; escreve a extensão que mostra o estado no início da sessão e recusa um pull request sem revisão de código (o Pi carrega as skills e a extensão depois que você confia no projeto) |
-| OpenCode | `AGENTS.md`, skills em `.claude/skills/`, plugins em `.opencode/plugins/` | Escreve o plugin que dá o estado em cada sessão e recusa um pull request sem revisão de código |
+| OpenCode (OpenCode 2, e OpenCode 1 a partir da 1.18.29) | `AGENTS.md`, skills em `.claude/skills/`, plugins em `.opencode/plugins/` | Escreve o plugin que dá o estado no prompt de sistema de cada chamada ao modelo e recusa um pull request sem revisão de código |
 | Antigravity (app e CLI `agy`; o Gemini CLI não atende mais os planos Google AI) | `AGENTS.md`; skills em `.agents/skills/`; hooks em `.agents/hooks.json` | Liga `.agents/skills`; cria os hooks que mostram o estado no início da sessão e recusam um pull request sem revisão de código. `--tools gemini` dá esses arquivos |
 | GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md`, skills em `.claude/skills/` e `.github/hooks/` | Cria um apontador e os hooks que mostram o estado no início da sessão e recusam um pull request sem revisão de código |
 | Cursor | `AGENTS.md`, `.cursor/rules/`, skills em `.agents/skills/` e `.cursor/hooks.json` | Liga `.agents/skills`; cria uma regra apontando para o `AGENTS.md` e os hooks que mostram o estado no início da sessão e recusam um pull request sem revisão de código |
@@ -516,9 +619,12 @@ O que você vai olhar, além dos relatórios:
   puro, então também abrem como cofre no Obsidian ou em qualquer editor.
 
 Para manter um projeto em dia com o kit, rode `install.sh update` nele e
-depois diga ao agente "atualize o kit"; ele traz as regras, as skills e as
-verificações novas sem perder o que foi ajustado ao projeto
-([INSTALACAO.md](INSTALACAO.md#atualizar)).
+depois diga ao agente "atualize o kit". Ele copia os arquivos do kit com
+o `scripts/kit.py update` e mantém o que é do projeto: o bloco `project`
+do `AGENTS.md`, as verificações em `scripts/project-checks.sh`, os docs
+e os registros ([INSTALACAO.md](INSTALACAO.md#atualizar)). Um projeto
+1.x passa antes pela migração
+([Levar um projeto do 1.x para o 2.0](#levar-um-projeto-do-1x-para-o-20)).
 
 ## Alterar o kit
 
@@ -531,6 +637,19 @@ do modelo numa pasta temporária, roda as verificações e testa cada
 proteção contra o erro que ela existe para pegar. O CI roda o mesmo
 teste.
 
+A avaliação em `tools/eval/` julga uma mudança no kit pelo que os agentes
+fazem com ela. Sete tarefas rodam num projeto pequeno feito a partir do
+modelo, cada uma corrigida por um script: um item com especificação, um
+bug plantado, um pedido contra uma decisão registrada, duas sessões, um
+pedido vago, uma mudança só de documentação e um guia para escrever. Ela
+roda o Claude Code, o Codex, o OpenCode, o Pi e o Antigravity, nos planos,
+no OpenRouter ou num modelo no computador, em qualquer perfil e sem
+qualquer peça do kit (`--off`). Na rodada de lançamento do 2.0, o Claude
+Code passou em todas as tarefas no Sonnet e no Nemotron 3 Ultra, o Codex
+passou em todas, e o OpenCode e o Pi passaram na tarefa da decisão
+depois que os hooks deles rodaram ([o README dela](tools/eval/README.md),
+[results.tsv](tools/eval/results.tsv)).
+
 A página em `site/` é montada pelo `tools/build-site.py` e publicada no
 GitHub Pages a cada push na `main` (`.github/workflows/site.yml`). O
 build lê a versão do `HISTORY.md`, as skills do modelo e os grupos delas
@@ -540,8 +659,9 @@ arquivo; uma mudança em qualquer um deles chega à página sem editá-la.
 ## Confira os caminhos de cada ferramenta
 
 Os agentes mudam com frequência onde leem instruções e skills. O pacote foi
-conferido em 16/11/2026; se um agente não pegar o seu arquivo, veja onde
-ele lê hoje e mude o link.
+conferido em 16/11/2026, e a avaliação rodou nele o Claude Code, o Codex,
+o OpenCode 2, o Pi e o Antigravity em 12/12/2026. Se um agente não pegar
+o seu arquivo, veja onde ele lê hoje e mude o link.
 
 ## De onde veio, e o que ficou de fora
 
@@ -571,7 +691,7 @@ Gebert, sob a licença MIT. A revisão de código, suas regras por arquivo e
 suas métricas adaptam o
 [open-code-review](https://github.com/alibaba/open-code-review), da
 Alibaba, sob a licença Apache 2.0, e usam a CLI `ocr` dele quando ela
-está instalada. O painel cita os dois no rodapé, e em nenhum outro lugar.
+está instalada. O painel cita os dois no rodapé.
 
 A revisão e a auditoria de segurança (`security-audit`, `security-review`)
 adaptam o [security-audit](https://github.com/cloudflare/security-audit-skill),
@@ -590,12 +710,12 @@ listas dele vêm do guia
 [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
 da Wikipédia, de *The Elements of Style* de William Strunk (1918, domínio
 público) e dos princípios do ASD-STE100. Da versão 1.13.0 à
-2.0.0-alpha.1, esse papel foi do
+2.0.0-alpha.1.9, esse papel foi do
 [humanizer](https://github.com/blader/humanizer), de Siqi Chen (blader),
 sob a licença MIT.
 
-As regras contra `TODO`s esquecidos e trabalho fora da tarefa vêm do
-artigo ["Agent distraction"](https://developers.googleblog.com/agent-distraction/),
+A regra contra `TODO`s esquecidos e o trabalho enxuto na tarefa, do
+perfil guided, vêm do artigo ["Agent distraction"](https://developers.googleblog.com/agent-distraction/),
 do Google. A revisão automática de cada pull request no CI roda o
 [claude-code-action](https://github.com/anthropics/claude-code-action),
 da Anthropic, sob a licença MIT.
@@ -605,6 +725,13 @@ O grafo do código, opcional, é montado pelo
 sob a licença Apache 2.0: o `scripts/code-graph.sh` roda uma versão fixa
 dele pelo `uvx`, só a partir do código, sem modelo. Nada dele é copiado
 para o kit.
+
+Inspiração: o [Desk](https://brahm.github.io/desk/), de onde vieram as
+regras, o painel e os registros; o HISTORY do
+[Textpattern](https://github.com/textpattern/textpattern); e o
+[anthropics/skills](https://github.com/anthropics/skills) e o
+[obra/superpowers](https://github.com/obra/superpowers) como fontes
+recomendadas de skills.
 
 ## Licença
 

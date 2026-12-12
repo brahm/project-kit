@@ -169,7 +169,7 @@ claude</pre><button class="copy" type="button" aria-live="polite" data-copy="c-d
           <p class="bubble bubble--me" style="--d:0">Instale o Project Kit (...) O que eu quero construir: um app para organizar as finanças da casa.</p>
           <div class="bubble bubble--agent" style="--d:1">
             <p>Encontrei: Claude Code no seu computador, pasta <code>meu-app</code> vazia, <code>gh</code> logado como ana.</p>
-            <p>Vou criar um projeto novo com repositório privado no GitHub e a revisão automática. Assumo: idioma português, fuso America/Sao_Paulo, licença MIT. Posso seguir?</p>
+            <p>Vou criar um projeto novo com repositório privado no GitHub e a revisão automática. Assumo: idioma português, fuso America/Sao_Paulo, licença MIT e o perfil <code>guided</code>, para o Sonnet, o modelo em que eu rodo. Posso seguir?</p>
           </div>
           <p class="bubble bubble--me bubble--short" style="--d:2">Pode</p>
           <div class="bubble bubble--agent" style="--d:3"><p>Instalado (kit {{version}}). Falta um passo seu, num terminal: <code>scripts/setup-github.sh</code>, para salvar o token da revisão. Enquanto isso, três perguntas sobre o app...</p></div>
@@ -597,7 +597,7 @@ opencode</pre><button class="copy" type="button" aria-live="polite" data-copy="c
         <thead><tr><th scope="col"></th><th scope="col">Claude Code, plano do Claude</th><th scope="col">Claude Code, outro fornecedor</th><th scope="col">Claude Code, modelo local</th><th scope="col">Pi</th><th scope="col">OpenCode</th></tr></thead>
         <tbody>
           <tr><td>Regras e skills</td><td class="y">Sim</td><td class="y">Sim</td><td class="y">Sim</td><td class="y">Sim, depois de confiar</td><td class="y">Sim</td></tr>
-          <tr><td>Estado no início da sessão</td><td class="y">Sim</td><td class="y">Sim</td><td class="y">Sim</td><td class="y">Sim, depois de confiar</td><td class="y">Sim, por um hook experimental</td></tr>
+          <tr><td>Estado no início da sessão</td><td class="y">Sim</td><td class="y">Sim</td><td class="y">Sim</td><td class="y">Sim, depois de confiar</td><td class="y">Sim; no OpenCode 1, por um hook experimental</td></tr>
           <tr><td>Trava antes do pull request</td><td class="y">Sim</td><td class="y">Sim</td><td class="y">Sim</td><td class="y">Sim, depois de confiar</td><td class="y">Sim</td></tr>
           <tr><td>Registro das sessões no painel</td><td class="y">Sim</td><td class="y">Sim</td><td class="y">Sim</td><td class="n">Não</td><td class="n">Não</td></tr>
           <tr><td>Subagentes</td><td class="y">Sim</td><td class="y">No mesmo fornecedor</td><td class="y">No mesmo modelo</td><td class="n">Não</td><td class="y">Sim</td></tr>
@@ -690,11 +690,11 @@ opencode</pre><button class="copy" type="button" aria-live="polite" data-copy="c
       </div>
       <div class="reveal">
         <h3>Atualizar o kit</h3>
-        <p>No terminal, o kit mais novo e as suas regras; depois, no agente, a frase que traz as mudanças para o projeto sem perder o que foi ajustado a ele:</p>
+        <p>No terminal, o kit mais novo e as suas regras. Um projeto 1.x vai para o 2.0 ali mesmo, num branch <code>agent-kit-2.0</code>. Depois, no agente, a frase que traz as mudanças para o projeto sem perder o que foi ajustado a ele: "atualize o kit", ou "revise a atualização do kit" depois de uma migração.</p>
         <div class="codebox"><pre id="c-update">agent-kit update</pre><button class="copy" type="button" aria-live="polite" data-copy="c-update">Copiar</button></div>
         <div class="chat card anim" aria-label="Exemplo ilustrativo de conversa">
-          <p class="bubble bubble--me bubble--short" style="--d:0">Atualize o kit</p>
-          <div class="bubble bubble--agent" style="--d:1"><p>O projeto tem o kit 1.21.1; o mais novo é {{version}}. Li o HISTORY: trago a extensão do Pi e o plugin do OpenCode, rodo as verificações e abro um pull request.</p></div>
+          <p class="bubble bubble--me bubble--short" style="--d:0">Revise a atualização do kit</p>
+          <div class="bubble bubble--agent" style="--d:1"><p>A atualização levou o projeto do kit 1.28.3 para o {{version}}, no branch <code>agent-kit-2.0</code>. Li o diff: as suas duas regras foram para o bloco do projeto no <code>AGENTS.md</code>, e as verificações passam. O projeto começa no perfil <code>guided</code>. Abro o pull request.</p></div>
           <button class="replay" type="button" data-replay>Repetir</button>
         </div>
       </div>

@@ -288,6 +288,29 @@ the profile (`guided` or `frontier`) and names the agent for that case,
 If something fails halfway (no network, a typo in the token), fix it and
 run the same command again: the steps already done are kept.
 
+## The profile
+
+The kit gives the agent as much structure as its model needs, by a
+profile kept in one line of the project's `docs/kit.toml`
+(`profile = "guided"` under `[kit]`):
+
+- `guided`, the default: on top of the rules, the agent follows the
+  eight steps of `docs/guided.md` at every task, with the skill of each
+  step. It suits a model that skips steps when it plans alone.
+- `frontier`: the rules alone, with the skills there to be used. It
+  suits a model that plans well, and it spends fewer tokens.
+
+`--model NAME` picks the profile from the table `docs/profiles.tsv` and
+says which agent fits that case, with its page of
+[OTHER-MODELS.md](OTHER-MODELS.md). Opus and Fable get `frontier`, and
+every other model `guided`; the table says which rows the evaluation
+has measured.
+`--profile guided` or `--profile frontier` sets it directly, and with
+neither the profile is `guided`. The scripts, the checks, the hooks and
+the CI are the same in both. To change it later, edit that line; the
+state report says when the model of the last sessions gets the other
+profile.
+
 ## A project under way
 
 In the folder of the project, or naming it:
@@ -397,12 +420,42 @@ same.
    It commits nothing: the agent reviews the change and opens the pull
    request.
 
-The project itself is updated by its agent: say "update the kit". It reads
-the kit's `HISTORY.md` from the project's version on, copies the kit's
-files with `scripts/update-kit.py`, which keeps what belongs to the
-project (its own rules in a marked block of `AGENTS.md`, its checks in
-`scripts/project-checks.sh`, its docs and records), runs the checks and
-opens a pull request (the `update-from-template` skill).
+For a project of 1.x, in order:
+
+1. Commit what is open: the migration refuses a working tree with
+   changes, and a branch `agent-kit-2.0` left from an earlier try.
+2. Run `install.sh update` in the project. It says what it removed, the
+   pages that took the new text of the template, the pages it left as
+   they were, and the files of the kit that the project had changed.
+3. Open your agent there and say "review the update of the kit". It
+   reads the change with `git diff`, takes back what was the project's
+   into the project's own files, and opens the pull request.
+
+The project starts on the `guided` profile; change the line of
+`docs/kit.toml` for `frontier` ([The profile](#the-profile)).
+`python3 ~/.agent-kit/tools/migrate-1x.py PATH --check` says whether a
+project is already one of 2.0, and runs its checks. If the kit's skills
+are installed in your home folder, delete there the folders of the
+skills that 2.0 removed or renamed: `defer-work`, `record-decision`,
+`capture-lesson`, `humanizer`, `interview-owner` and `report-to-owner`.
+
+From 2.0 on, the project itself is updated by its agent: say "update the
+kit". It reads the kit's `HISTORY.md` from the project's version on,
+copies the kit's files with `scripts/kit.py update` (`scripts/update-kit.py`),
+which keeps what belongs to the project, runs the checks and opens a pull
+request (the `update-from-template` skill). What belongs to the project:
+
+- its own rules, in the block of `AGENTS.md` between the `project`
+  markers;
+- its checks, in `scripts/project-checks.sh` and
+  `.github/workflows/project.yml`;
+- the lines it added to `.github/CODEOWNERS`, and the skills it added;
+- the files the kit gives once (`CONTRIBUTING.md`, `REUSE.toml`,
+  `docs/engineering.md`, `docs/review.toml`), its docs, its records and
+  its code.
+
+The update fills the template with the values of `docs/kit.toml`, so it
+asks nothing.
 
 ## Starting from GitHub's "Use this template"
 

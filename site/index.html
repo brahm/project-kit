@@ -43,6 +43,7 @@
     <nav aria-label="Seções">
       <ul class="nav__links">
         <li><a href="#objetivo">Para quem</a></li>
+        <li><a href="#novidades">Novidades do 2.0</a></li>
         <li><a href="#como-usar">Como usar</a></li>
         <li><a href="#skills">Skills</a></li>
         <li><a href="#qualidade">Qualidade</a></li>
@@ -208,6 +209,31 @@
   </div>
 </section>
 
+<!-- New in 2.0 -->
+<section class="section section--tight" id="novidades">
+  <div class="wrap">
+    <h2 class="reveal">O que mudou do 1.x para o 2.0</h2>
+    <p class="reveal">A versão 2.0.0 saiu em 12/12/2026. O trabalho dela partiu da 1.28.2, a última versão antes do branch do 2.0. A 1.28.3 só colocou o Ollama ao lado do LM Studio e do llama.cpp, e o 2.0 já tem isso.</p>
+    <div class="table-wrap reveal">
+      <table class="says">
+        <thead><tr><th scope="col"></th><th scope="col">1.28</th><th scope="col">2.0</th></tr></thead>
+        <tbody>
+          <tr><td>Os arquivos do kit e os do projeto</td><td>Uma atualização mesclava o modelo página por página</td><td>O <code>docs/kit.toml</code> guarda os valores do projeto, e o <code>kit.py update</code> copia os arquivos do kit e mantém as regras, as verificações, os docs e os registros do projeto</td></tr>
+          <tr><td>A estrutura em volta do modelo</td><td>Um jeito só para todo modelo</td><td>Dois perfis: <code>guided</code>, com passos fixos em cada tarefa, e <code>frontier</code>, só com as regras, escolhidos pelo modelo</td></tr>
+          <tr><td>As regras</td><td>24 regras</td><td>14 regras, cada uma com o que a comprova, em cerca de 40% das palavras</td></tr>
+          <tr><td>O estado no início</td><td>A fase, o próximo passo, as pendências</td><td>Também as decisões em vigor, a proteção da main, as verificações vermelhas e as notas que podem estar falsas</td></tr>
+          <tr><td>Os agentes</td><td>Gemini CLI, OpenCode 1</td><td>O Antigravity no lugar do Gemini CLI, e o OpenCode 2; cada agente do kit recebe o estado e recusa um PR sem revisão</td></tr>
+          <tr><td>O HISTORY e o log do projeto</td><td>Escritos pelo agente a cada mudança</td><td>Montados a partir do título e da descrição de cada pull request; o painel lê o seu histórico do git</td></tr>
+          <tr><td>Decisões, pendências, lições</td><td>Três skills</td><td>Os comandos <code>kit.py decide</code>, <code>defer</code> e <code>lesson</code></td></tr>
+          <tr><td>A escrita</td><td>A skill <code>humanizer</code></td><td>O <code>check-prose.py</code> reprova os sinais de texto de IA, e a <code>fix-prose</code> mostra as correções</td></tr>
+          <tr><td>A avaliação</td><td>Seis tarefas, quatro agentes</td><td>Sete tarefas, cinco agentes, os dois perfis</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="banner reveal">Um projeto 1.x: faça commit do que está em aberto, rode <code>agent-kit update</code> na pasta dele e diga ao agente "revise a atualização do kit". A migração roda num branch <code>agent-kit-2.0</code> e não faz commit. <a href="{{repo_url}}/blob/main/LEIA-ME.md#o-que-mudou-do-1x-para-o-20">Cada diferença, e os passos</a>.</p>
+  </div>
+</section>
+
 <!-- Divisória 01 -->
 <section class="divider" id="como-usar">
   <div class="wrap divider__grid">
@@ -249,7 +275,7 @@
       <li class="card reveal" style="--i:0"><code class="cmd">$ agent-kit</code><p>Descobre o caso da pasta, diz o plano e faz depois que você concordar; <code>agent-kit detect</code> só diz</p></li>
       <li class="card reveal" style="--i:1"><code class="cmd">$ agent-kit new meu-app</code><p>Projeto novo: repositório privado no GitHub, main protegida, revisão automática ligada</p></li>
       <li class="card reveal" style="--i:2"><code class="cmd">$ agent-kit existing</code><p>O kit num projeto em andamento, num branch <code>agent-kit</code>, sem sobrescrever nenhum arquivo</p></li>
-      <li class="card reveal" style="--i:3"><code class="cmd">$ agent-kit update</code><p>Traz o kit mais novo e compara com a versão do projeto; depois, é só dizer "atualize o kit"</p></li>
+      <li class="card reveal" style="--i:3"><code class="cmd">$ agent-kit update</code><p>Traz o kit mais novo e compara com a versão do projeto; depois, é só dizer "atualize o kit". Um projeto 1.x vai para o 2.0 num branch</p></li>
     </ul>
     <p class="small reveal">Com <code>--no-git</code>, entram só os arquivos: serve para uma pasta sem git e para um Projeto do Claude sem repositório. Um remoto no GitLab ou no Gitea recebe tudo menos a parte do GitHub.</p>
     <p class="banner banner--dark reveal">Cada cenário passo a passo, com os comandos para copiar e cada tela ilustrada, inclusive o GitHub, outros modelos e IA local: <a href="manual/" style="color:var(--mint)">abra o manual</a>.</p>
@@ -370,8 +396,10 @@
       <li style="--i:5"><span class="dot dot--green">6</span><strong>Fechar e relatar</strong><code>close-task-set</code></li>
     </ol>
     <div class="grid2">
-      <div class="card reveal"><h3>O estado chega sozinho</h3><p>Claude Code, Codex, Antigravity, Copilot e Cursor rodam o <code>status.py</code> ao abrir a sessão, e ele já diz qual skill o momento pede.</p></div>
+      <div class="card reveal"><h3>O estado chega sozinho</h3><p>Claude Code, Codex, Antigravity, Copilot, Cursor, Pi e OpenCode rodam o <code>status.py</code> ao abrir a sessão. Ele diz qual skill o momento pede e as decisões do maker em vigor, para que uma tarefa contra uma delas pare e pergunte.</p></div>
       <div class="card reveal"><h3>Um PR sem revisão não sai</h3><p>Um hook recusa o <code>gh pr create</code> enquanto a mudança não tem revisão registrada ou tem um achado crítico ou alto aberto.</p></div>
+      <div class="card reveal"><h3>Dois perfis, conforme o modelo</h3><p>O <code>guided</code> segue os oito passos do <code>docs/guided.md</code> em cada tarefa; o <code>frontier</code> fica só com as regras e gasta menos tokens. O <code>--model</code> escolhe um, e a linha <code>profile</code> do <code>docs/kit.toml</code> troca.</p></div>
+      <div class="card reveal"><h3>Verificação vermelha fica fora da main</h3><p>O ruleset do GitHub segura onde pode. Sem ele, o relatório de estado abre com o que está vermelho, e sem remoto no GitHub o hook <code>pre-push</code> recusa o push.</p></div>
     </div>
   </div>
 </section>
@@ -533,6 +561,7 @@ docs/backlog/deferred.tsv  B-012</span></pre>
         <p class="small reveal">Saída ilustrativa</p>
         <p class="reveal">Second Brain: uma nota em Markdown por assunto em <code>docs/brain/</code>, escrita enquanto o agente aprende. Abre no Obsidian.</p>
         <p class="reveal">Grafo do código (opcional): com o <code>uv</code> na máquina, o <code>scripts/code-graph.sh</code> pergunta a um grafo montado pelo <a href="https://github.com/Graphify-Labs/graphify">Graphify</a> quem chama o quê, em vez de ler cada arquivo. Cada sessão refaz o grafo em segundos, sem modelo, e ele nunca vai para o repositório. A memória continua sendo o Second Brain.</p>
+        <p class="reveal">O histórico se escreve sozinho: o título e a descrição de cada pull request viram a linha do <code>HISTORY.md</code> e do log do projeto, e o painel lê o seu histórico do git. O <code>brain.py stale</code> aponta a nota cujo arquivo citado mudou depois dela.</p>
       </div>
       <ul class="memo">
         <li class="card reveal"><span class="memo__big" data-count="0">0</span><div><p>pendências abertas: a condição para a fase fechar</p><code>check-backlog.py --phase</code></div></li>

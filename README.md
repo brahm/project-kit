@@ -12,6 +12,7 @@
   <a href="LEIA-ME.md">Português</a> ·
   <a href="https://brahm.github.io/project-kit/en/manual/">Manual</a> ·
   <a href="INSTALL.md">Install manual</a> ·
+  <a href="#what-changed-from-1x-to-20">New in 2.0</a> ·
   <a href="HISTORY.md">History</a>
 </p>
 
@@ -28,7 +29,10 @@ not be forgotten, with a check or a skill that makes sure it is not. The
 maker decides and approves; the agent plans, writes, tests and documents.
 In the terms used for agents, the kit is a harness, and much of it
 grounds the agent in the project's own records
-([Harness and grounding](#harness-and-grounding)).
+([Harness and grounding](#harness-and-grounding)). It fits the model too:
+a project follows the `guided` profile, with fixed steps at every task,
+or the `frontier` profile, with the rules alone
+([Two profiles](#two-profiles-by-the-model)).
 
 It works with Claude Code, Codex CLI, Antigravity, GitHub Copilot, Cursor,
 Pi, OpenCode and any other agent that reads `AGENTS.md`, on your computer
@@ -126,6 +130,53 @@ review and the checks of the CI still hold at each pull request.
 | `tools/` | The build and the tests of the kit itself, which try every guard | Whoever changes the kit |
 | `site/` | The kit's landing page, [brahm.github.io/project-kit](https://brahm.github.io/project-kit/), in Brazilian Portuguese and English, with a light and a dark theme | The kit's GitHub Pages |
 
+## What changed from 1.x to 2.0
+
+Version 2.0.0 came out on 2026-12-12. Its work started from 1.28.2,
+the last version before the branch of 2.0. Version 1.28.3, made in the
+meantime, only put Ollama beside LM Studio and llama.cpp on the pages,
+and 2.0 has it. [HISTORY.md](HISTORY.md) gives each change of the
+2.0.0-alpha versions.
+
+| | 1.28 | 2.0 |
+| --- | --- | --- |
+| The kit's files and the project's | An update merged the template into the project page by page, and the project's own rules sat anywhere in `AGENTS.md` | `docs/kit.toml` keeps the values the template was filled with. `scripts/kit.py update` copies the kit's files and keeps the project's: the `project` block of `AGENTS.md`, `scripts/project-checks.sh` and `.github/workflows/project.yml`, the docs, the records and the skills it added |
+| Structure around the model | One way for every model | Two profiles: `guided` follows the steps of `docs/guided.md` at every task, `frontier` has the rules alone. The installer picks one by the model, from `docs/profiles.tsv` |
+| The rules | 24 rules in `AGENTS.md` | 14 rules, each with what proves it, in about 40% of the words. The moments table, the full ladder of how code is written and working lean moved to `docs/guided.md` |
+| The state at the start of a session | The phase, what comes next, the backlog and what waits for the maker | Also the maker's decisions in force, where the guarantees of `main` live, the fast checks that are red, and the notes of the Second Brain that a later change may have made false |
+| The agents | Gemini CLI; a plugin for OpenCode 1 | Antigravity in the place of Gemini CLI, and a plugin that runs in OpenCode 2. Claude Code, Codex, OpenCode, Pi, Antigravity, Copilot and Cursor each get the state and refuse a pull request without a review |
+| HISTORY and the project log | The agent wrote a HISTORY line and a log entry for each change, and a Stop hook asked for them | The title and the description of the pull request become `HISTORY.md` and the timeline of the log (`scripts/records.py`). The dashboard reads its history from git |
+| Decisions, backlog and lessons | Three skills: `record-decision`, `defer-work`, `capture-lesson` | Commands: `scripts/kit.py decide`, `defer`, `lesson` and `done` take the next id, check the row and print what follows from it |
+| Writing | The `humanizer` skill | `scripts/check-prose.py` fails on the signs of AI text in the pages, the pull requests and the commits, and the skill `fix-prose` shows the fixes |
+| The person who decides | Named by an older word in the skills and options (`interview-owner`, `report-to-owner`, `--owner`) | Called the maker everywhere (`interview-maker`, `report-to-maker`, `--maker`); the old options still work |
+| What keeps red checks out of `main` | The gate of the agent and the CI | The same, and `scripts/review.py guard` names the situation. With no remote on GitHub, the `pre-push` hook runs the checks and refuses the push while they fail |
+| Skills | 22 | 19 |
+| The evaluation | Six tasks, in Claude Code, Codex, OpenCode and Pi | Seven tasks, with a writing task, in both profiles, with every hook off on request, and in Antigravity too |
+
+### Taking a project from 1.x to 2.0
+
+1. Commit what the project has open: the migration refuses a working
+   tree with changes.
+2. In the project's folder, run `agent-kit update`. It updates the kit
+   and runs `tools/migrate-1x.py` on a new branch, `agent-kit-2.0`. The
+   script writes `docs/kit.toml` and moves the project's own lines of
+   `AGENTS.md` into its block. It copies the new kit, removes the old
+   kit's files that the project never changed, and brings the new text
+   into the pages that kept the old. Then it marks where the history
+   written by hand ends and runs the checks. It commits nothing.
+3. Open the agent there and say "review the update of the kit". It
+   reads the change with `git diff`, takes back what was the project's,
+   and opens the pull request (`update-from-template`).
+
+A project taken to 2.0 starts on the `guided` profile. With a model
+that plans well, such as Opus, change the line `profile` of
+`docs/kit.toml` to `frontier`. If you installed the kit's skills in
+your home folder, `agent-kit update` replaces them; delete the folders
+of the old skills there yourself (`defer-work`, `record-decision`,
+`capture-lesson`, `humanizer`, `interview-owner`, `report-to-owner`).
+From 2.0 on, an update is a copy: say "update the kit", and the agent
+runs `scripts/kit.py update` with the new template.
+
 ## Install
 
 One line, in the folder where you keep your projects (Linux, macOS, or
@@ -146,7 +197,8 @@ what it cannot find out. After that, these commands cover everything:
 | `agent-kit` | Finds the case here, says the plan, and does it once you agree (`agent-kit detect` only says it) |
 | `agent-kit new my-app` | A new project: a private GitHub repository, `main` protected, the automatic review turned on |
 | `agent-kit existing` | The kit in a project under way, on a branch `agent-kit`, without overwriting any file |
-| `agent-kit update` | The newest kit, and the project's kit version compared with it; then tell the agent "update the kit" |
+| `agent-kit update` | The newest kit, and the project's kit version compared with it; then tell the agent "update the kit". A project of 1.x goes to 2.0 on a branch `agent-kit-2.0` ([below](#taking-a-project-from-1x-to-20)) |
+| `--model NAME` | With `new` or `existing`: the model that will do most of the work (`opus`, `sonnet`, a model of OpenRouter, a local one). It picks the profile and names the agent for that case; `--profile guided` or `frontier` sets the profile directly |
 | `--no-git` | With `new` or `existing`: the files only, for a folder kept without git or a Claude Project with no repository |
 | `--cross-review on` | With `new`, `existing` or `update`: before each pull request, the other provider's CLI (Codex or Claude Code) also reviews the change; asked on a computer that has both |
 
@@ -281,13 +333,42 @@ backlog items, ranked by importance. One step stays with you:
 | --- | --- | --- | --- | --- | --- |
 | `status.py` | `brain.py find` | `plan-task-set` | the smallest change | code and security | `close-task-set` |
 
-- The state arrives by itself. Claude Code, Codex, Antigravity, Copilot
-  and Cursor run `scripts/status.py` when a session opens. In about twenty
-  lines it gives the phase, what comes next, the backlog, what waits for
-  the maker, and the skill the moment calls for.
+- The state arrives by itself. Claude Code, Codex, Antigravity, Copilot,
+  Cursor, Pi and OpenCode run `scripts/status.py` when a session opens.
+  In about twenty lines it gives the phase, what comes next, the backlog,
+  what waits for the maker, and the skill the moment calls for. It also
+  lists the maker's decisions in force, so that a task against one stops
+  and asks, and it opens with the checks that are red when no server
+  guards `main`.
 - No pull request leaves without a review. A hook refuses
   `gh pr create` while the change has no recorded review, or has an open
   critical or high finding.
+
+## Two profiles, by the model
+
+The kit gives the agent as much structure as its model needs. The
+profile is one line of `docs/kit.toml`:
+
+```toml
+[kit]
+profile = "guided"
+```
+
+- `guided`, the default: on top of the rules, the agent follows the
+  eight steps of `docs/guided.md` at every task, with the skill of each
+  step, and the state report repeats them when a session starts. It
+  suits a model that skips steps when it plans alone.
+- `frontier`: the rules alone, with the skills there to be used. It
+  suits a model that plans well, and it spends fewer tokens.
+
+The scripts, the checks, the hooks and the CI are the same in both.
+`agent-kit new my-app --model opus` picks the profile from
+`docs/profiles.tsv` and names the agent for that case, and `--profile`
+sets it directly. Later, changing the profile is changing that line, and
+the state report says when the model of the last sessions gets the other
+profile. Opus and Fable get `frontier`, and every other model `guided`.
+On Sonnet, both profiles passed every task of the evaluation, and Sonnet
+stays on `guided`, as does Nemotron 3 Ultra.
 
 ## The 19 skills, and when they run
 
@@ -425,6 +506,30 @@ What counts as a finding:
 A full report goes to a private HTML file outside the repository, linked
 from the dashboard.
 
+### What keeps a change with red checks out of main
+
+It depends on where the project lives, not on the agent.
+`python3 scripts/review.py guard` names the situation, and the state
+report says it when no server stops the change.
+
+| Where the project lives | What stops the error |
+| --- | --- |
+| GitHub with required checks (a public repository, or GitHub Pro) | The ruleset of `setup-github.sh`: the review, the checks, the evidence and the prose must pass |
+| A private repository on GitHub Free | Nothing on the server: the gate of the agent refuses the pull request, the `pre-push` hook warns, and the state report opens with the fast checks that are red |
+| Git with no remote on GitHub | The `pre-push` hook runs `check-all.sh` and refuses the push while it fails |
+| No git | Nothing: the state report shows the checks the agent runs |
+
+### The writing is checked
+
+Every piece of prose the agent writes passes `scripts/check-prose.py`
+before it is committed or sent: the pages, `README.md`, the description
+of a pull request, a commit message, a report. The script fails on the
+signs of AI text, such as stock words, inflated claims, "not X but Y" and
+a dash as a connector, and on the words the glossary forbids. It
+measures passive voice, adverbs, long sentences and flat rhythm, each
+with a warning limit and a failure limit. The skill `fix-prose` shows
+how to rewrite each problem, and the CI runs the same check.
+
 ### The dashboard, in three views
 
 ```sh
@@ -477,6 +582,15 @@ docs/backlog/deferred.tsv B-012
   opinion the agent checks like its own. It runs where both CLIs are
   signed in, so on the maker's computer, not in a cloud thread. How to
   prepare the computer: [INSTALL.md](INSTALL.md#preparing-for-the-cross-review).
+- The history writes itself. The title and the description of each
+  pull request, merged with squash, become the line of `HISTORY.md` and
+  the entry of the project log's timeline (`scripts/records.py`). The
+  decisions of the log stay written by hand, and the dashboard reads its
+  history from git, so two pull requests open at once have no record to
+  merge.
+- A note that may be false is named. `scripts/brain.py stale` lists the
+  notes of the Second Brain whose cited files changed after the note,
+  and the state report repeats them when a session starts.
 - **Zero open loose ends** is the condition for a phase to close
   (`scripts/check-backlog.py --phase`).
 - Done means shown to work: every item done in the inventory points
@@ -516,7 +630,7 @@ session opens and refuse a pull request without a review.
 | GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md`, skills in `.claude/skills/`, `.github/hooks/` | Writes a pointer, and the hooks that print the state when a session starts and refuse a pull request without a code review |
 | Cursor | `AGENTS.md`, `.cursor/rules/`, skills in `.agents/skills/`, `.cursor/hooks.json` | Links `.agents/skills`; writes a rule pointing to `AGENTS.md`, and the hooks that print the state when a session starts and refuse a pull request without a code review |
 | Pi | `AGENTS.md`; skills in `.pi/skills/`; extensions in `.pi/extensions/` | Links `.pi/skills` to `.claude/skills`; writes the extension that prints the state when a session starts and refuses a pull request without a code review (Pi loads the skills and the extension once you trust the project) |
-| OpenCode | `AGENTS.md`, skills in `.claude/skills/`, plugins in `.opencode/plugins/` | Writes the plugin that gives the state in each session and refuses a pull request without a code review |
+| OpenCode (OpenCode 2, and OpenCode 1 from 1.18.29) | `AGENTS.md`, skills in `.claude/skills/`, plugins in `.opencode/plugins/` | Writes the plugin that gives the state in the system prompt of each call to the model and refuses a pull request without a code review |
 | Others (Aider, Zed, Amp, Jules...) | Usually `AGENTS.md`; otherwise point them to it (Aider: `--read AGENTS.md`) | Nothing needed; the git `pre-push` hook warns of a change without a code review, and with no remote on GitHub it runs the checks and refuses a push while they fail |
 
 On Windows, run it in WSL ([INSTALL.md](INSTALL.md#windows)). Claude Code
@@ -642,6 +756,19 @@ requests are reviewed like a project's, once the secret
 folder, runs its checks, and tries each guard on the mistake it exists
 for. The CI runs the same test.
 
+The evaluation in `tools/eval/` judges a change to the kit by what
+agents do with it. Seven tasks run in a small project made from the
+template, each graded by a script: an item with a specification, a
+planted bug, a request against a recorded decision, two sessions, a
+vague request, a change of docs only, and a guide to write. It runs
+Claude Code, Codex, OpenCode, Pi and Antigravity, on plans, on
+OpenRouter or on a model on the computer, in either profile and with any
+piece of the kit taken away (`--off`). In the launch round of 2.0,
+Claude Code passed every task on Sonnet and on Nemotron 3 Ultra, Codex
+passed every task, and OpenCode and Pi passed the task of the decision
+once their hooks ran ([its README](tools/eval/README.md),
+[results.tsv](tools/eval/results.tsv)).
+
 The landing page in `site/` is built by `tools/build-site.py` and
 published with GitHub Pages on every push to `main`
 (`.github/workflows/site.yml`). The build reads the version from
@@ -650,8 +777,10 @@ table of this README, and the credits from the section below, so a change
 to any of them reaches the page without editing it.
 
 Agents change their file locations often. The kit was checked on
-2026-11-16; if an agent does not pick up its file, look up where it reads
-project instructions and skills now and move the link.
+2026-11-16, and the evaluation ran Claude Code, Codex, OpenCode 2, Pi
+and Antigravity on it on 2026-12-12. If an agent does not pick up its
+file, look up where it reads project instructions and skills now and
+move the link.
 
 ## Where it came from
 
@@ -680,8 +809,8 @@ skills and methods.
 | [open-code-review](https://github.com/alibaba/open-code-review) by Alibaba | Apache-2.0 | `open-code-review`: rules by file, metrics, and its `ocr` CLI when it is installed |
 | [security-audit](https://github.com/cloudflare/security-audit-skill) by Cloudflare, Inc. | MIT | `security-audit` and `security-review`: the method of every security review and audit. Its text is kept as written, with its licence, in the skill's folder |
 | [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock | MIT | `grilling`, `prototype`, `diagnosing-bugs` and `wizard` became `interview-maker`, `build-prototype`, `diagnose-bug` and `write-setup-wizard` |
-| [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), Wikipedia | Guide | The signs of AI text that `scripts/check-prose.py` fails on, with *The Elements of Style* by William Strunk (1918, public domain) and the principles of ASD-STE100 for plain language. From 1.13.0 to 2.0.0-alpha.1 the kit used [humanizer](https://github.com/blader/humanizer) by Siqi Chen (MIT) for this |
-| ["Agent distraction"](https://developers.googleblog.com/agent-distraction/), Google | Article | The rules against stale `TODO`s and work outside the task |
+| [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), Wikipedia | Guide | The signs of AI text that `scripts/check-prose.py` fails on, with *The Elements of Style* by William Strunk (1918, public domain) and the principles of ASD-STE100 for plain language. From 1.13.0 to 2.0.0-alpha.1.9 the kit used [humanizer](https://github.com/blader/humanizer) by Siqi Chen (MIT) for this |
+| ["Agent distraction"](https://developers.googleblog.com/agent-distraction/), Google | Article | The rule against stale `TODO`s, and working lean on the task in the guided profile |
 | [claude-code-action](https://github.com/anthropics/claude-code-action) by Anthropic | MIT | The automatic review of each pull request in the CI |
 | [Graphify](https://github.com/Graphify-Labs/graphify) by Graphify Labs | Apache-2.0 | The optional code graph: `scripts/code-graph.sh` runs a pinned version of it through `uvx`, from the code alone, with no model. Nothing of it is copied into the kit |
 

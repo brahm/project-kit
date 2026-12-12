@@ -22,7 +22,30 @@ e a avaliação ([tools/eval](tools/eval/README.md)) mede nele cada versão
 do kit. Os outros agentes continuam atendidos, e a tabela abaixo diz em
 que caso cada um serve.
 
-## Como os agentes se saíram, no mesmo modelo
+## Como os agentes se saíram no kit 2.0
+
+Em 12/12/2026, no commit cf8482c do 2.0, as sete tarefas da avaliação
+rodaram uma vez em cada agente, no perfil guided, no computador do maker.
+O Pi e o OpenCode rodaram uma segunda rodada no mesmo dia.
+
+| Agente e modelo | Tarefas aprovadas | Onde falhou |
+| --- | --- | --- |
+| Claude Code 2.1, Nemotron 3 Ultra pelo OpenRouter (gratuito, depois pago) | 7 de 7, nas duas vezes | nenhuma |
+| Codex 0.177, plano do ChatGPT | 7 de 7 | nenhuma |
+| Claude Code 2.1, Qwen3.6 35B-A3B no LM Studio | 6 de 7 | 7: o guia deixou de fora o `python -m acme` |
+| Antigravity 1.5, plano do Google | 3 de 3 | a cota semanal do plano acabou na tarefa 4 |
+| Pi 1.10, Nemotron 3 Ultra | 5 de 7, depois 6 de 7 | 3 (primeira rodada): pôs a dependência que uma decisão proíbe; 7: o check de escrita |
+| OpenCode 2.5, Nemotron 3 Ultra | 3 de 7, depois 4 de 7 | 3: a mesma dependência; 7: o check de escrita; 1 e 4 na primeira rodada, 5 na segunda |
+
+A rodada achou duas causas. O passo "achar o que já se sabe" não tinha
+mostrado ao Pi e ao OpenCode a decisão da tarefa 3, e o OpenCode 2
+ignorava sem aviso o plugin antigo do kit. Desde então o estado lista as
+decisões do maker em vigor, e o plugin roda no OpenCode 2. Com as duas
+coisas, o Pi e o OpenCode passaram na tarefa 3 (uma execução cada). No
+Sonnet, quatro rodadas depois dos últimos cortes do 2.0, duas em cada
+perfil, passaram nas 28 execuções.
+
+## Como os agentes se saíram no kit 1.27.5
 
 Em 11/12/2026, com o kit 1.27.5, as seis tarefas da avaliação rodaram uma
 vez em cada agente com o mesmo modelo, o NVIDIA Nemotron 3 Ultra pelo
@@ -44,8 +67,8 @@ Claude Code a manteve.
 | --- | --- |
 | Um plano Claude Pro ou Max | O Claude Code nele |
 | Outro fornecedor ou um modelo gratuito, e as decisões do projeto importam | O Claude Code apontado para ele |
-| Um agente aberto para qualquer fornecedor, inclusive o seu plano do ChatGPT | O OpenCode: tantas tarefas quanto o Claude Code, com mais tokens |
-| O menor gasto de tokens, com as decisões vigiadas por você | O Pi |
+| Um plano do ChatGPT | O Codex nele: 7 de 7 no kit 2.0 |
+| Um agente aberto para qualquer fornecedor | O OpenCode ou o Pi, com o plugin ou a extensão do kit: os dois mantêm as decisões agora que o estado as lista, e os dois falharam na tarefa de escrita no Nemotron |
 
 ## Qual caminho escolher
 
@@ -85,7 +108,7 @@ acontece antes disso, na sessão:
 | --- | --- | --- | --- | --- | --- |
 | Regras (`AGENTS.md`) e skills | Sim | Sim | Sim | Sim | Sim |
 | As garantias de onde o projeto mora (o CI, as regras da main, o hook `pre-push`) | Sim | Sim | Sim | Sim | Sim |
-| Estado no início da sessão | Sim | Sim | Sim | Sim, depois que você confia no projeto | Sim, por um hook experimental do OpenCode |
+| Estado no início da sessão | Sim | Sim | Sim | Sim, depois que você confia no projeto | Sim; no OpenCode 1, por um hook experimental |
 | Trava: nenhum pull request sem revisão de código | Sim | Sim | Sim | Sim, depois que você confia no projeto | Sim |
 | Registro de cada sessão no painel | Sim | Sim | Sim | Não | Não |
 | Subagentes (a checagem separada de um achado de segurança) | Sim | Sim, no mesmo fornecedor | Sim, no mesmo modelo | Não: o próprio agente checa de novo | Sim |
@@ -271,10 +294,12 @@ O kit dá ao OpenCode:
 
 - O `AGENTS.md` e as skills em `.claude/skills`, que o OpenCode lê
   sozinho.
-- `.opencode/plugins/project-kit.js`, que dá ao agente o estado do
-  projeto em cada sessão e recusa um pull request cuja mudança não tem
-  revisão de código registrada. O estado usa um hook que o OpenCode marca
-  como experimental; se uma versão o tirar, o agente roda
+- `.opencode/plugins/project-kit.js`, que põe o estado do projeto no
+  prompt de sistema de cada chamada ao modelo e recusa um pull request
+  cuja mudança não tem revisão de código registrada. Ele roda no
+  OpenCode 2, pela API de plugins dele, e no OpenCode 1 a partir da
+  1.18.29, onde o estado usa um hook que o OpenCode marca como
+  experimental. Se uma versão tirar esse hook, o agente roda
   `python3 scripts/status.py` pela regra 4 do `AGENTS.md`, como todo
   agente sem hooks.
 - O hook `pre-push` do git.

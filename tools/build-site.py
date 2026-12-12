@@ -58,9 +58,9 @@ CREDITS_PT = {
     'https://github.com/mattpocock/skills':
         'As skills que viraram <code>interview-maker</code>, <code>build-prototype</code>, <code>diagnose-bug</code> e <code>write-setup-wizard</code>.',
     'https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing':
-        'Os sinais de texto de IA que o <code>check-prose.py</code> reprova, com <em>The Elements of Style</em>, de William Strunk (1918, domínio público), e os princípios do ASD-STE100 para a linguagem simples.',
+        'Os sinais de texto de IA que o <code>check-prose.py</code> reprova, com <em>The Elements of Style</em>, de William Strunk (1918, domínio público), e os princípios do ASD-STE100 para a linguagem simples. Da 1.13.0 à 2.0.0-alpha.1.9, o kit usou para isso o <a href="https://github.com/blader/humanizer">humanizer</a>, de Siqi Chen (MIT).',
     'https://developers.googleblog.com/agent-distraction/':
-        'As regras contra TODOs esquecidos e trabalho fora da tarefa.',
+        'A regra contra TODOs esquecidos, e o trabalho enxuto na tarefa do perfil guided.',
     'https://github.com/anthropics/claude-code-action':
         'A revisão automática de cada pull request no CI.',
     'https://github.com/Graphify-Labs/graphify':
