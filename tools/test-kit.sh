@@ -308,6 +308,21 @@ has "$(cat docs/project-log.md)" "$(printf '#### Add the count of lines (#12) (v
 ! grep -qE 'Co-Authored-By|The result first' docs/project-log.md || fail 'a trailer or a comment of the template reached the log'
 python3 scripts/check-docs.py >/dev/null && python3 scripts/check-prose.py HISTORY.md docs/project-log.md >/dev/null \
     || fail 'the records built from main do not pass the checks of the pages'
+# A merge commit gives its title from its body; a paragraph that only looks like a trailer stays.
+git commit -q --allow-empty -m 'Merge pull request #14 from ana/words' -m 'Count the words of standard input
+
+Consequences: none.'
+python3 scripts/records.py --ref main >/dev/null
+has "$(cat HISTORY.md)" '* Count the words of standard input (#14)'
+has "$(cat docs/project-log.md)" 'Consequences: none.'
+# After a commit named in the marker: only what came later, and the history written by hand stays.
+sed -i "s/<!-- records: begin -->/<!-- records: begin, after $(git rev-parse --short HEAD~1) -->/" HISTORY.md
+printf '\n## Written by hand\n\n* An old change.\n' >>HISTORY.md
+python3 scripts/records.py --ref main >/dev/null
+has "$(cat HISTORY.md)" '* Count the words of standard input (#14)'
+has "$(cat HISTORY.md)" '* An old change.'
+! grep -q 'Fix the count of an empty file' HISTORY.md || fail 'a commit before the marker was copied'
+git checkout -q HISTORY.md docs/project-log.md
 git tag -d v0.1 >/dev/null && git reset -q --hard "$before" && git stash pop -q
 # An item done with nothing to show that it works; the items done before the check are its legacy.
 has "$(cat docs/inventory/legacy.txt)" 'F-001'
