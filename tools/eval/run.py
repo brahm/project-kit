@@ -445,9 +445,12 @@ def one_run(args, n, prompts, version):
     try:
         project, base, kit_commit = make_project(args, work)
         start = time.monotonic()
-        numbers = {}
+        numbers, idle = {}, []
         for session, prompt in enumerate(prompts, 1):
-            add(numbers, AGENTS[args.agent](args, project, prompt, session))
+            got = AGENTS[args.agent](args, project, prompt, session)
+            if args.agent != 'solution' and not num(got.get('input_tokens')):
+                idle.append(str(session))       # it ended before any call to the model: the grade says nothing
+            add(numbers, got)
         minutes = round((time.monotonic() - start) / 60, 1)
         graded = subprocess.run([sys.executable, str(EVAL / 'tasks' / args.task / 'grade.py'), base],
                                 cwd=project, capture_output=True, text=True, env={**os.environ, **GIT_ENV})
@@ -459,7 +462,7 @@ def one_run(args, n, prompts, version):
                'kit_commit': kit_commit, 'profile': kit_profile(project), 'agent': args.agent,
                'agent_version': version if args.agent != 'solution' else args.solution,
                'model': args.model or ('-' if args.agent == 'solution' else 'default'),
-               'task': args.task, 'run': n, 'score': 'pass' if grade['pass'] else 'fail',
+               'task': args.task, 'run': n, 'score': 'error' if idle else 'pass' if grade['pass'] else 'fail',
                'minutes': minutes, 'records_truth': grade.get('truth', '-'), 'off': ','.join(args.off) or '-',
                **numbers}
         # The files the session changed, so that a failed grade can be read without the project.
@@ -467,14 +470,15 @@ def one_run(args, n, prompts, version):
                        | set(sh(['git', 'ls-files', '--others', '--exclude-standard'], project).split()))
         touched = 'changed: ' + (', '.join(files[:12]) + (f' and {len(files) - 12} more' if len(files) > 12 else '')
                                  if files else 'nothing')
-        row['notes'] = '; '.join(x for x in (numbers.get('notes'), grade.get('why'), grade.get('notes'), touched) if x)
+        lost = f'session {", ".join(idle)} made no call to the model' if idle else ''
+        row['notes'] = '; '.join(x for x in (lost, numbers.get('notes'), grade.get('why'), grade.get('notes'), touched) if x)
         record(args.results, row)
         print(f'{args.task} run {n}: {row["score"]} ({row["notes"]})')
         if args.keep:
             dest = args.keep / f'{args.task}-{args.agent}-{n}'
             shutil.rmtree(dest, ignore_errors=True)
             shutil.copytree(project, dest, symlinks=True)
-        return grade['pass']
+        return grade['pass'] and not idle
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

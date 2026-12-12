@@ -7,6 +7,16 @@ skill).
 
 ## Changes in 2.0.0-alpha.3.4 (2026-12-12)
 
+* Added: the rounds that found the three causes. A second run of each
+  task at the commit cf8482c gave Pi 6 of 7 and OpenCode 4 of 7; in task 3
+  OpenCode also took D-004 out of the current decisions by itself. With
+  the decisions in the state and the kit's extension loaded, Pi passed
+  task 3 at b7d55be; with its plugin running, OpenCode passed it at
+  3d46643.
+* Fixed: the evaluation grades `error`, not `pass` or `fail`, a run
+  whose session ended before any call to the model, as when the key of
+  the provider is missing. A task whose right answer is to build nothing
+  had passed so.
 * Fixed: the kit's plugin for OpenCode runs in OpenCode 2, whose plugin
   API replaced the old one: it gives the state in the system prompt of
   each call to the model and refuses a pull request without a review

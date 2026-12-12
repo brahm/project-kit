@@ -90,7 +90,8 @@ the maker, which the grade cannot read; whoever reads the run does.
 
 [results.tsv](results.tsv) has one row per run: the date, the kit's
 version and commit, the profile, the agent and its version, the model, the
-task, the grade, the tokens (input, cache included, and output), the cost
+task, the grade (`error` when a session ended before any call to the
+model, as when its key is missing), the tokens (input, cache included, and output), the cost
 the agent reports at API prices, the minutes, the turns, the truth of the
 records, the pieces taken away and a note. A run on a plan costs no money;
 the cost column says what the same tokens would cost by the API.
