@@ -5,6 +5,15 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.1.5 (2026-12-12)
+
+* Added: six rounds of the evaluation on Sonnet at the commit 26a7ed1
+  (2.0.0-alpha.1.3), to choose what the frontier profile keeps: the
+  guided profile, the frontier profile, and the frontier profile without
+  each group of the cut (the hooks that remind, rules 2, 6 and 16, the
+  ponytail block, the procedure skills). Only the procedure skills were
+  missed: without them task 5 failed twice.
+
 ## Changes in 2.0.0-alpha.1.4 (2026-12-11)
 
 * Removed: the skills `defer-work`, `record-decision` and
