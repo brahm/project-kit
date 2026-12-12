@@ -33,7 +33,8 @@ checked against the signs of both.
 
 An exception is a line `<!-- prose: ok: REASON -->`: before a paragraph,
 an item or a table it covers that block; on the first line of a file, the
-whole file. Without a reason it fails. The count of exceptions is printed, and
+whole file. In HTML, the comment covers the next block, or the whole page
+when it comes before any text. Without a reason it fails. The count of exceptions is printed, and
 the review of the pull request reads each one. Code blocks, inline code,
 link targets and HTML comments are never read.
 """
@@ -222,13 +223,21 @@ class _Html(html.parser.HTMLParser):
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.out, self.stack, self.skip = [], [], 0
+        self.out, self.stack, self.skip, self.escape, self.whole = [], [], 0, None, None
+
+    def handle_comment(self, data):
+        found = ESCAPE.search(f'<!--{data}-->')
+        if found:
+            self.escape = (found.group(1), self.getpos()[0])
+            if not self.out and not self.stack and self.whole is None:
+                self.whole = self.escape        # before any text: the whole page
 
     def handle_starttag(self, tag, attrs):
         if tag in ('script', 'style', 'code', 'pre', 'svg'):
             self.skip += 1
         elif tag in self.KINDS:
-            self.stack.append([self.KINDS[tag], self.getpos()[0], ''])
+            self.stack.append([self.KINDS[tag], self.getpos()[0], '', self.escape])
+            self.escape = None
         elif tag in ('b', 'strong') and self.stack and not self.skip:
             self.stack[-1][2] += '**'
 
@@ -236,9 +245,9 @@ class _Html(html.parser.HTMLParser):
         if tag in ('script', 'style', 'code', 'pre', 'svg'):
             self.skip = max(self.skip - 1, 0)
         elif tag in self.KINDS and self.stack:
-            kind, line, body = self.stack.pop()
+            kind, line, body, escape = self.stack.pop()
             if body.strip():
-                self.out.append((kind, line, ' '.join(body.split()), None))
+                self.out.append((kind, line, ' '.join(body.split()), escape or self.whole))
         elif tag in ('b', 'strong') and self.stack and not self.skip:
             self.stack[-1][2] += '**'
 
