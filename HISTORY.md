@@ -5,6 +5,14 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.1.7 (2026-12-12)
+
+* Added: the kit of 2.0.0-alpha.1.6 measured on Sonnet in both profiles.
+  Both passed every task, against 11 of 12 for guided before the cut;
+  the input tokens fell from 4.61 to 3.83 million (guided) and from 4.43
+  to 3.88 million (frontier). `docs/profiles.tsv` keeps Sonnet on guided,
+  now measured; Haiku has a row of its own, not measured.
+
 ## Changes in 2.0.0-alpha.1.6 (2026-12-12)
 
 * Changed: `AGENTS.md` is rewritten around what must hold, each rule
