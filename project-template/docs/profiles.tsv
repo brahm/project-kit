@@ -9,4 +9,5 @@ sonnet	guided	Claude Code on your Claude plan	-	2.0.0-alpha.1.6
 haiku|^claude	guided	Claude Code on your Claude plan	-	no
 gpt|codex|^o\d	guided	Codex on your ChatGPT plan	OTHER-MODELS.md#codex-on-a-local-model	no
 ollama|lm ?studio|llama|local|gguf|localhost	guided	Claude Code on a local model	OTHER-MODELS.md#claude-code-on-a-local-model	no
+nemotron	guided	Claude Code pointed to that provider	OTHER-MODELS.md#claude-code-on-another-provider	2.0.0-alpha.1.7
 .	guided	Claude Code pointed to that provider	OTHER-MODELS.md#claude-code-on-another-provider	no

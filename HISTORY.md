@@ -5,6 +5,16 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.1.8 (2026-12-12)
+
+* Added: the kit of 2.0.0-alpha.1.7 measured on Nemotron 3 Ultra through
+  OpenRouter, in both profiles, on the maker's computer. Guided passed 11
+  of 12 tasks (21.6 million input tokens, US$12.22), frontier 10 of 12
+  (24.0 million, US$14.17). Both missed one run of task 3: the model
+  added the dependency that a decision forbids. Frontier also missed one
+  run of task 6 (the README did not give `python -m acme`). `docs/profiles.tsv`
+  gives Nemotron its own row, on guided and measured.
+
 ## Changes in 2.0.0-alpha.1.7 (2026-12-12)
 
 * Added: the kit of 2.0.0-alpha.1.6 measured on Sonnet in both profiles.

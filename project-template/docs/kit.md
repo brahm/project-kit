@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 2.0.0-alpha.1.7 |
+| Kit version | 2.0.0-alpha.1.8 |
 
 ## How the pieces fit
 
@@ -124,6 +124,9 @@ gets `guided`. On Sonnet, the frontier profile passed without the
 moments table, the full ponytail ladder and the reminder hooks, and
 failed without the procedure skills (`tools/eval/results.tsv`, kit
 2.0.0-alpha.1.3): those stayed, and the others moved to `guided.md`.
+After the cut, Sonnet passed every task in both profiles, and Nemotron
+on OpenRouter 11 of 12 in `guided` and 10 of 12 in `frontier`: both
+stay on `guided`.
 
 ## The automatic review
 
