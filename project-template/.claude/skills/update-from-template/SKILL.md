@@ -27,8 +27,12 @@ of the kit it has, and the files that come from the kit.
    that conflicts with a decision of the project is a question for the
    maker.
 4. Check and record: run `scripts/check-all.sh` (the kit version in
-   `docs/kit.md` came with the copy), and add a HISTORY line (`Changed: Updated the agent
-   kit to version X`). Report what came in, and what you left out and why.
+   `docs/kit.md` came with the copy). Title the pull request `Update the
+   agent kit to version X`: it becomes the HISTORY line. If `HISTORY.md`
+   or the project log has no `records` markers, add them where the
+   template has them, as `<!-- records: begin, after SHA -->` with the
+   last commit of main, so that the history written by hand stays.
+   Report what came in, and what you left out and why.
 
 ## Taking lessons to the template
 

@@ -137,7 +137,7 @@ uma skill curta no momento certo, e uma regra só quando nada mais serve.
   o que espera por você. O Claude Code, o Codex, o Gemini CLI, o Copilot
   e o Cursor rodam o script sozinhos ao abrir a sessão.
 - O que costuma ser esquecido vira verificação. Link quebrado, id que
-  não existe, painel sem registro, mudança sem linha no HISTORY: o
+  não existe, painel sem registro, página com prosa ruim: o
   `scripts/check-all.sh` e o CI falham.
 - A menor mudança, com as proteções mantidas. O agente escreve a menor
   mudança que resolve a tarefa inteira. Ele revisa como o desenvolvedor
@@ -282,9 +282,10 @@ valendo a cada pull request.
   fronteira de confiança cruzada e de um resultado concreto; crítico e
   alto são corrigidos antes do merge.
 - **Ao fim de cada conjunto de atividades**, atualizar o inventário, o
-  painel (`scripts/dashboard.py --record`), o log do projeto (o quê, por
-  quê, desdobramentos, consequências) e o `HISTORY.md` (uma linha por
-  mudança, no estilo do HISTORY do Textpattern).
+  painel (`scripts/dashboard.py --record`) e as decisões. O título e a
+  descrição do pull request viram o `HISTORY.md` (uma linha por mudança,
+  no estilo do HISTORY do Textpattern) e a linha do tempo do log do
+  projeto (`scripts/records.py`).
 - **As decisões são do maker**, registradas com id, nunca apagadas.
 - Testes: os da mudança durante o trabalho, todos uma vez no fim; um
   bom teste para a lógica arriscada, não cobertura; um bug se corrige
@@ -494,8 +495,8 @@ O que você vai olhar, além dos relatórios:
   resumo que o agente lê ao começar uma sessão.
 - Todas as verificações: `scripts/check-all.sh`, as mesmas do CI. Falha
   com teste quebrado, link quebrado, id que não existe, painel sem
-  registro, mudança sem linha no HISTORY ou sem entrada no log do projeto,
-  e arquivo sem licença.
+  registro, prosa que não passa na checagem de escrita e arquivo sem
+  licença.
 - A revisão automática: um comentário em cada pull request,
   atualizado a cada push: aprovada, aprovada com pontos para ler, ou
   bloqueada, com a cobertura, a severidade, o arquivo, as linhas e a

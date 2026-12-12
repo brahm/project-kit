@@ -50,9 +50,8 @@ python3 scripts/check-prose.py
 step 'Evidence of the items done'
 python3 scripts/check-evidence.py
 
-# Fails while the dashboard was not recorded, or the change has no line in
-# HISTORY.md and no entry in the project log. Run this script once the
-# records are written.
+# Fails while the dashboard was not recorded. HISTORY.md and the timeline
+# of the project log are built from main (scripts/records.py).
 step 'Records of the set of tasks'
 python3 scripts/check-records.py
 

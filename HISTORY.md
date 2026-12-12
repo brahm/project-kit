@@ -5,6 +5,18 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.2.3 (2026-12-12)
+
+* Changed: the text of a change is written once. The title and the
+  description of its pull request, merged with squash, become the commit
+  message on main, and `scripts/records.py` builds `HISTORY.md` and the
+  timeline of the project log from those messages, between markers. The
+  decisions of the log stay written by hand. `check-records.py` no
+  longer asks for a HISTORY line or a log entry; it checks the dashboard
+  alone. `setup-github.sh` sets the message of a squash merge to the
+  title and the description. A project made before this adds the markers
+  by `update-from-template`, after the last commit of main.
+
 ## Changes in 2.0.0-alpha.2.2 (2026-12-12)
 
 * Added: where the guarantees of main live, by situation (`docs/kit.md`,

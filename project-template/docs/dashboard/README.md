@@ -38,10 +38,9 @@ last commit:
    then publish the file with `url` set to it. Never publish without the
    address, which would create a second page.
 
-The same moment is when the set of tasks gets its entry in the
-[project log](../project-log.md) and its lines in
-[HISTORY.md](../../HISTORY.md). The dashboard does not read them, but the
-three are kept up to date together.
+The [project log](../project-log.md) and [HISTORY.md](../../HISTORY.md)
+are built from the pull requests merged into main
+(`scripts/records.py`). The dashboard does not read them.
 
 ## The sources, and who changes them
 

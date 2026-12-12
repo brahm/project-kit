@@ -6,10 +6,9 @@ decision led to. It is the source for posts about the project and for the
 project page, and the long form of [decisions.md](decisions.md), which
 keeps one row per decision.
 
-This is a living document. Whoever closes a set of tasks adds an entry
-to [the timeline](#timeline) and, when a decision was taken or replaced, to
-[the decisions](#decisions-with-their-reasons-and-consequences). See
-[Keeping this log](#keeping-this-log).
+This is a living document. [The timeline](#timeline) is built from the
+pull requests merged into main; [the decisions](#decisions-with-their-reasons-and-consequences)
+are written by hand. See [Keeping this log](#keeping-this-log).
 
 Dates are the maker's local dates ({{TIMEZONE}}).
 
@@ -25,11 +24,13 @@ In the maker's words where they exist.
 
 ## Timeline
 
-### YYYY-MM-DD: planning
+Each change merged into main, newest first, with the description of its
+pull request: what was delivered, the decisions it follows or assumed,
+and what was left undone. `scripts/records.py` writes it between the
+markers.
 
-- What was delivered, with its pull requests.
-- What was decided (D-001), in one line; the reason goes below.
-- What was left undone and the phase it moved to (B-001).
+<!-- records: begin -->
+<!-- records: end -->
 
 ## Decisions, with their reasons and consequences
 
@@ -54,13 +55,14 @@ Dated.
 
 ## Keeping this log
 
-This log is one of the documents updated throughout the project, with the
+This log is one of the documents kept throughout the project, with the
 inventory, the backlog register, the dashboard and HISTORY.md.
 
-1. At the end of each set of tasks, add an entry to the timeline: the
-   date, what was delivered with its pull requests, and what was left
-   undone and where it went. Add the same changes, one short line each, to
-   [HISTORY.md](../HISTORY.md).
+1. The timeline and [HISTORY.md](../HISTORY.md) are written once, as the
+   title and the description of each pull request, which become the
+   commit message on main when it is merged with squash.
+   `python3 scripts/records.py` copies them here; never edit them
+   between the markers.
 2. When the maker takes a decision, or one is replaced, add it to
    [decisions.md](decisions.md) first, then here with its reason, in the
    maker's words where they exist, and its consequences. Never rewrite an

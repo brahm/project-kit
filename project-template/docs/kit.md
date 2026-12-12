@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 2.0.0-alpha.2.2 |
+| Kit version | 2.0.0-alpha.2.3 |
 
 ## How the pieces fit
 
@@ -16,7 +16,7 @@ project, and how the project and the template stay in step.
 | --- | --- | --- |
 | `AGENTS.md` | The rules, each with what proves it: who decides, what must hold, writing and reporting, and where things are | Read by every agent at the start of a session |
 | `.claude/skills/` | One short procedure per moment: starting, interviewing the maker, planning, specifying, proposing a prototype, diagnosing a bug, walking the maker through a setup, validating, marking a shortcut, reviewing a change and its security, auditing the repository and its security, closing, reporting, a last pass on the prose the agent writes, learning, keeping the Second Brain | Opened by the agent when the moment comes, found by its description or, in the guided profile, by the table of `docs/guided.md`, without asking first (a prototype is proposed, with its estimate of time and tokens); the maker does not invoke them. `.agents/skills` (Codex, Gemini CLI, Cursor) and `.pi/skills` link to them; OpenCode reads them where they are |
-| `.claude/settings.json` | Runs `scripts/status.py` when a Claude Code session starts, asks once for the records when a change has none (`scripts/check-records.py --stop`), records the session for the dashboard (`scripts/sessions.py record`), refuses a pull request whose change needs a code review here and has none recorded (`scripts/review.py gate`), and lets the project's own check scripts run without asking | By Claude Code, at the start of a session, before each shell command, and when the agent stops |
+| `.claude/settings.json` | Runs `scripts/status.py` when a Claude Code session starts, asks once for the record of the dashboard when a status changed (`scripts/check-records.py --stop`), records the session for the dashboard (`scripts/sessions.py record`), refuses a pull request whose change needs a code review here and has none recorded (`scripts/review.py gate`), and lets the project's own check scripts run without asking | By Claude Code, at the start of a session, before each shell command, and when the agent stops |
 | `.codex/hooks.json` | Prints the state when a session starts, records each Codex session for the dashboard and refuses a pull request without a code review, as the hooks of Claude Code do; Codex asks once to trust it (`/hooks`) | By Codex, at the start of a session, before each shell command and when the agent stops |
 | `.gemini/settings.json`, `.cursor/hooks.json`, `.github/hooks/` | The same state at the start of a session (`scripts/status.py --hook`, in the JSON each agent reads) and the same refusal of a pull request without a code review, for Gemini CLI, Cursor and Copilot ([below](#the-review-before-the-pull-request)) | At the start of a session, and before each shell command |
 | `.pi/extensions/project-kit.js`, `.opencode/plugins/project-kit.js` | The same state at the start of a session and the same refusal of a pull request without a code review, for Pi (once the maker trusts the project) and OpenCode ([below](#other-models)) | At the start of a session, and before each shell command |
@@ -36,7 +36,8 @@ project, and how the project and the template stay in step.
 | `scripts/check-docs.py` | Links between pages resolve, ids cited exist, the decision log is well formed, no placeholder is left | In `check-all.sh` |
 | `scripts/check-prose.py` | The prose of the Markdown a change touches, or of a pull request or commit message (`--stdin`), against [writing-style.md](writing-style.md): the signs of AI text and the words the glossary forbids fail; plain language and rhythm are measured with two limits, a warning and a failure. Its lists come from Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), Strunk's *The Elements of Style* (1918) and the principles of ASD-STE100; the skill `fix-prose` shows the fixes | In `check-all.sh` and in CI |
 | `scripts/check-evidence.py` | Every item done points to its evidence: a test that cites its id, or a parity document or capture named after it; every criterion of its specification is cited by a test. Items done before the check are listed once in `docs/inventory/legacy.txt`. It warns while `check-all.sh` runs no test of the project's language (a failure from 2.0) | In `check-all.sh` and in CI |
-| `scripts/check-records.py` | The dashboard was recorded, and a change comes with its HISTORY line and its project log entry | In `check-all.sh` and on pull requests |
+| `scripts/check-records.py` | The dashboard was recorded | In `check-all.sh` and on pull requests |
+| `scripts/records.py` | Builds `HISTORY.md` and the timeline of the project log from the commits of main: the title and the description of each pull request merged with squash, grouped by the tags of the releases | By `close-task-set`, after merging main |
 | `scripts/setup-github.sh` | Turns the automatic review on for the GitHub repository: the secret of the maker's Claude plan and the rules of `main` ([below](#the-automatic-review)) | Once, by the maker on their computer; again when the token expires |
 | `.github/workflows/review.yml` and `scripts/review-report.py` | A model reviews every file of the change by its rules, posts the coverage, the findings and the behaviour changes on the pull request, and fails the check on a critical or high finding ([below](#the-automatic-review)) | On every push to a pull request |
 | `docs/` | The goals, decisions, plan, standards and records | Opened when a task touches them |
@@ -201,6 +202,11 @@ ruleset `agent-kit: main` of steps 2 and 3. By hand, the steps are:
 GitHub Free has no rulesets for private repositories. There the review
 still comments on every pull request, but cannot stop a merge; making the
 repository public, or GitHub Pro, lets it.
+
+The script also sets the commit message of a squash merge to the title
+and the description of the pull request (Settings, General, Pull
+Requests, "Default commit message"): `scripts/records.py` builds
+`HISTORY.md` and the project log from it.
 
 Until one of the secrets exists, the review is skipped with a notice and the
 check passes; drafts and pull requests from forks are skipped the same

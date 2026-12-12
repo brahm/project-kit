@@ -287,11 +287,48 @@ sed -i 's/^F-003\tCore\t\(.*\)\tIn\tMissing/F-003\tCore\t\1\tIn\tDone/' docs/inv
 must_fail 'a change of status that was not recorded' 'are not recorded (F-003)' python3 scripts/check-records.py
 has "$(python3 scripts/status.py)" '1 changes of status are not recorded yet'
 python3 scripts/dashboard.py --record --no-prs >/dev/null
-must_fail 'a change without its HISTORY line' 'HISTORY.md has no line' python3 scripts/check-records.py
-must_fail 'a change without its project log entry' 'docs/project-log.md has no entry' python3 scripts/check-records.py
-echo '* Changed: F-003 is done.' >>HISTORY.md
-printf '\n### 2026-11-16: F-003\n\n- F-003 is done.\n' >>docs/project-log.md
 python3 scripts/check-records.py
+# HISTORY.md and the timeline of the project log are built from the messages of main, not written by hand.
+git stash -q -u
+before=$(git rev-parse HEAD)
+git commit -q --allow-empty -m 'Add the count of lines (#12)' -m '## What this changes
+
+<!-- The result first. -->
+F-003 counts the lines of a file.
+
+Co-Authored-By: Tester <tester@example.invalid>'
+git tag v0.1
+git commit -q --allow-empty -m 'Fix the count of an empty file (#13)'
+must_fail 'records behind main' 'lag behind main' python3 scripts/records.py --check --ref main
+python3 scripts/records.py --ref main >/dev/null
+python3 scripts/records.py --check --ref main >/dev/null || fail 'the records lag right after they were built'
+has "$(cat HISTORY.md)" "$(printf '## Changes since the last release\n\n* Fix the count of an empty file (#13)\n\n## Changes in v0.1')"
+has "$(cat HISTORY.md)" '* Add the count of lines (#12)'
+has "$(cat docs/project-log.md)" "$(printf '#### Add the count of lines (#12) (v0.1)\n\n##### What this changes\n\nF-003 counts the lines of a file.')"
+! grep -qE 'Co-Authored-By|The result first' docs/project-log.md || fail 'a trailer or a comment of the template reached the log'
+python3 scripts/check-docs.py >/dev/null && python3 scripts/check-prose.py HISTORY.md docs/project-log.md >/dev/null \
+    || fail 'the records built from main do not pass the checks of the pages'
+# A merge commit gives its title from its body; a paragraph that only looks like a trailer stays.
+git commit -q --allow-empty -m 'Merge pull request #14 from ana/words' -m 'Count the words of standard input
+
+Consequences: none.
+
+```sh
+# a comment of the shell, not a heading
+```'
+python3 scripts/records.py --ref main >/dev/null
+has "$(cat docs/project-log.md)" "$(printf '```sh\n# a comment of the shell, not a heading')"
+has "$(cat HISTORY.md)" '* Count the words of standard input (#14)'
+has "$(cat docs/project-log.md)" 'Consequences: none.'
+# After a commit named in the marker: only what came later, and the history written by hand stays.
+sed -i "s/<!-- records: begin -->/<!-- records: begin, after $(git rev-parse --short HEAD~1) -->/" HISTORY.md
+printf '\n## Written by hand\n\n* An old change.\n' >>HISTORY.md
+python3 scripts/records.py --ref main >/dev/null
+has "$(cat HISTORY.md)" '* Count the words of standard input (#14)'
+has "$(cat HISTORY.md)" '* An old change.'
+! grep -q 'Fix the count of an empty file' HISTORY.md || fail 'a commit before the marker was copied'
+git checkout -q HISTORY.md docs/project-log.md
+git tag -d v0.1 >/dev/null && git reset -q --hard "$before" && git stash pop -q
 # An item done with nothing to show that it works; the items done before the check are its legacy.
 has "$(cat docs/inventory/legacy.txt)" 'F-001'
 has "$(python3 scripts/check-evidence.py --list 2>/dev/null)" "$(printf 'F-001\tlegacy')"
@@ -761,17 +798,19 @@ has "$(echo 'not json' | python3 scripts/brain.py nudge)" '"decision": "block"'
 echo '- One more word.' >>docs/brain/glossary.md && echo 'print(3)' >tool3.py
 [ -z "$(echo '{}' | python3 scripts/brain.py nudge)" ] || fail 'the nudge spoke although a note changed'
 git checkout -q docs/brain/glossary.md && rm tool.py tool2.py tool3.py
-# The records hook asks once when a change has no records, and stays quiet once they are written.
+# The records hook asks once when a change of status was not recorded, and stays quiet once it is.
 [ -z "$(echo '{}' | python3 scripts/check-records.py --stop)" ] || fail 'the records hook spoke with nothing changed'
 echo 'One more line.' >>README.md
-has "$(echo '{}' | python3 scripts/check-records.py --stop)" 'HISTORY.md has no line'
+[ -z "$(echo '{}' | python3 scripts/check-records.py --stop)" ] || fail 'the records hook asked for a history line'
+cp docs/inventory/main.tsv "$WORK/main.tsv"
+sed -i 's/^F-006\tExtras\t\(.*\)\tIn\tMissing/F-006\tExtras\t\1\tIn\tPartial/' docs/inventory/main.tsv
+has "$(echo '{}' | python3 scripts/check-records.py --stop)" 'are not recorded'
 [ -z "$(echo '{}' | python3 scripts/check-records.py --stop)" ] || fail 'the records hook asked twice for the same files'
 echo 'Two more lines.' >>README.md && echo 'x' >tool.py
 [ -z "$(echo '{"stop_hook_active": true}' | python3 scripts/check-records.py --stop)" ] || fail 'the records hook looped'
-echo '* Changed: the README.' >>HISTORY.md
-printf '\n### 2026-11-17: README\n\n- The README.\n' >>docs/project-log.md
+cp "$WORK/main.tsv" docs/inventory/main.tsv
 [ -z "$(echo '{}' | python3 scripts/check-records.py --stop)" ] || fail 'the records hook spoke although the records were written'
-git checkout -q README.md HISTORY.md docs/project-log.md && rm tool.py
+git checkout -q README.md && rm tool.py
 python3 - <<'PYJ'
 import json
 hooks = json.load(open('.claude/settings.json'))['hooks']
@@ -785,9 +824,11 @@ git checkout -qb review-test
 printf 'def f(x=[]):\n    x.append(1)\n    return x\n' >src_review.py
 git add -A && git commit -qm 'A change to review'
 gate() { printf '{"tool_name": "Bash", "tool_input": {"command": "%s"}}' "$1" | python3 scripts/review.py gate; }
-scripts/check-all.sh >/dev/null 2>&1 && fail 'check-all.sh passed a change without its records'
+cp docs/backlog/deferred.tsv "$WORK/deferred.tsv" && printf 'B-999\tnot a row\n' >>docs/backlog/deferred.tsv
+scripts/check-all.sh >/dev/null 2>&1 && fail 'check-all.sh passed a change with a broken backlog'
 has "$(python3 scripts/status.py)" 'failed on the change as it is'
-has "$(python3 scripts/status.py)" 'at "Records of the set of tasks"'
+has "$(python3 scripts/status.py)" 'at "Backlog register"'
+cp "$WORK/deferred.tsv" docs/backlog/deferred.tsv
 gate 'ls -la' || fail 'the gate blocked a command that opens no pull request'
 gate 'gh pr ready 12 --undo' || fail 'the gate blocked turning a pull request back into a draft'
 must_fail 'a pull request through another shell' 'no code review recorded' gate "bash -lc 'gh -R ana/acme pr create'"
@@ -1034,6 +1075,7 @@ case "$1 $2" in
     'secret set') cat >"$FAKE_GH/token"; printf '%s\t2026-11-24\n' "$3" >>"$FAKE_GH/secrets" ;;
     'api repos/'*) [ -f "$FAKE_GH/ruleset.json" ] && echo 7 || true ;;
     'api -X')
+        if [ "$3" = PATCH ]; then echo "$*" >"$FAKE_GH/repo-settings"; exit; fi
         if [ -n "${FAKE_GH_FREE:-}" ]; then
             echo 'gh: Upgrade to GitHub Pro or make this repository public to enable this feature. (HTTP 403)' >&2; exit 1
         fi
@@ -1069,6 +1111,7 @@ assert r['bypass_actors'] == [{'actor_id': 5, 'actor_type': 'RepositoryRole', 'b
 assert r['conditions']['ref_name']['include'] == ['~DEFAULT_BRANCH']
 PY
 has "$(cat "$FAKE_GH/ruleset.log")" 'POST repos/ana/demo/rulesets'
+has "$(cat "$FAKE_GH/repo-settings")" 'squash_merge_commit_message=PR_BODY'   # the history is built from it
 # Run again: the secret is kept, the ruleset updated in place.
 "$KIT/install.sh" new demo --no-user </dev/null >"$WORK/again.log" 2>&1 || { cat "$WORK/again.log"; fail 'install.sh new, again'; }
 has "$(cat "$WORK/again.log")" 'already set, kept'

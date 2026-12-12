@@ -40,16 +40,16 @@ whole life of the project.
    names.
    If the maker has a hosted page (see `docs/dashboard/README.md`),
    republish the file at the same address; never create a second page.
-8. Project log (`docs/project-log.md`): a dated timeline entry: what
-   was done with its pull requests, what changed, each decision with its
-   reason, what followed and the consequences, and what was left undone
-   and where it went. Decisions also go through `scripts/kit.py decide`. If the
-   maker keeps a translated copy of the log elsewhere, update it too.
-9. HISTORY.md: one line per change under "Changes since" the last
-   release: `Added:`, `Changed:`, `Fixed:` or `Removed:`, plain words for
-   a visitor, with the pull request number.
+8. Decisions: each one taken or replaced goes through
+   `scripts/kit.py decide`, and to the decisions of the project log with
+   its reason and consequences.
+9. The pull request is the record. Its title becomes the line of
+   HISTORY.md: one change, in plain words for a visitor. Its description
+   becomes the entry of the timeline: what changed, the decisions, what
+   was left undone and where it went. Merge it with squash. Run
+   `python3 scripts/records.py` to bring both files up to date with main.
 10. Checks: run `scripts/check-all.sh` once, after the records: it
-    also checks that they were updated. Report failures as they are; never
+    also checks that the dashboard was recorded. Report failures as they are; never
     loosen a test to pass.
 11. Automatic review: once the pull request is open, read the comment
     of `.github/workflows/review.yml` and record it for the dashboard
@@ -59,12 +59,11 @@ whole life of the project.
 12. Main moved? When another pull request was merged while yours was
     open (yours shows a conflict, or its records lag), merge the main
     branch into yours with git: the records join by themselves
-    (`.gitattributes`). Read what joined in HISTORY.md and the project
-    log. An id the checks find twice is a row both changed (keep the
+    (`.gitattributes`), and run `scripts/records.py` again. An id the checks find twice is a row both changed (keep the
     right one) or a number both took (give yours the next free one, and
     change where you cited it). Then run `--record` and
     `scripts/check-all.sh` again and push.
 13. Report with `report-to-maker`, with the verdict of both reviews.
 
-The prose of steps 6, 8 and 9, the commit messages and the pull request
+The prose of steps 6 and 8, the commit messages and the pull request
 pass `scripts/check-prose.py` (`--stdin` for a message); see `fix-prose`.

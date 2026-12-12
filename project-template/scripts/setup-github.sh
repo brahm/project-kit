@@ -7,7 +7,9 @@
 #      Pro or Max plan, made by `claude setup-token`;
 #   2. a ruleset on the default branch: changes arrive by pull request, the
 #      checks `Review` and those of checks.yml must pass, and a change to
-#      the files of .github/CODEOWNERS waits for the maker.
+#      the files of .github/CODEOWNERS waits for the maker;
+#   3. a squash merge whose commit message is the title and the
+#      description of the pull request (scripts/records.py).
 #
 # Usage: scripts/setup-github.sh [--repo owner/name] [--check NAME]...
 #            [--replace-token] [--no-token] [--no-rules] [--dir DIR] [--dry-run]
@@ -205,6 +207,20 @@ rules_failed() {
     fi
 }
 
+# 3. A squash merge takes the title and the description of the pull
+# request as its commit message: HISTORY.md and the project log are built
+# from those messages (scripts/records.py).
+merge_step() {
+    if [ "$DRY" = 1 ]; then say 'would: make a squash merge take the title and the description of the pull request'; return; fi
+    if gh api -X PATCH "repos/$REPO" -f squash_merge_commit_title=PR_TITLE \
+        -f squash_merge_commit_message=PR_BODY >/dev/null 2>&1; then
+        say 'Squash merge: its commit message is the title and the description of the pull request.'
+    else
+        say 'Squash merge: not set. In Settings, General, Pull Requests, set "Default commit message" to'
+        say '  "Pull request title and description" (scripts/records.py builds the history from it).'
+    fi
+}
+
 [ "$TOKEN_STEP" = 0 ] || token_step
-[ "$RULES_STEP" = 0 ] || rules_step
+[ "$RULES_STEP" = 0 ] || { rules_step; merge_step; }
 say 'Done.'

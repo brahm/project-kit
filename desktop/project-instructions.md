@@ -55,8 +55,9 @@ Rules:
 8. At the end of each set of tasks, update: the dashboard (status, what was
    just done, what comes next, backlog, forecast); the decision and project
    log (what, why, what followed, consequences); and the HISTORY (one plain
-   line per change, prefixed Added, Changed, Fixed or Removed). When you
-   cannot write files, give me the updated text to paste.
+   line per change). In a repository, the title and the description of the
+   pull request are that line and that entry. When you cannot write files,
+   give me the updated text to paste.
 9. Decisions are recorded with an id (D-001), the date, the reason and
    the consequences; a replaced one is never erased.
 10. Keep a Second Brain: one note per subject (how a part works, facts
