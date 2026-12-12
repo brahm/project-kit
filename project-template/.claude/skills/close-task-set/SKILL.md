@@ -5,8 +5,10 @@ description: Use at the end of every set of tasks (a pull request, a phase or a 
 
 # Close a set of tasks
 
-Keep the four records current before the last commit. All are kept for the
-whole life of the project.
+Keep the records current before the last commit. They are the inventory,
+the backlog, the decisions and the pull request. HISTORY.md and the
+project log are built from the pull request. All are kept for the whole
+life of the project.
 
 1. Review your own change with `open-code-review`, on the whole
    change against the main branch, once it is committed, when
@@ -33,36 +35,33 @@ whole life of the project.
    repeated, it has a row and a guard (`scripts/kit.py lesson`).
 6. Second Brain: the notes of the subjects you touched still say the
    truth, and what this work taught is written (`update-brain`).
-7. Dashboard: run
-   `python3 scripts/dashboard.py --record --artifact _site/dashboard.html`,
-   commit what it wrote in `docs/dashboard/`. If it stops because the
-   scope changed, record the change first with the `--scope` command it
-   names.
-   If the maker has a hosted page (see `docs/dashboard/README.md`),
-   republish the file at the same address; never create a second page.
+7. Dashboard: it reads its history from git. If the scope changed,
+   `python3 scripts/dashboard.py --check` names the command that records
+   why. The maker may have a hosted page (`docs/dashboard/README.md`).
+   Then build it (`--artifact _site/dashboard.html`) and publish it at
+   the same address; never create a second page.
 8. Decisions: each one taken or replaced goes through
-   `scripts/kit.py decide`, and to the decisions of the project log with
-   its reason and consequences.
+   `scripts/kit.py decide`. Add it to the decisions of the project log,
+   with its reason and consequences.
 9. The pull request is the record. Its title becomes the line of
    HISTORY.md: one change, in plain words for a visitor. Its description
    becomes the entry of the timeline: what changed, the decisions, what
    was left undone and where it went. Merge it with squash. Run
    `python3 scripts/records.py` to bring both files up to date with main.
-10. Checks: run `scripts/check-all.sh` once, after the records: it
-    also checks that the dashboard was recorded. Report failures as they are; never
-    loosen a test to pass.
+10. Checks: run `scripts/check-all.sh` once, after the records. Report
+    failures as they are; never loosen a test to pass.
 11. Automatic review: once the pull request is open, read the comment
     of `.github/workflows/review.yml` and record it for the dashboard
     (`python3 scripts/review.py record --ci <PR>`). Fix what is critical,
     high or medium, or answer in the pull request why a finding is wrong;
     a low one not taken that is worth keeping goes to `scripts/kit.py defer`.
 12. Main moved? When another pull request was merged while yours was
-    open (yours shows a conflict, or its records lag), merge the main
-    branch into yours with git: the records join by themselves
-    (`.gitattributes`), and run `scripts/records.py` again. An id the checks find twice is a row both changed (keep the
-    right one) or a number both took (give yours the next free one, and
-    change where you cited it). Then run `--record` and
-    `scripts/check-all.sh` again and push.
+    open (yours shows a conflict), merge the main branch into yours with
+    git. The registers join by themselves (`.gitattributes`). An id the
+    checks find twice is a row both changed: keep the right one. Or it is
+    a number both took: give yours the next free one, and change where
+    you cited it. Run `scripts/records.py` and `scripts/check-all.sh` again
+    and push.
 13. Report with `report-to-maker`, with the verdict of both reviews.
 
 The prose of steps 6 and 8, the commit messages and the pull request

@@ -5,6 +5,20 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.2.4 (2026-12-12)
+
+* Changed: the dashboard reads its history from git. The last commit of
+  each day that changed the inventory, the phases, the roadmap or the
+  backlog gives the point of that day, and two points give what changed
+  status. Nothing is recorded, so two pull requests open at once have
+  nothing of it to merge.
+* Removed: `dashboard.py --record` (still accepted, and it does
+  nothing), `check-records.py`, its Stop hook and its CI step, and the
+  files `history.tsv`, `changes.tsv` and `snapshot.tsv`. A project made
+  before this may delete those three files. The ledger of the scope
+  starts at the first commit of the inventory, and the dashboard
+  workflow fetches the whole history.
+
 ## Changes in 2.0.0-alpha.2.3 (2026-12-12)
 
 * Changed: the text of a change is written once. The title and the

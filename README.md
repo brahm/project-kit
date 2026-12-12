@@ -98,12 +98,13 @@ loses track.
 
 | | What it does in the kit |
 | --- | --- |
-| **Harness** | Hooks print the state when a session opens, with the last result of the checks, and refuse a pull request with no code review or whose checks have not passed on the change as it is. `scripts/check-all.sh` and the CI fail when a record is missing. The review of every pull request fails on a critical or high finding. Each skill has fixed steps for its moment |
+| **Harness** | Hooks print the state when a session opens, with the last result of the checks, and refuse a pull request with no code review or whose checks have not passed on the change as it is. `scripts/check-all.sh` and the CI fail when an item done shows no evidence or a page cites an id that does not exist. The review of every pull request fails on a critical or high finding. Each skill has fixed steps for its moment |
 | **Grounding** | `scripts/status.py` gives the state before the first step. `scripts/brain.py find` returns what the project already knows, before a task and before any question to the maker. The goals, decisions and scope in `docs/` come before a choice. The code graph answers who calls what from the code as it is today. A bug is reproduced by a test before any theory, a security finding counts only with a concrete result, and behaviour is compared with its reference before it is called done |
 
 Each needs the other. The harness makes the grounding happen: a hook shows
-the state, another asks for the records of a change that has none, and a
-check fails when a change has no record. The grounding gives the harness
+the state, and a check fails when an item is called done with nothing to
+show it works. The records that can be derived are derived: the history
+and the dashboard are read from git. The grounding gives the harness
 something real to check against: the review compares a change with the
 rules written for each file, and the checks compare the records with
 each other.
@@ -509,7 +510,7 @@ session opens and refuse a pull request without a review.
 
 | Agent | What it reads | What the script does |
 | --- | --- | --- |
-| Claude Code | `CLAUDE.md` (imports `AGENTS.md`), `.claude/skills/`, `.claude/settings.json` (the hooks that print the state when a session starts, ask for the records of a change that has none, and record the session for the dashboard when the agent stops, refuse a pull request without a code review, and the allowed check scripts) | Keeps them |
+| Claude Code | `CLAUDE.md` (imports `AGENTS.md`), `.claude/skills/`, `.claude/settings.json` (the hooks that print the state when a session starts and record the session for the dashboard when the agent stops, refuse a pull request without a code review, and the allowed check scripts) | Keeps them |
 | Codex CLI (and Codex in ChatGPT) | `AGENTS.md`; skills in `.agents/skills/`; hooks in `.codex/hooks.json` | Links `.agents/skills` to `.claude/skills`; writes the hooks that print the state when a session starts, record each session for the dashboard and refuse a pull request without a code review (trust them once in `/hooks`) |
 | Gemini CLI | `GEMINI.md` by default; skills in `.agents/skills/` | Links `.agents/skills`; writes `.gemini/settings.json` so it reads `AGENTS.md`, with the hooks that print the state when a session starts and refuse a pull request without a code review. Gemini asks before it loads a skill |
 | GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md`, skills in `.claude/skills/`, `.github/hooks/` | Writes a pointer, and the hooks that print the state when a session starts and refuse a pull request without a code review |
@@ -592,11 +593,11 @@ asks what the project is and fills in the instructions for you to paste.
 - On security, `docs/security` prevails: a finding needs a crossed
   trust boundary and a concrete result; critical and high are fixed
   before the merge.
-- **At the end of each set of tasks**, update the inventory, the
-  dashboard (`scripts/dashboard.py --record`) and the decisions. The
-  title and the description of the pull request become `HISTORY.md` (one
-  line per change, in the style of Textpattern's HISTORY file) and the
-  timeline of the project log (`scripts/records.py`).
+- **At the end of each set of tasks**, update the inventory and the
+  decisions. The title and the description of the pull request become
+  `HISTORY.md` (one line per change, in the style of Textpattern's
+  HISTORY file) and the timeline of the project log
+  (`scripts/records.py`). The dashboard reads its history from git.
 - **Decisions belong to the maker**, logged with an id, never erased.
 - Tests: those of the change while working, all once before
   finishing; one good test for risky logic, not coverage; a bug is fixed

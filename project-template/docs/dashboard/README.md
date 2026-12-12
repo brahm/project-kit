@@ -27,12 +27,9 @@ next.
 A set of tasks is a pull request, a phase or a thread of work. Before its
 last commit:
 
-1. Bring the sources up to date (next section).
-2. Run `python3 scripts/dashboard.py --record --artifact _site/dashboard.html`.
-   `--record` writes today's row in [`history.tsv`](history.tsv) and the
-   changes of status in `changes.tsv` (the first record also writes
-   `snapshot.tsv` and [`scope.tsv`](scope.tsv)); commit them with the
-   rest of the change.
+1. Bring the sources up to date (next section). Their history needs no
+   record: the page reads it from git (below).
+2. Run `python3 scripts/dashboard.py --artifact _site/dashboard.html`.
 3. If the maker has a hosted page, publish `_site/dashboard.html` to it at
    the same address. With a claude.ai Artifact: read the address first,
    then publish the file with `url` set to it. Never publish without the
@@ -59,21 +56,25 @@ are built from the pull requests merged into main
 | [`sessions.tsv`](sessions.tsv) | How the agent worked: one row per Claude Code or Codex session, with agent time, turns, tokens, code reuse, the last test run, for Claude Code the tokens spent building, checking and fixing, and the version of the kit | Only by the hook that runs `scripts/sessions.py record`; commit it with the set of tasks |
 | [`../security/*.tsv`](../security/README.md) | The block "Security" and the third layer of "Trust": open findings by severity, those to validate, fixes and the time they took, the coverage of the last audit, the audits with the link to the report of each standard one, and the findings of the pull requests of the last 30 days. Only ids, classes, folders and severities, never how to exploit | By `scripts/security.py` and the security skills |
 | `shortcut:` comments in the code | The deliberate shortcuts, their limit and when to revisit them (`python3 scripts/ponytail.py debt`) | When a shortcut is taken or removed |
-| [`history.tsv`](history.tsv), [`snapshot.tsv`](snapshot.tsv), [`changes.tsv`](changes.tsv) | One row per recorded day; the status of everything at the first record; what changed since, record by record | Only through `--record` |
+
+## The history, from git
+
+The page draws the past from the commits that changed the inventory, the
+phases, the roadmap and the backlog (first parent of `HEAD`). The last
+commit of each day gives the point of that day, and the difference
+between two points gives what changed status. What changed in the
+working tree since the last commit counts as today. Nothing of it is
+stored, so there is nothing to record and nothing for two pull requests
+to disagree on. A clone needs the history: the workflow fetches it all
+(`fetch-depth: 0`).
 
 ## Pull requests open at the same time
 
-Every set of tasks writes these records, so two pull requests open at
-the same time write the same files. Each record is kept as rows that are
-only added, and no file holds a total. The scripts work the totals out:
-the status of everything is `snapshot.tsv` with the changes after it, and
-the scope is the first row of `scope.tsv` plus the items of the others.
-When one branch is merged into the other, `.gitattributes` has git keep
-the rows of both, so the sums stay right. The registers with ids
-(inventory, backlog, decisions, lessons, security) join the same way, and
-the checks name an id that comes out twice. Two records of the same
-day leave one row in `history.tsv`, and the next record of that day
-replaces it. GitHub's merge button does not read `.gitattributes`: when a
+The registers with ids (inventory, backlog, decisions, lessons,
+security) and `scope.tsv` only gain rows, and no file holds a total: the
+scope is the first row of `scope.tsv` plus the items of the others. When
+one branch is merged into the other, `.gitattributes` has git keep the
+rows of both, and the checks name an id that comes out twice. GitHub's merge button does not read `.gitattributes`: when a
 pull request shows a conflict, the agent merges the main branch into it
 with git, as `close-task-set` says.
 
@@ -96,15 +97,15 @@ the days since their last visit.
 "Now" shows the item in progress and where it stands (started, partial,
 done), the item finished just before it and the one that follows. The
 item in progress is the last to change status among the `Started` and
-`Partial` rows of the phase in progress. So it is as current as the last
-`--record`.
+`Partial` rows of the phase in progress, by the day of the commit that
+changed it.
 
 "Your turn" lists what only the maker can move. That is a merge held by
 the review, a critical or high security finding, or a decision the agent
 assumed. Each comes with a sentence ready to paste to the agent.
 
 "The work" has three columns. The first is what is done, by the day
-`--record` saw it done, with the latest pull requests. The second holds
+of the commit that marked it done, with the latest pull requests. The second holds
 the phases in progress with their open items. The third is the queue of
 what comes next, in the order of the roadmap. A track only offers its next phase when every phase without a
 track before it is done, so a common base comes first.
@@ -125,13 +126,14 @@ it saves them. The tokens are an estimate the script makes: what an item
 done has cost so far, times the items added or cut. Without `--by`, a
 change is the maker's when its decision is theirs, and the agent's when
 it cites no decision or one still assumed. The inventory and the sum of
-`scope.tsv` may disagree. Then `--check` and `--record` stop and name this
-command, the page shows the change as "not recorded yet", and
-`scripts/status.py` says so when a session starts. The first `--record`
-of a project writes where the scope started; a project that adopts the
-ledger later gets its past changes from `history.tsv`, without reasons.
+`scope.tsv` may disagree. Then `--check` stops and names this command,
+the page shows the change as "not recorded yet", and `scripts/status.py`
+says so when a session starts. While `scope.tsv` has no rows, the ledger
+starts with the scope of the first commit of the inventory, so every
+change after it needs its row. The first `--scope` writes that start
+with its own row.
 
-The chart draws the scope and the work done since the first record. The
+The chart draws the scope and the work done since the first commit. The
 forecast ahead is a cone from the earliest to the latest day, and each
 row of the ledger has a mark.
 

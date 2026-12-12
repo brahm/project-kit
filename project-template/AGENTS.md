@@ -71,13 +71,12 @@ section.
     phase or a thread of work. Before its pull request,
     `python3 scripts/review.py classify` says whether `open-code-review`
     and `security-review` must run. Then mark the items done
-    (`scripts/kit.py done`) and the phase in `docs/dashboard/phases.tsv`,
-    and run `python3 scripts/dashboard.py --record`. The title and the
-    description of the pull request are the record of the change (what
-    changed, the decisions, what was left undone): merged with squash,
-    they become [HISTORY.md](HISTORY.md) and the timeline of
-    [docs/project-log.md](docs/project-log.md) (`scripts/records.py`).
-    `scripts/check-all.sh` fails while the dashboard lags.
+    (`scripts/kit.py done`) and the phase in `docs/dashboard/phases.tsv`.
+    The title and the description of the pull request are the record of
+    the change (what changed, the decisions, what was left undone):
+    merged with squash, they become [HISTORY.md](HISTORY.md) and the
+    timeline of [docs/project-log.md](docs/project-log.md)
+    (`scripts/records.py`). The dashboard reads its history from git.
 12. A lesson becomes a guard. When the maker corrects you, or a mistake
     repeats, add the guard in the same change (a check before a rule) and
     record it with `scripts/kit.py lesson`.

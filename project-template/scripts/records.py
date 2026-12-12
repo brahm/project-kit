@@ -32,7 +32,6 @@ BEGIN = re.compile(r'<!-- records: begin(?:, after ([0-9a-f]{4,40}))? -->\n')
 END = '<!-- records: end -->'
 NOTE = '<!-- Built by scripts/records.py from the commits of main: edit the pull request, not these lines. -->'
 SEP, REC = '\x1f', '\x1e'
-PR_NUMBER = re.compile(r'\(#(\d+)\)$')
 # Only the trailers that tools add: a paragraph like "Consequences: none." is the maker's text.
 TRAILER = re.compile(r'^(Co-Authored-By|Co-authored-by|Signed-off-by|Claude-Session|Reviewed-by|Change-Id): \S', re.I)
 

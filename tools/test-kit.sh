@@ -202,7 +202,7 @@ text = re.sub(r'<!-- kit:not-started begin -->.*?<!-- kit:not-started end -->\n\
 assert 'not-started' not in text
 p.write_text(text)
 PY
-python3 scripts/dashboard.py --record --no-prs --out "$WORK/site/index.html" --artifact "$WORK/site/fragment.html"
+python3 scripts/dashboard.py --no-prs --out "$WORK/site/index.html" --artifact "$WORK/site/fragment.html"
 must_fail 'a list of legacy never committed, in CI' 'legacy.txt is missing' env CI=true python3 scripts/check-evidence.py
 python3 scripts/check-evidence.py --init >/dev/null      # its first run lists the items done so far
 git add -A && git commit -qm 'Start the project'
@@ -277,17 +277,26 @@ must_fail 'an update from a folder that is not the template' 'is not the folder 
 echo 'ok'
 
 step 'Each guard catches the mistake it exists for'
-# A session that changed nothing but its own record, which the hook writes, owes no history line.
-cp docs/dashboard/sessions.tsv "$WORK/sessions.tsv"
-echo >>docs/dashboard/sessions.tsv
-python3 scripts/check-records.py >/dev/null || fail 'a session that only recorded itself was asked for a history line'
-cp "$WORK/sessions.tsv" docs/dashboard/sessions.tsv
-# A status changed and nothing was recorded.
+# The history of the dashboard is read from git: a change of status counts, dated, with nothing to record.
 sed -i 's/^F-003\tCore\t\(.*\)\tIn\tMissing/F-003\tCore\t\1\tIn\tDone/' docs/inventory/main.tsv
-must_fail 'a change of status that was not recorded' 'are not recorded (F-003)' python3 scripts/check-records.py
-has "$(python3 scripts/status.py)" '1 changes of status are not recorded yet'
-python3 scripts/dashboard.py --record --no-prs >/dev/null
-python3 scripts/check-records.py
+dash_changes() {
+    python3 - "$@" <<'PYD'
+import datetime, sys, tomllib, zoneinfo
+sys.path.insert(0, 'scripts')
+import dashboard as dk
+tracks = tomllib.load(open('docs/dashboard/config.toml', 'rb')).get('tracks', {'main': 'Main'})
+days = dk.past(tracks, zoneinfo.ZoneInfo('UTC'))
+items = dk.load_items(tracks)
+phases = dk.load_phases(items, quiet=True)
+snap = dk.snapshot_now(items, phases, dk.read_tsv(dk.ROOT / 'docs/backlog/deferred.tsv'))
+today = datetime.datetime.now(zoneinfo.ZoneInfo('UTC')).date()
+print(len(days), [(c['id'], c['from'], c['to']) for c in dk.load_changes(days, snap, today)])
+PYD
+}
+has "$(dash_changes)" "('F-003', 'missing', 'done')"           # not committed yet: counted as today's
+git commit -qam 'F-003 is done'
+has "$(dash_changes)" "('F-003', 'missing', 'done')"           # committed: read from git
+git reset -q --soft HEAD~1
 # HISTORY.md and the timeline of the project log are built from the messages of main, not written by hand.
 git stash -q -u
 before=$(git rev-parse HEAD)
@@ -419,11 +428,11 @@ python3 scripts/check-prose.py --all || fail 'the pages of the template fail the
 rm docs/prose-sample.md
 
 step 'A change of scope is recorded with its reason and its price'
-has "$(tail -n 1 docs/dashboard/scope.tsv)" "$(printf -- '-\t6\t-')"            # the first record wrote where the scope started
+[ -z "$(python3 -c 'import sys; sys.path.insert(0, "scripts"); import dashboard as d; print(*d.read_tsv(d.HERE / "scope.tsv"))')" ] \
+    || fail 'the ledger of the scope has rows before any change'      # it starts where the first commit did
 cp docs/inventory/main.tsv "$WORK/main.tsv"
 printf 'F-008\tCore\tA late addition\tIn\tMissing\t-\tP1\t-\n' >>docs/inventory/main.tsv
 must_fail 'a change of scope with no row in the ledger' 'docs/dashboard/scope.tsv does not say why' python3 scripts/dashboard.py --check
-must_fail 'a record made over a change of scope with no reason' 'dashboard.py --scope' python3 scripts/dashboard.py --record --no-prs
 has "$(python3 scripts/status.py 2>/dev/null)" 'The scope went from 6 to 7 items'
 python3 scripts/dashboard.py --no-prs --out "$WORK/site/scope.html" >/dev/null 2>&1    # the page still builds, and says so
 has "$(cat "$WORK/site/scope.html")" 'O escopo mudou e o motivo ainda não foi registrado'
@@ -431,6 +440,7 @@ must_fail 'a change of scope with no sentence' 'needs a sentence' python3 script
 must_fail 'a change of scope that cites a decision nobody recorded' 'has no such decision' python3 scripts/dashboard.py --scope 'A late addition' --decision D-999
 python3 scripts/dashboard.py --scope 'A late addition: "asked" on the call' --decision D-001 --days 2 >/dev/null 2>&1
 has "$(tail -n 1 docs/dashboard/scope.tsv)" "$(printf 'D-001\t+1\t2\t-\tmaker\tA late addition: "asked" on the call')"
+has "$(cat docs/dashboard/scope.tsv)" "$(printf -- '-\t6\t-')"            # the start, written with the first change
 python3 scripts/dashboard.py --check >/dev/null 2>&1
 python3 scripts/dashboard.py --no-prs --out "$WORK/site/scope.html" >/dev/null 2>&1
 page=$(cat "$WORK/site/scope.html")
@@ -471,7 +481,7 @@ must_fail 'marking done an item out of scope' 'is not in scope' python3 scripts/
 cp "$WORK/main-kit.tsv" docs/inventory/main.tsv
 cp "$WORK/deferred.tsv" docs/backlog/deferred.tsv; cp "$WORK/decisions.md" docs/decisions.md; cp "$WORK/lessons.md" docs/lessons.md
 
-step 'Two pull requests open at once: their records join, and the sums stay right'
+step 'Two pull requests open at once: their registers join, and the sums stay right'
 git clone -q . "$WORK/parallel"
 (
     cd "$WORK/parallel"
@@ -479,13 +489,11 @@ git clone -q . "$WORK/parallel"
     git checkout -qb one
     printf 'F-008\tCore\tA first addition\tIn\tMissing\t-\tP1\t-\n' >>docs/inventory/main.tsv
     python3 scripts/dashboard.py --scope 'A first addition' >/dev/null 2>&1
-    python3 scripts/dashboard.py --record --no-prs >/dev/null
     git commit -qam 'One'
     git checkout -qb two "$start"
     printf 'F-009\tCore\tA second addition\tIn\tMissing\t-\tP1\t-\n' >>docs/inventory/main.tsv
     sed -i 's/^F-003\tCore\t\(.*\)\tIn\tMissing/F-003\tCore\t\1\tIn\tDone/' docs/inventory/main.tsv
     python3 scripts/dashboard.py --scope 'A second addition' >/dev/null 2>&1
-    python3 scripts/dashboard.py --record --no-prs >/dev/null
     git commit -qam 'Two'
     git checkout -q one
     git merge -q --no-edit two || fail 'two branches that both wrote the records conflict'
@@ -798,23 +806,10 @@ has "$(echo 'not json' | python3 scripts/brain.py nudge)" '"decision": "block"'
 echo '- One more word.' >>docs/brain/glossary.md && echo 'print(3)' >tool3.py
 [ -z "$(echo '{}' | python3 scripts/brain.py nudge)" ] || fail 'the nudge spoke although a note changed'
 git checkout -q docs/brain/glossary.md && rm tool.py tool2.py tool3.py
-# The records hook asks once when a change of status was not recorded, and stays quiet once it is.
-[ -z "$(echo '{}' | python3 scripts/check-records.py --stop)" ] || fail 'the records hook spoke with nothing changed'
-echo 'One more line.' >>README.md
-[ -z "$(echo '{}' | python3 scripts/check-records.py --stop)" ] || fail 'the records hook asked for a history line'
-cp docs/inventory/main.tsv "$WORK/main.tsv"
-sed -i 's/^F-006\tExtras\t\(.*\)\tIn\tMissing/F-006\tExtras\t\1\tIn\tPartial/' docs/inventory/main.tsv
-has "$(echo '{}' | python3 scripts/check-records.py --stop)" 'are not recorded'
-[ -z "$(echo '{}' | python3 scripts/check-records.py --stop)" ] || fail 'the records hook asked twice for the same files'
-echo 'Two more lines.' >>README.md && echo 'x' >tool.py
-[ -z "$(echo '{"stop_hook_active": true}' | python3 scripts/check-records.py --stop)" ] || fail 'the records hook looped'
-cp "$WORK/main.tsv" docs/inventory/main.tsv
-[ -z "$(echo '{}' | python3 scripts/check-records.py --stop)" ] || fail 'the records hook spoke although the records were written'
-git checkout -q README.md && rm tool.py
 python3 - <<'PYJ'
 import json
 hooks = json.load(open('.claude/settings.json'))['hooks']
-assert 'check-records.py" --stop' in hooks['Stop'][0]['hooks'][0]['command'], 'the Stop hook does not ask for the records'
+assert 'check-records' not in json.dumps(hooks), 'a hook asks for records that git derives (gone in 2.0.0-alpha.2.4)'
 assert 'SubagentStart' not in hooks and 'nudge' not in json.dumps(hooks), 'a reminder hook is back (measured off in 2.0)'
 PYJ
 echo 'ok'
@@ -1276,8 +1271,8 @@ done
 must_fail 'an agent run outside a container' 'add --sandboxed' \
     python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent claude
 python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent solution --off skill:fix-prose --off rule:14 \
-    --off hook:check-records.py --results "$WORK/eval.tsv" >/dev/null || fail 'a run with pieces taken away'
-has "$(tail -n 1 "$WORK/eval.tsv")" 'skill:fix-prose,rule:14,hook:check-records.py'
+    --off hook:sessions.py --results "$WORK/eval.tsv" >/dev/null || fail 'a run with pieces taken away'
+has "$(tail -n 1 "$WORK/eval.tsv")" 'skill:fix-prose,rule:14,hook:sessions.py'
 python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent solution --off block:ponytail \
     --results "$WORK/eval.tsv" --keep "$WORK/eval-keep" >/dev/null || fail 'a run without the ponytail block'
 ! grep -q 'ponytail begin' "$WORK/eval-keep/06-docs-only-solution-1/docs/guided.md" || fail '--off block:ponytail left the block'

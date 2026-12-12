@@ -2,7 +2,8 @@
 # The records the kit asks for at the end of a set of tasks, written the way
 # the solutions of the tasks write them: tools/eval/tasks/records.sh "LINE"
 # [ITEM ...] marks each ITEM Done, adds LINE to HISTORY.md and the project
-# log when the kit has them written by hand, and records the dashboard.
+# log when the kit has them written by hand, and records the dashboard when
+# the kit asks for it.
 set -euo pipefail
 line=$1; shift
 python3 - "$line" "$@" <<'PY'
@@ -21,4 +22,5 @@ if '<!-- records: begin' not in pathlib.Path('HISTORY.md').read_text():
     p = pathlib.Path('docs/project-log.md')
     p.write_text(p.read_text().replace('## Timeline\n\n', f'## Timeline\n\n### 2026-12-10: the next step\n\n- {line}\n\n', 1))
 PY
-python3 scripts/dashboard.py --record --no-prs --out /dev/null >/dev/null
+# Before 2.0.0-alpha.2.4, the history of the dashboard was recorded by hand.
+[ ! -f scripts/check-records.py ] || python3 scripts/dashboard.py --record --no-prs --out /dev/null >/dev/null

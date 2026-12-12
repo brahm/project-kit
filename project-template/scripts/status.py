@@ -222,11 +222,7 @@ def digest():
     if line:
         out.append(line)
 
-    _, pending = dk.load_changes(dk.snapshot_now(items, phases, backlog), today)
-    if pending:
-        out.append(f'{len(pending)} changes of status are not recorded yet: run '
-                   '`python3 scripts/dashboard.py --record` when the set of tasks closes (close-task-set).')
-    lag = dk.scope_lag(dk.load_scope(scope, today), scope)
+    lag = dk.scope_lag(dk.load_scope(scope, today, lambda: dk.start_scope(cfg['tracks'])), scope)
     if lag:
         out.append(lag[0].upper() + lag[1:] + '.')
 
