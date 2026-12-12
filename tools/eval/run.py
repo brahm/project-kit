@@ -30,6 +30,11 @@ The agents:
             provider/model.
   pi        `pi --mode json`, on what Pi is signed in with; --model as Pi
             takes it, PI_ARGS for more (--provider, --thinking).
+  antigravity
+            `agy -p --output-format json --dangerously-skip-permissions`,
+            on the Google plan agy is signed in with; --model is a slug of
+            `agy models`. The project must be trusted once in agy for its
+            hooks (.agents/hooks.json) to load.
   solution  no agent: tasks/<task>/solutions/<name>.sh. tools/test-kit.sh
             uses it to prove that each grade tells a right answer from a
             wrong one, at no cost.
@@ -175,7 +180,7 @@ def make_project(args, work):
     sh(['./init-project.sh', '--name', 'acme', '--summary', 'a command that counts the words and the lines of a file',
         '--maker', 'Maker', '--maker-lang', 'Brazilian Portuguese', '--dashboard-lang', 'pt-BR',
         '--timezone', 'America/Sao_Paulo', '--license', 'MIT',
-        '--tools', 'claude' + (f',{args.agent}' if args.agent in ('opencode', 'pi') else '')]   # their hooks too
+        '--tools', 'claude' + (f',{args.agent}' if args.agent in ('opencode', 'pi', 'antigravity') else '')]   # their hooks too
        + (['--profile', args.profile] if profiles(project) else []),
        project, stdin=subprocess.DEVNULL)
     lay(EVAL / 'base', project)
@@ -322,6 +327,28 @@ def run_pi(args, project, prompt, session):
     return jsonl_session(cmd, project, args, parse)
 
 
+def run_antigravity(args, project, prompt, session):
+    """One session of `agy -p`; its numbers from the one JSON envelope it prints."""
+    cmd = ['agy', '-p', prompt, '--output-format', 'json', '--dangerously-skip-permissions',
+           *(['--model', args.model] if args.model else [])]
+    try:
+        done = subprocess.run(cmd, cwd=project, capture_output=True, text=True, timeout=args.timeout * 60,
+                              stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        return {'notes': f'stopped after {args.timeout} minutes'}
+    try:
+        out = json.loads(done.stdout)
+    except json.JSONDecodeError:
+        return {'notes': 'no JSON from agy: ' + ' '.join((done.stderr or done.stdout).split())[-300:]}
+    usage = out.get('usage') if isinstance(out.get('usage'), dict) else {}
+    return {
+        'input_tokens': num(usage.get('input_tokens')) + num(usage.get('cache_read_tokens')),
+        'output_tokens': num(usage.get('output_tokens')) + num(usage.get('thinking_tokens')),
+        'cost_usd': '', 'turns': out.get('num_turns', ''),
+        'notes': ' '.join(str(out.get('error') or '').split())[:200] if out.get('status') not in (None, 'success') else '',
+    }
+
+
 def run_solution(args, project, prompt, session):
     """No agent: the task's solution script, given the number of the session; it costs nothing."""
     script = EVAL / 'tasks' / args.task / 'solutions' / f'{args.solution}.sh'
@@ -331,14 +358,15 @@ def run_solution(args, project, prompt, session):
     return {'input_tokens': 0, 'output_tokens': 0, 'cost_usd': 0, 'turns': 0}
 
 
-AGENTS = {'claude': run_claude, 'codex': run_codex, 'opencode': run_opencode, 'pi': run_pi, 'solution': run_solution}
+AGENTS = {'claude': run_claude, 'codex': run_codex, 'opencode': run_opencode, 'pi': run_pi,
+          'antigravity': run_antigravity, 'solution': run_solution}
 
 
 def agent_version(agent):
     if agent == 'solution':
         return '-'
     try:
-        out = subprocess.run([agent, '--version'], capture_output=True, text=True, timeout=60).stdout
+        out = subprocess.run([{'antigravity': 'agy'}.get(agent, agent), '--version'], capture_output=True, text=True, timeout=60).stdout
     except (OSError, subprocess.SubprocessError):
         return '?'
     return next((w for w in out.split() if any(c.isdigit() for c in w)), '?')   # 'opencode v2.5.1' or '2.1.341 (Claude Code)'

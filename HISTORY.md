@@ -7,6 +7,10 @@ skill).
 
 ## Changes in 2.0.0-alpha.3.2 (2026-12-12)
 
+* Added: the evaluation runs Antigravity (`--agent antigravity`), by
+  `agy -p --output-format json` on the Google plan it is signed in with,
+  with the project's Antigravity hooks; its tokens come from the one JSON
+  envelope that `agy` prints, cache and thinking included.
 * Added: four rounds of the evaluation on Sonnet at the commit 868760f,
   after the five cuts of milestone 7, with the hooks on, two in each
   profile. All 28 runs passed: 3.58 million input tokens in guided and
