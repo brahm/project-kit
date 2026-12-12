@@ -5,6 +5,20 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.2 (2026-12-12)
+
+* Added: the kit of 2.0.0-alpha.1.12 measured on Sonnet with the writing
+  task, in both profiles. The six other tasks passed every run (12 of 12
+  in each profile; 4.59 million input tokens in guided, 5.21 million in
+  frontier). In all four runs of the writing task the guide passed
+  `check-prose.py` with no exception and none of the signs the check does
+  not know. Its measures stayed at or under 6.9% passive and 4.3% long
+  sentences, with no adverbs, nouns in -tion or bold. The limits of the
+  check stay where they were, and `writing-style.md` says so.
+* Fixed: the grade of the writing task failed each run because the agent
+  added a test that cites the guide's inventory row, which rule 7 asks
+  for. A test may now change; the code may not.
+
 ## Changes in 2.0.0-alpha.1.12 (2026-12-12)
 
 * Added: task 7 of the evaluation, `07-writing`. The agent writes a guide

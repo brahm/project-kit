@@ -70,6 +70,11 @@ warns; past the second it fails.
 | Sentences of more than 25 words | 15% | 30% |
 | Numbered steps with a sentence of more than 20 words | 30% | 60% |
 
+The evaluation set these limits. On Sonnet, in both profiles, the guides
+of its writing task stayed under 7% passive and 5% long sentences, and the
+kit's own pages under 30% long. So the limits leave room for a careful
+page and stop a careless one.
+
 A numbered step is one action, in the imperative, in the active voice, in
 20 words or fewer. Put the detail in a sentence after it.
 
