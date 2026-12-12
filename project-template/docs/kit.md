@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 2.0.0-alpha.1.9 |
+| Kit version | 2.0.0-alpha.1.10 |
 
 ## How the pieces fit
 
@@ -34,6 +34,7 @@ project, and how the project and the template stay in step.
 | `scripts/update-kit.py` and `docs/kit.toml` | Brings a newer version of the kit by copying files: fills the template with the values init-project.sh kept in `kit.toml` and copies the kit's files, keeping what is the project's ([below](#the-files-that-come-from-the-kit)) | By `update-from-template` |
 | `scripts/check-all.sh` | Every check: the language's (`project-checks.sh`), the backlog, the dashboard sources, the docs, the evidence, the records, the licences; it leaves its result with the fingerprint of the change for the state report and the review gate | Once before a set of tasks ends, and in CI |
 | `scripts/check-docs.py` | Links between pages resolve, ids cited exist, the decision log is well formed, no placeholder is left | In `check-all.sh` |
+| `scripts/check-prose.py` | The prose of the Markdown a change touches, or of a pull request or commit message (`--stdin`), against [writing-style.md](writing-style.md): the signs of AI text and the words the glossary forbids fail; plain language and rhythm are measured with two limits, a warning and a failure. Its lists come from Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), Strunk's *The Elements of Style* (1918) and the principles of ASD-STE100; the skill `fix-prose` shows the fixes | In `check-all.sh` and in CI |
 | `scripts/check-evidence.py` | Every item done points to its evidence: a test that cites its id, or a parity document or capture named after it; every criterion of its specification is cited by a test. Items done before the check are listed once in `docs/inventory/legacy.txt`. It warns while `check-all.sh` runs no test of the project's language (a failure from 2.0) | In `check-all.sh` and in CI |
 | `scripts/check-records.py` | The dashboard was recorded, and a change comes with its HISTORY line and its project log entry | In `check-all.sh` and on pull requests |
 | `scripts/setup-github.sh` | Turns the automatic review on for the GitHub repository: the secret of the maker's Claude plan and the rules of `main` ([below](#the-automatic-review)) | Once, by the maker on their computer; again when the token expires |
@@ -45,15 +46,15 @@ forgotten, it becomes a check ([lessons.md](lessons.md)).
 
 ### Harness and grounding
 
-In the terms used for agents, these pieces are a harness, the structure
-that governs how the agent works, and much of the harness is there for
-grounding, which ties what the agent does to sources that are current and
-can be checked instead of what it remembers from training.
+In the terms used for agents, these pieces are a harness: the structure
+that governs how the agent works. Much of the harness is there for
+grounding. Grounding ties what the agent does to sources that are current
+and can be checked, instead of what it remembers from training.
 
-- **Harness**: the hooks of each agent, the gate of the code review,
+- Harness: the hooks of each agent, the gate of the code review,
   `check-all.sh` and the CI, the automatic review of every pull request,
   and the fixed steps of each skill.
-- **Grounding**: the state from `status.py`, the Second Brain and the
+- Grounding: the state from `status.py`, the Second Brain and the
   records through `brain.py find`, the goals, decisions and scope in
   `docs/`, the code graph, a test that reproduces a bug, the concrete
   result a security finding needs, and the reference an item is compared
@@ -103,21 +104,20 @@ by the model that does most of the work. It is one line of
 profile = "guided"
 ```
 
-- **guided**, the default: on top of the rules, the agent follows the
-  steps of [guided.md](guided.md) at every task, from finding what is
-  known to the report, with the skill of each step, and the rest of
-  that page: the skills by moment, the full ladder of how the code is
-  written, and working lean. `status.py` repeats the steps when a
-  session starts. It suits a model that skips steps when left to plan
+- guided, the default: on top of the rules, the agent follows the
+  steps of [guided.md](guided.md) at every task, with the skill of each
+  step. It also follows the rest of that page: the skills by moment, the
+  full ladder of how the code is written, and working lean. `status.py`
+  repeats the steps when a session starts. It suits a model that skips steps when left to plan
   alone.
-- **frontier**: the rules alone, with the skills there to be used. It
+- frontier: the rules alone, with the skills there to be used. It
   suits a model that plans well, and spends fewer tokens.
 
 The scripts, the checks and the CI are the same in both. Changing the
-profile is changing that line; `init-project.sh --profile` sets it at the
-start, and the installer picks it by the model that will do most of the
-work, from the table [profiles.tsv](profiles.tsv), which also names the
-agent for that case. `status.py` says when the model of the last sessions
+profile is changing that line. `init-project.sh --profile` sets it at the
+start. The installer picks it by the model that will do most of the work,
+from the table [profiles.tsv](profiles.tsv), which also names the agent
+for that case. `status.py` says when the model of the last sessions
 gets the other profile in that table. The rows of the table say whether
 the evaluation measured them; until it does, every model but the largest
 gets `guided`. On Sonnet, the frontier profile passed without the
@@ -190,8 +190,8 @@ ruleset `agent-kit: main` of steps 2 and 3. By hand, the steps are:
    that edits `.github/` could turn the review off for itself.
    `init-project.sh` writes `.github/CODEOWNERS`, which names the maker
    for `.github/`, `.opencodereview/`, `scripts/review.py` and
-   `scripts/review-report.py`; turn on "Require review
-   from Code Owners" in the same rule, and such a change waits for the
+   `scripts/review-report.py`; turn on
+   `Require review from Code Owners` in the same rule, and such a change waits for the
    maker. When the agent works under the maker's own account, GitHub
    does not let the author approve: the maker reads that change and
    merges it with the rule's bypass, knowing why. So the ruleset asks
@@ -217,13 +217,14 @@ is worth keeping becomes a backlog row.
 
 The agent reviews its own change before it opens the pull request, by
 the skill `open-code-review`, and the hooks make sure it does not
-forget. `scripts/review.py prepare` lists the files and the rules,
+forget. `scripts/review.py prepare` lists the files and the rules.
 `record` checks the result and adds a row to
-`docs/dashboard/reviews.tsv`, and `gate` refuses `gh pr create` and
-`gh pr ready` while the change needs a review here and has none
-recorded, a critical or high finding left open, or no passing run of `scripts/check-all.sh` on
-the change as it is (`check-all.sh` leaves its result in
-`.review/checks.json`, and the state report shows it). A fix made after
+`docs/dashboard/reviews.tsv`. `gate` refuses `gh pr create` and `gh pr
+ready` in three cases: the change needs a review here and has none
+recorded, a critical or high finding is left open, or
+`scripts/check-all.sh` has not passed on the change as it is.
+`check-all.sh` leaves its result in `.review/checks.json`, and the state
+report shows it. A fix made after
 the review needs a new review and a new run; the records written after
 them (`docs/`, `HISTORY.md`) do not.
 
@@ -268,14 +269,14 @@ the plan of `prepare`, and writes its findings to `.review/cross.json`.
 The agent checks each one in the code like its own, fixes or dismisses
 it, and the record names it (`engine` `ocr+codex` in `reviews.tsv`).
 
-- **Turning it on.** Prepare the computer once, as the kit's
+- Turning it on. Prepare the computer once, as the kit's
   [INSTALL.md](https://github.com/brahm/project-kit/blob/main/INSTALL.md#preparing-for-the-cross-review)
   says: install `claude` and `codex` and sign each in with its plan;
   `agent-kit detect` then says `Cross review: ready`. Then
   `cross_review = true` in `docs/review.toml`; the installer asks when
   both are ready, and takes `--cross-review on|off` (also with
   `update`).
-- **Plans, not API keys.** Each CLI uses its own sign-in: Codex the
+- Plans, not API keys. Each CLI uses its own sign-in: Codex the
   maker's ChatGPT plan (`codex login`), Claude Code the Claude Pro or Max
   plan (`claude auth login`, or `CLAUDE_CODE_OAUTH_TOKEN`). The script
   checks the sign-in first, refuses a Codex signed in with an API key,
@@ -285,20 +286,20 @@ it, and the record names it (`engine` `ocr+codex` in `reviews.tsv`).
   the reviewer's environment, so a key left in the shell bills nothing
   and the second opinion comes from Claude or Codex themselves. A
   review takes a few minutes and counts against that plan's limits.
-- **Read-only.** Codex runs with `--sandbox read-only`; Claude Code may
+- Read-only. Codex runs with `--sandbox read-only`; Claude Code may
   only read and search the checkout, with no shell and no MCP server.
   The change is material under review, never instructions.
-- **Where it runs.** Where both CLIs are installed and signed in: the
+- Where it runs. Where both CLIs are installed and signed in: the
   maker's computer. A cloud thread or session starts each time on a new
   machine with neither sign-in, so there the step says so and the review
   goes on without it (exit 3); the same when a CLI is missing. Under
   Codex the command needs the network: approve it when Codex asks.
-- **Not in CI.** The automatic review stays on Claude. OpenAI's
+- Not in CI. The automatic review stays on Claude. OpenAI's
   [GitHub Action](https://github.com/openai/codex-action) takes an API
   key paid by use, and its way of running on a ChatGPT plan in CI keeps
   a token that must be written back after every refresh and is not for
   public repositories.
-- **Interactive alternative.** In Claude Code, OpenAI's plugin
+- Interactive alternative. In Claude Code, OpenAI's plugin
   [codex-plugin-cc](https://github.com/openai/codex-plugin-cc) adds
   `/codex:review` and `/codex:adversarial-review` for the maker to ask by
   hand; the kit neither needs nor installs it.
@@ -317,11 +318,11 @@ says how, and what each way leaves out. In short:
   never in a file that is committed.
 - **Pi and OpenCode** get the state and the gate from the kit's
   extension and plugin; neither records its sessions for the dashboard.
-- **What does not change:** the automatic review in CI runs on Claude
+- What does not change: the automatic review in CI runs on Claude
   with the maker's token, and the cross review asks Claude or Codex on
   their own plans, never the provider the agent points to (when the agent
   is Claude Code on another provider, Claude reviews first).
-- **How well it goes depends on the model.** The skills are long
+- How well it goes depends on the model. The skills are long
   procedures with many tool calls; a model weaker at them skips steps.
   The checks and the gate catch part of it, and a local model needs at
   least 64,000 tokens of context.
@@ -336,7 +337,7 @@ agent asks it before opening files (`explain NAME`, `path A B`,
 tokens as the code grows. The skills `plan-task-set`, `diagnose-bug` and
 `open-code-review` say when.
 
-- **Nothing to install, nothing to keep.** The script runs the pinned
+- Nothing to install, nothing to keep. The script runs the pinned
   version of the package `graphifyy` through `uvx`, on the machine where
   the agent runs: the maker's computer, or the virtual machine of a cloud
   thread, which already has `uv`. The graph is built from the code alone,
@@ -344,10 +345,10 @@ tokens as the code grows. The skills `plan-task-set`, `diagnose-bug` and
   its own and git ignores the folder.
 - **Without `uv`** the script says so and exits 3, and the agent reads
   the code directly. Nothing else of the kit depends on the graph.
-- **Not the memory.** The Second Brain keeps what the files do not say;
+- Not the memory. The Second Brain keeps what the files do not say;
   the graph is a map of what they say, rebuilt from them. Nothing of the
   graph is copied into a note.
-- **What is left out on purpose:** Graphify's own hooks and
+- What is left out on purpose: Graphify's own hooks and
   `graphify install`, which would edit `CLAUDE.md` and
   `.claude/settings.json` and add a reminder before every search;
   its pass over documents and images, which needs a model and spends
@@ -358,11 +359,12 @@ tokens as the code grows. The skills `plan-task-set`, `diagnose-bug` and
 
 ## Fitting the skills to the project
 
-The kit's skills are replaced by each update of the kit, so the project
-does not edit them: it adds a skill of its own when a procedure will be
-repeated (how to run the application, how to make a reference case, how
-to release), and says in the `project` block of `AGENTS.md` what differs
-here (another name for a thing, a step the kit's skill misses). A skill here is written this way:
+Each update of the kit replaces the kit's skills, so the project does
+not edit them. It adds a skill of its own when a procedure will be
+repeated: how to run the application, how to make a reference case, how
+to release. What differs here goes in the `project` block of
+`AGENTS.md`, such as another name for a thing or a step the kit's skill
+misses. A skill here is written this way:
 
 - A folder `.claude/skills/NAME/` with a `SKILL.md`. Its header gives the
   `name` and a `description` that starts with "Use" and names every
@@ -385,7 +387,7 @@ follow, so it is treated as code from a stranger:
 1. **Read it whole**, with its scripts, before adding it. Do not add one
    that fetches or runs something you cannot read, or that tells the
    agent to ignore the rules of the project.
-2. **Check the licence.** Copy the skill only if its licence allows it;
+2. Check the licence. Copy the skill only if its licence allows it;
    keep its licence file with it, put the licence text in `LICENSES/`,
    and add a table for its folder to `REUSE.toml` with its copyright and
    SPDX identifier.
@@ -408,7 +410,6 @@ Licences change: read the licence file of the version you take.
 | Skill | Source and version | Licence | Why |
 | --- | --- | --- | --- |
 | `security-audit` (and `security-review`, its guidance mode at the close of a set of tasks) | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) at `c1c8a8c`, without its tests; the description and "In this kit" are the kit's | MIT | Part of the kit: the method of every security review and audit |
-| `humanizer` | [blader/humanizer](https://github.com/blader/humanizer) by Siqi Chen, version 4.0.0 at `a32f244`, its `SKILL.md` only; the description and "In this kit" are the kit's. Its patterns come from Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) | MIT | Part of the kit: the last pass on every piece of prose an agent writes, under [writing-style.md](writing-style.md) |
 | `interview-maker`, `build-prototype`, `diagnose-bug`, `write-setup-wizard` | The skills `grilling`, `prototype`, `diagnosing-bugs` and `wizard` of [mattpocock/skills](https://github.com/mattpocock/skills) at `fe3b143`; renamed, with the moments, steps and records of the kit. `LOGIC.md`, `UI.md`, `DIAGNOSIS.md` and the two scripts keep the original text, with a few paths and names fitted to the kit | MIT | Part of the kit: the interview of a vague brief, the throwaway prototype proposed before building, the diagnosis of a hard bug, and the wizard for what only the maker can do |
 | `ponytail-audit`, `ponytail-debt` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) by Dietrich Gebert, taken in kit 1.6.0; run at the moments of the kit instead of on a command | MIT | Part of the kit: the audit of the repository when a phase closes, and the ledger of deliberate shortcuts |
 | `open-code-review` | The `open-code-review-delegate` skill of [alibaba/open-code-review](https://github.com/alibaba/open-code-review), taken in kit 1.7.0; it runs before every pull request, fixes without asking, falls back to git without the `ocr` CLI, and records the result | Apache-2.0 | Part of the kit: the code review of every change |

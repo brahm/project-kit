@@ -10,25 +10,25 @@ is changing that line.
 Do not skip a step because the task looks small. A step that does not
 apply is named in the report as skipped, with the reason.
 
-1. **Find what is known.** Read the state (`python3 scripts/status.py`),
+1. Find what is known. Read the state (`python3 scripts/status.py`),
    then `python3 scripts/brain.py find WORDS` with the words of the task.
-2. **Plan.** Follow `plan-task-set`: the list of what the task needs, in
+2. Plan. Follow `plan-task-set`: the list of what the task needs, in
    order, before the first change. Each item has its inventory row.
-3. **Specify.** When the behaviour of an item is not fully defined,
+3. Specify. When the behaviour of an item is not fully defined,
    follow `specify-work` before building it. A choice the maker did not
    make is recorded with `python3 scripts/kit.py decide ... --assumed`.
-4. **Build in small steps.** One item at a time. After each change, run
+4. Build in small steps. One item at a time. After each change, run
    the tests of what you changed, and fix a failure before the next item.
-5. **Validate.** Before calling an item done, follow
+5. Validate. Before calling an item done, follow
    `validate-against-reference`: the test or the reference that shows it
    works, cited by the item's id.
-6. **Review.** Run `python3 scripts/review.py classify`. When it asks for
+6. Review. Run `python3 scripts/review.py classify`. When it asks for
    a review, follow `open-code-review` and `security-review` and fix what
    they find.
-7. **Close.** Follow `close-task-set`: `python3 scripts/kit.py done`, the
+7. Close. Follow `close-task-set`: `python3 scripts/kit.py done`, the
    line in `HISTORY.md`, the entry in the project log, the dashboard, and
    `scripts/check-all.sh` until it passes.
-8. **Report.** Follow `report-to-maker`: the result first, the decisions
+8. Report. Follow `report-to-maker`: the result first, the decisions
    you assumed, what was left undone and where it went, and what you
    skipped.
 
@@ -58,7 +58,7 @@ before one except a prototype.
 | A phase ends, the kit is adopted, or an audit is asked | `ponytail-audit`, `security-audit` |
 | A pull request, a thread of work or a phase ends | `close-task-set`, `close-phase` |
 | Any report to the maker | `report-to-maker` |
-| Before prose you wrote is committed or sent | `humanizer` |
+| Before prose you wrote is committed or sent, or `check-prose.py` fails | `fix-prose` |
 | The maker corrects you, or a mistake repeats | `scripts/kit.py lesson` |
 | You learn something the next session will need | `update-brain` |
 | The template has a newer version | `update-from-template` |
@@ -72,7 +72,7 @@ is the code never written: solve the whole problem with least new code.
 - **Before you write**, read the task and the code it touches. List every
   place the change must reach (callers, tests, fixtures, config, exports)
   and what it could break for users. That is scope; extra features are not.
-- **Take the first option that fully works:** not needed (skip it, name
+- Take the first option that fully works: not needed (skip it, name
   it in one line; a vague request gets the smallest version that does the
   core job), already in this codebase, the standard library or platform,
   an installed dependency (never a new one for a few lines), one clear
@@ -86,7 +86,7 @@ is the code never written: solve the whole problem with least new code.
 - New non-trivial logic (a branch, a loop, a parser, money, security)
   leaves one small test; a trivial change needs none.
 - A known limit gets `shortcut: <limit>, <when to upgrade>`.
-- **Never cut:** validation at trust boundaries, error handling that
+- Never cut: validation at trust boundaries, error handling that
   prevents data loss, security, accessibility, anything the maker asked for.
 - Every report ends with what you skipped or did not check, and any risk.
 

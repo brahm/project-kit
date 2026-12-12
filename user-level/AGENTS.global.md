@@ -32,7 +32,7 @@ organise. Where a project's own rules differ, the project wins.
 6. **Report** the outcome first, then what it depends on, what you
    assumed, and what was left undone and where it went: plain words, full
    sentences, absolute dates. Before prose is committed or sent, remove
-   the signs of AI writing (the `humanizer` skill, when you have it).
+   the signs of AI writing (`scripts/check-prose.py`, when the project has it).
 7. **A project just made from the template** (its `init-project.sh` is
    still there, or its AGENTS.md says it has not been started): follow
    the `start-project` skill at once, with what the maker wrote as the
