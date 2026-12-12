@@ -14,7 +14,7 @@ added under [The technology of this project](#the-technology-of-this-project).
 ## Design
 
 1. **The smallest complete change.** Climb the ladder of
-   [AGENTS.md](../AGENTS.md#how-the-code-is-written) and stop at the first
+   [docs/guided.md](guided.md#how-the-code-is-written) and stop at the first
    rung that holds: not needed, already in the code, the standard library
    or the platform, an installed dependency, one line, and only then the
    minimum that works. No option, layer or parameter for a need nobody

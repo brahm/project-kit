@@ -5,6 +5,23 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.1.6 (2026-12-12)
+
+* Changed: `AGENTS.md` is rewritten around what must hold, each rule
+  with what proves it: who decides (rules 1 to 3), what must hold (4 to
+  12), writing and reporting (13 and 14), and where things are. It has
+  14 rules instead of 24 and about 40% of the words. A project that
+  cites a rule by number checks it: rule 3 is now rules 1 to 3, rule 1 is
+  4, rules 13 and 14 are 7, rules 19 to 22 are 11, and rule 23 is 12.
+* Changed: the moments table, the full ponytail ladder and the rules on
+  prioritizing and working lean move to `docs/guided.md`, which the
+  guided profile follows. In the frontier profile the skills apply by
+  their description. `ponytail.py context` and `run.py --off block:`
+  read the block there too.
+* Removed: the hooks that reminded of the Second Brain
+  (`brain.py nudge`) and gave every subagent the ponytail section
+  (`ponytail.py context`). The scripts keep both commands.
+
 ## Changes in 2.0.0-alpha.1.5 (2026-12-12)
 
 * Added: six rounds of the evaluation on Sonnet at the commit 26a7ed1

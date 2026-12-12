@@ -34,14 +34,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/scripts/brain.py\" nudge 2>/dev/null || true"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
             "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/scripts/check-records.py\" --stop 2>/dev/null || true",
             "timeout": 60
           }
@@ -53,16 +45,6 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/scripts/sessions.py\" record 2>/dev/null || true",
             "timeout": 60
-          }
-        ]
-      }
-    ],
-    "SubagentStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/scripts/ponytail.py\" context SubagentStart 2>/dev/null || true"
           }
         ]
       }

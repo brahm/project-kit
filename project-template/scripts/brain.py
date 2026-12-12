@@ -18,7 +18,7 @@ index   Rewrites the table of notes in docs/brain/README.md from the notes.
 check   Fails when a note has no title, no summary or no valid Updated
         date, when its name is not lower case with hyphens, or when the
         table of notes is out of date. scripts/check-all.sh runs it.
-nudge   The Claude Code Stop hook of .claude/settings.json. When the work
+nudge   A Claude Code Stop hook, off in the kit since 2.0. When the work
         changed files and no note of the brain, it asks the agent once,
         for that set of files, whether something learned should be
         written down (the update-brain skill). It never fails.

@@ -12,7 +12,7 @@ conflicts with a current decision, they stop and ask the maker. What the
 maker left unspecified and the work needs, an agent settles so that the
 work keeps moving, and records here with its reason and the status
 "Current (assumed, not contested)" until the maker confirms it or replaces
-it. Rule 3 of [AGENTS.md](../AGENTS.md) draws the line.
+it. Rules 1 to 3 of [AGENTS.md](../AGENTS.md) draws the line.
 
 ## Current
 

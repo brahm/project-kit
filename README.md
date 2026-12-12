@@ -76,7 +76,7 @@ Each piece goes in only when the one below it cannot do the job:
 
 1. **Automatic checks**, the base. `scripts/check-all.sh`, hooks and the
    CI fail by themselves when something is forgotten.
-2. **A short skill at the right moment.** 22 skills, each with its moment.
+2. **A short skill at the right moment.** 19 skills, each with its moment.
    You never invoke one.
 3. **A rule**, in `AGENTS.md`, only when nothing else will do.
 
@@ -102,7 +102,7 @@ loses track.
 | **Grounding** | `scripts/status.py` gives the state before the first step. `scripts/brain.py find` returns what the project already knows, before a task and before any question to the maker. The goals, decisions and scope in `docs/` come before a choice. The code graph answers who calls what from the code as it is today. A bug is reproduced by a test before any theory, a security finding counts only with a concrete result, and behaviour is compared with its reference before it is called done |
 
 Each needs the other. The harness makes the grounding happen: a hook shows
-the state, another reminds the agent to write down what it learned, and a
+the state, another asks for the records of a change that has none, and a
 check fails when a change has no record. The grounding gives the harness
 something real to check against: the review compares a change with the
 rules written for each file, and the checks compare the records with
@@ -118,7 +118,7 @@ review and the checks of the CI still hold at each pull request.
 
 | Folder | What it is | Where it goes |
 | --- | --- | --- |
-| `project-template/` | The repository model: `AGENTS.md`, `docs/`, 22 skills, hooks, scripts, and CI with an automatic review | Each project |
+| `project-template/` | The repository model: `AGENTS.md`, `docs/`, 19 skills, hooks, scripts, and CI with an automatic review | Each project |
 | `user-level/` | Your rules and defaults for every project, such as "ask me before a prototype" | Your computer |
 | `install.sh` | One command that finds where it runs and installs accordingly: a new project, a project under way, or an update | Each project |
 | `desktop/` | Instructions and zipped skills for the Claude and ChatGPT desktop apps | No repository |
@@ -288,10 +288,10 @@ backlog items, ranked by importance. One step stays with you:
   `gh pr create` while the change has no recorded review, or has an open
   critical or high finding.
 
-## The 22 skills, and when they run
+## The 19 skills, and when they run
 
 You never invoke a skill. Each reaches the agent three ways: the table of
-rule 2 of `AGENTS.md`, which every agent reads; the description of each
+`docs/guided.md`, which the guided profile follows; the description of each
 skill, by which Claude Code, Codex, Gemini CLI, Copilot, Cursor and Pi
 pick it; and the state report at the start of a session. One skill runs
 the next: `plan-task-set` names the skills a task calls for,
@@ -509,7 +509,7 @@ session opens and refuse a pull request without a review.
 
 | Agent | What it reads | What the script does |
 | --- | --- | --- |
-| Claude Code | `CLAUDE.md` (imports `AGENTS.md`), `.claude/skills/`, `.claude/settings.json` (the hooks that print the state when a session starts, give the rules to every subagent, recall the Second Brain, ask for the records of a change that has none, and record the session for the dashboard when the agent stops, refuse a pull request without a code review, and the allowed check scripts) | Keeps them |
+| Claude Code | `CLAUDE.md` (imports `AGENTS.md`), `.claude/skills/`, `.claude/settings.json` (the hooks that print the state when a session starts, ask for the records of a change that has none, and record the session for the dashboard when the agent stops, refuse a pull request without a code review, and the allowed check scripts) | Keeps them |
 | Codex CLI (and Codex in ChatGPT) | `AGENTS.md`; skills in `.agents/skills/`; hooks in `.codex/hooks.json` | Links `.agents/skills` to `.claude/skills`; writes the hooks that print the state when a session starts, record each session for the dashboard and refuse a pull request without a code review (trust them once in `/hooks`) |
 | Gemini CLI | `GEMINI.md` by default; skills in `.agents/skills/` | Links `.agents/skills`; writes `.gemini/settings.json` so it reads `AGENTS.md`, with the hooks that print the state when a session starts and refuse a pull request without a code review. Gemini asks before it loads a skill |
 | GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md`, skills in `.claude/skills/`, `.github/hooks/` | Writes a pointer, and the hooks that print the state when a session starts and refuse a pull request without a code review |
@@ -521,7 +521,7 @@ session opens and refuse a pull request without a review.
 On Windows, run it in WSL ([INSTALL.md](INSTALL.md#windows)). Claude Code
 asks once whether you trust the folder; accept it, or the project's
 allowed scripts keep asking for permission. An agent with no hook for
-the start of a session runs `python3 scripts/status.py` first, as rule 1
+the start of a session runs `python3 scripts/status.py` first, as rule 4
 of `AGENTS.md` says.
 
 In the cloud (a cloud session of Claude Code, or a thread of a Claude
@@ -571,7 +571,7 @@ asks what the project is and fills in the instructions for you to paste.
   Second Brain, citing the records rather than copying them.
 - **Who decides**: the maker, the goal and the scope; the agent, on the
   record, what was left open; the agent, the how.
-- **Prioritize before executing**, and say the order.
+- **Prioritize before executing**, and say the order (guided profile).
 - **Consult before conflicting** with a decision of the maker; never pick
   a side silently.
 - **Specify before building**, as much as the work needs: acceptance
@@ -600,7 +600,7 @@ asks what the project is and fills in the instructions for you to paste.
 - **Tests**: those of the change while working, all once before
   finishing; one good test for risky logic, not coverage; a bug is fixed
   with a test that fails first; never loosened to pass.
-- **Work lean, on the task**: read only what the task touches; tokens and
+- **Work lean, on the task** (guided profile): read only what the task touches; tokens and
   the maker's attention are part of the cost. A `TODO` met on the way is
   information, not a task.
 - **No stale notes**: every `TODO`, `FIXME`, `XXX` or `HACK` cites an open
@@ -614,7 +614,8 @@ asks what the project is and fills in the instructions for you to paste.
   inside a body only the why the code cannot show; plain words, outcome first; every piece of prose the agent writes
   goes through `humanizer` before it is committed or sent.
 
-The full text is `project-template/AGENTS.md`.
+The full text is `project-template/AGENTS.md`, and for the guided
+profile `project-template/docs/guided.md`.
 
 ## Getting started
 

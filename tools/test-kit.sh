@@ -46,7 +46,7 @@ for name in skills:
     if len(text.splitlines()) > 70 and name not in ('security-audit', 'humanizer'):
         problems.append(f'{name}: longer than 70 lines; move detail to a page of docs')
 # Every skill is named where an agent or the maker learns that it exists.
-for page in ('project-template/AGENTS.md', 'README.md', 'LEIA-ME.md', 'desktop/project-instructions.md'):
+for page in ('project-template/docs/guided.md', 'README.md', 'LEIA-ME.md', 'desktop/project-instructions.md'):
     text = (kit / page).read_text(encoding='utf-8')
     problems += [f'{page} does not name the skill {name}' for name in skills if name not in text]
 count = (kit / 'project-template/TEMPLATE.md').read_text(encoding='utf-8')
@@ -586,7 +586,7 @@ sed -i 's/^| L-001 | \(.*\) | guarded |$/| L-001 | \1 | open |/' docs/lessons.md
 state=$(python3 scripts/status.py)
 has "$state" 'Decisions assumed and not yet confirmed by the maker: D-003'
 has "$state" 'Lessons without a guard yet: L-001'
-has "$state" 'give each its guard (rule 23)'
+has "$state" 'give each its guard (rule 12)'
 python3 scripts/check-docs.py
 python3 scripts/dashboard.py --no-prs --out "$WORK/site/index.html" >/dev/null
 page=$(cat "$WORK/site/index.html")
@@ -722,8 +722,8 @@ git checkout -q README.md HISTORY.md docs/project-log.md && rm tool.py
 python3 - <<'PYJ'
 import json
 hooks = json.load(open('.claude/settings.json'))['hooks']
-assert 'brain.py" nudge' in hooks['Stop'][0]['hooks'][0]['command'], 'the Stop hook does not run the nudge'
-assert 'check-records.py" --stop' in hooks['Stop'][1]['hooks'][0]['command'], 'the Stop hook does not ask for the records'
+assert 'check-records.py" --stop' in hooks['Stop'][0]['hooks'][0]['command'], 'the Stop hook does not ask for the records'
+assert 'SubagentStart' not in hooks and 'nudge' not in json.dumps(hooks), 'a reminder hook is back (measured off in 2.0)'
 PYJ
 echo 'ok'
 
@@ -1133,12 +1133,12 @@ for task in $(python3 "$KIT/tools/eval/run.py" --list | cut -f1); do
 done
 must_fail 'an agent run outside a container' 'add --sandboxed' \
     python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent claude
-python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent solution --off skill:humanizer --off rule:16 \
-    --off hook:brain.py --results "$WORK/eval.tsv" >/dev/null || fail 'a run with pieces taken away'
-has "$(tail -n 1 "$WORK/eval.tsv")" 'skill:humanizer,rule:16,hook:brain.py'
+python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent solution --off skill:humanizer --off rule:14 \
+    --off hook:check-records.py --results "$WORK/eval.tsv" >/dev/null || fail 'a run with pieces taken away'
+has "$(tail -n 1 "$WORK/eval.tsv")" 'skill:humanizer,rule:14,hook:check-records.py'
 python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent solution --off block:ponytail \
     --results "$WORK/eval.tsv" --keep "$WORK/eval-keep" >/dev/null || fail 'a run without the ponytail block'
-! grep -q 'ponytail begin' "$WORK/eval-keep/06-docs-only-solution-1/AGENTS.md" || fail '--off block:ponytail left the block'
+! grep -q 'ponytail begin' "$WORK/eval-keep/06-docs-only-solution-1/docs/guided.md" || fail '--off block:ponytail left the block'
 must_fail 'a rule that does not exist' 'has no rule 99' \
     python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent solution --off rule:99 --results "$WORK/eval.tsv"
 # OpenCode and Pi, faked: each prints the JSON lines of its mode and applies the right answer.
