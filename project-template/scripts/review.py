@@ -700,11 +700,17 @@ def github_guards(repo, branch):
     except (OSError, ValueError, KeyError, TypeError):
         pass
     ask = lambda path: json.loads(subprocess.run(['gh', 'api', path], capture_output=True, text=True,
-                                                 timeout=10, check=True).stdout)
+                                                 timeout=5, check=True).stdout)
+    where = f'repos/{repo}/{{}}/{urllib.parse.quote(branch, safe="")}'
     try:
-        rules = ask(f'repos/{repo}/rules/branches/{urllib.parse.quote(branch)}')
-        guarded = any(r.get('type') == 'required_status_checks' for r in rules) \
-            or bool(ask(f'repos/{repo}/branches/{urllib.parse.quote(branch)}').get('protected'))
+        # A ruleset, or the classic protection, that requires checks: not one that only asks for a review.
+        guarded = any(r.get('type') == 'required_status_checks' for r in ask(where.format('rules/branches')))
+        if not guarded:
+            try:
+                guarded = bool(ask(where.format('branches') + '/protection/required_status_checks'))
+            except subprocess.CalledProcessError as error:
+                if not re.search(r'HTTP 40[34]', error.stderr or ''):
+                    raise           # 404: no such rule; 403: GitHub Free, private
     except (OSError, ValueError, AttributeError, subprocess.SubprocessError):
         guarded = None              # asked again in an hour, not at every start
     GUARD.parent.mkdir(exist_ok=True)
@@ -774,6 +780,7 @@ def gate(args):
 
 
 def check(_args):
+    """The pre-push hook. Only a failure of check-all.sh refuses a push, never an error of the hook."""
     try:
         why = verdict()
     except Exception:
@@ -781,13 +788,14 @@ def check(_args):
     if why:
         print(f'review: warning: {why}', file=sys.stderr)
     try:
-        local = situation()[0] == 'local'
-    except Exception:
-        local = False
-    if not local or os.environ.get('KIT_REVIEW_GATE') == 'off':
+        if situation()[0] != 'local' or os.environ.get('KIT_REVIEW_GATE') == 'off':
+            return 0
+        # No server runs the checks of this project: the hook does, and refuses the push while they fail.
+        done = subprocess.run(['bash', str(ROOT / 'scripts' / 'check-all.sh')], cwd=ROOT)
+    except Exception as error:
+        print(f'review: the checks could not run before the push ({error}); run scripts/check-all.sh.',
+              file=sys.stderr)
         return 0
-    # No server runs the checks of this project: the hook does, and refuses the push while they fail.
-    done = subprocess.run(['bash', str(ROOT / 'scripts' / 'check-all.sh')], cwd=ROOT)
     if done.returncode:
         print('review: push refused: scripts/check-all.sh fails, and no server checks this project. '
               'Fix what it reports and push again.', file=sys.stderr)

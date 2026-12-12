@@ -33,6 +33,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 import tomllib
 import zoneinfo
 
@@ -42,6 +43,8 @@ START_SKILL = '.claude/skills/start-project/SKILL.md'
 MAX_ITEMS = 8          # rows listed per phase before "and N more"
 MAX_TEXT = 90          # characters of an item's sentence that are shown
 # The checks of scripts/check-all.sh that take a second, run at every start.
+# Their time together stays far below the 30 seconds the hooks of the agents give this script.
+FAST_SECONDS = 12
 FAST = [('Backlog register', ['check-backlog.py']), ('Security register', ['security.py', 'check']),
         ('Second Brain', ['brain.py', 'check']), ('Pages', ['check-docs.py']),
         ('Evidence of the items done', ['check-evidence.py'])]
@@ -79,11 +82,15 @@ def git(*args):
 
 def red_checks():
     """One line for each fast check that fails now, with its last words; [] when all pass."""
-    out = []
+    out, end = [], time.monotonic() + FAST_SECONDS
     for name, args in FAST:
+        left = end - time.monotonic()
+        if left <= 0:
+            out.append(f'Not run, for lack of time: {name} and the checks after it.')
+            break
         try:
             done = subprocess.run([sys.executable, str(ROOT / 'scripts' / args[0]), *args[1:]], cwd=ROOT,
-                                  capture_output=True, text=True, timeout=60)
+                                  capture_output=True, text=True, timeout=left)
         except (OSError, subprocess.SubprocessError):
             continue
         if done.returncode:

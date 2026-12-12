@@ -936,7 +936,7 @@ cat >"$WORK/guard-gh/gh" <<'SH'
 #!/bin/sh
 case "$2" in
     */rules/branches/main) if [ -n "${FAKE_RULES:-}" ]; then echo '[{"type": "required_status_checks"}]'; else echo '[]'; fi ;;
-    */branches/main) echo '{"protected": false}' ;;
+    */branches/main/protection/required_status_checks) echo 'gh: Branch not protected (HTTP 404)' >&2; exit 1 ;;
     *) exit 1 ;;
 esac
 SH
