@@ -17,7 +17,9 @@ The rules (project-template/AGENTS.md, from "Who decides" to "Where things
 are"), the skills (their names and descriptions) and the steps of the
 guided profile (project-template/docs/guided.md) have copies written by
 hand for other places: user-level/AGENTS.global.md, desktop/
-project-instructions.md, README.md and LEIA-ME.md. tools/in-step.tsv keeps,
+project-instructions.md, README.md and LEIA-ME.md. The table of
+guarantees (docs/kit.md) has its copy in what OTHER-MODELS.md and
+OUTROS-MODELOS.md say each case leaves out. tools/in-step.tsv keeps,
 for each copy, a short hash of what it restates, as it was when it was last
 brought in step with. When they change, the copy is stale until someone
 reads it again, brings it in step, and runs --stamp with its path.
@@ -43,11 +45,13 @@ REVIEW = KIT / 'project-template' / '.github' / 'workflows' / 'review.yml'
 KIT_REVIEW = KIT / '.github' / 'workflows' / 'review.yml'
 AGENTS = KIT / 'project-template' / 'AGENTS.md'
 GUIDED = KIT / 'project-template' / 'docs' / 'guided.md'
-PARTS = ('rules', 'skills', 'guided')
+PARTS = ('rules', 'skills', 'guided', 'guarantees')
+KIT_MD = KIT / 'project-template' / 'docs' / 'kit.md'
 IN_STEP = KIT / 'tools' / 'in-step.tsv'
 # Each copy, and what it restates: the rules, the skills, or both.
 COPIES = {'user-level/AGENTS.global.md': ('rules',), 'desktop/project-instructions.md': ('rules', 'skills', 'guided'),
-          'README.md': ('rules', 'skills'), 'LEIA-ME.md': ('rules', 'skills')}
+          'README.md': ('rules', 'skills'), 'LEIA-ME.md': ('rules', 'skills'),
+          'OTHER-MODELS.md': ('guarantees',), 'OUTROS-MODELOS.md': ('guarantees',)}
 # What changes from the template's review to the kit's: the paths of the
 # template's pages and script, and the language of the maker.
 KIT_PATHS = [
@@ -112,7 +116,11 @@ def sources():
     skills = ''.join(re.match(r'---\n(.*?)\n---\n', (s / 'SKILL.md').read_text(encoding='utf-8'), re.S).group(1)
                      for s in sorted(SKILLS.iterdir()) if (s / 'SKILL.md').is_file())
     digest = lambda t: hashlib.sha256(' '.join(t.split()).encode()).hexdigest()[:12]
-    return {'rules': digest(text[start:end]), 'skills': digest(skills), 'guided': digest(GUIDED.read_text(encoding='utf-8'))}
+    guarantees = re.search(r'^## Guarantees\n.*?(?=^## )', KIT_MD.read_text(encoding='utf-8'), re.S | re.M)
+    if not guarantees:
+        sys.exit('tools/build-kit.py: project-template/docs/kit.md no longer has the section "Guarantees"')
+    return {'rules': digest(text[start:end]), 'skills': digest(skills), 'guided': digest(GUIDED.read_text(encoding='utf-8')),
+            'guarantees': digest(guarantees.group(0))}
 
 
 def read_in_step():

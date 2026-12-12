@@ -7,6 +7,10 @@ skill).
 
 ## Changes in 2.0.0-alpha.3.2 (2026-12-12)
 
+* Changed: `OTHER-MODELS.md` and `OUTROS-MODELOS.md` say that what keeps
+  a change with red checks out of main depends on where the project
+  lives, not on the agent, as the table "Guarantees" of `docs/kit.md`
+  says. The check of the copies keeps them in step with that table.
 * Added: `tools/migrate-1x.py` takes a project of the kit 1.x to 2.0,
   and `install.sh update` runs it on a new branch `agent-kit-2.0`. It
   fetches the template of the project's version (the commit of

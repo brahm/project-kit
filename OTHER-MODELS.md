@@ -72,9 +72,19 @@ Whatever the way, three things stay as they are:
 
 ## What each case leaves out
 
+What stops a change with red checks from reaching main does not depend
+on the agent. It depends on where the project lives, as the table
+"Guarantees" of `docs/kit.md` in the template says. On GitHub with
+required checks, the server refuses the merge whatever the agent did. On
+a private repository of GitHub Free, nothing on the server stops it, and
+the agent's gate and the state report are what is left. With no remote
+on GitHub, the `pre-push` hook runs the checks and refuses the push. The
+agent changes what happens before that, in the session:
+
 | | Claude Code, Claude plan | Claude Code, another provider | Claude Code, local model | Pi | OpenCode |
 | --- | --- | --- | --- | --- | --- |
 | Rules (`AGENTS.md`) and skills | Yes | Yes | Yes | Yes | Yes |
+| The guarantees of where the project lives (the CI, the rules of main, the `pre-push` hook) | Yes | Yes | Yes | Yes | Yes |
 | State when a session starts | Yes | Yes | Yes | Yes, once the project is trusted | Yes, by an experimental hook of OpenCode |
 | Gate: no pull request without a code review | Yes | Yes | Yes | Yes, once the project is trusted | Yes |
 | Record of each session in the dashboard | Yes | Yes | Yes | No | No |

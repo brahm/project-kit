@@ -40,9 +40,11 @@ are editing.
    `user-level/AGENTS.global.md` keeps the few that hold in a project
    without the kit (it is read in every session of every project, so it
    stays short), and the tables of `README.md` and `LEIA-ME.md` list them
-   and the skills. A change to a rule or a skill changes all of these in
-   the same pull request: read each again, bring it in step, and mark it
-   with `tools/build-kit.py --stamp COPY`. Until then the check fails.
+   and the skills. `OTHER-MODELS.md` and `OUTROS-MODELOS.md` restate the
+   guarantees of `docs/kit.md`. A change to any of these sources changes
+   its copies in the same pull request: read each again, bring it in
+   step, and mark it with `tools/build-kit.py --stamp COPY`. Until then
+   the check fails.
 3. **Run `tools/build-kit.py`** after changing a skill or the template's
    `review.yml`: it rebuilds the zips of `desktop/claude-skills/` and the
    kit's own `.github/workflows/review.yml`.

@@ -72,9 +72,19 @@ Seja qual for o caminho, três coisas não mudam:
 
 ## O que cada caso deixa de fora
 
+O que impede uma mudança com verificações vermelhas de chegar à main não
+depende do agente. Depende de onde o projeto mora, como diz a tabela
+"Guarantees" do `docs/kit.md` do modelo. No GitHub com verificações
+obrigatórias, o servidor recusa o merge, faça o agente o que fizer. Num
+repositório privado do GitHub Free, nada no servidor impede, e sobram a
+trava do agente e o relatório de estado. Sem remoto no GitHub, o hook
+`pre-push` roda as verificações e recusa o push. O agente muda o que
+acontece antes disso, na sessão:
+
 | | Claude Code, plano do Claude | Claude Code, outro fornecedor | Claude Code, modelo local | Pi | OpenCode |
 | --- | --- | --- | --- | --- | --- |
 | Regras (`AGENTS.md`) e skills | Sim | Sim | Sim | Sim | Sim |
+| As garantias de onde o projeto mora (o CI, as regras da main, o hook `pre-push`) | Sim | Sim | Sim | Sim | Sim |
 | Estado no início da sessão | Sim | Sim | Sim | Sim, depois que você confia no projeto | Sim, por um hook experimental do OpenCode |
 | Trava: nenhum pull request sem revisão de código | Sim | Sim | Sim | Sim, depois que você confia no projeto | Sim |
 | Registro de cada sessão no painel | Sim | Sim | Sim | Não | Não |
