@@ -35,7 +35,8 @@ The agents:
             wrong one, at no cost.
 
 --off takes one piece away before the base commit, so that its effect can
-be measured: hook:TEXT drops every hook of .claude/settings.json whose
+be measured: hooks drops every hook of every agent and the git hook,
+hook:TEXT drops every hook of .claude/settings.json whose
 command contains TEXT, skill:NAME switches the skill off, rule:N deletes
 rule N of AGENTS.md, and block:NAME deletes the block of AGENTS.md (or docs/guided.md) between
 its <!-- NAME begin --> and <!-- NAME end --> marks (block:ponytail). Give it several times to take several away.
@@ -99,7 +100,18 @@ def lay(source, project):
 def take_off(project, piece):
     """Removes one piece of the kit from the project, for --off."""
     kind, _, what = piece.partition(':')
-    if kind == 'hook':
+    if piece == 'hooks':
+        # Every hook of every agent, and the git hook: what the kit guarantees without them.
+        for name in ('.claude/settings.json', '.gemini/settings.json'):
+            path = project / name
+            if path.is_file():
+                settings = json.loads(path.read_text(encoding='utf-8'))
+                settings.pop('hooks', None)
+                path.write_text(json.dumps(settings, indent=2) + '\n', encoding='utf-8')
+        for name in ('.codex/hooks.json', '.cursor/hooks.json', '.github/hooks/review-gate.json', '.git/hooks/pre-push',
+                     '.pi/extensions/project-kit.js', '.opencode/plugins/project-kit.js'):
+            (project / name).unlink(missing_ok=True)
+    elif kind == 'hook':
         path = project / '.claude/settings.json'
         settings = json.loads(path.read_text(encoding='utf-8'))
         for event, groups in list(settings.get('hooks', {}).items()):
@@ -140,7 +152,7 @@ def take_off(project, piece):
         else:
             sys.exit(f'--off {piece}: neither AGENTS.md nor docs/guided.md has a block {what}')
     else:
-        sys.exit(f'--off {piece}: give hook:TEXT, skill:NAME, rule:N or block:NAME')
+        sys.exit(f'--off {piece}: give hooks, hook:TEXT, skill:NAME, rule:N or block:NAME')
 
 
 def profiles(project):

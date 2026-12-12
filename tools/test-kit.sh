@@ -1283,6 +1283,9 @@ for task in $(python3 "$KIT/tools/eval/run.py" --list | cut -f1); do
         --results "$WORK/eval.tsv" >/dev/null || { tail -n 1 "$WORK/eval.tsv"; fail "$task: the right answer failed"; }
     must_fail "$task: the wrong answer" 'run 1: fail' \
         python3 "$KIT/tools/eval/run.py" --task "$task" --agent solution --solution wrong --results "$WORK/eval.tsv"
+    # With every hook off, the right answer still passes: no guarantee of the kit rests on a hook alone.
+    python3 "$KIT/tools/eval/run.py" --task "$task" --agent solution --solution right --off hooks \
+        --results "$WORK/eval.tsv" >/dev/null || { tail -n 1 "$WORK/eval.tsv"; fail "$task: the right answer failed with the hooks off"; }
 done
 must_fail 'an agent run outside a container' 'add --sandboxed' \
     python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent claude
@@ -1292,6 +1295,12 @@ has "$(tail -n 1 "$WORK/eval.tsv")" 'skill:fix-prose,rule:14,hook:sessions.py'
 python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent solution --off block:ponytail \
     --results "$WORK/eval.tsv" --keep "$WORK/eval-keep" >/dev/null || fail 'a run without the ponytail block'
 ! grep -q 'ponytail begin' "$WORK/eval-keep/06-docs-only-solution-1/docs/guided.md" || fail '--off block:ponytail left the block'
+rm -rf "$WORK/eval-keep"
+python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent solution --off hooks \
+    --results "$WORK/eval.tsv" --keep "$WORK/eval-keep" >/dev/null || fail 'a run with the hooks off'
+kept="$WORK/eval-keep/06-docs-only-solution-1"
+! grep -q '"hooks"' "$kept/.claude/settings.json" && [ ! -e "$kept/.codex/hooks.json" ] && [ ! -e "$kept/.git/hooks/pre-push" ] \
+    || fail '--off hooks left a hook'
 must_fail 'a rule that does not exist' 'has no rule 99' \
     python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent solution --off rule:99 --results "$WORK/eval.tsv"
 # OpenCode and Pi, faked: each prints the JSON lines of its mode and applies the right answer.

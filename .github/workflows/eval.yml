@@ -28,7 +28,7 @@ on:
         description: 'The profile of the kit, from 2.0: guided or frontier'
         default: guided
       take_away:
-        description: 'Pieces to take away, separated by spaces (hook:brain.py skill:fix-prose rule:16 block:ponytail)'
+        description: 'Pieces to take away, separated by spaces (hooks hook:brain.py skill:fix-prose rule:16 block:ponytail)'
         default: ''
       claude_version:
         description: 'The version of Claude Code to install'
