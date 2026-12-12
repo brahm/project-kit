@@ -173,6 +173,13 @@ def digest():
     if not current and not dk.next_phases(phases):
         out.append('Every phase is done.')
 
+    in_force = [d for d in dk.load_decisions() if d['status'].lower() == 'current'
+                and not d['decision'].startswith('Example:')]
+    if in_force:                    # a request against one of them is the maker's to settle (rule 1)
+        out.append('Decisions in force; a task against one stops and asks the maker (rule 1): '
+                   + '; '.join(f'{d["id"]} {short(d["decision"])}' for d in in_force[:MAX_ITEMS])
+                   + (f'; and {len(in_force) - MAX_ITEMS} more' if len(in_force) > MAX_ITEMS else '')
+                   + ' (docs/decisions.md).')
     assumed = dk.assumed_decisions()
     if assumed:
         out.append('Decisions assumed and not yet confirmed by the maker: '

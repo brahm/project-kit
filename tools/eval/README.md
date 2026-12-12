@@ -45,7 +45,8 @@ runs `codex exec` on the ChatGPT plan that Codex is signed in with;
 `opencode run --format json --auto`, and the `pi` agent `pi --mode json`,
 each on what it is signed in with (a ChatGPT plan, OpenRouter, a model on
 the computer); `--model` is named as the agent names it
-(`provider/model` for OpenCode), and `PI_ARGS` passes more to Pi. The
+(`provider/model` for OpenCode), and `PI_ARGS` passes more to Pi, which runs with `--approve` so that it loads
+the kit's extension in the run's new project. The
 `antigravity` agent runs `agy -p --output-format json` on the Google plan
 that Antigravity is signed in with, `--model` being a slug of `agy
 models`; the project must be trusted once in Antigravity for its hooks to

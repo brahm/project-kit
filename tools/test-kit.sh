@@ -702,6 +702,13 @@ state=$(python3 scripts/status.py)
 has "$state" 'Decisions assumed and not yet confirmed by the maker: D-003'
 has "$state" 'Lessons without a guard yet: L-001'
 has "$state" 'give each its guard (rule 12)'
+# A decision of the maker reaches the agent at the start of the session,
+# so that a task against it stops; an assumed one is listed as assumed only.
+python3 scripts/kit.py decide 'acme uses nothing but the standard library' >/dev/null
+state=$(python3 scripts/status.py)
+has "$state" 'Decisions in force; a task against one stops and asks the maker (rule 1): '
+grep -q '^Decisions in force.* acme uses nothing but the standard library' <<<"$state" || fail 'a current decision is missing from the state'
+! grep -q '^Decisions in force.*D-003 ' <<<"$state" || fail 'an assumed decision is listed as in force'
 python3 scripts/check-docs.py
 python3 scripts/dashboard.py --no-prs --out "$WORK/site/index.html" >/dev/null
 page=$(cat "$WORK/site/index.html")

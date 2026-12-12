@@ -5,6 +5,17 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.3.3 (2026-12-12)
+
+* Changed: the state at the start of a session (`scripts/status.py`)
+  lists the decisions of the maker in force, so that a task against one
+  stops and asks. On the same model, OpenCode and Pi built against the
+  decision of task 3 of the evaluation, and Claude Code did not; the step
+  "find what is known" of the guided profile had not shown it.
+* Fixed: the evaluation runs Pi with `--approve`. A run's project is
+  new, and Pi skipped the kit's extension, its hooks, in a project not
+  yet trusted.
+
 ## Changes in 2.0.0-alpha.3.2 (2026-12-12)
 
 * Added: the launch round of the evaluation at the commit cf8482c, on

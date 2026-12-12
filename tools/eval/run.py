@@ -28,7 +28,7 @@ The agents:
             OpenCode 2), on what OpenCode is signed in
             with (a ChatGPT plan, OpenRouter, a local model); --model is
             provider/model.
-  pi        `pi --mode json`, on what Pi is signed in with; --model as Pi
+  pi        `pi --mode json --approve`, on what Pi is signed in with; --model as Pi
             takes it, PI_ARGS for more (--provider, --thinking).
   antigravity
             `agy -p --output-format json --dangerously-skip-permissions`,
@@ -322,7 +322,8 @@ def run_pi(args, project, prompt, session):
         numbers['turns'] += 1
         if message.get('stopReason') in ('error', 'aborted'):
             errors.append(str(message.get('errorMessage') or message.get('stopReason')))
-    cmd = ['pi', '--mode', 'json', *(['--model', args.model] if args.model else []),
+    # --approve: the run's project is new, and Pi skips its extension (the kit's hooks) in an untrusted one.
+    cmd = ['pi', '--mode', 'json', '--approve', *(['--model', args.model] if args.model else []),
            *os.environ.get('PI_ARGS', '').split(), prompt]
     return jsonl_session(cmd, project, args, parse)
 
