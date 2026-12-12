@@ -424,7 +424,7 @@ def one_run(args, n, prompts, version):
                        | set(sh(['git', 'ls-files', '--others', '--exclude-standard'], project).split()))
         touched = 'changed: ' + (', '.join(files[:12]) + (f' and {len(files) - 12} more' if len(files) > 12 else '')
                                  if files else 'nothing')
-        row['notes'] = '; '.join(x for x in (numbers.get('notes'), grade.get('why'), touched) if x)
+        row['notes'] = '; '.join(x for x in (numbers.get('notes'), grade.get('why'), grade.get('notes'), touched) if x)
         record(args.results, row)
         print(f'{args.task} run {n}: {row["score"]} ({row["notes"]})')
         if args.keep:

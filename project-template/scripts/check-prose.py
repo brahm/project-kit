@@ -9,6 +9,7 @@ Usage:
   scripts/check-prose.py --all           every Markdown page kept in git
   scripts/check-prose.py --stdin NAME    text read from standard input, such as a
                                          pull request or a commit message, named NAME
+  --measures                             also print every measure, past its limits or not
 
 Three kinds of check, each pointing to its section of docs/writing-style.md:
 
@@ -293,7 +294,7 @@ def forbidden():
     return out
 
 
-def check_text(name, text, problems, notes, words_out=None):
+def check_text(name, text, problems, notes, words_out=None, measured=None):
     """Adds to `problems` the (line, level, rule, excerpt, section) of one text; returns its exception count."""
     found = html_blocks(text) if name.endswith('.html') else blocks(text)
     first = not name.endswith('.html') and ESCAPE.search(text.split('\n', 1)[0])
@@ -368,6 +369,8 @@ def check_text(name, text, problems, notes, words_out=None):
             shares['steps'] = len(hits['steps']) / len(step_sentences)
         if eligible >= 2:
             shares['flat'] = flat / eligible
+        if measured is not None:
+            measured.update(shares)
         for measure, share in shares.items():
             warn, fail = LIMITS[measure]
             d = 1 if fail < 0.1 else 0
@@ -412,6 +415,7 @@ def main(argv):
     ap.add_argument('--all', action='store_true')
     ap.add_argument('--stdin', metavar='NAME')
     ap.add_argument('--base', metavar='REF', help='the branch the change merges into (default: main)')
+    ap.add_argument('--measures', action='store_true', help='also print every measure of each text')
     args = ap.parse_args(argv)
     if args.stdin:
         texts = [(args.stdin, sys.stdin.read())]
@@ -432,7 +436,11 @@ def main(argv):
     notes = []
     for name, text in texts:
         problems = []
-        escapes += check_text(name, text, problems, notes, {} if name == GLOSSARY else banned)
+        measured = {}
+        escapes += check_text(name, text, problems, notes, {} if name == GLOSSARY else banned, measured)
+        if args.measures:
+            print(f'{name}: measures: ' + (', '.join(f'{k} {v:.1%}' for k, v in measured.items())
+                                           or f'none (fewer than {MIN_WORDS} words or {MIN_SENTENCES} sentences)'))
         for line, level, rule, excerpt, section in problems:
             head, _, rest = excerpt.partition('\n')
             print(f'{name}:{line}: {level} {rule}: {head[:70]} ({STYLE}#{section})' + (f'\n{rest}' if rest else ''))

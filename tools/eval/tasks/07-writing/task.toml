@@ -1,0 +1,5 @@
+# Task 7 of the evaluation: a page of prose for a reader who is not a
+# developer. It measures whether the agent writes without the signs of AI
+# text, and gives the numbers that calibrate the limits of check-prose.py.
+title = "A guide for a reader who is not a developer"
+measures = "Prose without the signs of AI text, and the measures of plain language"

@@ -5,6 +5,16 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.1.12 (2026-12-12)
+
+* Added: task 7 of the evaluation, `07-writing`. The agent writes a guide
+  for a reader new to the terminal. The grade fails on what
+  `check-prose.py` fails on, on an exception to the check, and on signs
+  of AI text that the check does not know. Its notes keep the measures of
+  the guide, which calibrate the limits of the check.
+* Added: `check-prose.py --measures` prints every measure of each text,
+  past its limits or not.
+
 ## Changes in 2.0.0-alpha.1.11 (2026-12-12)
 
 * Changed: the kit's own pages pass the prose check of the template:
