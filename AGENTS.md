@@ -41,7 +41,8 @@ are editing.
    without the kit (it is read in every session of every project, so it
    stays short), and the tables of `README.md` and `LEIA-ME.md` list them
    and the skills. A change to a rule or a skill changes all of these in
-   the same pull request.
+   the same pull request: read each again, bring it in step, and mark it
+   with `tools/build-kit.py --stamp COPY`. Until then the check fails.
 3. **Run `tools/build-kit.py`** after changing a skill or the template's
    `review.yml`: it rebuilds the zips of `desktop/claude-skills/` and the
    kit's own `.github/workflows/review.yml`.
