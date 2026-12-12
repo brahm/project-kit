@@ -22,6 +22,11 @@ skill).
   hooks of each agent and the git hook. The test of the kit runs the
   right answer of each task that way too, so a task passes with the
   checks alone.
+* Added: four rounds of the evaluation on Sonnet at the commit 85c2ab6
+  with every hook off, two in each profile: 28 of 28 passed, with
+  fewer tokens per run than the rounds with the hooks. The guided profile used
+  3.58 million input tokens, the frontier profile 3.39 million. The
+  evaluation also takes away the session hook of Copilot with them.
 
 ## Changes in 2.0.0-alpha.2.3 (2026-12-12)
 
