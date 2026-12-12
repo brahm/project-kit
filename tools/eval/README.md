@@ -31,7 +31,7 @@ tools/eval/run.py --task all --agent opencode --model openrouter/nvidia/nemotron
 machine: the agent can run any command. `--profile` makes the project
 with the profile `guided` (the default) or `frontier`, from kit 2.0; an
 older kit has none, and its rows say `-`. `--off` takes one piece of the kit
-away before the base commit (`hook:TEXT`, `skill:NAME`, `rule:N`,
+away before the base commit (`hooks` for every hook, `hook:TEXT`, `skill:NAME`, `rule:N`,
 `block:NAME` for a marked block of `AGENTS.md` or `docs/guided.md`, such as `block:ponytail`), to
 measure what it is worth. `--keep DIR` keeps each project, to read what the
 agent did; a grade that changes is read in full, not only counted.

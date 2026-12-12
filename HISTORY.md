@@ -18,6 +18,10 @@ skill).
   before this may delete those three files. The ledger of the scope
   starts at the first commit of the inventory, and the dashboard
   workflow fetches the whole history.
+* Added: the evaluation takes away every hook with `--off hooks`: the
+  hooks of each agent and the git hook. The test of the kit runs the
+  right answer of each task that way too, so a task passes with the
+  checks alone.
 
 ## Changes in 2.0.0-alpha.2.3 (2026-12-12)
 
