@@ -5,6 +5,11 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.1.9 (2026-12-12)
+
+* Changed: `main` (1.28.3) is merged into the 2.0 branch, for the first
+  prerelease: Ollama beside LM Studio and llama.cpp on every page.
+
 ## Changes in 2.0.0-alpha.1.8 (2026-12-12)
 
 * Added: the kit of 2.0.0-alpha.1.7 measured on Nemotron 3 Ultra through
@@ -126,6 +131,16 @@ the project's, and an update of the kit by copying files.
   instead of editing the kit's.
 * A project of 1.x has no `docs/kit.toml`: the migration comes with
   2.0.0.
+## Changes in 1.28.3 (2026-12-11)
+
+* Changed: Ollama stands beside LM Studio and llama.cpp wherever the kit
+  speaks of a local model. `OTHER-MODELS.md` and `OUTROS-MODELOS.md`
+  open their local section with a table of the three servers (address,
+  token, context, documentation) and give Ollama's command by hand; the
+  manual's step 4 has a tab for Ollama; `README.md`, `LEIA-ME.md`,
+  `INSTALL.md`, `INSTALACAO.md`, the landing page and `docs/kit.md` name
+  the three. A project takes the paragraph "Other models" of
+  `docs/kit.md`.
 
 ## Changes in 1.28.2 (2026-12-11)
 

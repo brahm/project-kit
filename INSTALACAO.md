@@ -9,7 +9,7 @@ kit e os seus projetos atualizados. O jeito mais simples é um prompt para
 o seu agente de código; por baixo, tudo é feito por um script só, o
 `install.sh`, no seu próprio computador. Tudo roda no seu plano Claude
 Pro ou Max, sem chave de API. Para rodar nos modelos de outro fornecedor
-ou num modelo do seu computador, veja o
+ou num modelo do seu computador (Ollama, LM Studio, llama.cpp), veja o
 [OUTROS-MODELOS.md](OUTROS-MODELOS.md). O
 [manual](https://brahm.github.io/project-kit/manual/) do site mostra cada caso passo
 a passo, com os comandos para copiar e uma ilustração de cada tela em que
