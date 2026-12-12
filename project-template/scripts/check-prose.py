@@ -355,8 +355,8 @@ def changed(target=None):
         base = git('merge-base', 'HEAD', ref).strip()
         if base:
             break
-    names = set(git('diff', '--name-only', '--diff-filter=AM', base).split()) if base else set()
-    names |= set(git('diff', '--name-only', '--diff-filter=AM', 'HEAD').split())
+    names = set(git('diff', '--name-only', '--diff-filter=AMR', base).split()) if base else set()
+    names |= set(git('diff', '--name-only', '--diff-filter=AMR', 'HEAD').split())
     names |= set(git('ls-files', '--others', '--exclude-standard').split())
     return sorted(n for n in names if n.endswith('.md'))
 
