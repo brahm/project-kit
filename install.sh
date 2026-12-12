@@ -41,9 +41,14 @@
 #                         sonnet, a model of OpenRouter, a local one): it
 #                         picks the profile and the agent (docs/profiles.tsv)
 #   --name, --summary, --maker, --repo-lang, --maker-lang, --dashboard-lang,
-#   --timezone, --license, --dashboard-url, --tools, --profile, --copy
+#   --timezone, --license, --dashboard-url, --year, --tools, --profile, --copy
 #                         passed to init-project.sh; a value not given comes
-#                         from your defaults (install-user.sh), or is asked
+#                         from your defaults (install-user.sh), or is asked.
+#                         With update, a project of 1.x passes them to
+#                         tools/migrate-1x.py, for the values its files lost
+#   --branch NAME         the branch the kit arrives on (default: agent-kit,
+#                         agent-kit-2.0 for a migration; in the cloud or
+#                         Cowork, the branch you are on when it is not main)
 #
 # Every command can be run again: what is done is kept, what is missing is
 # done. A project of Project Kit Co-op, the kit for a team made from this
@@ -141,7 +146,7 @@ KIT=$here
 TEMPLATE=$KIT/project-template
 KIT_VERSION=$(sed -nE 's/^\| Kit version \| ([^ ]+) \|$/\1/p' "$TEMPLATE/docs/kit.md")
 
-usage() { sed -n '2,59p' "$KIT/install.sh"; }
+usage() { sed -n '2,65p' "$KIT/install.sh"; }
 COMMAND=auto
 case "${1:-}" in
     new|existing|update|github|user|auto|detect|-h|--help|help) COMMAND=$1; shift ;;
@@ -151,7 +156,7 @@ case "$COMMAND" in
     user) exec "$KIT/user-level/install-user.sh" "$@" ;;
 esac
 
-TARGET= PUBLIC=0 GITHUB=1 RULES=1 USER_STEP=ask GH_OWNER= NO_GIT=0 CROSS=ask MODEL=
+TARGET= PUBLIC=0 GITHUB=1 RULES=1 USER_STEP=ask GH_OWNER= NO_GIT=0 CROSS=ask MODEL= BRANCH=
 INIT_ARGS=()
 GIVEN=' '    # the options of init-project.sh given here (no associative array: macOS has bash 3.2)
 while [ $# -gt 0 ]; do
@@ -168,7 +173,8 @@ while [ $# -gt 0 ]; do
             shift 2 ;;
         --copy) INIT_ARGS+=(--copy); shift ;;
         --model) [ $# -ge 2 ] || die "$1 needs a value"; MODEL=$2; shift 2 ;;
-        --name|--summary|--maker|--owner|--repo-lang|--maker-lang|--owner-lang|--dashboard-lang|--timezone|--license|--dashboard-url|--tools|--profile)
+        --branch) [ $# -ge 2 ] || die "$1 needs a value"; BRANCH=$2; shift 2 ;;
+        --name|--summary|--maker|--owner|--repo-lang|--maker-lang|--owner-lang|--dashboard-lang|--timezone|--license|--dashboard-url|--year|--tools|--profile)
             [ $# -ge 2 ] || die "$1 needs a value"
             opt=${1/--owner/--maker}  # --owner and --owner-lang: the names before 2.0
             INIT_ARGS+=("$opt" "$2"); GIVEN="$GIVEN$opt "; shift 2 ;;
@@ -343,9 +349,46 @@ PY
 }
 github_step() {  # github_step DIR REPO
     step "GitHub: the automatic review of $2"
-    local args=(--repo "$2")
+    local args=(--repo "$2" --yes)
     [ "$RULES" = 1 ] || args+=(--no-rules)
     "$TEMPLATE/scripts/setup-github.sh" --dir "$1" "${args[@]}"
+}
+# The branch the kit arrives on: --branch NAME; in the cloud or Cowork, the
+# branch the session is on when it is not the default one (such a session
+# may push to its own branch only); otherwise NAME, made from where you are.
+work_branch() {  # work_branch DIR NAME [new]: new refuses a branch NAME that exists
+    local dir=$1 name=${BRANCH:-$2} current default
+    current=$(git -C "$dir" branch --show-current 2>/dev/null || true)
+    default=$(git -C "$dir" symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null || true)
+    default=${default#origin/}
+    if [ -z "$BRANCH" ] && ! on_computer && [ -n "$current" ] \
+        && [ "$current" != "${default:-main}" ] && [ "$current" != main ] && [ "$current" != master ]; then
+        say "On the branch $current, the session's own: the kit arrives there (--branch NAME for another)."
+        return
+    fi
+    if [ "$current" = "$name" ]; then
+        say "On the branch $name."
+    elif git -C "$dir" rev-parse -q --verify "refs/heads/$name" >/dev/null; then
+        [ "${3:-}" != new ] || die "$dir already has a branch $name: finish or delete it first (or --branch NAME)"
+        git -C "$dir" switch -q "$name"
+        say "On the branch $name."
+    else
+        git -C "$dir" switch -q -c "$name"
+        say "On a new branch, $name."
+    fi
+}
+# Hooks and skills are read when a session starts: the one that installed
+# the kit runs without them until the next.
+session_note() {  # session_note DIR
+    [ -n "${CLAUDECODE:-}${CODEX_THREAD_ID:-}${PI_CODING_AGENT:-}${OPENCODE:-}" ] || return 0
+    cat <<MSG
+
+This session started before the kit was in $1: its hooks and skills work
+from the next session on. Until then, by hand: the state with
+python3 scripts/status.py; before a pull request, scripts/check-all.sh and
+python3 scripts/review.py gate --pr, which says whether the gate would
+refuse it; the skills, by reading their SKILL.md in .claude/skills.
+MSG
 }
 origin_repo() {  # the owner/name of the GitHub remote origin of DIR, or nothing
     git -C "$1" config --get remote.origin.url 2>/dev/null \
@@ -469,12 +512,7 @@ cmd_existing() {
         if [ "$NO_GIT" = 1 ]; then
             :
         elif [ -z "$(git -C "$dir" status --porcelain)" ] && git -C "$dir" rev-parse -q --verify HEAD >/dev/null; then
-            if git -C "$dir" rev-parse -q --verify refs/heads/agent-kit >/dev/null; then
-                git -C "$dir" switch -q agent-kit
-            else
-                git -C "$dir" switch -q -c agent-kit
-            fi
-            say 'On the branch agent-kit.'
+            work_branch "$dir" agent-kit
         else
             say 'The working tree has changes (or no commit yet): the kit is added on the current branch.'
         fi
@@ -622,6 +660,7 @@ Next: open your coding agent there and say "adopt the kit in this project"
 the plan and the decisions from what exists, merges the files listed
 above as kept, makes the checks pass, and opens a pull request.
 MSG
+    session_note "$dir"
 }
 
 cmd_update() {
@@ -655,14 +694,21 @@ cmd_update() {
             say "It has the kit $have; the kit $KIT_VERSION lays a project out anew, so a script takes it there."
             if git -C "$dir" rev-parse -q --verify HEAD >/dev/null 2>&1; then
                 [ -z "$(git -C "$dir" status --porcelain)" ] || die "$dir has uncommitted changes: commit them first"
-                ! git -C "$dir" rev-parse -q --verify refs/heads/agent-kit-2.0 >/dev/null \
-                    || die "$dir already has a branch agent-kit-2.0: finish or delete it first"
-                git -C "$dir" switch -q -c agent-kit-2.0
-                say 'On a new branch, agent-kit-2.0.'
+                work_branch "$dir" agent-kit-2.0 new
             fi
-            python3 "$KIT/tools/migrate-1x.py" "$dir" || die "the migration did not finish: read what it says above"
+            # The values the project's files may no longer hold: those given here (INSTALL-AGENT.md).
+            local migrate_args=() i
+            for ((i = 0; i < ${#INIT_ARGS[@]}; i++)); do
+                case "${INIT_ARGS[i]}" in
+                    --tools|--copy) [ "${INIT_ARGS[i]}" = --copy ] || i=$((i + 1)) ;;
+                    *) migrate_args+=("${INIT_ARGS[i]}" "${INIT_ARGS[i + 1]}"); i=$((i + 1)) ;;
+                esac
+            done
+            python3 "$KIT/tools/migrate-1x.py" "$dir" ${migrate_args[@]+"${migrate_args[@]}"} \
+                || die "the migration did not finish: read what it says above"
             say 'Open your coding agent there and say "review the update of the kit": it reads the change with'
             say 'git diff, takes back what was the project'"'"'s, and opens the pull request (update-from-template).'
+            session_note "$dir"
         else
             say "It has the kit $have; the newest is $KIT_VERSION."
             say 'Open your coding agent there and say "update the kit" (or "atualize o kit"): it reads'

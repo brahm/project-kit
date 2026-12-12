@@ -11,7 +11,8 @@ gives every item its phase.
    reference defines it, its [specification](specs/README.md). Order them: what
    unblocks other work first, then what the maker asked for first, then
    what carries most risk. Set the phase to `in-progress` in
-   [`dashboard/phases.tsv`](dashboard/phases.tsv).
+   [`dashboard/phases.tsv`](dashboard/phases.tsv). A phase set aside
+   before it ends is `paused` there, and keeps its rows and its estimate.
 2. Work: each item comes with tests, comments by the standard of
    [CONTRIBUTING.md](../CONTRIBUTING.md), and its inventory row updated.
 3. Anything left undone gets a row in
@@ -27,7 +28,8 @@ gives every item its phase.
 
 The dashboard reads this table: keep its form, one row per phase, the id in
 bold at the start of the first cell, the number of inventory rows (or `-`)
-and the estimate in days (or text, such as "In progress").
+and the estimate as a number of days: the forecast leaves out a phase
+not done without one.
 
 | Phase | What it delivers | Inventory rows | Estimate (days) |
 | --- | --- | --- | --- |

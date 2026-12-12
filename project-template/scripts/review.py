@@ -9,6 +9,7 @@ Usage:
   scripts/review.py record --ci PR
   scripts/review.py cross [--by claude|codex]              (a second opinion from another provider)
   scripts/review.py gate [--format plain|cursor|copilot|antigravity]   (a hook: reads the tool call on stdin)
+  scripts/review.py gate --pr          (by hand: would the gate refuse a pull request now?)
   scripts/review.py check                                  (the pre-push hook)
   scripts/review.py guard                                  (where the guarantees of main live)
   scripts/review.py checked pass|fail [--step NAME]        (check-all.sh records its result)
@@ -33,7 +34,9 @@ to check. Exit 3 when it cannot run here (no such CLI, not signed in).
 Code, Codex, Antigravity, Cursor and Copilot): it refuses `gh pr create` and
 `gh pr ready` while the change has no review recorded, or a critical or
 high finding left open. It never blocks anything else, and an error of its
-own lets the command through. `check` says the same before a push, for
+own lets the command through. `gate --pr` asks it by hand, for a session
+that started before the kit was installed and so runs without its hooks.
+`check` says the same before a push, for
 every agent and for people, without blocking it; in a project with no
 remote on GitHub, where no server runs the checks, it also runs
 `scripts/check-all.sh` and refuses the push while it fails.
@@ -766,6 +769,10 @@ def command_of(payload):
 
 
 def gate(args):
+    if args.pr:
+        why = verdict()
+        print(f'Pull request refused: {why}' if why else 'review: the gate lets a pull request through.')
+        return 2 if why else 0
     try:
         raw = sys.stdin.read() if not sys.stdin.isatty() else ''
         command = command_of(json.loads(raw)) if raw.strip() else ''
@@ -839,6 +846,7 @@ def main():
     c.add_argument('--by', choices=['claude', 'codex'], help='the reviewer, instead of the provider the agent is not')
     g = sub.add_parser('gate')
     g.add_argument('--format', choices=['plain', 'cursor', 'copilot', 'antigravity'], default='plain')
+    g.add_argument('--pr', action='store_true', help='say, by hand, whether a pull request would be refused now')
     sub.add_parser('check')
     sub.add_parser('guard')
     k = sub.add_parser('checked')

@@ -170,7 +170,11 @@ def digest():
         upcoming = upcoming[1:]
     if upcoming and current:
         out.append('Next: ' + ', '.join(f'{p["id"]} {p["name"]}' for p in upcoming) + '.')
-    if not current and not dk.next_phases(phases):
+    paused = [p for p in phases if p['status'] == 'paused']
+    if paused:
+        out.append('Paused: ' + ', '.join(f'{p["id"]} {p["name"]}' for p in paused)
+                   + ' (back to in-progress in docs/dashboard/phases.tsv to resume).')
+    if not current and not paused and not dk.next_phases(phases):
         out.append('Every phase is done.')
 
     in_force = [d for d in dk.load_decisions() if d['status'].lower() == 'current'
