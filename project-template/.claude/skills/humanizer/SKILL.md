@@ -35,7 +35,7 @@ owner.
   which hold in any language, and §12 to §18 only where that language
   has an obvious equivalent of the stock word or phrase.
 - **Lean.** One pass on what was just written, not a re-read of pages
-  the change does not touch (rule 16 of `AGENTS.md`).
+  the change does not touch ("Working lean" in `docs/guided.md`).
 
 # Humanizer: remove AI writing patterns
 

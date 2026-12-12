@@ -37,7 +37,7 @@ The agents:
 --off takes one piece away before the base commit, so that its effect can
 be measured: hook:TEXT drops every hook of .claude/settings.json whose
 command contains TEXT, skill:NAME switches the skill off, rule:N deletes
-rule N of AGENTS.md, and block:NAME deletes the block of AGENTS.md between
+rule N of AGENTS.md, and block:NAME deletes the block of AGENTS.md (or docs/guided.md) between
 its <!-- NAME begin --> and <!-- NAME end --> marks (block:ponytail). Give it several times to take several away.
 
 An agent runs with every permission, so --sandboxed is required for any
@@ -128,13 +128,17 @@ def take_off(project, piece):
             sys.exit(f'--off {piece}: AGENTS.md has no rule {what}')
         path.write_text(new, encoding='utf-8')
     elif kind == 'block' and what:
-        path = project / 'AGENTS.md'
-        text = path.read_text(encoding='utf-8')
-        # A marked block, such as the ponytail one: <!-- NAME begin --> ... <!-- NAME end -->.
-        new = re.sub(rf'(?s)<!-- {re.escape(what)} begin -->.*?<!-- {re.escape(what)} end -->\n?', '', text, count=1)
-        if new == text:
-            sys.exit(f'--off {piece}: AGENTS.md has no block {what}')
-        path.write_text(new, encoding='utf-8')
+        # A marked block, such as the ponytail one: <!-- NAME begin --> ... <!-- NAME end -->,
+        # in AGENTS.md or, from kit 2.0, in docs/guided.md.
+        for path in (project / 'AGENTS.md', project / 'docs' / 'guided.md'):
+            text = path.read_text(encoding='utf-8') if path.is_file() else ''
+            new = re.sub(rf'(?s)<!-- {re.escape(what)} begin -->.*?<!-- {re.escape(what)} end -->\n?', '', text,
+                         count=1)
+            if new != text:
+                path.write_text(new, encoding='utf-8')
+                break
+        else:
+            sys.exit(f'--off {piece}: neither AGENTS.md nor docs/guided.md has a block {what}')
     else:
         sys.exit(f'--off {piece}: give hook:TEXT, skill:NAME, rule:N or block:NAME')
 

@@ -250,7 +250,7 @@ O kit dá ao OpenCode:
   projeto em cada sessão e recusa um pull request cuja mudança não tem
   revisão de código registrada. O estado usa um hook que o OpenCode marca
   como experimental; se uma versão o tirar, o agente roda
-  `python3 scripts/status.py` pela regra 1 do `AGENTS.md`, como todo
+  `python3 scripts/status.py` pela regra 4 do `AGENTS.md`, como todo
   agente sem hooks.
 - O hook `pre-push` do git.
 

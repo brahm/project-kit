@@ -8,20 +8,20 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 2.0.0-alpha.1.5 |
+| Kit version | 2.0.0-alpha.1.6 |
 
 ## How the pieces fit
 
 | Piece | What it does | When it runs |
 | --- | --- | --- |
-| `AGENTS.md` | The rules, the way the code is written (the section between the `ponytail` markers), and the moments at which each skill applies | Read by every agent at the start of a session |
-| `.claude/skills/` | One short procedure per moment: starting, interviewing the maker, planning, specifying, proposing a prototype, diagnosing a bug, walking the maker through a setup, deferring, deciding, validating, marking a shortcut, reviewing a change and its security, auditing the repository and its security, closing, reporting, a last pass on the prose the agent writes, learning, keeping the Second Brain | Opened by the agent when the moment comes, found by its description or by rule 2, without asking first (a prototype is proposed, with its estimate of time and tokens); the maker does not invoke them. `.agents/skills` (Codex, Gemini CLI, Cursor) and `.pi/skills` link to them; OpenCode reads them where they are |
-| `.claude/settings.json` | Runs `scripts/status.py` when a Claude Code session starts, gives every subagent the ponytail section of `AGENTS.md` (`scripts/ponytail.py context`), reminds the agent of the Second Brain when a piece of work changed files and no note (`scripts/brain.py nudge`), asks once for the records when a change has none (`scripts/check-records.py --stop`), records the session for the dashboard (`scripts/sessions.py record`), refuses a pull request whose change needs a code review here and has none recorded (`scripts/review.py gate`), and lets the project's own check scripts run without asking | By Claude Code, at the start of a session, when a subagent starts, before each shell command, and when the agent stops |
+| `AGENTS.md` | The rules, each with what proves it: who decides, what must hold, writing and reporting, and where things are | Read by every agent at the start of a session |
+| `.claude/skills/` | One short procedure per moment: starting, interviewing the maker, planning, specifying, proposing a prototype, diagnosing a bug, walking the maker through a setup, validating, marking a shortcut, reviewing a change and its security, auditing the repository and its security, closing, reporting, a last pass on the prose the agent writes, learning, keeping the Second Brain | Opened by the agent when the moment comes, found by its description or, in the guided profile, by the table of `docs/guided.md`, without asking first (a prototype is proposed, with its estimate of time and tokens); the maker does not invoke them. `.agents/skills` (Codex, Gemini CLI, Cursor) and `.pi/skills` link to them; OpenCode reads them where they are |
+| `.claude/settings.json` | Runs `scripts/status.py` when a Claude Code session starts, asks once for the records when a change has none (`scripts/check-records.py --stop`), records the session for the dashboard (`scripts/sessions.py record`), refuses a pull request whose change needs a code review here and has none recorded (`scripts/review.py gate`), and lets the project's own check scripts run without asking | By Claude Code, at the start of a session, before each shell command, and when the agent stops |
 | `.codex/hooks.json` | Prints the state when a session starts, records each Codex session for the dashboard and refuses a pull request without a code review, as the hooks of Claude Code do; Codex asks once to trust it (`/hooks`) | By Codex, at the start of a session, before each shell command and when the agent stops |
 | `.gemini/settings.json`, `.cursor/hooks.json`, `.github/hooks/` | The same state at the start of a session (`scripts/status.py --hook`, in the JSON each agent reads) and the same refusal of a pull request without a code review, for Gemini CLI, Cursor and Copilot ([below](#the-review-before-the-pull-request)) | At the start of a session, and before each shell command |
 | `.pi/extensions/project-kit.js`, `.opencode/plugins/project-kit.js` | The same state at the start of a session and the same refusal of a pull request without a code review, for Pi (once the maker trusts the project) and OpenCode ([below](#other-models)) | At the start of a session, and before each shell command |
 | `scripts/review.py`, `.opencodereview/rule.json` and `docs/review.toml` | The code review's deterministic half: the files of the change and the rules of each (`prepare`), the second opinion of another provider when the project turns it on (`cross`, [below](#the-cross-review)), the record of the result in `docs/dashboard/reviews.tsv` (`record`), whether the change needs a review here (`classify`), and the gate of the hooks (`gate`) ([below](#the-review-before-the-pull-request)) | Before every pull request, and in CI |
-| `scripts/ponytail.py` and `docs/review.md` | The ledger of deliberate `shortcut:` comments (`debt`), the rules for subagents (`context`), and how a change or the repository is reviewed | `debt` in the state report, the checks and the dashboard; the review at the end of every set of tasks and in CI; the audit when a phase closes |
+| `scripts/ponytail.py` and `docs/review.md` | The ledger of deliberate `shortcut:` comments (`debt`), the ponytail section as a hook's output (`context`, no longer run by the kit since 2.0), and how a change or the repository is reviewed | `debt` in the state report, the checks and the dashboard; the review at the end of every set of tasks and in CI; the audit when a phase closes |
 | `.claude/skills/security-audit/`, `security-review`, `docs/security/` and `scripts/security.py` | The security method of [security-audit](https://github.com/cloudflare/security-audit-skill) (Cloudflare, MIT), which prevails over every other rule on security: a finding needs a crossed trust boundary and a concrete result, and is checked by an agent that did not find it. `security.py` keeps the register of audits and findings, with no detail that shows how to exploit them ([security/README.md](security/README.md)) | The review of the security of every set of tasks; a full audit when a phase closes (`quick`, on what changed), in a phase named `Security audit` and when the kit is adopted (`standard`, the whole repository); the register in the state report, the checks and the dashboard |
 | `scripts/sessions.py` | Reads the transcript of a Claude Code or Codex session and writes its row of `docs/dashboard/sessions.tsv`: agent time, turns, tokens and what they were spent on (building, checking, fixing), code reuse, the last test run; no prompt text | At the end of every turn, by a hook |
 | `scripts/dashboard.py` and `docs/dashboard/` | The page the maker reads, in three views (today, scope and decisions, cost and trust), generated from the records: `--record` writes the records of the day, `--scope` a change of scope with its price, and `--check` stops while the sources disagree or a change of scope has no row ([dashboard/README.md](dashboard/README.md)) | `--record` when a set of tasks ends; `--scope` when a row enters or leaves the scope; `--check` in `check-all.sh`; the page on every push to `main` that changes a source |
@@ -30,7 +30,7 @@ project, and how the project and the template stay in step.
 | `docs/brain/` and `scripts/brain.py` | The Second Brain: what the project knows, one note per subject; `find` searches the notes and the records at once, `index` lists the notes, `check` keeps them well formed ([brain/README.md](brain/README.md)) | `find` before a task; the notes are written by `update-brain` as the agent learns |
 | `scripts/code-graph.sh` | Optional: a graph of the code, built by [Graphify](https://github.com/Graphify-Labs/graphify) from the code alone, with no model, so that the agent asks it which functions a task touches and who calls them instead of reading files one by one ([below](#the-code-graph)) | When a task touches code the agent has not read; built in seconds by each session, never committed |
 | `scripts/project-checks.sh` and `.github/workflows/project.yml` | The checks of the project's language (format, lint, tests, documentation) and the CI that runs them with the setup of their tools; the project's own, written by `start-project` | The script first in `check-all.sh`; the workflow on every push to a pull request |
-| `docs/kit.toml` and `docs/guided.md` | The profile of the project ([below](#profiles)): `guided` adds the steps of `guided.md` at every task, which `status.py` repeats when a session starts; `frontier` leaves the rules alone | Read by `status.py` and by the agent, by rule 1 |
+| `docs/kit.toml` and `docs/guided.md` | The profile of the project ([below](#profiles)): `guided` adds the steps of `guided.md` at every task, which `status.py` repeats when a session starts; `frontier` leaves the rules alone | Read by `status.py` and by the agent, by rule 4 |
 | `scripts/update-kit.py` and `docs/kit.toml` | Brings a newer version of the kit by copying files: fills the template with the values init-project.sh kept in `kit.toml` and copies the kit's files, keeping what is the project's ([below](#the-files-that-come-from-the-kit)) | By `update-from-template` |
 | `scripts/check-all.sh` | Every check: the language's (`project-checks.sh`), the backlog, the dashboard sources, the docs, the evidence, the records, the licences; it leaves its result with the fingerprint of the change for the state report and the review gate | Once before a set of tasks ends, and in CI |
 | `scripts/check-docs.py` | Links between pages resolve, ids cited exist, the decision log is well formed, no placeholder is left | In `check-all.sh` |
@@ -105,9 +105,11 @@ profile = "guided"
 
 - **guided**, the default: on top of the rules, the agent follows the
   steps of [guided.md](guided.md) at every task, from finding what is
-  known to the report, with the skill of each step. `status.py` repeats
-  the steps when a session starts. It suits a model that skips steps
-  when left to plan alone.
+  known to the report, with the skill of each step, and the rest of
+  that page: the skills by moment, the full ladder of how the code is
+  written, and working lean. `status.py` repeats the steps when a
+  session starts. It suits a model that skips steps when left to plan
+  alone.
 - **frontier**: the rules alone, with the skills there to be used. It
   suits a model that plans well, and spends fewer tokens.
 
@@ -118,7 +120,10 @@ work, from the table [profiles.tsv](profiles.tsv), which also names the
 agent for that case. `status.py` says when the model of the last sessions
 gets the other profile in that table. The rows of the table say whether
 the evaluation measured them; until it does, every model but the largest
-gets `guided`.
+gets `guided`. On Sonnet, the frontier profile passed without the
+moments table, the full ponytail ladder and the reminder hooks, and
+failed without the procedure skills (`tools/eval/results.tsv`, kit
+2.0.0-alpha.1.3): those stayed, and the others moved to `guided.md`.
 
 ## The automatic review
 

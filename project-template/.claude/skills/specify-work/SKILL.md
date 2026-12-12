@@ -20,7 +20,7 @@ reference case, and anything else gets a page.
 3. **Go through "What is usually left out"** in `docs/specs/README.md`.
    For each line that applies and that neither the brief nor
    `docs/engineering.md` answers, you have found a gap.
-4. **Settle each gap** by rule 3 of AGENTS.md. Most are yours: choose
+4. **Settle each gap** by rules 1 to 3 of AGENTS.md. Most are yours: choose
    what serves the goals best, record it with `scripts/kit.py decide` as
    assumed, and list it under "Assumptions". What belongs to the maker
    (scope, cost, something that cannot be undone, a conflict with a

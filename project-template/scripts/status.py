@@ -11,7 +11,7 @@ that hold those facts costs thousands of tokens each session; this script
 reads them and prints the answer in about twenty lines, with the skill the
 state calls for. A hook runs it when a session starts: Claude Code and Codex
 take its text as it is; Gemini CLI, Copilot and Cursor take it as JSON, which
---hook writes in their form. Other agents run it first, as rule 1 of
+--hook writes in their form. Other agents run it first, as rule 4 of
 AGENTS.md says.
 
 It also tells a project that was just made from the template from one that
@@ -149,7 +149,7 @@ def digest():
     lessons = open_lessons()
     if lessons:
         out.append('Lessons without a guard yet: ' + ', '.join(lessons)
-                   + ' (docs/lessons.md); give each its guard (rule 23) and set its status to guarded.')
+                   + ' (docs/lessons.md); give each its guard (rule 12) and set its status to guarded.')
 
     import ponytail
     marks = ponytail.shortcuts()
@@ -208,8 +208,8 @@ def digest():
     notes = [p for p in (ROOT / 'docs' / 'brain').glob('*.md') if p.name != 'README.md']
     out.append(f'Second Brain: {len(notes)} note{"" if len(notes) == 1 else "s"} in docs/brain. Before a task: '
                '`python3 scripts/brain.py find WORDS`.')
-    out.append('Rules: AGENTS.md. Its skills apply by moment (rule 2), unasked: plan-task-set before '
-               'the first change of a task.')
+    out.append('Rules: AGENTS.md. Its skills apply at the moment their description names, unasked: '
+               'plan-task-set before the first change of a task.')
     out += profile_lines()
     return out
 

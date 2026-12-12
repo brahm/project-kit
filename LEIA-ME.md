@@ -108,7 +108,7 @@ os comandos para copiar e uma ilustração de cada tela, e o
 
 | Pasta | O que é | Para quê |
 | --- | --- | --- |
-| `project-template/` | Um repositório para começar projetos novos: `AGENTS.md` (a fonte única das regras), `CLAUDE.md` apontando para ele, `docs/` (objetivos, decisões, arquitetura, roteiro, verificação, padrões de engenharia, especificações, inventário, pendências, log do projeto, lições, estilo de escrita, painel e o Second Brain), `HISTORY.md`, `CONTRIBUTING.md`, 22 skills, hooks de sessão, scripts, modelos de PR e de issue, CI com revisão automática de cada pull request, `REUSE.toml` e `init-project.sh` | Cada repositório novo |
+| `project-template/` | Um repositório para começar projetos novos: `AGENTS.md` (a fonte única das regras), `CLAUDE.md` apontando para ele, `docs/` (objetivos, decisões, arquitetura, roteiro, verificação, padrões de engenharia, especificações, inventário, pendências, log do projeto, lições, estilo de escrita, painel e o Second Brain), `HISTORY.md`, `CONTRIBUTING.md`, 19 skills, hooks de sessão, scripts, modelos de PR e de issue, CI com revisão automática de cada pull request, `REUSE.toml` e `init-project.sh` | Cada repositório novo |
 | `user-level/` | As suas regras de trabalho para todos os projetos, os seus padrões para projetos novos e `install-user.sh`, que os instala com as skills no Claude Code, no Codex e no Pi sem sobrescrever seus arquivos | Seu computador, uma vez |
 | `install.sh`, `INSTALL-AGENT.md` | O instalador, que descobre onde está rodando e instala de acordo, e o procedimento que um agente segue para rodá-lo a partir de um prompt: um projeto novo com o repositório no GitHub e a revisão automática, o kit num projeto em andamento, as atualizações ([INSTALACAO.md](INSTALACAO.md)) | O seu computador, cada projeto |
 | `desktop/` | Texto para colar nas instruções de um Projeto do Claude ou do ChatGPT, e cada skill em .zip para enviar ao Claude | Apps de conversa, sem repositório |
@@ -231,7 +231,7 @@ agente perde o fio.
 | **Grounding** | O `scripts/status.py` dá o estado antes do primeiro passo. O `scripts/brain.py find` traz o que o projeto já sabe, antes de uma tarefa e antes de qualquer pergunta ao maker. Os objetivos, as decisões e o escopo em `docs/` vêm antes de uma escolha. O grafo do código responde quem chama o quê a partir do código como ele está hoje. Um bug é reproduzido por um teste antes de qualquer teoria, um achado de segurança só conta com resultado concreto, e o comportamento é comparado com a sua referência antes de ser dado como pronto |
 
 Um precisa do outro. O harness faz o grounding acontecer: um hook mostra
-o estado, outro lembra o agente de anotar o que aprendeu, e uma
+o estado, outro pede os registros de uma mudança que não tem, e uma
 verificação falha quando uma mudança vem sem registro. O grounding dá ao
 harness algo real para conferir: a revisão compara a mudança com as
 regras escritas para cada arquivo, e as verificações comparam os
@@ -252,7 +252,7 @@ valendo a cada pull request.
   citando os registros em vez de copiá-los.
 - **Quem decide**: o maker, o objetivo e o escopo; o agente, com registro,
   o que ficou em aberto; o agente, o como.
-- **Priorizar antes de executar**, e dizer a ordem.
+- **Priorizar antes de executar**, e dizer a ordem (perfil guided).
 - **Consultar antes de conflitar** com uma decisão do maker; nunca escolher
   um lado em silêncio.
 - **Especificar antes de construir**, na medida do trabalho: critérios de
@@ -288,7 +288,7 @@ valendo a cada pull request.
 - **Testes**: os da mudança durante o trabalho, todos uma vez no fim; um
   bom teste para a lógica arriscada, não cobertura; um bug se corrige
   com um teste que falha primeiro; nunca afrouxados para passar.
-- **Trabalhar enxuto, na tarefa**: ler só o que a tarefa toca; tokens e a
+- **Trabalhar enxuto, na tarefa** (perfil guided): ler só o que a tarefa toca; tokens e a
   atenção do maker fazem parte do custo. Um `TODO` encontrado no caminho é
   informação, não tarefa.
 - **Nenhuma nota velha**: todo `TODO`, `FIXME`, `XXX` ou `HACK` cita uma
@@ -308,7 +308,7 @@ valendo a cada pull request.
 O agente aplica cada uma no seu momento, sem perguntar antes; você não
 precisa chamá-las. A única exceção é a `build-prototype`, que pergunta.
 Cada uma chega ao agente por três caminhos: a tabela
-da regra 2 do `AGENTS.md`, que todo agente lê; a descrição de cada skill,
+do `docs/guided.md`, que o perfil guided segue; a descrição de cada skill,
 pela qual Claude Code, Codex, Gemini CLI, Copilot, Cursor e Pi a
 escolhem; e o relatório de estado no início da sessão, que diz a skill
 que o estado pede (iniciar o projeto, fechar uma fase, dar guarda a uma
@@ -397,7 +397,7 @@ O `init-project.sh`, que o instalador roda, prepara cada agente
 
 | Agente | O que ele lê | O que o script faz |
 | --- | --- | --- |
-| Claude Code | `CLAUDE.md` (que importa o `AGENTS.md`), `.claude/skills/` e `.claude/settings.json` (os hooks que mostram o estado no início da sessão, passam as regras a cada subagente, lembram do Second Brain, pedem os registros de uma mudança que não tem nenhum, e registram a sessão para o painel quando o agente para, recusam um pull request sem revisão de código, e os scripts de verificação liberados) | Mantém |
+| Claude Code | `CLAUDE.md` (que importa o `AGENTS.md`), `.claude/skills/` e `.claude/settings.json` (os hooks que mostram o estado no início da sessão, pedem os registros de uma mudança que não tem nenhum, e registram a sessão para o painel quando o agente para, recusam um pull request sem revisão de código, e os scripts de verificação liberados) | Mantém |
 | Codex CLI (e o Codex no ChatGPT) | `AGENTS.md`; skills em `.agents/skills/`; hooks em `.codex/hooks.json` | Liga `.agents/skills` a `.claude/skills`; escreve os hooks que mostram o estado no início da sessão, registram cada sessão para o painel e recusam um pull request sem revisão de código (confie neles uma vez em `/hooks`) |
 | Pi | `AGENTS.md`; skills em `.pi/skills/`; extensões em `.pi/extensions/` | Liga `.pi/skills` a `.claude/skills`; escreve a extensão que mostra o estado no início da sessão e recusa um pull request sem revisão de código (o Pi carrega as skills e a extensão depois que você confia no projeto) |
 | OpenCode | `AGENTS.md`, skills em `.claude/skills/`, plugins em `.opencode/plugins/` | Escreve o plugin que dá o estado em cada sessão e recusa um pull request sem revisão de código |
@@ -410,7 +410,7 @@ No Windows, rode no WSL ([INSTALACAO.md](INSTALACAO.md#windows)). O
 Claude Code pergunta uma vez se você confia na pasta; aceite, senão os
 scripts liberados do projeto continuam pedindo permissão. Um agente sem
 hook de início de sessão roda `python3 scripts/status.py` primeiro, como
-diz a regra 1 do `AGENTS.md`.
+diz a regra 4 do `AGENTS.md`.
 
 Na nuvem (uma sessão do Claude Code na nuvem ou uma thread de um Projeto
 do Claude), o instalador coloca o kit num branch do repositório clonado
