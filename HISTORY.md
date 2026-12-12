@@ -7,6 +7,12 @@ skill).
 
 ## Changes in 2.0.0-alpha.3.2 (2026-12-12)
 
+* Added: the launch round of the evaluation at the commit cf8482c, on
+  the maker's computer, one run of each task in guided. Codex passed 8 of
+  8 and Claude Code on Nemotron 3 Ultra through OpenRouter 7 of 7. Claude
+  Code on Qwen3.6 35B-A3B in LM Studio passed 6 of 7: its guide left out
+  `python -m acme`. Antigravity passed the 3 tasks it ran before the
+  weekly quota of its Google plan ran out, in the middle of the fourth.
 * Added: the evaluation runs Antigravity (`--agent antigravity`), by
   `agy -p --output-format json` on the Google plan it is signed in with,
   with the project's Antigravity hooks; its tokens come from the one JSON
