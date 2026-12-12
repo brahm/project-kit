@@ -5,7 +5,7 @@
 
 Usage:
   scripts/check-prose.py [--base REF]    the Markdown pages this change touches
-  scripts/check-prose.py FILE ...        the Markdown files given
+  scripts/check-prose.py FILE ...        the Markdown or HTML files given
   scripts/check-prose.py --all           every Markdown page kept in git
   scripts/check-prose.py --stdin NAME    text read from standard input, such as a
                                          pull request or a commit message, named NAME
@@ -38,6 +38,7 @@ the review of the pull request reads each one. Code blocks, inline code,
 link targets and HTML comments are never read.
 """
 import argparse
+import html.parser
 import pathlib
 import re
 import statistics
@@ -214,6 +215,44 @@ def blocks(text):
     return out
 
 
+class _Html(html.parser.HTMLParser):
+    """The text blocks of an HTML page, in the shape of blocks(): paragraphs, list items, headings, cells."""
+    KINDS = {'p': 'para', 'li': 'item', 'td': 'cell', 'th': 'cell', 'figcaption': 'para', 'blockquote': 'para',
+             **{f'h{n}': 'heading' for n in range(1, 7)}}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.out, self.stack, self.skip = [], [], 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ('script', 'style', 'code', 'pre', 'svg'):
+            self.skip += 1
+        elif tag in self.KINDS:
+            self.stack.append([self.KINDS[tag], self.getpos()[0], ''])
+        elif tag in ('b', 'strong') and self.stack and not self.skip:
+            self.stack[-1][2] += '**'
+
+    def handle_endtag(self, tag):
+        if tag in ('script', 'style', 'code', 'pre', 'svg'):
+            self.skip = max(self.skip - 1, 0)
+        elif tag in self.KINDS and self.stack:
+            kind, line, body = self.stack.pop()
+            if body.strip():
+                self.out.append((kind, line, ' '.join(body.split()), None))
+        elif tag in ('b', 'strong') and self.stack and not self.skip:
+            self.stack[-1][2] += '**'
+
+    def handle_data(self, data):
+        if self.stack and not self.skip:
+            self.stack[-1][2] += data
+
+
+def html_blocks(text):
+    parser = _Html()
+    parser.feed(text)
+    return sorted(parser.out, key=lambda b: b[1])
+
+
 def language(words):
     """en, pt or None, by the share of common words."""
     lower = [w.lower() for w in words]
@@ -250,7 +289,7 @@ def forbidden():
 
 def check_text(name, text, problems, notes, words_out=None):
     """Adds to `problems` the (line, level, rule, excerpt, section) of one text; returns its exception count."""
-    found = blocks(text)
+    found = html_blocks(text) if name.endswith('.html') else blocks(text)
     first = ESCAPE.search(text.split('\n', 1)[0])
     if first:       # on the first line, the exception covers the whole file
         if not first.group(1):

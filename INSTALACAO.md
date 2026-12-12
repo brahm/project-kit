@@ -3,10 +3,10 @@
 (English: [INSTALL.md](INSTALL.md).)
 
 O Project Kit é o ponto de partida para projetos feitos com agentes de
-código. Este manual de instalação é para o maker que instala o kit, e cobre os três
+código. Este manual é para o maker que instala o kit. Ele cobre três
 casos: um projeto novo, um projeto que já está em andamento, e manter o
 kit e os seus projetos atualizados. O jeito mais simples é um prompt para
-o seu agente de código; por baixo, tudo é feito por um script só, o
+o seu agente de código. Por baixo, um script só faz tudo, o
 `install.sh`, no seu próprio computador. Tudo roda no seu plano Claude
 Pro ou Max, sem chave de API. Para rodar nos modelos de outro fornecedor
 ou num modelo do seu computador (Ollama, LM Studio, llama.cpp), veja o
@@ -15,13 +15,13 @@ ou num modelo do seu computador (Ollama, LM Studio, llama.cpp), veja o
 a passo, com os comandos para copiar e uma ilustração de cada tela em que
 você age.
 
-O que se instala é um harness para o agente, com os hooks, as
-verificações e a revisão que o seguram, e os registros que fazem o
-grounding dele no que o projeto já sabe. O
+O que se instala é um harness para o agente: os hooks, as verificações e
+a revisão que o seguram. Vêm junto os registros que fazem o grounding dele
+no que o projeto já sabe. O
 [LEIA-ME](LEIA-ME.md#harness-e-grounding) explica os dois termos. Os hooks
 fazem parte do que o instalador prepara. Num agente ou app que não roda
-nenhum, o resto depende de o agente seguir as regras, e num repositório
-no GitHub o CI continua conferindo cada pull request.
+nenhum, o resto depende de o agente seguir as regras. Num repositório no
+GitHub, o CI continua conferindo cada pull request.
 
 ## O que é preciso
 
@@ -151,7 +151,7 @@ terminal onde o seu agente roda (no WSL, no Windows):
    npm install -g @openai/codex                     # ou: brew install --cask codex
    ```
 
-3. **Entre em cada um com o seu plano.** Os dois abrem o navegador.
+3. Entre em cada um com o seu plano. Os dois abrem o navegador.
 
    ```sh
    claude auth login      # a conta do seu plano Claude Pro ou Max
@@ -162,10 +162,10 @@ terminal onde o seu agente roda (no WSL, no Windows):
    cruzada recusa um Codex logado com chave, porque a chave cobra cada
    revisão por uso. Pelo mesmo motivo, ela ignora `ANTHROPIC_API_KEY`,
    `OPENAI_API_KEY` e `CODEX_API_KEY` no seu terminal.
-4. **Confira.** Na pasta do projeto, `agent-kit detect` mostra
+4. Confira. Na pasta do projeto, `agent-kit detect` mostra
    `Cross review: ready` quando os dois estão logados. Senão, diz o que
    falta, como `codex not signed in with ChatGPT (codex login)`.
-5. **Ligue.** O instalador pergunta quando encontra os dois prontos
+5. Ligue. O instalador pergunta quando encontra os dois prontos
    (`agent-kit`, `agent-kit new NOME`, `agent-kit existing`). Num
    projeto que já tem o kit, `agent-kit update --cross-review on` na
    pasta dele, ou `cross_review = true` no `docs/review.toml`.
@@ -351,9 +351,9 @@ O que ele configura no repositório:
 - O ruleset `agent-kit: main` no branch padrão: as mudanças chegam por
   pull request; as verificações `Review` e as do `checks.yml` precisam
   passar; uma mudança em `.github/` ou no script da revisão espera pelo
-  responsável (Code Owners), que é você. Nenhuma aprovação mínima é exigida, porque uma conta
+  responsável (`Code Owners`), que é você. Nenhuma aprovação mínima é exigida, porque uma conta
   pessoal não consegue aprovar o próprio pull request; quando uma mudança
-  espera por você como Code Owner, você faz o merge com o bypass, que só
+  espera por você como `Code Owner`, você faz o merge com o bypass, que só
   funciona por pull request, nunca com um push direto.
 
 O GitHub Free não tem rulesets para repositórios privados. Nesse caso o

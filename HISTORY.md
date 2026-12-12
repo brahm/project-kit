@@ -5,6 +5,17 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.1.11 (2026-12-12)
+
+* Changed: the kit's own pages pass the prose check of the template:
+  `README.md`, `LEIA-ME.md`, the installation manuals, `OTHER-MODELS.md`,
+  `OUTROS-MODELOS.md` and the landing page in both languages. They lost
+  their bold labels, and the longest sentences were split. `test-kit.sh`
+  runs the check on them, so the CI does too.
+* Added: `check-prose.py` reads HTML pages as well as Markdown.
+* Changed: the kit's `AGENTS.md`, `user-level/AGENTS.global.md` and the
+  text for the chat apps follow the same style.
+
 ## Changes in 2.0.0-alpha.1.10 (2026-12-12)
 
 * Added: `scripts/check-prose.py` checks the prose of the pages a change

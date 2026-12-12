@@ -62,12 +62,12 @@ Whatever the way, three things stay as they are:
   Claude plan (`claude setup-token`). Without the token, GitHub skips it
   with a notice and the check passes; the review that the agent does
   before each pull request, and the gate that waits for it, still run.
-- **The cross review uses Claude's and Codex's own plans.** When the
+- The cross review uses Claude's and Codex's own plans. When the
   agent runs on another provider, the cross review asks Claude (on your
   Claude plan) or Codex (on your ChatGPT plan) for the second opinion,
   never the provider the agent is pointed to, and it leaves that
   provider's keys out of the reviewer's environment.
-- **Each provider sees the code it works on.** A model on your computer
+- Each provider sees the code it works on. A model on your computer
   is the only way in which the code stays there.
 
 ## What each case leaves out
@@ -205,7 +205,7 @@ What it leaves out:
   tools; Ollama's documentation asks for both. The rules, a skill and the
   files of a task take a good part of that. Ollama may give less unless you
   set it; `ollama ps` shows it, in the column CONTEXT.
-- **The hardware sets the pace.** A model small enough for a laptop is
+- The hardware sets the pace. A model small enough for a laptop is
   slow on long tasks and weaker at multi-step procedures; the kit works
   best with the largest model your computer can run.
 - Subagents run on the same local model, so the separate check of a

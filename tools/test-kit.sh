@@ -88,6 +88,11 @@ if problems:
 print(f'{len(skills)} skills named everywhere; kit version {version.group(1)}; AGENTS.md {size} bytes')
 PY
 
+step 'The pages of the kit pass the prose check of the template'
+(cd "$KIT" && python3 project-template/scripts/check-prose.py README.md LEIA-ME.md INSTALL.md INSTALACAO.md \
+    INSTALL-AGENT.md OTHER-MODELS.md OUTROS-MODELOS.md site/index.html site/en/index.html \
+    site/manual/index.html site/en/manual/index.html) || fail 'a page of the kit fails the prose check'
+
 step 'The landing page builds from the repository'
 python3 "$KIT/tools/build-site.py" --out "$WORK/site" >/dev/null
 page=$(cat "$WORK/site/index.html")
