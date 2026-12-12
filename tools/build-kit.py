@@ -14,10 +14,11 @@ also copied to the kit's own .github/workflows/review.yml, with the paths
 of the kit, so that the kit's pull requests are reviewed the same way.
 
 The rules (project-template/AGENTS.md, from "Who decides" to "Where things
-are") and the skills (their names and descriptions) have copies written by
+are"), the skills (their names and descriptions) and the steps of the
+guided profile (project-template/docs/guided.md) have copies written by
 hand for other places: user-level/AGENTS.global.md, desktop/
 project-instructions.md, README.md and LEIA-ME.md. tools/in-step.tsv keeps,
-for each copy, a short hash of the rules and of the skills it was last
+for each copy, a short hash of what it restates, as it was when it was last
 brought in step with. When they change, the copy is stale until someone
 reads it again, brings it in step, and runs --stamp with its path.
 
@@ -41,9 +42,11 @@ EPOCH = (1980, 1, 1, 0, 0, 0)       # the earliest date a zip can hold
 REVIEW = KIT / 'project-template' / '.github' / 'workflows' / 'review.yml'
 KIT_REVIEW = KIT / '.github' / 'workflows' / 'review.yml'
 AGENTS = KIT / 'project-template' / 'AGENTS.md'
+GUIDED = KIT / 'project-template' / 'docs' / 'guided.md'
+PARTS = ('rules', 'skills', 'guided')
 IN_STEP = KIT / 'tools' / 'in-step.tsv'
 # Each copy, and what it restates: the rules, the skills, or both.
-COPIES = {'user-level/AGENTS.global.md': ('rules',), 'desktop/project-instructions.md': ('rules', 'skills'),
+COPIES = {'user-level/AGENTS.global.md': ('rules',), 'desktop/project-instructions.md': ('rules', 'skills', 'guided'),
           'README.md': ('rules', 'skills'), 'LEIA-ME.md': ('rules', 'skills')}
 # What changes from the template's review to the kit's: the paths of the
 # template's pages and script, and the language of the maker.
@@ -101,7 +104,7 @@ def kit_review():
 
 
 def sources():
-    """A short hash of the rules and of the skills, as the copies restate them."""
+    """A short hash of the rules, the skills and the guided steps, as the copies restate them."""
     text = AGENTS.read_text(encoding='utf-8')
     start, end = text.find('## Who decides'), text.find('## Where things are')
     if start < 0 or end < start:
@@ -109,13 +112,13 @@ def sources():
     skills = ''.join(re.match(r'---\n(.*?)\n---\n', (s / 'SKILL.md').read_text(encoding='utf-8'), re.S).group(1)
                      for s in sorted(SKILLS.iterdir()) if (s / 'SKILL.md').is_file())
     digest = lambda t: hashlib.sha256(' '.join(t.split()).encode()).hexdigest()[:12]
-    return {'rules': digest(text[start:end]), 'skills': digest(skills)}
+    return {'rules': digest(text[start:end]), 'skills': digest(skills), 'guided': digest(GUIDED.read_text(encoding='utf-8'))}
 
 
 def read_in_step():
     rows = [line.split('\t') for line in IN_STEP.read_text(encoding='utf-8').splitlines()[1:] if line.strip()] \
         if IN_STEP.exists() else []
-    return {r[0]: dict(zip(('rules', 'skills'), r[1:])) for r in rows}
+    return {r[0]: dict(zip(PARTS, r[1:])) for r in rows}
 
 
 def stale_copies():
@@ -130,9 +133,9 @@ def stamp(copies):
         sys.exit(f'--stamp takes the copies brought in step: {", ".join(COPIES)}')
     now, kept = sources(), read_in_step()
     for copy in copies:
-        kept[copy] = {k: now[k] if k in COPIES[copy] else '-' for k in ('rules', 'skills')}
-    IN_STEP.write_text('copy\trules\tskills\n' + ''.join(
-        f'{c}\t{kept[c]["rules"]}\t{kept[c]["skills"]}\n' for c in COPIES if c in kept), encoding='utf-8')
+        kept[copy] = {k: now[k] if k in COPIES[copy] else '-' for k in PARTS}
+    IN_STEP.write_text('\t'.join(('copy',) + PARTS) + '\n' + ''.join(
+        '\t'.join([c] + [kept[c].get(k, '-') for k in PARTS]) + '\n' for c in COPIES if c in kept), encoding='utf-8')
     print('in step: ' + ', '.join(copies))
 
 

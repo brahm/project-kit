@@ -24,6 +24,11 @@ skill).
   skills it was last brought in step with; when they change,
   `tools/build-kit.py --check` fails until the copy is read again and
   marked with `--stamp`.
+* Changed: the text for a Project without a terminal
+  (`desktop/project-instructions.md`) says that no script checks
+  anything there, and gives the steps of the guided profile at every
+  task. The check of the copies keeps it in step with `docs/guided.md`
+  too.
 
 ## Changes in 2.0.0-alpha.3 (2026-12-12)
 
