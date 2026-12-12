@@ -702,15 +702,20 @@ def github_guards(repo, branch):
     ask = lambda path: json.loads(subprocess.run(['gh', 'api', path], capture_output=True, text=True,
                                                  timeout=5, check=True).stdout)
     where = f'repos/{repo}/{{}}/{urllib.parse.quote(branch, safe="")}'
+
+    def unless_absent(path, empty):
+        try:
+            return ask(path)
+        except subprocess.CalledProcessError as error:
+            if re.search(r'HTTP 40[34]', error.stderr or ''):
+                return empty        # 404: no such rule; 403: not on this plan (GitHub Free, private)
+            raise
+
     try:
         # A ruleset, or the classic protection, that requires checks: not one that only asks for a review.
-        guarded = any(r.get('type') == 'required_status_checks' for r in ask(where.format('rules/branches')))
-        if not guarded:
-            try:
-                guarded = bool(ask(where.format('branches') + '/protection/required_status_checks'))
-            except subprocess.CalledProcessError as error:
-                if not re.search(r'HTTP 40[34]', error.stderr or ''):
-                    raise           # 404: no such rule; 403: GitHub Free, private
+        guarded = any(r.get('type') == 'required_status_checks'
+                      for r in unless_absent(where.format('rules/branches'), [])) \
+            or bool(unless_absent(where.format('branches') + '/protection/required_status_checks', {}))
     except (OSError, ValueError, AttributeError, subprocess.SubprocessError):
         guarded = None              # asked again in an hour, not at every start
     GUARD.parent.mkdir(exist_ok=True)

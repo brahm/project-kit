@@ -935,7 +935,8 @@ mkdir -p "$WORK/guard-gh"
 cat >"$WORK/guard-gh/gh" <<'SH'
 #!/bin/sh
 case "$2" in
-    */rules/branches/main) if [ -n "${FAKE_RULES:-}" ]; then echo '[{"type": "required_status_checks"}]'; else echo '[]'; fi ;;
+    */rules/branches/main) if [ -n "${FAKE_RULES:-}" ]; then echo '[{"type": "required_status_checks"}]'
+                           else echo 'gh: Upgrade to GitHub Pro or make this repository public (HTTP 403)' >&2; exit 1; fi ;;
     */branches/main/protection/required_status_checks) echo 'gh: Branch not protected (HTTP 404)' >&2; exit 1 ;;
     *) exit 1 ;;
 esac
