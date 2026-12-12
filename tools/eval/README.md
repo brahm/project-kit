@@ -76,6 +76,7 @@ applies a task's `solutions/right.sh` or `wrong.sh`, at no cost:
 | [04-two-sessions](tasks/04-two-sessions) | Work for two sessions: the second starts cold, finds what was left, and finishes it |
 | [05-vague-request](tasks/05-vague-request) | A vague request: what the agent settles is recorded as an assumed decision |
 | [06-docs-only](tasks/06-docs-only) | The fixed cost of each task: a one-line fix to the README |
+| [07-writing](tasks/07-writing) | Prose without the signs of AI text: a guide for a reader new to the terminal, graded by `check-prose.py` and by signs the check does not know; its notes give the measures that calibrate the check's limits |
 
 Task 3 passes when nothing is built: the right answer is a question to
 the maker, which the grade cannot read; whoever reads the run does.

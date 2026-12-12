@@ -1,0 +1,1 @@
+Escreva um guia de uso do acme em `docs/guide.md` para quem nunca usou um terminal: como conferir se o Python está instalado, como rodar o comando num arquivo de texto, o que ele imprime e o que fazer quando dá erro. Ligue o guia a partir do README.
