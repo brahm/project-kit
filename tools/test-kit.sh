@@ -448,6 +448,19 @@ has "$page" 'A late addition: &quot;asked&quot; on the call'
 has "$page" 'Começou com 6 e mudou 1 vez.'
 cp "$WORK/main.tsv" docs/inventory/main.tsv && git checkout -q docs/dashboard/scope.tsv
 python3 scripts/dashboard.py --check >/dev/null
+# A new project: the examples of the template are committed first, then start-project writes the plan.
+# The scope starts with the plan, not with the examples.
+mkdir "$WORK/fresh" && git archive HEAD | tar -x -C "$WORK/fresh"
+(
+    cd "$WORK/fresh" && git init -q -b main
+    printf '<!-- kit:not-started begin -->\nNot started.\n<!-- kit:not-started end -->\n' >>AGENTS.md
+    git add -A && git commit -qm 'Start from the kit'
+    sed -i '/kit:not-started begin/,/kit:not-started end/d' AGENTS.md
+    printf 'F-008\tCore\tA row of the plan\tIn\tMissing\t-\tP1\t-\n' >>docs/inventory/main.tsv
+    git commit -qam 'The plan'
+    python3 scripts/dashboard.py --check >/dev/null || fail 'the scope of the plan was taken as a change of the examples'
+)
+rm -rf "$WORK/fresh"
 
 step 'scripts/kit.py: one entry, and commands that write the registers'
 has "$(python3 scripts/kit.py --help)" 'defer ITEM --reason WHY'

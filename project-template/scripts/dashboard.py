@@ -741,11 +741,17 @@ def state_at(sha, tracks, tmp, blobs):
 
 
 def start_scope(tracks):
-    """The items in scope at the first commit of the sources that loads, or None without git."""
-    shas = git_out('log', '--first-parent', '--reverse', '--format=%H', 'HEAD', '--', *SOURCES).split()
+    """The items in scope at the first commit of a started project, or None (no git, not started yet).
+
+    A commit whose AGENTS.md still has the "not started" section holds the
+    examples of the template, not the plan; start-project removes it.
+    """
+    shas = git_out('log', '--first-parent', '--reverse', '--format=%H', 'HEAD', '--', *SOURCES, 'AGENTS.md').split()
     blobs = {}
     with tempfile.TemporaryDirectory() as tmp:
-        for sha in shas[:20]:
+        for sha in shas:
+            if b'<!-- kit:not-started begin -->' in git_out('show', f'{sha.decode()}:AGENTS.md'):
+                continue
             state = state_at(sha.decode(), tracks, tmp, blobs)
             if state:
                 return sum(i['state'] in STATES for i in state[0])
@@ -1067,8 +1073,11 @@ def load_scope(in_scope, today, start=None):
     """
     path = HERE / 'scope.tsv'
     rows = read_tsv(path) if path.exists() else []
-    # Two branches that both wrote the first rows keep both copies when they merge (merge=union).
-    rows = sorted({tuple(r.items()): r for r in rows}.values(), key=lambda r: r.get('date') or '')
+    # Two branches that both wrote the start keep both copies when they merge (merge=union): the
+    # start is the row whose items have no sign, and only the first of it counts.
+    first_row = next((r for r in rows if re.fullmatch(r'\d+', (r.get('items') or '').strip())), None)
+    rows = sorted([r for n, r in enumerate(rows) if r != first_row or rows.index(r) == n],
+                  key=lambda r: r.get('date') or '')
     totals = 'items' not in tsv_columns(path)
     blank = dict.fromkeys(SCOPE_COLUMNS, '-')
     if not rows:
