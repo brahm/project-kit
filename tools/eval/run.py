@@ -448,8 +448,10 @@ def one_run(args, n, prompts, version):
         numbers, idle = {}, []
         for session, prompt in enumerate(prompts, 1):
             got = AGENTS[args.agent](args, project, prompt, session)
-            if args.agent != 'solution' and not num(got.get('input_tokens')):
-                idle.append(str(session))       # it ended before any call to the model: the grade says nothing
+            # Its tokens were read and there were none: it ended before any call to the model, and
+            # the grade says nothing. A session stopped by the timeout reports no tokens at all.
+            if args.agent != 'solution' and 'input_tokens' in got and not num(got['input_tokens']):
+                idle.append(str(session))
             add(numbers, got)
         minutes = round((time.monotonic() - start) / 60, 1)
         graded = subprocess.run([sys.executable, str(EVAL / 'tasks' / args.task / 'grade.py'), base],
