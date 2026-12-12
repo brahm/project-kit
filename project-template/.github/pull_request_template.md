@@ -26,7 +26,6 @@
 
 - [ ] Inventory rows and `docs/dashboard/phases.tsv`
 - [ ] `docs/backlog/deferred.tsv` (and `scripts/check-backlog.py` passes)
-- [ ] `python3 scripts/dashboard.py --record` run and its files committed
 - [ ] The title, one change in plain words: it becomes the line of `HISTORY.md`
 - [ ] This description: it becomes the entry of the project log (`scripts/records.py`)
 - [ ] `docs/decisions.md`, if a decision was taken or assumed

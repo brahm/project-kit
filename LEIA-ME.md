@@ -137,7 +137,7 @@ uma skill curta no momento certo, e uma regra só quando nada mais serve.
   o que espera por você. O Claude Code, o Codex, o Gemini CLI, o Copilot
   e o Cursor rodam o script sozinhos ao abrir a sessão.
 - O que costuma ser esquecido vira verificação. Link quebrado, id que
-  não existe, painel sem registro, página com prosa ruim: o
+  não existe, item pronto sem evidência, página com prosa ruim: o
   `scripts/check-all.sh` e o CI falham.
 - A menor mudança, com as proteções mantidas. O agente escreve a menor
   mudança que resolve a tarefa inteira. Ele revisa como o desenvolvedor
@@ -228,12 +228,13 @@ agente perde o fio.
 
 | | O que faz no kit |
 | --- | --- |
-| **Harness** | Hooks mostram o estado quando a sessão abre, com o último resultado das verificações, e recusam um pull request sem revisão de código ou cujas verificações não passaram na mudança como ela está. O `scripts/check-all.sh` e o CI falham quando falta um registro. A revisão de todo pull request falha com um achado crítico ou alto. Cada skill tem passos fixos para o seu momento |
+| **Harness** | Hooks mostram o estado quando a sessão abre, com o último resultado das verificações, e recusam um pull request sem revisão de código ou cujas verificações não passaram na mudança como ela está. O `scripts/check-all.sh` e o CI falham quando um item pronto não mostra evidência ou uma página cita um id que não existe. A revisão de todo pull request falha com um achado crítico ou alto. Cada skill tem passos fixos para o seu momento |
 | **Grounding** | O `scripts/status.py` dá o estado antes do primeiro passo. O `scripts/brain.py find` traz o que o projeto já sabe, antes de uma tarefa e antes de qualquer pergunta ao maker. Os objetivos, as decisões e o escopo em `docs/` vêm antes de uma escolha. O grafo do código responde quem chama o quê a partir do código como ele está hoje. Um bug é reproduzido por um teste antes de qualquer teoria, um achado de segurança só conta com resultado concreto, e o comportamento é comparado com a sua referência antes de ser dado como pronto |
 
 Um precisa do outro. O harness faz o grounding acontecer: um hook mostra
-o estado, outro pede os registros de uma mudança que não tem, e uma
-verificação falha quando uma mudança vem sem registro. O grounding dá ao
+o estado, e uma verificação falha quando um item é dado como pronto sem
+nada que mostre que funciona. Os registros que podem ser derivados são
+derivados: o histórico e o painel são lidos do git. O grounding dá ao
 harness algo real para conferir: a revisão compara a mudança com as
 regras escritas para cada arquivo, e as verificações comparam os
 registros entre si.
@@ -281,11 +282,11 @@ valendo a cada pull request.
 - Em segurança, `docs/security` prevalece: um achado precisa de uma
   fronteira de confiança cruzada e de um resultado concreto; crítico e
   alto são corrigidos antes do merge.
-- **Ao fim de cada conjunto de atividades**, atualizar o inventário, o
-  painel (`scripts/dashboard.py --record`) e as decisões. O título e a
-  descrição do pull request viram o `HISTORY.md` (uma linha por mudança,
-  no estilo do HISTORY do Textpattern) e a linha do tempo do log do
-  projeto (`scripts/records.py`).
+- **Ao fim de cada conjunto de atividades**, atualizar o inventário e as
+  decisões. O título e a descrição do pull request viram o `HISTORY.md`
+  (uma linha por mudança, no estilo do HISTORY do Textpattern) e a linha
+  do tempo do log do projeto (`scripts/records.py`). O painel lê o seu
+  histórico do git.
 - **As decisões são do maker**, registradas com id, nunca apagadas.
 - Testes: os da mudança durante o trabalho, todos uma vez no fim; um
   bom teste para a lógica arriscada, não cobertura; um bug se corrige
@@ -401,7 +402,7 @@ O `init-project.sh`, que o instalador roda, prepara cada agente
 
 | Agente | O que ele lê | O que o script faz |
 | --- | --- | --- |
-| Claude Code | `CLAUDE.md` (que importa o `AGENTS.md`), `.claude/skills/` e `.claude/settings.json` (os hooks que mostram o estado no início da sessão, pedem os registros de uma mudança que não tem nenhum, e registram a sessão para o painel quando o agente para, recusam um pull request sem revisão de código, e os scripts de verificação liberados) | Mantém |
+| Claude Code | `CLAUDE.md` (que importa o `AGENTS.md`), `.claude/skills/` e `.claude/settings.json` (os hooks que mostram o estado no início da sessão e registram a sessão para o painel quando o agente para, recusam um pull request sem revisão de código, e os scripts de verificação liberados) | Mantém |
 | Codex CLI (e o Codex no ChatGPT) | `AGENTS.md`; skills em `.agents/skills/`; hooks em `.codex/hooks.json` | Liga `.agents/skills` a `.claude/skills`; escreve os hooks que mostram o estado no início da sessão, registram cada sessão para o painel e recusam um pull request sem revisão de código (confie neles uma vez em `/hooks`) |
 | Pi | `AGENTS.md`; skills em `.pi/skills/`; extensões em `.pi/extensions/` | Liga `.pi/skills` a `.claude/skills`; escreve a extensão que mostra o estado no início da sessão e recusa um pull request sem revisão de código (o Pi carrega as skills e a extensão depois que você confia no projeto) |
 | OpenCode | `AGENTS.md`, skills em `.claude/skills/`, plugins em `.opencode/plugins/` | Escreve o plugin que dá o estado em cada sessão e recusa um pull request sem revisão de código |
@@ -494,8 +495,8 @@ O que você vai olhar, além dos relatórios:
 - O estado em poucas linhas: `python3 scripts/status.py`, o mesmo
   resumo que o agente lê ao começar uma sessão.
 - Todas as verificações: `scripts/check-all.sh`, as mesmas do CI. Falha
-  com teste quebrado, link quebrado, id que não existe, painel sem
-  registro, prosa que não passa na checagem de escrita e arquivo sem
+  com teste quebrado, link quebrado, id que não existe, item pronto sem
+  evidência, prosa que não passa na checagem de escrita e arquivo sem
   licença.
 - A revisão automática: um comentário em cada pull request,
   atualizado a cada push: aprovada, aprovada com pontos para ler, ou

@@ -62,8 +62,7 @@ unprompted. Read the pages you fill; scripts and skills need no reading now.
     (`python3 scripts/records.py`). Seed the Second Brain (`update-brain`): the words of the
     domain in `docs/brain/glossary.md`, and a note for each subject of the
     brief that will be needed again (the reference, the users, an outside
-    service). Run `python3 scripts/dashboard.py --record` and
-    `scripts/check-all.sh`, and commit (by pull request if `main` is protected).
+    service). Run `scripts/check-all.sh`, and commit (by pull request if `main` is protected).
 11. Report with `report-to-maker`: the plan in a few lines, every
     assumption with its decision id, and the questions still open. Propose
     a prototype of screens or rules the maker has not seen (`build-prototype`);

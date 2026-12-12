@@ -50,11 +50,6 @@ python3 scripts/check-prose.py
 step 'Evidence of the items done'
 python3 scripts/check-evidence.py
 
-# Fails while the dashboard was not recorded. HISTORY.md and the timeline
-# of the project log are built from main (scripts/records.py).
-step 'Records of the set of tasks'
-python3 scripts/check-records.py
-
 if command -v reuse >/dev/null; then
     step 'REUSE compliance'
     reuse lint

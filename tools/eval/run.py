@@ -170,7 +170,9 @@ def make_project(args, work):
     lay(EVAL / 'tasks' / args.task / 'layer', project)
     for piece in args.off:
         take_off(project, piece)
-    sh(['python3', 'scripts/dashboard.py', '--record', '--no-prs', '--out', str(work / 'site.html')], project)
+    # Before 2.0.0-alpha.2.4 the dashboard kept its history in files, written by --record.
+    record = ['--record'] if (project / 'scripts' / 'check-records.py').exists() else []
+    sh(['python3', 'scripts/dashboard.py', *record, '--no-prs', '--out', str(work / 'site.html')], project)
     sh(['git', 'add', '-A'], project)
     sh(['git', 'commit', '-qm', f'acme under way, with the files of task {args.task}'], project)
     # The base branch, as a clone of GitHub would have it: the records are compared with it.

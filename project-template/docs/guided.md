@@ -26,9 +26,9 @@ apply is named in the report as skipped, with the reason.
    a review, follow `open-code-review` and `security-review` and fix what
    they find.
 7. Close. Follow `close-task-set`: `python3 scripts/kit.py done`, the
-   dashboard, the title and the description of the pull request, which
-   become `HISTORY.md` and the project log, and `scripts/check-all.sh`
-   until it passes.
+   title and the description of the pull request, which become
+   `HISTORY.md` and the project log, and `scripts/check-all.sh` until it
+   passes.
 8. Report. Follow `report-to-maker`: the result first, the decisions
    you assumed, what was left undone and where it went, and what you
    skipped.
