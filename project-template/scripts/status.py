@@ -208,6 +208,15 @@ def digest():
     notes = [p for p in (ROOT / 'docs' / 'brain').glob('*.md') if p.name != 'README.md']
     out.append(f'Second Brain: {len(notes)} note{"" if len(notes) == 1 else "s"} in docs/brain. Before a task: '
                '`python3 scripts/brain.py find WORDS`.')
+    try:
+        import brain
+        old = brain.stale()
+    except Exception:       # never lose the rest of the state for it
+        old = []
+    if old:
+        out.append(f'{len(old)} notes may be stale, since a file they cite changed after them: '
+                   + ', '.join(f'{n} ({f})' for n, f, _, _ in old[:3]) + (' and more' if len(old) > 3 else '')
+                   + '. Check them by the update-brain skill (`python3 scripts/brain.py stale`).')
     out.append('Rules: AGENTS.md. Its skills apply at the moment their description names, unasked: '
                'plan-task-set before the first change of a task.')
     out += profile_lines()
