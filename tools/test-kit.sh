@@ -311,8 +311,13 @@ python3 scripts/check-docs.py >/dev/null && python3 scripts/check-prose.py HISTO
 # A merge commit gives its title from its body; a paragraph that only looks like a trailer stays.
 git commit -q --allow-empty -m 'Merge pull request #14 from ana/words' -m 'Count the words of standard input
 
-Consequences: none.'
+Consequences: none.
+
+```sh
+# a comment of the shell, not a heading
+```'
 python3 scripts/records.py --ref main >/dev/null
+has "$(cat docs/project-log.md)" "$(printf '```sh\n# a comment of the shell, not a heading')"
 has "$(cat HISTORY.md)" '* Count the words of standard input (#14)'
 has "$(cat docs/project-log.md)" 'Consequences: none.'
 # After a commit named in the marker: only what came later, and the history written by hand stays.

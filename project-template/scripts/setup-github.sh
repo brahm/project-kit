@@ -212,7 +212,7 @@ rules_failed() {
 # from those messages (scripts/records.py).
 merge_step() {
     if [ "$DRY" = 1 ]; then say 'would: make a squash merge take the title and the description of the pull request'; return; fi
-    if gh api -X PATCH "repos/$REPO" -F allow_squash_merge=true -f squash_merge_commit_title=PR_TITLE \
+    if gh api -X PATCH "repos/$REPO" -f squash_merge_commit_title=PR_TITLE \
         -f squash_merge_commit_message=PR_BODY >/dev/null 2>&1; then
         say 'Squash merge: its commit message is the title and the description of the pull request.'
     else
@@ -222,6 +222,5 @@ merge_step() {
 }
 
 [ "$TOKEN_STEP" = 0 ] || token_step
-[ "$RULES_STEP" = 0 ] || rules_step
-merge_step
+[ "$RULES_STEP" = 0 ] || { rules_step; merge_step; }
 say 'Done.'

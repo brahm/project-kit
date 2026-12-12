@@ -60,15 +60,19 @@ def main_ref(given=None):
 
 
 def clean_body(body):
-    """The description without the comments of the template, the trailers and the attribution lines."""
-    body = re.sub(r'<!--.*?-->', '', body, flags=re.S)
+    """The description without the comments of the template, the trailers and the attribution lines.
+    The headings of the description go below the heading of the change; a fenced block of code is
+    kept as it is."""
+    parts = re.split(r'(^```.*?^```[^\n]*$)', body, flags=re.S | re.M)
+    body = ''.join(p if p.startswith('```')
+                   else re.sub(r'^#{1,6} ', '##### ', re.sub(r'<!--.*?-->', '', p, flags=re.S), flags=re.M)
+                   for p in parts)
     paras = [p.strip('\n') for p in re.split(r'\n\s*\n', body.strip()) if p.strip()]
     while paras and (all(TRAILER.match(line) for line in paras[-1].splitlines())
                      or re.fullmatch(r'https?://\S+', paras[-1].strip())
                      or 'Generated with' in paras[-1]):
         paras.pop()
-    # Headings of the description sit below the heading of the change.
-    return '\n\n'.join(re.sub(r'^#{1,6} ', '##### ', p, flags=re.M) for p in paras)
+    return '\n\n'.join(paras)
 
 
 def changes(ref, after=None):
