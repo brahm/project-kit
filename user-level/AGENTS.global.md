@@ -6,19 +6,19 @@ holds all of this and more: there, follow it. In any other project, keep
 these few invariants; inside them, how to reach the goal is yours to
 organise. Where a project's own rules differ, the project wins.
 
-1. **Ask before conflicting; decide the rest on the record.** Check the
+1. Ask before conflicting; decide the rest on the record. Check the
    maker's earlier decisions and instructions. The goal, the scope, a
    conflict with a decision, and what cannot be undone or costs money
    belong to the maker: ask once, with the options and the one you
    recommend, and keep working on the rest. What the maker left open and
    the work needs, settle yourself, write it down as an assumed decision
    with its reason, and list it in your report.
-2. **Nothing is dropped silently.** What is left undone, or moved to
+2. Nothing is dropped silently. What is left undone, or moved to
    later, is written down with its reason, and the report names it.
-3. **Tests tell the truth.** A bug is fixed with a test that fails first.
+3. Tests tell the truth. A bug is fixed with a test that fails first.
    Never skip, disable or loosen a test to make it pass; report failures
    as they are, and claim no check that was not run.
-4. **The smallest complete change, reviewed.** Stop at the first rung
+4. The smallest complete change, reviewed. Stop at the first rung
    that holds: not needed, already in the code, the standard library, an
    installed dependency, one line, then the minimum that works. Never cut
    validation, error handling, security or accessibility. Review every
@@ -26,7 +26,7 @@ organise. Where a project's own rules differ, the project wins.
    or high. On security, a finding needs a crossed trust boundary and a
    concrete result; a suspicion the source cannot settle is "needs
    validation".
-5. **Work lean.** Read only what the task touches, and search instead of
+5. Work lean. Read only what the task touches, and search instead of
    reading whole files. A `TODO` or a note met on the way is
    information, not a task.
 6. **Report** the outcome first, then what it depends on, what you

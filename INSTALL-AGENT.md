@@ -2,15 +2,14 @@
 
 The maker pasted a prompt asking you to install this kit where you were
 opened. The prompt is in [INSTALL.md](INSTALL.md), "From a prompt", in
-English and Portuguese; it is the same for a new project, a project under
-way and an update, and it names no folder and no repository: you find
-them. Do it with `install.sh`, and leave nothing for the maker to do but
+English and Portuguese. It is the same for a new project, a project under
+way and an update. It names no folder and no repository: you find them. Do it with `install.sh`, and leave nothing for the maker to do but
 the steps that need their own terminal. Talk to the maker in their
 language, and call them the maker.
 
-Your shell has no terminal: `install.sh` and the scripts it runs ask
-nothing and take their defaults, so give every value as an option, and
-ask the maker what the installer says only they can say.
+Your shell has no terminal, so `install.sh` and the scripts it runs ask
+nothing and take their defaults. Give every value as an option. Ask the
+maker what the installer says only they can say.
 
 ## 1. Can you run a shell?
 
@@ -25,42 +24,43 @@ ask the maker what the installer says only they can say.
 The kit's checks and hooks need bash and Python, so on Windows the project
 lives in WSL and the agent runs there. Check with `wsl.exe -e true`.
 
-- **WSL works.** Run every command of this page through
+- WSL works. Run every command of this page through
   `wsl.exe bash -lc '...'`, in the project's folder seen from WSL
-  (`wsl.exe wslpath -a 'C:\...'`); for a new project with no folder yet,
+  (`wsl.exe wslpath -a 'C:\...'`). For a new project with no folder yet,
   offer one in the WSL home (`~/projects/NAME`), which is faster than one
   under `C:`. At the end, tell the maker to open their agent inside WSL
-  from then on: a CLI in the "Ubuntu" terminal, VS Code or Cursor with
-  "Connect to WSL". An app that cannot open WSL folders uses its CLI in
+  from then on. That is a CLI in the "Ubuntu" terminal, or VS Code or
+  Cursor with "Connect to WSL". An app that cannot open WSL folders uses its CLI in
   Ubuntu instead.
-- **No WSL.** Ask the maker to run `wsl --install` in PowerShell as
+- No WSL. Ask the maker to run `wsl --install` in PowerShell as
   administrator, restart, open "Ubuntu" once to create their user, and
   paste the same prompt again. Change nothing.
 
 ### No shell
 
 The kit's checks and hooks cannot run here, but its rules and skills can.
-Ask the questions of step 3 that apply (what the project is, the maker's
-name and languages), fill in the text of
+Ask the questions of step 3 that apply: what the project is, the maker's
+name and languages. Fill in the text of
 [desktop/project-instructions.md](https://raw.githubusercontent.com/brahm/project-kit/main/desktop/project-instructions.md)
-with the answers, and give it to the maker to paste in the Project's
+with the answers. Give it to the maker to paste in the Project's
 instructions, as that page says. In Claude, also point them to the zipped
 skills of `desktop/claude-skills/` (Settings > Capabilities > Skills).
-Then tell them the full kit, with its checks, installs from an agent with
-a terminal (the Code tab of the Claude app, the Codex app, Cursor, VS Code
-with Copilot, or any CLI), with this same prompt. Do not copy the
-template by hand: the installer merges what a project under way already
-has and writes each agent's settings, and a copy by hand gets that wrong.
+Then tell them how to get the full kit, with its checks. It installs from
+an agent with a terminal, with this same prompt: the Code tab of the
+Claude app, the Codex app, Cursor, VS Code with Copilot, or any CLI. Do
+not copy the template by hand. The installer merges what a project under
+way already has and writes each agent's settings; a copy by hand gets
+that wrong.
 
 ## 2. Fetch the kit and look
 
-- **The tools.** `bash`, `python3` (3.11 or later); `git` unless the
+- The tools. `bash`, `python3` (3.11 or later); `git` unless the
   project has none; `gh` for the GitHub part. If one is missing, install
   it when you can without a password (Homebrew on macOS); otherwise give
   the maker the command for their system and stop. `uv` is optional: with
   it, the project's sessions can ask `scripts/code-graph.sh` how the code
   fits together instead of reading it all.
-- **The kit.** Fetch it with the installer itself, which keeps it in
+- The kit. Fetch it with the installer itself, which keeps it in
   `~/.agent-kit` (updating it when it is there) and adds the command
   `agent-kit` for the maker's next projects:
 
@@ -70,7 +70,7 @@ has and writes each agent's settings, and a copy by hand gets that wrong.
 
   With no terminal and no arguments it only fetches. From here on, `$KIT`
   is `${AGENT_KIT_HOME:-$HOME/.agent-kit}`.
-- **What is here.** Run `"$KIT/install.sh" detect` in the folder you were
+- What is here. Run `"$KIT/install.sh" detect` in the folder you were
   opened in. It names the agent, where it runs (the maker's computer,
   Cowork, or the cloud), the folder (the repository you are in; in the
   cloud, the repository cloned there or else the files of the Claude
@@ -80,7 +80,7 @@ has and writes each agent's settings, and a copy by hand gets that wrong.
   `Models:` says that you run on another provider's models or on the
   maker's computer: tell the maker, in your summary, what that leaves
   out ([OTHER-MODELS.md](OTHER-MODELS.md)).
-- **The maker's defaults.** The section between the lines
+- The maker's defaults. The section between the lines
   `agent-project-kit: owner defaults` in `~/.claude/CLAUDE.md`, when it
   is there: the maker's name, languages, time zone, licence, GitHub account.
 

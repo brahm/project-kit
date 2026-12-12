@@ -88,6 +88,11 @@ if problems:
 print(f'{len(skills)} skills named everywhere; kit version {version.group(1)}; AGENTS.md {size} bytes')
 PY
 
+step 'The pages of the kit pass the prose check of the template'
+(cd "$KIT" && python3 project-template/scripts/check-prose.py README.md LEIA-ME.md INSTALL.md INSTALACAO.md \
+    INSTALL-AGENT.md OTHER-MODELS.md OUTROS-MODELOS.md site/index.html site/en/index.html \
+    site/manual/index.html site/en/manual/index.html) || fail 'a page of the kit fails the prose check'
+
 step 'The landing page builds from the repository'
 python3 "$KIT/tools/build-site.py" --out "$WORK/site" >/dev/null
 page=$(cat "$WORK/site/index.html")
@@ -348,6 +353,18 @@ must_fail 'an exception without a reason' 'exception-without-reason' \
     python3 scripts/check-prose.py --stdin pr <<<$'<!-- prose: ok -->\nIt works.'
 has "$(printf '<!-- prose: ok: quotes the word -->\nThe owner, as GitHub calls it.\n' | python3 scripts/check-prose.py --stdin pr)" \
     'Prose: 1 texts, 0 failures, 0 warnings, 1 exceptions.'
+# HTML: the text of its blocks is read, its code is not, and an exception covers the next block.
+must_fail 'a sign of AI text in HTML' 'FAIL stock-word: delves' \
+    python3 scripts/check-prose.py --stdin page.html <<<'<p>This page delves into <code>delve()</code>.</p>'
+must_fail 'bold used as a label in HTML' 'FAIL bold-label' \
+    python3 scripts/check-prose.py --stdin page.html <<<'<ul><li><strong>Speed:</strong> it is fast.</li></ul>'
+has "$(python3 scripts/check-prose.py --stdin page.html <<<'<p>Call <code>delve()</code> here.</p>')" '0 failures'
+has "$(python3 scripts/check-prose.py --stdin page.html \
+    <<<'<p>First.</p><!-- prose: ok: quotes the word --><p>The owner, as GitHub says.</p>')" '0 failures, 0 warnings, 1 exceptions'
+must_fail 'a block after the first one, under an HTML exception that comes first' 'forbidden-word' \
+    python3 scripts/check-prose.py --stdin page.html <<<'<!-- prose: ok: quotes it --><p>The owner.</p><p>The owner again.</p>'
+must_fail 'a block after the one an HTML exception covers' 'forbidden-word' python3 scripts/check-prose.py --stdin page.html \
+    <<<'<p>First.</p><!-- prose: ok: quotes it --><p>The owner.</p><p>The owner again.</p>'
 long='The script that the hook runs when a new session of the coding agent starts reads every register of the project and then prints the state of it.'
 python3 - "$long" >docs/prose-sample.md <<'PY'
 import sys

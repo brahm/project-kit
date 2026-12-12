@@ -145,7 +145,7 @@ terminal where your agent runs (in WSL on Windows):
    npm install -g @openai/codex                     # or: brew install --cask codex
    ```
 
-3. **Sign in to each with its plan.** Both open your browser.
+3. Sign in to each with its plan. Both open your browser.
 
    ```sh
    claude auth login      # the account of your Claude Pro or Max plan
@@ -156,10 +156,10 @@ terminal where your agent runs (in WSL on Windows):
    refuses a Codex signed in with a key, because a key bills each review
    by use. It also ignores `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and
    `CODEX_API_KEY` in your shell for the same reason.
-4. **Check.** In the project's folder, `agent-kit detect` prints
+4. Check. In the project's folder, `agent-kit detect` prints
    `Cross review: ready` once both are signed in. Otherwise it says what
    is missing, such as `codex not signed in with ChatGPT (codex login)`.
-5. **Turn it on.** The installer asks when it finds both ready
+5. Turn it on. The installer asks when it finds both ready
    (`agent-kit`, `agent-kit new NAME`, `agent-kit existing`). For a
    project that already has the kit, `agent-kit update --cross-review on`
    in its folder, or `cross_review = true` in its `docs/review.toml`.
@@ -341,9 +341,9 @@ What it sets on the repository:
 - The ruleset `agent-kit: main` on the default branch: changes arrive by
   pull request; the checks `Review` and those of `checks.yml` must pass;
   a change to `.github/` or to the review's script waits for the maker,
-  as Code Owner. No approval count is asked for, because a personal
+  as `Code Owner`. No approval count is asked for, because a personal
   account cannot approve its own pull request; when a change waits for
-  you as Code Owner, you merge it with the bypass, which works only
+  you as `Code Owner`, you merge it with the bypass, which works only
   through a pull request, never by a direct push.
 
 GitHub Free has no rulesets for private repositories. The script then

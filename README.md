@@ -39,7 +39,7 @@ Kimi, MiniMax, or a model on your own computer
 [manual](https://brahm.github.io/project-kit/en/manual/), with the commands to copy and a
 picture of every screen, is on the website.
 
-> **Working as a team?** [Project Kit Co-op](https://github.com/brahm/project-kit-co-op)
+> Working as a team? [Project Kit Co-op](https://github.com/brahm/project-kit-co-op)
 > is this kit for several people, machines and coding agents sharing
 > one repository. It keeps everything the kit does for one maker and
 > adds what a team needs to split the work. Its site is
@@ -58,13 +58,13 @@ picture of every screen, is on the website.
 
 Alone with an agent, a lot gets lost:
 
-1. **Decisions vanish.** The agent picks what you did not say, and nobody
+1. Decisions vanish. The agent picks what you did not say, and nobody
    writes it down.
-2. **Loose ends are forgotten.** What was left for later disappears
+2. Loose ends are forgotten. What was left for later disappears
    between one conversation and the next.
-3. **Code only grows.** Without review, every request brings more code
+3. Code only grows. Without review, every request brings more code
    and more risk.
-4. **Security gaps slip through.** An exposed key or an open route passes
+4. Security gaps slip through. An exposed key or an open route passes
    without anyone seeing it.
 
 Every session also starts from zero and rereads everything to find where
@@ -76,7 +76,7 @@ Each piece goes in only when the one below it cannot do the job:
 
 1. **Automatic checks**, the base. `scripts/check-all.sh`, hooks and the
    CI fail by themselves when something is forgotten.
-2. **A short skill at the right moment.** 19 skills, each with its moment.
+2. A short skill at the right moment. 19 skills, each with its moment.
    You never invoke one.
 3. **A rule**, in `AGENTS.md`, only when nothing else will do.
 
@@ -215,14 +215,14 @@ agent-kit new finances      # repository, first commit, token saved, main protec
 cd finances && claude
 ```
 
-> **You:** I want an app for the household finances.
+> You: I want an app for the household finances.
 >
-> **Agent:** Three questions before I plan:
+> Agent: Three questions before I plan:
 > 1. Who uses it? I recommend: only the family.
 > 2. Where do the expenses come from? I recommend: the bank statement, as CSV.
 > 3. Where does it run? I recommend: on your computer.
 >
-> **You:** Yes to all three.
+> You: Yes to all three.
 
 The agent sees that the project has not been started and opens
 `start-project`. `interview-maker` asks in rounds, each question with the
@@ -231,7 +231,7 @@ goals, the roadmap, and the decisions it assumed.
 
 ### The prototype is the one skill that asks
 
-> **Agent:** Before building the summary screen, I propose a throwaway
+> Agent: Before building the summary screen, I propose a throwaway
 > prototype for you to click through.
 >
 > | | Prototype | Build it for real |
@@ -280,11 +280,11 @@ backlog items, ranked by importance. One step stays with you:
 | --- | --- | --- | --- | --- | --- |
 | `status.py` | `brain.py find` | `plan-task-set` | the smallest change | code and security | `close-task-set` |
 
-- **The state arrives by itself.** Claude Code, Codex, Gemini CLI, Copilot
+- The state arrives by itself. Claude Code, Codex, Gemini CLI, Copilot
   and Cursor run `scripts/status.py` when a session opens. In about twenty
   lines it gives the phase, what comes next, the backlog, what waits for
   the maker, and the skill the moment calls for.
-- **No pull request leaves without a review.** A hook refuses
+- No pull request leaves without a review. A hook refuses
   `gh pr create` while the change has no recorded review, or has an open
   critical or high finding.
 
@@ -377,21 +377,21 @@ itself inside the kit's process.
 
 ### Every pull request is reviewed twice
 
-1. **The agent reviews first, when the change needs it.** `open-code-review` lists every file of the
+1. The agent reviews first, when the change needs it. `open-code-review` lists every file of the
    change and the rules that match it, and the agent reviews them one by
    one. A hook lets the pull request out only after that. With the
    review in the CI on, a small change that touches no sensitive path,
    dependency or migration goes straight to it (`scripts/review.py
    classify`, `docs/review.toml`); without it, every change of code is
    reviewed first.
-2. **Another model reviews in the CI.** A model that did not write the
+2. Another model reviews in the CI. A model that did not write the
    change reviews it again and comments on the pull request, updating the
    comment on every push.
 
 Findings are rated critical, high, medium or low. Critical and high
 block the merge; medium and low are fixed when worth it.
 
-3. **Optionally, the other provider too.** With a Claude plan and a
+3. Optionally, the other provider too. With a Claude plan and a
    ChatGPT plan, the cross review has Codex review the agent's change
    (or Claude Code, when the agent is Codex or another) before the pull
    request, as a second opinion the agent checks like its own. It runs
@@ -400,7 +400,7 @@ block the merge; medium and low are fixed when worth it.
 
 The two reviews of every pull request run on your Pro or Max plan: `scripts/setup-github.sh` saves the
 `CLAUDE_CODE_OAUTH_TOKEN`, with no API key, and makes the `Review` check
-required on `main`, with "Require review from Code Owners", so that a
+required on `main`, with `Require review from Code Owners`, so that a
 pull request cannot switch the review off for itself.
 
 ### Security has its own method, which prevails
@@ -430,14 +430,14 @@ from the dashboard.
 python3 scripts/dashboard.py --out dashboard.html
 ```
 
-- **Today**: how the project is in one sentence, the deadline, the scope,
+- Today: how the project is in one sentence, the deadline, the scope,
   the cost and the trust at a glance, what the agent is doing now, what
   waits for the maker with the sentence that answers it, and the work
   done and to come.
-- **Scope and decisions**: what was agreed, every item under its phase,
+- Scope and decisions: what was agreed, every item under its phase,
   each change of the scope with its price in items, days and tokens, and
   the backlog.
-- **Cost and trust**: the tokens, what they would cost at API prices and
+- Cost and trust: the tokens, what they would cost at API prices and
   where they went, what is left to spend, the tests, the code review,
   security, the evidence of the items done, the risks and the
   deliberate shortcuts.
@@ -463,9 +463,9 @@ docs/lessons.md L-002
 docs/backlog/deferred.tsv B-012
 ```
 
-- **The Second Brain**: one Markdown note per subject in `docs/brain/`,
+- The Second Brain: one Markdown note per subject in `docs/brain/`,
   written while the agent learns. It opens as a vault in Obsidian.
-- **The code graph**: with `uv` on the machine, `scripts/code-graph.sh
+- The code graph: with `uv` on the machine, `scripts/code-graph.sh
   explain NAME` (or `path A B`, `query WORDS`) asks a graph of the code,
   built by [Graphify](https://github.com/Graphify-Labs/graphify) on demand,
   who calls what, instead of reading every file. It is rebuilt by each
@@ -478,7 +478,7 @@ docs/backlog/deferred.tsv B-012
   prepare the computer: [INSTALL.md](INSTALL.md#preparing-for-the-cross-review).
 - **Zero open loose ends** is the condition for a phase to close
   (`scripts/check-backlog.py --phase`).
-- **Done means shown to work**: every item done in the inventory points
+- Done means shown to work: every item done in the inventory points
   to a test that cites its id, or to a parity document or capture, and
   every criterion of its specification is cited by a test
   (`scripts/check-evidence.py`). Items done before the check are listed
@@ -569,27 +569,27 @@ asks what the project is and fills in the instructions for you to paste.
   known** (`scripts/brain.py find`); **the skills apply by themselves**.
 - **Write down what was learned** in the note of its subject in the
   Second Brain, citing the records rather than copying them.
-- **Who decides**: the maker, the goal and the scope; the agent, on the
+- Who decides: the maker, the goal and the scope; the agent, on the
   record, what was left open; the agent, the how.
 - **Prioritize before executing**, and say the order (guided profile).
 - **Consult before conflicting** with a decision of the maker; never pick
   a side silently.
 - **Specify before building**, as much as the work needs: acceptance
   criteria a test can check, and what a maker usually leaves out.
-- **The smallest complete change**: stop at the first rung that holds,
+- The smallest complete change: stop at the first rung that holds,
   and never cut validation, error handling, security or accessibility.
   Every report ends with what was skipped and any risk.
 - **Engineering standards** (`docs/engineering.md`): logic apart from
   input and output, failures handled, no secret in the repository, a
   reason for every dependency.
 - **Validate against a reference**, and record the result.
-- **Nothing dropped silently**: what is left undone or moved goes to the
+- Nothing dropped silently: what is left undone or moved goes to the
   backlog register (`docs/backlog/deferred.tsv`), and the report names the
   item and the phase it moved to.
 - **A phase closes with its backlog at zero**
   (`scripts/check-backlog.py --phase`) and its security audit recorded
   (`scripts/security.py check --phase`).
-- **On security, `docs/security` prevails**: a finding needs a crossed
+- On security, `docs/security` prevails: a finding needs a crossed
   trust boundary and a concrete result; critical and high are fixed
   before the merge.
 - **At the end of each set of tasks**, update the inventory, the
@@ -597,19 +597,19 @@ asks what the project is and fills in the instructions for you to paste.
   why, what followed, consequences) and `HISTORY.md` (one line per
   change, in the style of Textpattern's HISTORY file).
 - **Decisions belong to the maker**, logged with an id, never erased.
-- **Tests**: those of the change while working, all once before
+- Tests: those of the change while working, all once before
   finishing; one good test for risky logic, not coverage; a bug is fixed
   with a test that fails first; never loosened to pass.
 - **Work lean, on the task** (guided profile): read only what the task touches; tokens and
   the maker's attention are part of the cost. A `TODO` met on the way is
   information, not a task.
-- **No stale notes**: every `TODO`, `FIXME`, `XXX` or `HACK` cites an open
+- No stale notes: every `TODO`, `FIXME`, `XXX` or `HACK` cites an open
   backlog row, `TODO(B-012)`, and goes away when the row closes; a
   deliberate shortcut says `shortcut: <limit>, <when to upgrade>`
   (`scripts/check-backlog.py` checks both).
-- **A lesson becomes a guard**: a check before a rule, a sharper rule
+- A lesson becomes a guard: a check before a rule, a sharper rule
   before a new one.
-- **Comments and writing**: code a person and an agent understand from
+- Comments and writing: code a person and an agent understand from
   one file: a short header per file, a short contract per public item,
   inside a body only the why the code cannot show; plain words, outcome
   first; every piece of prose the agent writes passes
@@ -620,9 +620,9 @@ profile `project-template/docs/guided.md`.
 
 ## Getting started
 
-1. **Install**: `curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh`
-2. **Create the project**: `agent-kit new my-project`
-3. **Talk**: `cd my-project && claude`
+1. Install: `curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh | sh`
+2. Create the project: `agent-kit new my-project`
+3. Talk: `cd my-project && claude`
 
 Tell the agent, in your own words, what you want to build. It asks what
 it needs, does the rest, and reports what it assumed. In a folder you

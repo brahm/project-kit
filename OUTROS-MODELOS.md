@@ -62,12 +62,12 @@ Seja qual for o caminho, três coisas não mudam:
   do Claude (`claude setup-token`). Sem o token, o GitHub pula a revisão
   com um aviso e a verificação passa; a revisão que o agente faz antes de
   cada pull request, e a trava que espera por ela, continuam valendo.
-- **A revisão cruzada usa os planos do próprio Claude e do Codex.**
+- A revisão cruzada usa os planos do próprio Claude e do Codex.
   Quando o agente roda em outro fornecedor, a revisão cruzada pede a
   segunda opinião ao Claude (no seu plano do Claude) ou ao Codex (no seu
   plano do ChatGPT), nunca ao fornecedor para o qual o agente aponta, e
   deixa as chaves desse fornecedor fora do ambiente de quem revisa.
-- **Cada fornecedor vê o código em que trabalha.** Um modelo no seu
+- Cada fornecedor vê o código em que trabalha. Um modelo no seu
   computador é o único caminho em que o código não sai dele.
 
 ## O que cada caso deixa de fora
@@ -209,7 +209,7 @@ O que fica de fora:
   regras, uma skill e os arquivos de uma tarefa ocupam boa parte disso. O
   Ollama pode dar menos se você não definir; o `ollama ps` mostra, na
   coluna CONTEXT.
-- **O hardware dita o ritmo.** Um modelo pequeno o bastante para um
+- O hardware dita o ritmo. Um modelo pequeno o bastante para um
   notebook é lento em tarefas longas e mais fraco em procedimentos de
   vários passos; o kit funciona melhor com o maior modelo que o seu
   computador aguenta.
