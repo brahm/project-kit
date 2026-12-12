@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 2.0.0-alpha.1.8 |
+| Kit version | 2.0.0-alpha.1.9 |
 
 ## How the pieces fit
 
@@ -312,7 +312,7 @@ says how, and what each way leaves out. In short:
 
 - **Claude Code pointed to another provider** (`ANTHROPIC_BASE_URL`:
   OpenRouter, DeepSeek, Z.ai, Kimi, MiniMax) or to a local server
-  (`ollama launch claude`) runs every hook of the kit. Set the variables
+  (Ollama, LM Studio, llama.cpp) runs every hook of the kit. Set the variables
   for the project in `.claude/settings.local.json`, which git ignores,
   never in a file that is committed.
 - **Pi and OpenCode** get the state and the gate from the kit's
