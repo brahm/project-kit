@@ -703,7 +703,7 @@ detect() {
         elif [ "${CLAUDE_CODE_ENTRYPOINT:-}" = claude-desktop ]; then AGENT='Claude desktop, the Code tab'
         else AGENT='Claude Code'; fi
     elif [ -n "${CODEX_THREAD_ID:-}${CODEX_SHELL:-}${CODEX_CI:-}" ]; then AGENT=Codex
-    elif [ "${GEMINI_CLI:-}" = 1 ]; then AGENT='Gemini CLI'
+    elif [ -n "${ANTIGRAVITY_AGENT:-}" ]; then AGENT=Antigravity
     elif [ -n "${CURSOR_AGENT:-}${CURSOR_TRACE_ID:-}" ]; then AGENT=Cursor
     elif [ -n "${COPILOT_CLI:-}${COPILOT_AGENT_SESSION_ID:-}" ]; then AGENT='GitHub Copilot'
     elif [ "${PI_CODING_AGENT:-}" = true ]; then AGENT=Pi

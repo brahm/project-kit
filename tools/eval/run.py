@@ -102,14 +102,13 @@ def take_off(project, piece):
     kind, _, what = piece.partition(':')
     if piece == 'hooks':
         # Every hook of every agent, and the git hook: what the kit guarantees without them.
-        for name in ('.claude/settings.json', '.gemini/settings.json'):
-            path = project / name
-            if path.is_file():
-                settings = json.loads(path.read_text(encoding='utf-8'))
-                settings.pop('hooks', None)
-                path.write_text(json.dumps(settings, indent=2) + '\n', encoding='utf-8')
-        for name in ('.codex/hooks.json', '.cursor/hooks.json', '.github/hooks/review-gate.json', '.github/hooks/status.json',
-                     '.git/hooks/pre-push',
+        path = project / '.claude/settings.json'
+        if path.is_file():
+            settings = json.loads(path.read_text(encoding='utf-8'))
+            settings.pop('hooks', None)
+            path.write_text(json.dumps(settings, indent=2) + '\n', encoding='utf-8')
+        for name in ('.codex/hooks.json', '.agents/hooks.json', '.cursor/hooks.json', '.git/hooks/pre-push',
+                     '.github/hooks/review-gate.json', '.github/hooks/status.json',
                      '.pi/extensions/project-kit.js', '.opencode/plugins/project-kit.js'):
             (project / name).unlink(missing_ok=True)
     elif kind == 'hook':

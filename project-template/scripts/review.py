@@ -8,7 +8,7 @@ Usage:
   scripts/review.py record RESULT.json [--source local|ci] [--pr N]
   scripts/review.py record --ci PR
   scripts/review.py cross [--by claude|codex]              (a second opinion from another provider)
-  scripts/review.py gate [--format plain|cursor|copilot]   (a hook: reads the tool call on stdin)
+  scripts/review.py gate [--format plain|cursor|copilot|antigravity]   (a hook: reads the tool call on stdin)
   scripts/review.py check                                  (the pre-push hook)
   scripts/review.py guard                                  (where the guarantees of main live)
   scripts/review.py checked pass|fail [--step NAME]        (check-all.sh records its result)
@@ -30,7 +30,7 @@ its own sign-in, and its findings go to `.review/cross.json` for the agent
 to check. Exit 3 when it cannot run here (no such CLI, not signed in).
 
 `gate` runs before every shell command of the agent (the hooks of Claude
-Code, Codex, Gemini CLI, Cursor and Copilot): it refuses `gh pr create` and
+Code, Codex, Antigravity, Cursor and Copilot): it refuses `gh pr create` and
 `gh pr ready` while the change has no review recorded, or a critical or
 high finding left open. It never blocks anything else, and an error of its
 own lets the command through. `check` says the same before a push, for
@@ -751,16 +751,17 @@ GUARD_LINES = {
 
 
 def command_of(payload):
-    """The shell command in the hook input of Claude Code, Codex, Gemini CLI, Cursor or Copilot."""
+    """The shell command in the hook input of Claude Code, Codex, Antigravity, Cursor or Copilot."""
     if not isinstance(payload, dict):
         return ''
-    args = payload.get('tool_input') or payload.get('toolArgs') or {}
+    call = payload.get('toolCall') if isinstance(payload.get('toolCall'), dict) else {}
+    args = payload.get('tool_input') or payload.get('toolArgs') or call.get('args') or {}
     if isinstance(args, str):
         try:
             args = json.loads(args)
         except ValueError:
             args = {'command': args}
-    command = (args.get('command') if isinstance(args, dict) else '') or payload.get('command') or ''
+    command = (args.get('command') or args.get('CommandLine') if isinstance(args, dict) else '') or payload.get('command') or ''
     return ' '.join(map(str, command)) if isinstance(command, list) else str(command)
 
 
@@ -768,10 +769,12 @@ def gate(args):
     try:
         raw = sys.stdin.read() if not sys.stdin.isatty() else ''
         command = command_of(json.loads(raw)) if raw.strip() else ''
-        if not PR_COMMAND.search(command) or os.environ.get('KIT_REVIEW_GATE') == 'off':
-            return 0
-        why = verdict()
+        why = verdict() if PR_COMMAND.search(command) and os.environ.get('KIT_REVIEW_GATE') != 'off' else None
     except Exception:                         # the gate never blocks by its own mistake
+        why = None
+    if args.format == 'antigravity':          # it stops the tool on an exit other than 0, or without its JSON
+        print(json.dumps({'decision': 'deny', 'reason': f'Pull request refused: {why}'} if why
+                         else {'decision': 'allow'}))
         return 0
     if not why:
         return 0
@@ -835,7 +838,7 @@ def main():
     c = sub.add_parser('cross')
     c.add_argument('--by', choices=['claude', 'codex'], help='the reviewer, instead of the provider the agent is not')
     g = sub.add_parser('gate')
-    g.add_argument('--format', choices=['plain', 'cursor', 'copilot'], default='plain')
+    g.add_argument('--format', choices=['plain', 'cursor', 'copilot', 'antigravity'], default='plain')
     sub.add_parser('check')
     sub.add_parser('guard')
     k = sub.add_parser('checked')

@@ -38,7 +38,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent      # --project changes i
 # The kit's files: a folder ends with a slash.
 KIT = ['AGENTS.md', 'CLAUDE.md', '.gitattributes', '.claude/', 'scripts/', '.github/',
        '.pi/extensions/', '.opencode/plugins/', '.codex/', '.gemini/', '.cursor/',
-       '.agents/skills/', '.pi/skills/',
+       '.agents/skills/', '.agents/hooks.json', '.pi/skills/',
        'docs/README.md', 'docs/writing-style.md', 'docs/review.md', 'docs/kit.md', 'docs/guided.md',
        'docs/profiles.tsv',
        'docs/backlog/README.md', 'docs/brain/README.md', 'docs/dashboard/README.md',

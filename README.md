@@ -30,7 +30,7 @@ In the terms used for agents, the kit is a harness, and much of it
 grounds the agent in the project's own records
 ([Harness and grounding](#harness-and-grounding)).
 
-It works with Claude Code, Codex CLI, Gemini CLI, GitHub Copilot, Cursor,
+It works with Claude Code, Codex CLI, Antigravity, GitHub Copilot, Cursor,
 Pi, OpenCode and any other agent that reads `AGENTS.md`, on your computer
 or in the cloud, and with Claude Projects and the Claude and ChatGPT
 desktop apps. It also runs on other models: OpenRouter, DeepSeek, GLM,
@@ -172,11 +172,11 @@ in, that part is skipped too: sign in (`gh auth login`) and run
 Then open your agent in the project and say what you want to build:
 
 ```sh
-cd my-app && claude                       # or codex, gemini, pi...
+cd my-app && claude                       # or codex, agy, pi...
 ```
 
 Or install from a prompt. Open your coding agent where the project is
-(Claude Code, Codex, Gemini CLI, Copilot, Cursor, OpenCode or Pi, in a
+(Claude Code, Codex, Antigravity, Copilot, Cursor, OpenCode or Pi, in a
 terminal or a desktop app, or a thread of a Claude Project) and paste:
 
 ```text
@@ -281,7 +281,7 @@ backlog items, ranked by importance. One step stays with you:
 | --- | --- | --- | --- | --- | --- |
 | `status.py` | `brain.py find` | `plan-task-set` | the smallest change | code and security | `close-task-set` |
 
-- The state arrives by itself. Claude Code, Codex, Gemini CLI, Copilot
+- The state arrives by itself. Claude Code, Codex, Antigravity, Copilot
   and Cursor run `scripts/status.py` when a session opens. In about twenty
   lines it gives the phase, what comes next, the backlog, what waits for
   the maker, and the skill the moment calls for.
@@ -293,7 +293,7 @@ backlog items, ranked by importance. One step stays with you:
 
 You never invoke a skill. Each reaches the agent three ways: the table of
 `docs/guided.md`, which the guided profile follows; the description of each
-skill, by which Claude Code, Codex, Gemini CLI, Copilot, Cursor and Pi
+skill, by which Claude Code, Codex, Antigravity, Copilot, Cursor and Pi
 pick it; and the state report at the start of a session. One skill runs
 the next: `plan-task-set` names the skills a task calls for,
 `close-task-set` the reviews and the records, `close-phase` the audits.
@@ -512,7 +512,7 @@ session opens and refuse a pull request without a review.
 | --- | --- | --- |
 | Claude Code | `CLAUDE.md` (imports `AGENTS.md`), `.claude/skills/`, `.claude/settings.json` (the hooks that print the state when a session starts and record the session for the dashboard when the agent stops, refuse a pull request without a code review, and the allowed check scripts) | Keeps them |
 | Codex CLI (and Codex in ChatGPT) | `AGENTS.md`; skills in `.agents/skills/`; hooks in `.codex/hooks.json` | Links `.agents/skills` to `.claude/skills`; writes the hooks that print the state when a session starts, record each session for the dashboard and refuse a pull request without a code review (trust them once in `/hooks`) |
-| Gemini CLI | `GEMINI.md` by default; skills in `.agents/skills/` | Links `.agents/skills`; writes `.gemini/settings.json` so it reads `AGENTS.md`, with the hooks that print the state when a session starts and refuse a pull request without a code review. Gemini asks before it loads a skill |
+| Antigravity (app and `agy` CLI; Gemini CLI no longer serves the Google AI plans) | `AGENTS.md`; skills in `.agents/skills/`; hooks in `.agents/hooks.json` | Links `.agents/skills`; writes the hooks that print the state when a session starts and refuse a pull request without a code review. `--tools gemini` gives these files |
 | GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md`, skills in `.claude/skills/`, `.github/hooks/` | Writes a pointer, and the hooks that print the state when a session starts and refuse a pull request without a code review |
 | Cursor | `AGENTS.md`, `.cursor/rules/`, skills in `.agents/skills/`, `.cursor/hooks.json` | Links `.agents/skills`; writes a rule pointing to `AGENTS.md`, and the hooks that print the state when a session starts and refuse a pull request without a code review |
 | Pi | `AGENTS.md`; skills in `.pi/skills/`; extensions in `.pi/extensions/` | Links `.pi/skills` to `.claude/skills`; writes the extension that prints the state when a session starts and refuses a pull request without a code review (Pi loads the skills and the extension once you trust the project) |

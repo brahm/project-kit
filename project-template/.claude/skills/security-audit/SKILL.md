@@ -32,8 +32,8 @@ and records what it finds in [docs/security](../../../docs/security/README.md):
   `standard` or `deep` audit, first make its HTML report
   (`scripts/security.py report <output-dir>`), publish it privately, and
   give its address to `record --report`, as that page says.
-- **Agents without parallel subagents** (Gemini CLI, Copilot, Cursor, Pi
-  without an extension) run each delegated role one after the other, each
+- **Agents without parallel subagents** (Copilot, Cursor, Pi without an
+  extension) run each delegated role one after the other, each
   from a fresh context that holds only that role's prompt, and say in the
   report that the roles were not isolated.
 - **Precedence.** In security, this skill and `security-review` prevail
