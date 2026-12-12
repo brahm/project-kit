@@ -739,6 +739,14 @@ mkdir -p docs/brain/old && printf '# Old\n\n> Old.\n\nUpdated: 2026-11-24\n' >do
 must_fail 'a note in a subfolder, where nothing finds it' 'notes sit directly in docs/brain' python3 scripts/brain.py check
 rm -r docs/brain/old
 git add -A && git commit -qm 'Work so far' && git update-ref refs/remotes/origin/main HEAD
+# A note that cites a file changed after it is named when a session starts.
+printf '# Readme\n\n> The README says how to run it.\n\nTags: docs\nUpdated: 2000-01-01\n\nSee [the README](../../README.md) and `scripts/status.py`.\n' \
+    >docs/brain/readme.md
+has "$(python3 scripts/brain.py stale)" 'docs/brain/readme.md: cites README.md, changed '
+has "$(python3 scripts/status.py)" '1 notes may be stale, since a file they cite changed after them: docs/brain/readme.md (README.md)'
+sed -i "s/^Updated: 2000-01-01/Updated: $(date +%F)/" docs/brain/readme.md
+has "$(python3 scripts/brain.py stale)" 'No note cites a file changed after it.'
+rm docs/brain/readme.md
 # The Stop hook asks once per set of changed files, and not when a note changed.
 [ -z "$(echo '{}' | python3 scripts/brain.py nudge)" ] || fail 'the nudge spoke with nothing changed'
 echo 'print(1)' >tool.py

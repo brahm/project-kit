@@ -5,6 +5,13 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.2.1 (2026-12-12)
+
+* Added: `scripts/brain.py stale` names a note of the Second Brain that
+  may be false: a file it cites, by a link or a path in code quotes, had
+  a commit after the note's `Updated` date. The state report names such
+  notes when a session starts, and `update-brain` says how to check them.
+
 ## Changes in 2.0.0-alpha.2 (2026-12-12)
 
 * Added: the kit of 2.0.0-alpha.1.12 measured on Sonnet with the writing
