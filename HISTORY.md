@@ -17,6 +17,13 @@ skill).
   hooks print their JSON whatever happens, and only the gate's `deny`
   refuses. `--tools gemini` now gives these files. A project that had
   Gemini CLI may delete `.gemini/settings.json`.
+* Added: the copies of the rules and the skills written by hand
+  (`user-level/AGENTS.global.md`, `desktop/project-instructions.md`,
+  `README.md`, `LEIA-ME.md`) are kept in step by a check.
+  `tools/in-step.tsv` holds, for each copy, a hash of the rules and the
+  skills it was last brought in step with; when they change,
+  `tools/build-kit.py --check` fails until the copy is read again and
+  marked with `--stamp`.
 
 ## Changes in 2.0.0-alpha.3 (2026-12-12)
 

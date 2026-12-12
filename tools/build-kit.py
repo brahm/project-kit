@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuilds what the kit derives from the template.
 
-Usage: tools/build-kit.py [--check]
+Usage: tools/build-kit.py [--check | --stamp COPY...]
 
 Each skill of project-template/.claude/skills is zipped into
 desktop/claude-skills/NAME.zip, the form Claude desktop takes as an upload.
@@ -13,14 +13,24 @@ The automatic review of the template (.github/workflows/review.yml) is
 also copied to the kit's own .github/workflows/review.yml, with the paths
 of the kit, so that the kit's pull requests are reviewed the same way.
 
+The rules (project-template/AGENTS.md, from "Who decides" to "Where things
+are") and the skills (their names and descriptions) have copies written by
+hand for other places: user-level/AGENTS.global.md, desktop/
+project-instructions.md, README.md and LEIA-ME.md. tools/in-step.tsv keeps,
+for each copy, a short hash of the rules and of the skills it was last
+brought in step with. When they change, the copy is stale until someone
+reads it again, brings it in step, and runs --stamp with its path.
+
 --check builds nothing: it fails when a zip or the review workflow is
 missing, stale or left over, which is how tools/test-kit.sh and the CI
 notice that a skill or the workflow was edited without running this
-script. A zip is compared by the names and contents of its files, not by
+script, or a rule or a skill changed and a copy was not brought in step. A zip is compared by the names and contents of its files, not by
 its bytes, which another version of zlib compresses differently.
 """
+import hashlib
 import io
 import pathlib
+import re
 import sys
 import zipfile
 
@@ -30,6 +40,11 @@ ZIPS = KIT / 'desktop' / 'claude-skills'
 EPOCH = (1980, 1, 1, 0, 0, 0)       # the earliest date a zip can hold
 REVIEW = KIT / 'project-template' / '.github' / 'workflows' / 'review.yml'
 KIT_REVIEW = KIT / '.github' / 'workflows' / 'review.yml'
+AGENTS = KIT / 'project-template' / 'AGENTS.md'
+IN_STEP = KIT / 'tools' / 'in-step.tsv'
+# Each copy, and what it restates: the rules, the skills, or both.
+COPIES = {'user-level/AGENTS.global.md': ('rules',), 'desktop/project-instructions.md': ('rules', 'skills'),
+          'README.md': ('rules', 'skills'), 'LEIA-ME.md': ('rules', 'skills')}
 # What changes from the template's review to the kit's: the paths of the
 # template's pages and script, and the language of the maker.
 KIT_PATHS = [
@@ -85,7 +100,45 @@ def kit_review():
     return text
 
 
+def sources():
+    """A short hash of the rules and of the skills, as the copies restate them."""
+    text = AGENTS.read_text(encoding='utf-8')
+    start, end = text.find('## Who decides'), text.find('## Where things are')
+    if start < 0 or end < start:
+        sys.exit('tools/build-kit.py: project-template/AGENTS.md no longer has "Who decides" and "Where things are"')
+    skills = ''.join(re.match(r'---\n(.*?)\n---\n', (s / 'SKILL.md').read_text(encoding='utf-8'), re.S).group(1)
+                     for s in sorted(SKILLS.iterdir()) if (s / 'SKILL.md').is_file())
+    digest = lambda t: hashlib.sha256(' '.join(t.split()).encode()).hexdigest()[:12]
+    return {'rules': digest(text[start:end]), 'skills': digest(skills)}
+
+
+def read_in_step():
+    rows = [line.split('\t') for line in IN_STEP.read_text(encoding='utf-8').splitlines()[1:] if line.strip()] \
+        if IN_STEP.exists() else []
+    return {r[0]: dict(zip(('rules', 'skills'), r[1:])) for r in rows}
+
+
+def stale_copies():
+    now, kept = sources(), read_in_step()
+    return [(copy, [k for k in parts if kept.get(copy, {}).get(k) != now[k]])
+            for copy, parts in COPIES.items() if any(kept.get(copy, {}).get(k) != now[k] for k in parts)]
+
+
+def stamp(copies):
+    unknown = [c for c in copies if c not in COPIES]
+    if not copies or unknown:
+        sys.exit(f'--stamp takes the copies brought in step: {", ".join(COPIES)}')
+    now, kept = sources(), read_in_step()
+    for copy in copies:
+        kept[copy] = {k: now[k] if k in COPIES[copy] else '-' for k in ('rules', 'skills')}
+    IN_STEP.write_text('copy\trules\tskills\n' + ''.join(
+        f'{c}\t{kept[c]["rules"]}\t{kept[c]["skills"]}\n' for c in COPIES if c in kept), encoding='utf-8')
+    print('in step: ' + ', '.join(copies))
+
+
 def main(argv):
+    if argv[:1] == ['--stamp']:
+        return stamp(argv[1:])
     if argv not in ([], ['--check']):
         sys.exit(__doc__)
     check = bool(argv)
@@ -113,9 +166,15 @@ def main(argv):
         else:
             KIT_REVIEW.write_text(review, encoding='utf-8')
             print('wrote .github/workflows/review.yml')
+    stale = [f'{copy} restates {" and ".join(parts)} that changed since it was brought in step: read it again, '
+             f'bring it in step, then run tools/build-kit.py --stamp {copy}' for copy, parts in stale_copies()]
+    if stale:
+        print('\n'.join(stale), file=sys.stderr)       # a warning here; --check fails on it
     if problems:
         print('\n'.join(problems), file=sys.stderr)
         sys.exit('Run tools/build-kit.py and commit what it writes.')
+    if check and stale:
+        sys.exit('Bring the copies in step.')
     print(f'{len(wanted)} skill zips and the review workflow are current')
 
 

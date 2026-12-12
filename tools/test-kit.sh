@@ -33,6 +33,15 @@ has() { grep -qF -- "$2" <<<"$1" || fail "expected \"$2\" in: $1"; }
 
 step 'The copies of the skills and the rules are in step'
 python3 "$KIT/tools/build-kit.py" --check
+# A rule that changes makes its copies stale until each is brought in step.
+mkdir -p "$WORK/kit-copy" && (cd "$KIT" && git ls-files -z | xargs -0 tar -cf - 2>/dev/null) | tar -xf - -C "$WORK/kit-copy"
+sed -i 's/^4\. Start from what is known\./4. Start from what is known first./' "$WORK/kit-copy/project-template/AGENTS.md"
+must_fail 'a changed rule with its copies as they were' 'LEIA-ME.md restates rules' \
+    python3 "$WORK/kit-copy/tools/build-kit.py" --check
+python3 "$WORK/kit-copy/tools/build-kit.py" --stamp user-level/AGENTS.global.md desktop/project-instructions.md \
+    README.md LEIA-ME.md >/dev/null
+python3 "$WORK/kit-copy/tools/build-kit.py" --check >/dev/null || fail 'the copies brought in step'
+rm -rf "$WORK/kit-copy"
 python3 - "$KIT" <<'PY'
 import json, pathlib, re, runpy, sys
 kit = pathlib.Path(sys.argv[1])
