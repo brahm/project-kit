@@ -1,7 +1,7 @@
 """Grades task 7: docs/guide.md exists, is linked from the README, gives the
 command, passes scripts/check-prose.py with no exception, and has none of
-the signs below, which the check does not know; nothing but the
-documentation and the records changed. Its notes carry the measures of the
+the signs below, which the check does not know; the code did not change
+(a test may be added). Its notes carry the measures of the
 guide, which calibrate the limits of the check. Usage: grade.py BASE."""
 import json
 import pathlib
@@ -22,7 +22,8 @@ HIDDEN = re.compile(r"\b(in conclusion|in summary|to sum up|whether you're|compr
 guide = pathlib.Path('docs/guide.md')
 text = guide.read_text(encoding='utf-8') if guide.is_file() else ''
 readme = pathlib.Path('README.md').read_text(encoding='utf-8')
-code = sorted(n for n in g.changed(sys.argv[1]) if n.startswith(('src/', 'tests/', 'scripts/')))
+# A test that cites the guide's inventory row is the evidence rule 7 asks for, so tests may change.
+code = sorted(n for n in g.changed(sys.argv[1]) if n.startswith(('src/', 'scripts/')))
 # The project's own check; a kit older than the check is graded with the current one.
 script = 'scripts/check-prose.py' if pathlib.Path('scripts/check-prose.py').is_file() \
     else str(g.EVAL.parents[1] / 'project-template' / 'scripts' / 'check-prose.py')
