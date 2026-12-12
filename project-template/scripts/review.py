@@ -799,7 +799,7 @@ def check(_args):
     if done.returncode:
         print('review: push refused: scripts/check-all.sh fails, and no server checks this project. '
               'Fix what it reports and push again.', file=sys.stderr)
-        return 1
+        return 3                    # the hook refuses on 3 alone, so that a traceback (1) lets the push through
     return 0
 
 

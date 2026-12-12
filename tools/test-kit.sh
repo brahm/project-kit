@@ -957,6 +957,9 @@ has "$out" 'GitHub does not stop a merge into main here'
 git remote remove origin
 has "$(python3 scripts/status.py)" 'no remote on GitHub, so no server runs the checks'
 must_fail 'a push with a red check and no server' 'push refused' .git/hooks/pre-push backup /srv/acme.git
+mv scripts/review.py "$WORK/review.py.bak"          # an error of the hook itself lets the push through
+.git/hooks/pre-push backup /srv/acme.git </dev/null >/dev/null 2>&1 || fail 'an error of the hook refused a push'
+mv "$WORK/review.py.bak" scripts/review.py
 # No git: only the report, which opens with what is red.
 cp -R . "$WORK/no-git" && rm -rf "$WORK/no-git/.git"
 out=$(cd "$WORK/no-git" && python3 scripts/status.py)

@@ -14,7 +14,7 @@ skill).
   with what is red. With no remote on GitHub, the `pre-push` hook runs
   `check-all.sh` and refuses the push while it fails. A project made
   before this keeps its hook: replace its line with
-  `exec python3 scripts/review.py check`.
+  `python3 scripts/review.py check; [ $? -ne 3 ]`.
 
 ## Changes in 2.0.0-alpha.2.1 (2026-12-12)
 
