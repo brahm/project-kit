@@ -10,12 +10,12 @@ of the kit it has, and the files that come from the kit.
 
 ## Bringing the template's changes in
 
-1. **Get the template**: a shallow clone of the address in `docs/kit.md`
+1. Get the template: a shallow clone of the address in `docs/kit.md`
    into a temporary folder, or the local copy the maker points to. If it
    cannot be reached, say so in one line and stop.
-2. **Read its `HISTORY.md`** from this project's kit version onwards. If
+2. Read its `HISTORY.md` from this project's kit version onwards. If
    there is nothing newer, say so in one line and stop.
-3. **Copy it in**: `python3 scripts/update-kit.py TEMPLATE_FOLDER`. It
+3. Copy it in: `python3 scripts/update-kit.py TEMPLATE_FOLDER`. It
    fills the template with this project's values (`docs/kit.toml`) and
    copies the kit's files, keeping the `project` block of `AGENTS.md`, the
    files the project owns (`scripts/project-checks.sh`,
@@ -26,20 +26,20 @@ of the kit it has, and the files that come from the kit.
    as no longer in the template by the template's `HISTORY.md`. A new rule
    that conflicts with a decision of the project is a question for the
    maker.
-4. **Check and record**: run `scripts/check-all.sh` (the kit version in
+4. Check and record: run `scripts/check-all.sh` (the kit version in
    `docs/kit.md` came with the copy), and add a HISTORY line (`Changed: Updated the agent
    kit to version X`). Report what came in, and what you left out and why.
 
 ## Taking lessons to the template
 
-1. **List the rows** of `docs/lessons.md` with the status `proposed`.
-2. **Write each one as it would read in the template**: the change to
+1. List the rows of `docs/lessons.md` with the status `proposed`.
+2. Write each one as it would read in the template: the change to
    the rule, the skill or the check, in general words, without this
    project's names or subject.
-3. **Send it.** With write access to the template's repository, open one
+3. Send it. With write access to the template's repository, open one
    pull request there with the changes, a line in its `HISTORY.md`, and
    its tests run. Without it, give the maker the text to apply. A pull
    request to another repository is opened only when the maker asked for
    it or agreed to it.
-4. **Mark the rows** `in template` with the pull request once it is
+4. Mark the rows `in template` with the pull request once it is
    merged.

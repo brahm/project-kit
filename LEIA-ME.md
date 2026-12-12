@@ -204,10 +204,12 @@ serve.
 - **Suas correções viram proteções.** Quando você precisa corrigir o
   agente, ele registra a lição, cria o que a evita e propõe levar ao
   modelo quando serve para qualquer projeto.
-- **Os textos passam por uma revisão de estilo.** Antes de entrar num
+- **Os textos passam por um check de estilo.** Antes de entrar num
   commit ou de chegar a você, todo texto que o agente escreve (páginas,
-  README, HISTORY, descrição de PR, relatório) passa pela skill
-  `humanizer`, que tira os sinais de texto de IA sem mudar o que ele diz.
+  README, HISTORY, descrição de PR, mensagem de commit, relatório) passa
+  pelo `scripts/check-prose.py`. Ele reprova os sinais de texto de IA e as
+  palavras que o glossário proíbe, e mede voz passiva, frases longas e
+  ritmo. A skill `fix-prose` mostra como corrigir cada caso.
 
 ## Harness e grounding
 
@@ -301,7 +303,7 @@ valendo a cada pull request.
   lendo um arquivo só: um cabeçalho curto por arquivo, um contrato curto
   por item público e, dentro do corpo, só o porquê que o código não
   mostra; palavras simples, resultado primeiro; todo texto que o agente
-  escreve passa pela `humanizer` antes do commit ou do envio.
+  escreve passa pelo `check-prose.py` antes do commit ou do envio.
 
 ## As skills
 
@@ -345,7 +347,7 @@ perguntar" ou "nenhum".
 | `close-task-set` | Fim de um PR, fase ou conversa: revisão, registros, verificações e relatório |
 | `close-phase` | Fim de fase: pendências zeradas, verificações, previsão, decisões assumidas, lições |
 | `report-to-maker` | Qualquer relatório ou descrição de PR |
-| `humanizer` | Antes de um texto que o agente escreveu entrar num commit ou ser enviado (uma página, o README, uma linha do HISTORY, uma mensagem de commit, um PR, um relatório): a última revisão, que tira os sinais de texto de IA sem mudar o que ele diz |
+| `fix-prose` | Antes de um texto que o agente escreveu entrar num commit ou ser enviado, e quando o `check-prose.py` reprova ou avisa: exemplos de como reescrever cada problema, sem mudar o que o texto diz |
 | `update-brain` | O agente aprendeu algo que a próxima sessão vai precisar: a nota do assunto no Second Brain |
 | `update-from-template` | O modelo mudou, ou uma lição merece ir para ele |
 
@@ -580,13 +582,14 @@ de configuração (`interview-maker`, `build-prototype`, `diagnose-bug`,
 [mattpocock/skills](https://github.com/mattpocock/skills), de Matt Pocock,
 sob a licença MIT. O painel o cita no rodapé.
 
-A última revisão de todo texto que o agente escreve (`humanizer`) é o
-[humanizer](https://github.com/blader/humanizer), de Siqi Chen (blader),
-sob a licença MIT, feito a partir do guia
+O check de escrita (`check-prose.py` e `fix-prose`) é do próprio kit. As
+listas dele vêm do guia
 [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
-da Wikipédia. O texto original fica como está, com a licença, na pasta da
-skill, e as páginas do próprio kit passaram por ela na versão 1.13.0. O
-painel o cita no rodapé, ao lado do criador do kit.
+da Wikipédia, de *The Elements of Style* de William Strunk (1918, domínio
+público) e dos princípios do ASD-STE100. Da versão 1.13.0 à
+2.0.0-alpha.1, esse papel foi do
+[humanizer](https://github.com/blader/humanizer), de Siqi Chen (blader),
+sob a licença MIT.
 
 As regras contra `TODO`s esquecidos e trabalho fora da tarefa vêm do
 artigo ["Agent distraction"](https://developers.googleblog.com/agent-distraction/),

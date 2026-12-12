@@ -4,7 +4,7 @@
 Usage:
   tools/eval/run.py --list
   tools/eval/run.py --task 06-docs-only --agent claude [--model M] [--runs N]
-                    [--off hook:brain.py] [--off skill:humanizer] [--off rule:16]
+                    [--off hook:brain.py] [--off skill:fix-prose] [--off rule:16]
                     [--kit REF] [--results FILE] [--keep DIR] --sandboxed
   tools/eval/run.py --task all --agent codex --model gpt-5.5 --runs 2 --sandboxed
   tools/eval/run.py --task 06-docs-only --agent solution --solution right
@@ -122,8 +122,8 @@ def take_off(project, piece):
     elif kind == 'rule' and what.isdigit():
         path = project / 'AGENTS.md'
         text = path.read_text(encoding='utf-8')
-        # A rule runs from "N. **" at the start of a line to the next rule or heading.
-        new = re.sub(rf'(?ms)^{what}\. \*\*.*?(?=^\d+\. \*\*|^#)', '', text, count=1)
+        # A rule runs from "N. " at the start of a line to the next rule or heading.
+        new = re.sub(rf'(?ms)^{what}\. .*?(?=^\d+\. |^#)', '', text, count=1)
         if new == text:
             sys.exit(f'--off {piece}: AGENTS.md has no rule {what}')
         path.write_text(new, encoding='utf-8')

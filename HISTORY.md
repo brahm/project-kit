@@ -5,6 +5,29 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0-alpha.1.10 (2026-12-12)
+
+* Added: `scripts/check-prose.py` checks the prose of the pages a change
+  touches, and of a pull request or commit message (`--stdin`). It fails
+  on the signs of AI text (stock and sales words, inflated claims, a
+  clause hung on the end of a sentence, "not X but Y", a dash or an arrow
+  as a connector, bold as a label, chat leftovers) and on the words the
+  glossary forbids. It measures passive voice, adverbs, nouns in -tion,
+  long sentences, long numbered steps, bold and flat rhythm, each with a
+  warning limit and a failure limit. `<!-- prose: ok: REASON -->` lets a
+  block through and is counted. `check-all.sh` and the CI run it; the CI
+  also reads the title and text of the pull request and its commit
+  messages.
+* Added: the glossary has a column "Never write"; the template's row
+  forbids `owner` and `dono` for the maker.
+* Changed: `docs/writing-style.md` is the one reference for writing, with
+  a section for each kind of problem the check names, and its limits.
+* Removed: the skill `humanizer`. The skill `fix-prose`, written for the
+  kit, shows how to rewrite each problem; an update lists the old folder
+  as stale.
+* Changed: the template's pages pass the check: no bold labels, and the
+  longest sentences split.
+
 ## Changes in 2.0.0-alpha.1.9 (2026-12-12)
 
 * Changed: `main` (1.28.3) is merged into the 2.0 branch, for the first

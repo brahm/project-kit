@@ -259,7 +259,7 @@ def profile_lines():
     out = []
     if profile == 'guided':
         try:
-            steps = re.findall(r'^\d+\. \*\*(.+?)\.\*\*', (ROOT / 'docs' / 'guided.md').read_text(encoding='utf-8'),
+            steps = re.findall(r'^\d+\. (?:\*\*)?([^.*]+)\.', (ROOT / 'docs' / 'guided.md').read_text(encoding='utf-8'),
                                re.M)
             out.append('Profile guided: at every task, the steps of docs/guided.md: '
                        + '; '.join(f'{n} {s.lower()}' for n, s in enumerate(steps, 1)) + '.')

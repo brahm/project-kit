@@ -43,7 +43,7 @@ for name in skills:
     elif not m.group(2).startswith('Use ') or len(m.group(2)) > 1024:
         problems.append(f'{name}: the description must start with "Use" and stay under 1024 characters')
     # A skill taken from outside keeps its text as written (docs/kit.md, "Outside skills").
-    if len(text.splitlines()) > 70 and name not in ('security-audit', 'humanizer'):
+    if len(text.splitlines()) > 70 and name not in ('security-audit',):
         problems.append(f'{name}: longer than 70 lines; move detail to a page of docs')
 # Every skill is named where an agent or the maker learns that it exists.
 for page in ('project-template/docs/guided.md', 'README.md', 'LEIA-ME.md', 'desktop/project-instructions.md'):
@@ -239,7 +239,7 @@ sed -i 's/^profile = "frontier"/profile = "fast"/' docs/kit.toml
 has "$(python3 scripts/status.py)" 'Profile "fast" in docs/kit.toml is neither guided nor frontier'
 sed -i 's/^profile = "fast"/profile = "guided"/' docs/kit.toml
 cp -R . "$WORK/before-update"
-sed -i 's|<!-- project end -->|25. **Money in cents.**\n<!-- project end -->|' AGENTS.md
+sed -i 's|<!-- project end -->|25. Money in cents.\n<!-- project end -->|' AGENTS.md
 printf "step 'Own check'\ntrue\n" >>scripts/project-checks.sh
 mkdir -p .claude/skills/run-app && printf -- '---\nname: run-app\ndescription: Use to run it.\n---\n' >.claude/skills/run-app/SKILL.md
 echo '# fitted here' >>docs/engineering.md
@@ -335,6 +335,31 @@ must_fail 'a TODO left after its row closed' 'TODO(B-001) cites a row that is do
 cp "$WORK/deferred.tsv" docs/backlog/deferred.tsv
 git rm -qf notes.py
 python3 scripts/check-backlog.py >/dev/null
+
+# The prose: a sign of AI text, a word the glossary forbids and an exception without a reason
+# fail; a page past the first limit of a measure only warns; an exception with a reason passes.
+must_fail 'a stock word of AI text' 'FAIL stock-word: delves' \
+    python3 scripts/check-prose.py --stdin pr <<<'This change delves into the parser.'
+must_fail 'a word the glossary forbids' 'FAIL forbidden-word: owner (the glossary says Maker)' \
+    python3 scripts/check-prose.py --stdin pr <<<'The owner approves it.'
+must_fail 'bold used as a label' 'FAIL bold-label' python3 scripts/check-prose.py --stdin pr <<<'- **Speed:** it is fast.'
+must_fail 'a dash as a connector' 'FAIL dash-connector' python3 scripts/check-prose.py --stdin pr <<<'It fails — the row has no phase.'
+must_fail 'an exception without a reason' 'exception-without-reason' \
+    python3 scripts/check-prose.py --stdin pr <<<$'<!-- prose: ok -->\nIt works.'
+has "$(printf '<!-- prose: ok: quotes the word -->\nThe owner, as GitHub calls it.\n' | python3 scripts/check-prose.py --stdin pr)" \
+    'Prose: 1 texts, 0 failures, 0 warnings, 1 exceptions.'
+long='The script that the hook runs when a new session of the coding agent starts reads every register of the project and then prints the state of it.'
+python3 - "$long" >docs/prose-sample.md <<'PY'
+import sys
+print('# Sample\n')
+for _ in range(4):
+    print(sys.argv[1] + ' It is short. Then it stops. It ends here.\n')
+PY
+out=$(python3 scripts/check-prose.py docs/prose-sample.md) || fail "a page past the first limit only was failed: $out"
+has "$out" 'warn long: 25%'
+has "$(python3 scripts/check-prose.py --all)" 'Prose: '                          # every page of the project passes
+python3 scripts/check-prose.py --all || fail 'the pages of the template fail the prose check'
+rm docs/prose-sample.md
 
 step 'A change of scope is recorded with its reason and its price'
 has "$(tail -n 1 docs/dashboard/scope.tsv)" "$(printf -- '-\t6\t-')"            # the first record wrote where the scope started
@@ -1133,9 +1158,9 @@ for task in $(python3 "$KIT/tools/eval/run.py" --list | cut -f1); do
 done
 must_fail 'an agent run outside a container' 'add --sandboxed' \
     python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent claude
-python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent solution --off skill:humanizer --off rule:14 \
+python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent solution --off skill:fix-prose --off rule:14 \
     --off hook:check-records.py --results "$WORK/eval.tsv" >/dev/null || fail 'a run with pieces taken away'
-has "$(tail -n 1 "$WORK/eval.tsv")" 'skill:humanizer,rule:14,hook:check-records.py'
+has "$(tail -n 1 "$WORK/eval.tsv")" 'skill:fix-prose,rule:14,hook:check-records.py'
 python3 "$KIT/tools/eval/run.py" --task 06-docs-only --agent solution --off block:ponytail \
     --results "$WORK/eval.tsv" --keep "$WORK/eval-keep" >/dev/null || fail 'a run without the ponytail block'
 ! grep -q 'ponytail begin' "$WORK/eval-keep/06-docs-only-solution-1/docs/guided.md" || fail '--off block:ponytail left the block'

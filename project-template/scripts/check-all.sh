@@ -44,6 +44,9 @@ python3 scripts/brain.py check
 step 'Pages: links, ids and the decision log'
 python3 scripts/check-docs.py
 
+step 'Prose of the pages this change touches'
+python3 scripts/check-prose.py
+
 step 'Evidence of the items done'
 python3 scripts/check-evidence.py
 
