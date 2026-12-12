@@ -5,6 +5,31 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.0 (2026-12-12)
+
+The kit 2.0: what is the kit's and what is the project's, two profiles,
+and the same guards in each agent. The entries of the 2.0.0-alpha
+versions below say each change.
+
+* The kit's files and the project's are apart: `docs/kit.toml` keeps the
+  values, `kit.py update` copies the kit's files and keeps the project's.
+  A project of 1.x goes to 2.0 by `tools/migrate-1x.py`, which
+  `install.sh update` runs on the branch `agent-kit-2.0`.
+* Two profiles: `guided`, with the steps of `docs/guided.md` at every
+  task, and `frontier`, with the rules alone.
+* The state at the start of a session gives the phase, the checks, the
+  guard of `main` and the decisions in force. Claude Code, Codex,
+  OpenCode 2, Pi, Antigravity and Copilot each get it, and each refuses
+  a pull request without a review.
+* The records come from the pull requests: their titles and descriptions
+  become `HISTORY.md` and the project log, and the dashboard reads its
+  history from git.
+* The evaluation runs Claude Code, Codex, OpenCode, Pi and Antigravity,
+  on plans, on OpenRouter and on a model on the computer. In the launch
+  round, Claude Code passed every task on Sonnet and on Nemotron 3
+  Ultra; Codex passed every task; OpenCode and Pi passed task 3 once
+  their hooks ran.
+
 ## Changes in 2.0.0-alpha.3.4 (2026-12-12)
 
 * Added: the rounds that found the three causes. A second run of each
