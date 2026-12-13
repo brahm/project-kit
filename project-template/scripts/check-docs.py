@@ -209,9 +209,10 @@ def check_placeholders(problems):
 
 
 def reuse_glob(pattern):
-    """A path of REUSE.toml as a regular expression: * within one name, ** across folders."""
-    parts = re.split(r'(\*\*|\*)', pattern)
-    return re.compile(''.join('.*' if p == '**' else '[^/]*' if p == '*' else re.escape(p) for p in parts) + r'\Z')
+    """A path of REUSE.toml as a regular expression: * within one name, ** across folders, \\* a star."""
+    parts = re.split(r'(\\\\|\\\*|\*\*|\*)', pattern)
+    glob = {'**': '.*', '*': '[^/]*', '\\*': re.escape('*'), '\\\\': re.escape('\\')}
+    return re.compile(''.join(glob.get(p) or re.escape(p) for p in parts) + r'\Z')
 
 
 def check_reuse(problems):

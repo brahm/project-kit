@@ -207,6 +207,10 @@ cp REUSE.toml "$WORK/REUSE.toml"
 printf '\n[[annotations]]\npath = ".claude/skills/interview-owner/**"\nSPDX-FileCopyrightText = "x"\nSPDX-License-Identifier = "MIT"\n' >>REUSE.toml
 must_fail 'a path of REUSE.toml that matches no file' 'interview-owner/** matches no file' python3 scripts/check-docs.py
 cp "$WORK/REUSE.toml" REUSE.toml
+# \* in a path of REUSE.toml is a star of the name, not a wildcard.
+touch 'a*b.txt' && printf '\n[[annotations]]\npath = "a\\\\*b.txt"\nSPDX-FileCopyrightText = "x"\nSPDX-License-Identifier = "MIT"\n' >>REUSE.toml
+python3 scripts/check-docs.py >/dev/null || fail 'check-docs.py on a path of REUSE.toml with an escaped star'
+rm 'a*b.txt' && cp "$WORK/REUSE.toml" REUSE.toml
 has "$(python3 scripts/status.py)" 'the project has no goals, inventory or roadmap yet'
 scripts/check-all.sh >"$WORK/check.log" 2>&1 || { cat "$WORK/check.log"; fail 'check-all.sh on a new project'; }
 tail -n 1 "$WORK/check.log"

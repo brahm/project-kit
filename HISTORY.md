@@ -25,7 +25,8 @@ CI and review gate.
   the CI.
 * Added: `check-docs.py` fails on a path of `REUSE.toml` that matches no
   file, such as the folder of a skill since renamed. `reuse lint` passes
-  in that case, with the files under the project's default licence.
+  in that case, with the files under the project's default licence. It
+  reads `*`, `**` and `\*` as REUSE does.
 * Fixed: the migration from 1.x keeps the dashboard's `history.tsv`,
   `changes.tsv` and `snapshot.tsv` when they hold days of the project,
   which git may not rebuild, and says so; deleting them is the maker's
