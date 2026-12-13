@@ -31,8 +31,10 @@ taught.
 * Added: `docs/kit-files.tsv` lists the files of the kit as the update
   copied them. `review.py classify` leaves out a file that is still the
   kit's, so that an update of the kit asks a local review only of what
-  the project changed. The list is the base branch's unless the change
-  updates the kit's version, so a change cannot vouch for its own files.
+  the project changed, while the automatic review of the pull request
+  reads every file. The list is the base branch's unless the change
+  takes the kit to a newer version, so a change cannot vouch for its own
+  files.
 * Changed: `setup-github.sh` names the folder and the repository, asks
   before it changes anything (`--yes`), and stops when the repository is
   not the one of `docs/kit.toml`. `--check` adds to the checks instead of
@@ -40,7 +42,8 @@ taught.
   the ruleset already requires stays (`--only-checks` to drop it).
 * Added: a phase can be `paused`: it keeps its rows and its estimate in
   the forecast. `dashboard.py --check` fails on a phase to do whose
-  estimate is not a number of days, which left it out of the forecast.
+  estimate is not a number of days (2, or 2.5), which left it out of the
+  forecast.
 * Fixed: `install.sh existing` leaves out `dashboard.yml` when a
   workflow of the project already deploys GitHub Pages, since each deploy
   replaces the other's site.

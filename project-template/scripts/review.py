@@ -325,11 +325,15 @@ def kit_files(merge, head=None):
     """The files of the kit and their git ids, as the last update of the kit copied them.
 
     The list is the base's, unless the change is itself an update of the kit
-    (the version line of docs/kit.md changes): a change cannot vouch for its
-    own files by rewriting the list alone."""
-    version = re.compile(r'^\| Kit version \| .*$', re.M)
-    before, after = version.search(shown('docs/kit.md', merge)), version.search(shown('docs/kit.md', head))
-    update = bool(after) and (not before or before.group(0) != after.group(0))
+    to a newer version (docs/kit.md): a change cannot vouch for its own files
+    by rewriting the list alone."""
+    version = re.compile(r'^\| Kit version \| (\S+) \|$', re.M)
+
+    def number(ref):
+        m = version.search(shown('docs/kit.md', ref))
+        return tuple(int(n) for n in re.findall(r'\d+', m.group(1))) if m else ()
+    after = number(head)
+    update = bool(after) and after > number(merge)
     text = shown(KIT_FILES, head) if update else shown(KIT_FILES, merge)
     return dict(line.split('\t', 1) for line in text.splitlines() if '\t' in line and not line.startswith('#'))
 
@@ -341,8 +345,9 @@ def classify(base, head=None, ci_review=None):
 
     A file of the kit that is still byte for byte what its update copied
     (docs/kit-files.tsv) was reviewed where the kit is made: it counts
-    neither in the lines nor as a sensitive path. The list is the base's
-    unless the change updates the kit (kit_files)."""
+    neither in the lines nor as a sensitive path, when the automatic review
+    of the pull request reads it. The list is the base's unless the change
+    updates the kit to a newer version (kit_files)."""
     merge = git('merge-base', base, head or 'HEAD').strip()
     rows = git('diff', '--numstat', '--no-renames', '-z', merge, *([head] if head else []),
                '--', '.', *NOT_REVIEWED).split('\0')
@@ -354,7 +359,8 @@ def classify(base, head=None, ci_review=None):
     sensitive = [g for g in conf.get('sensitive_paths', []) if isinstance(g, str)] \
         if isinstance(conf.get('sensitive_paths'), list) else []
     lines, code, reasons, from_kit = 0, [], [], []
-    kit = kit_files(merge, head)
+    # Only the automatic review of the pull request, which reads every file, may stand in for this one.
+    kit = kit_files(merge, head) if ci_review else {}
     for row in rows:
         added, _, deleted_path = row.partition('\t')
         deleted, _, path = deleted_path.partition('\t')

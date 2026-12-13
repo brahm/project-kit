@@ -1014,12 +1014,14 @@ git commit -qam 'A list rewritten by hand' && python3 scripts/review.py checked 
 must_fail 'a file of the kit vouched for by its own change' 'is a sensitive path (scripts/**)' \
     python3 scripts/review.py gate --pr
 git reset -q --hard HEAD~1
-# A file of the kit as its update copied it needs no review here; one the project changed does.
+# A file of the kit as its update copied it needs no review here, when the automatic review reads it;
+# one the project changed does.
 echo '# a change of the kit' >>scripts/status.py && sed -i 's/^| Kit version | .* |$/| Kit version | 9.9.9 |/' docs/kit.md
 python3 scripts/update-kit.py --manifest
 git commit -qam 'The kit, updated' && python3 scripts/review.py checked pass
 has "$(python3 scripts/review.py classify)" "files are the kit's, as its update copied them"
 has "$(python3 scripts/review.py gate --pr)" 'lets a pull request through'     # by hand, as in a session without hooks
+has "$(python3 scripts/review.py classify --ci-review no)" 'is a sensitive path (scripts/**)'
 echo '# the project changed it' >>scripts/status.py && git commit -qam 'A change of the project to a file of the kit'
 python3 scripts/review.py checked pass
 must_fail 'a file of the kit the project changed, with no local review' 'is a sensitive path (scripts/**)' \
@@ -1091,6 +1093,8 @@ git checkout -q docs/dashboard/phases.tsv
 # An estimate in words leaves its phase out of the forecast, which would fall to today.
 sed -i 's/^| \*\*P2\*\* \(.*\) | [0-9]* |$/| **P2** \1 | to be seen |/' docs/roadmap.md
 must_fail 'a phase to do with no number of days' 'P2 ("to be seen") is not a number of days' python3 scripts/dashboard.py --check
+sed -i 's/| to be seen |$/| 2,5 |/' docs/roadmap.md
+python3 scripts/dashboard.py --check >/dev/null || fail 'an estimate of two and a half days'
 git checkout -q docs/roadmap.md
 # A phase set aside is paused: it keeps its estimate, and the state says so.
 sed -i 's/^P2\tnot-started/P2\tpaused/' docs/dashboard/phases.tsv
