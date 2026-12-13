@@ -5,6 +5,47 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.2 (2026-12-13)
+
+What installing 1.23.3 in a project under way and taking it to 2.0.1
+taught.
+
+* Fixed: `install.sh update` passes to `tools/migrate-1x.py` the values
+  it is given (`--summary`, `--maker`, `--profile` and the others of
+  `existing`), and the migration takes the year from the SPDX headers or
+  the first commit. It names the values it still lacks, and
+  `INSTALL-AGENT.md` says to pass them.
+* Fixed: the migration moves the project's own paragraphs of `AGENTS.md`
+  into the `project` block whole, each item of a list on its own. A line
+  added inside a rule of the kit takes the rule with it, the script names
+  it, and a marker of the kit (`<!-- ponytail end -->`) stays out.
+* Fixed: the migration writes plain the labels in bold that the
+  template 1.x prescribed (`**Decision.**`, `**Why.**`), which the prose
+  check of 2.0 fails.
+* Fixed: a script of 1.x that the project changed only in its SPDX
+  header (`scripts/check-records.py`) is removed like the others.
+* Fixed: the migration finds the address of the dashboard in the
+  project's own pages when the line the template filled was rewritten.
+  `docs/dashboard/README.md` says where the address lives and how a
+  project whose own workflow publishes its site builds the page there.
+* Added: `docs/kit-files.tsv` lists the files of the kit as the update
+  copied them. `review.py classify` leaves out a file that is still the
+  kit's, so that an update of the kit asks a local review only of what
+  the project changed.
+* Changed: `setup-github.sh` names the folder and the repository, asks
+  before it changes anything (`--yes`), and stops when the repository is
+  not the one of `docs/kit.toml`. `--check` adds to the checks instead of
+  replacing them, the jobs of `project.yml` are required too, and a check
+  the ruleset already requires stays (`--only-checks` to drop it).
+* Added: a phase can be `paused`: it keeps its rows and its estimate in
+  the forecast. `dashboard.py --check` fails on a phase to do whose
+  estimate is not a number of days, which left it out of the forecast.
+* Added: `install.sh --branch NAME`; in the cloud and in Cowork, a
+  session on a branch of its own keeps it.
+* Added: the installer tells a session that started before the kit that
+  its hooks and skills work from the next one, with the commands to run
+  by hand meanwhile, among them `review.py gate --pr`.
+
 ## Changes in 2.0.1 (2026-12-12)
 
 * Changed: the pages of the kit describe 2.0 and its way of use.

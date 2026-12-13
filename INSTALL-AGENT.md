@@ -94,7 +94,7 @@ What the plan means, by case:
 | A folder with files | A project under way: the kit goes on a branch `agent-kit`, without overwriting anything |
 | A folder with files and no git, on the computer | The installer makes it a repository (`git init`) unless the maker says `--no-git` |
 | A thread of a Claude Project, with no repository | The kit goes in as files (`--no-git`) in the Project's files; the maker adds one line to the Project instructions, which the installer prints |
-| The cloud (a Claude Project thread or a cloud session) with a repository | The kit goes on a branch of it; the GitHub part is left for the maker's own terminal |
+| The cloud (a Claude Project thread or a cloud session) with a repository | The kit goes on the branch the session must push to, when it is on one other than `main`, or else on a branch `agent-kit`; the GitHub part is left for the maker's own terminal |
 | Cowork, on a folder of the maker's computer | As in the cloud: a branch when the folder is a repository, the files only (`--no-git`) when it is not; the GitHub part is left for the maker's own terminal |
 | A remote that is not GitHub (GitLab, Gitea, another host) | Everything but the automatic review and the rules of `main`, which are made for GitHub |
 | `gh` missing or not signed in | The GitHub part is skipped: ask the maker to run `gh auth login -h github.com -s workflow` in their own terminal, then `install.sh github` |
@@ -137,11 +137,13 @@ pass `--tools` with your own name only if they want just one.
 
 ```sh
 "$KIT/install.sh" auto . --no-user --model MODEL [--profile guided|frontier] [--summary "..."] [--name ...] [--public] \
-    [--github-owner ORG] [--no-git] [--no-rules] [--cross-review on|off] \
+    [--github-owner ORG] [--no-git] [--no-rules] [--cross-review on|off] [--branch NAME] \
     [--maker ... --maker-lang ... --dashboard-lang en|pt-BR --repo-lang ... --timezone ... --license ...]
 ```
 
-Give the folder `detect` chose, when it is not `.`. Send the output to a
+Give the folder `detect` chose, when it is not `.`. When your session
+must push to a branch of its own, pass it as `--branch`; in the cloud
+and in Cowork the installer keeps the branch you are on by itself. Send the output to a
 file and read its end. It does what `detect` said: pushes the first
 commit (new project), or puts the kit on a branch `agent-kit` (project
 under way), or copies the files (no git); it saves nothing as a secret,
@@ -178,10 +180,13 @@ Do not wait for it. Read the project's `AGENTS.md` and follow the
 `start-project` skill (`.claude/skills/start-project/SKILL.md`): with the
 maker's brief for a new project, or adopting the kit for a project under
 way. Your session loaded its settings before the kit was there, so the
-kit's hooks and skills start working in the maker's next session; until
-then, read the skill files yourself. A Claude Project thread runs no hooks
-at all: there, run `python3 scripts/status.py` and `scripts/check-all.sh`
-yourself. Then report: what was found, what was installed, the profile
+kit's hooks and skills start working in the maker's next session, and the
+installer says so. Until then, do by hand what they would: run
+`python3 scripts/status.py` for the state, read the skill files
+yourself, and before `gh pr create` run `scripts/check-all.sh` and
+`python3 scripts/review.py gate --pr`, which says whether the gate
+would refuse the pull request. A Claude Project thread runs no hooks at
+all: there, do the same in every session. Then report: what was found, what was installed, the profile
 and the agent the installer named for the model (its line `Profile:`),
 what you assumed, and the commands left for the maker, if they have not
 run them yet.
@@ -194,16 +199,28 @@ update. If the project's kit version is an older 2.x, follow its
 kit's files with `scripts/kit.py update` and keeps the project's.
 
 A project of 1.x is taken to 2.0 by `install.sh` itself, on a branch
-`agent-kit-2.0`, through `tools/migrate-1x.py`. It refuses a working
-tree with changes: ask the maker before you commit or stash anything of
-theirs. Then review the change as `update-from-template` says. Read
+`agent-kit-2.0` (or the session's own, as above), through
+`tools/migrate-1x.py`. It refuses a working tree with changes: ask the
+maker before you commit or stash anything of theirs. It reads the values
+of `docs/kit.toml` back from the lines the old template filled; when the
+project rewrote them, it stops and names the values it lacks. Pass them
+to `install.sh update` as to `existing` (`--summary`, `--maker`, and the
+others of step 4), with `--profile` for the model you named, and run it
+again. Then review the change as `update-from-template` says. Read
 `git diff` and what the script printed. A page it left as it was, since
 both the project and the template changed it, may need the new text by
 hand. A file of the kit that the project had changed now holds the new
 text: move the project's part into its own files (the `project` block of
-`AGENTS.md`, `scripts/project-checks.sh`, a skill of its own). The
-project starts on `guided`; when the model you named gets `frontier` in
-`docs/profiles.tsv`, set it in `docs/kit.toml`. Run
+`AGENTS.md`, `scripts/project-checks.sh`, a skill of its own). A rule
+of the kit that the project had changed went whole into the `project`
+block, and the script names it: keep there only the project's lines. The
+project starts on `guided` unless you passed `--profile`.
+
+When the project had a CI of its own before the kit, its job is the
+check of its language. Tell the maker to require it in the rules of
+`main` with `scripts/setup-github.sh --check "JOB NAME"`, the `name:`
+of the job, or its id when it has none; the checks the script adds by
+itself stay. Run
 `scripts/check-all.sh`, title the pull request `Update the agent kit to
 version X`, X being the kit's version, and tell the maker which old skills to delete from their
 home folder, if they installed the kit's skills there (`defer-work`,

@@ -244,7 +244,7 @@ def same_but_holder(a, b):
 
 def year_of(project):
     """The year a project began, when its files do not hold it: its SPDX headers, then its first commit."""
-    years = collections.Counter(m.group(1) for rel, text in text_files(project) if rel.startswith('scripts/')
+    years = collections.Counter(m.group(1) for _, text in text_files(project / 'scripts')
                                 for m in re.finditer(r'SPDX-FileCopyrightText: (\d{4})\b', text))
     if years:
         return years.most_common(1)[0][0]

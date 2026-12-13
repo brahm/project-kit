@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 2.0.1 |
+| Kit version | 2.0.2 |
 
 ## How the pieces fit
 
@@ -31,7 +31,7 @@ project, and how the project and the template stay in step.
 | `scripts/code-graph.sh` | Optional: a graph of the code, built by [Graphify](https://github.com/Graphify-Labs/graphify) from the code alone, with no model, so that the agent asks it which functions a task touches and who calls them instead of reading files one by one ([below](#the-code-graph)) | When a task touches code the agent has not read; built in seconds by each session, never committed |
 | `scripts/project-checks.sh` and `.github/workflows/project.yml` | The checks of the project's language (format, lint, tests, documentation) and the CI that runs them with the setup of their tools; the project's own, written by `start-project` | The script first in `check-all.sh`; the workflow on every push to a pull request |
 | `docs/kit.toml` and `docs/guided.md` | The profile of the project ([below](#profiles)): `guided` adds the steps of `guided.md` at every task, which `status.py` repeats when a session starts; `frontier` leaves the rules alone | Read by `status.py` and by the agent, by rule 4 |
-| `scripts/update-kit.py` and `docs/kit.toml` | Brings a newer version of the kit by copying files: fills the template with the values init-project.sh kept in `kit.toml` and copies the kit's files, keeping what is the project's ([below](#the-files-that-come-from-the-kit)) | By `update-from-template` |
+| `scripts/update-kit.py` and `docs/kit.toml` | Brings a newer version of the kit by copying files: fills the template with the values init-project.sh kept in `kit.toml` and copies the kit's files, keeping what is the project's ([below](#the-files-that-come-from-the-kit)). It lists in `docs/kit-files.tsv` the files that are byte for byte the kit's, which the code review then leaves out (`review.py classify`) | By `update-from-template` |
 | `scripts/check-all.sh` | Every check: the language's (`project-checks.sh`), the backlog, the dashboard sources, the docs, the prose, the evidence, the licences; it leaves its result with the fingerprint of the change for the state report and the review gate | Once before a set of tasks ends, and in CI |
 | `scripts/check-docs.py` | Links between pages resolve, ids cited exist, the decision log is well formed, no placeholder is left | In `check-all.sh` |
 | `scripts/check-prose.py` | The prose of the Markdown a change touches, or of a pull request or commit message (`--stdin`), against [writing-style.md](writing-style.md): the signs of AI text and the words the glossary forbids fail; plain language and rhythm are measured with two limits, a warning and a failure. Its lists come from Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), Strunk's *The Elements of Style* (1918) and the principles of ASD-STE100; the skill `fix-prose` shows the fixes | In `check-all.sh` and in CI |

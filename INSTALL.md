@@ -334,7 +334,9 @@ It never overwrites a file of yours:
 A folder without git gets the files only with `--no-git`; otherwise
 `install.sh auto` offers to make it a repository first.
 When your working tree is clean, the kit goes on a new branch,
-`agent-kit`; nothing is committed. If the repository is on GitHub, the
+`agent-kit`, or the one `--branch NAME` names; nothing is committed. In
+the cloud or in Cowork, a session that is on a branch of its own other
+than `main` keeps it, since it may push only there. If the repository is on GitHub, the
 GitHub part runs too; it asks before protecting `main`, because from then
 on `main` changes only through pull requests.
 
@@ -362,7 +364,11 @@ What it sets on the repository:
   command line. A secret that exists is kept unless you pass
   `--replace-token`.
 - The ruleset `agent-kit: main` on the default branch: changes arrive by
-  pull request; the checks `Review` and those of `checks.yml` must pass;
+  pull request; the checks `Review`, those of `checks.yml` and those of
+  `project.yml` must pass, with each one `--check NAME` adds, such as the
+  job of a CI the project had before the kit (`--check rust`). A check
+  the ruleset already requires stays when the script runs again;
+  `--only-checks` keeps only `Review` and those given;
   a change to `.github/` or to the review's script waits for the maker,
   as `Code Owner`. No approval count is asked for, because a personal
   account cannot approve its own pull request; when a change waits for
@@ -371,6 +377,11 @@ What it sets on the repository:
 - A squash merge takes the title and the description of the pull request
   as its commit message. `HISTORY.md` and the project log are built from
   those messages (`scripts/records.py`).
+
+The script names the folder and the repository, and asks before it
+changes anything (`--yes` does not ask). It stops when the repository is
+not the one of `docs/kit.toml`, so that a folder of another repository is
+never set up by mistake.
 
 GitHub Free has no rulesets for private repositories. The script then
 says so and goes on: the review still comments on every pull request, but
@@ -412,27 +423,34 @@ same.
 3. In a project, compares its kit version (`docs/kit.md`) with the
    newest, and says what to do.
 4. A project of the kit 1.x goes to 2.0 by a script
-   (`tools/migrate-1x.py`), on a new branch `agent-kit-2.0`. It writes
-   `docs/kit.toml` with the values the template was filled with, moves
-   the project's own lines of `AGENTS.md` into its block, copies the new
-   kit, brings the new text of the template into the project's pages,
-   marks where the history written by hand ends, and runs the checks.
-   It commits nothing: the agent reviews the change and opens the pull
-   request.
+   (`tools/migrate-1x.py`), on a new branch `agent-kit-2.0` (or the one
+   of `--branch`; in the cloud or in Cowork, the session's own). It
+   writes `docs/kit.toml` with the values the template was filled with,
+   moves the project's own paragraphs of `AGENTS.md` into its block,
+   copies the new kit, brings the new text of the template into the
+   project's pages, writes plain the labels in bold that the template
+   1.x prescribed, marks where the history written by hand ends, and
+   runs the checks. It commits nothing: the agent reviews the change and
+   opens the pull request.
 
 For a project of 1.x, in order:
 
 1. Commit what is open: the migration refuses a working tree with
    changes, and a branch `agent-kit-2.0` left from an earlier try.
-2. Run `install.sh update` in the project. It says what it removed, the
+2. Run `install.sh update` in the project. When it says that a value is
+   not in the files of the project (the files the template filled were
+   rewritten), give it as to `existing`:
+   `install.sh update --summary "..." --maker "..."`. `--profile` sets
+   the profile too. It says what it removed, the
    pages that took the new text of the template, the pages it left as
    they were, and the files of the kit that the project had changed.
 3. Open your agent there and say "review the update of the kit". It
    reads the change with `git diff`, takes back what was the project's
    into the project's own files, and opens the pull request.
 
-The project starts on the `guided` profile; change the line of
-`docs/kit.toml` for `frontier` ([The profile](#the-profile)).
+The project starts on the `guided` profile unless `--profile` says
+otherwise; change the line of `docs/kit.toml` for `frontier`
+([The profile](#the-profile)).
 `python3 ~/.agent-kit/tools/migrate-1x.py PATH --check` says whether a
 project is already one of 2.0, and runs its checks. If the kit's skills
 are installed in your home folder, delete there the folders of the

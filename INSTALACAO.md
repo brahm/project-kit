@@ -343,7 +343,9 @@ Ele nunca sobrescreve um arquivo seu:
 Uma pasta sem git recebe só os arquivos com `--no-git`; sem essa opção,
 o `install.sh auto` oferece transformá-la em repositório antes.
 Com a árvore de trabalho limpa, o kit vai para um branch novo,
-`agent-kit`; nada é commitado. Se o repositório está no GitHub, a parte do
+`agent-kit`, ou para o que `--branch NOME` disser; nada é commitado. Na
+nuvem ou no Cowork, uma sessão que está num branch próprio, que não é a
+`main`, fica nele, porque só ali ela pode fazer push. Se o repositório está no GitHub, a parte do
 GitHub roda também; ela pergunta antes de proteger a `main`, porque daí
 em diante a `main` só muda por pull request.
 
@@ -371,8 +373,12 @@ O que ele configura no repositório:
   comando. Um segredo que já existe é mantido, a não ser com
   `--replace-token`.
 - O ruleset `agent-kit: main` no branch padrão: as mudanças chegam por
-  pull request; as verificações `Review` e as do `checks.yml` precisam
-  passar; uma mudança em `.github/` ou no script da revisão espera pelo
+  pull request; as verificações `Review`, as do `checks.yml` e as do
+  `project.yml` precisam passar, mais cada uma que `--check NOME`
+  acrescentar, como o job de um CI que o projeto já tinha antes do kit
+  (`--check rust`). Uma verificação que o ruleset já exige continua
+  quando o script roda de novo; `--only-checks` deixa só a `Review` e as
+  que você der; uma mudança em `.github/` ou no script da revisão espera pelo
   responsável (`Code Owners`), que é você. Nenhuma aprovação mínima é exigida, porque uma conta
   pessoal não consegue aprovar o próprio pull request; quando uma mudança
   espera por você como `Code Owner`, você faz o merge com o bypass, que só
@@ -380,6 +386,11 @@ O que ele configura no repositório:
 - Um merge com squash usa o título e a descrição do pull request como
   mensagem do commit. O `HISTORY.md` e o log do projeto são feitos dessas
   mensagens (`scripts/records.py`).
+
+O script diz a pasta e o repositório e pergunta antes de mudar qualquer
+coisa (`--yes` não pergunta). Ele para quando o repositório não é o do
+`docs/kit.toml`, para que a pasta de outro repositório nunca seja
+configurada por engano.
 
 O GitHub Free não tem rulesets para repositórios privados. Nesse caso o
 script avisa e segue: a revisão continua comentando em cada pull request,
@@ -421,11 +432,13 @@ mesmo.
 3. Num projeto, compara a versão do kit dele (`docs/kit.md`) com a mais
    nova e diz o que fazer.
 4. Um projeto do kit 1.x vai para a 2.0 por um script
-   (`tools/migrate-1x.py`), num branch novo, `agent-kit-2.0`. Ele grava o
-   `docs/kit.toml` com os valores com que o modelo foi preenchido, leva as
-   linhas próprias do `AGENTS.md` para o bloco do projeto, copia o kit
-   novo, traz o texto novo do modelo para as páginas do projeto e marca
-   onde termina o histórico escrito à mão. No fim, roda as verificações.
+   (`tools/migrate-1x.py`), num branch novo, `agent-kit-2.0` (ou o de
+   `--branch`; na nuvem ou no Cowork, o da própria sessão). Ele grava o
+   `docs/kit.toml` com os valores com que o modelo foi preenchido, leva os
+   parágrafos próprios do `AGENTS.md` para o bloco do projeto, copia o kit
+   novo, traz o texto novo do modelo para as páginas do projeto, tira o
+   negrito dos rótulos que o modelo 1.x mandava usar e marca onde termina
+   o histórico escrito à mão. No fim, roda as verificações.
    Ele não faz commit: o agente revisa a mudança e abre o pull request.
 
 Para um projeto 1.x, na ordem:
@@ -433,15 +446,20 @@ Para um projeto 1.x, na ordem:
 1. Faça commit do que está em aberto: a migração recusa uma árvore de
    trabalho com mudanças, e um branch `agent-kit-2.0` que sobrou de uma
    tentativa anterior.
-2. Rode `install.sh update` no projeto. Ele diz o que apagou, as páginas
+2. Rode `install.sh update` no projeto. Quando ele disser que um valor
+   não está nos arquivos do projeto (os arquivos que o modelo preencheu
+   foram reescritos), passe esse valor como no `existing`:
+   `install.sh update --summary "..." --maker "..."`. O `--profile`
+   também escolhe o perfil. Ele diz o que apagou, as páginas
    que receberam o texto novo do modelo, as que deixou como estavam e os
    arquivos do kit que o projeto tinha mudado.
 3. Abra o agente ali e diga "revise a atualização do kit". Ele lê a
    mudança com `git diff`, devolve o que era do projeto para os arquivos
    do próprio projeto e abre o pull request.
 
-O projeto começa no perfil `guided`; troque a linha do `docs/kit.toml`
-para `frontier` se quiser ([O perfil](#o-perfil)).
+O projeto começa no perfil `guided`, a não ser que o `--profile` diga
+outro; troque a linha do `docs/kit.toml` para `frontier` se quiser
+([O perfil](#o-perfil)).
 `python3 ~/.agent-kit/tools/migrate-1x.py CAMINHO --check` diz se um
 projeto já é do 2.0 e roda as verificações dele. Se as skills do kit
 estão instaladas na sua pasta pessoal, apague lá as pastas das skills

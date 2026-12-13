@@ -1311,6 +1311,8 @@ done
 for option in $(grep -oE -- '--[a-z][a-z-]+' "$KIT/INSTALL-AGENT.md" | sort -u); do
     case "$option" in --summary|--name|--maker|--maker-lang|--dashboard-lang|--repo-lang|--timezone|--license|--tools|--copy|--install) ;;  # --install is wsl's
         *) grep -qF -- "$option)" "$KIT/install.sh" "$KIT/user-level/install-user.sh" \
+               "$KIT/project-template/scripts/setup-github.sh" \
+               || grep -qF -- "'$option'" "$KIT/project-template/scripts/review.py" \
                || fail "INSTALL-AGENT.md names $option, which no script has" ;;
     esac
 done

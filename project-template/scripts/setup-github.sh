@@ -79,7 +79,7 @@ fi
 [[ "$REPO" =~ ^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$ ]] || die "--repo \"$REPO\" is not owner/name"
 # The project's own repository, as init-project.sh kept it: a folder of
 # another repository (a parent, a clone beside it) is refused.
-KIT_REPO=$(sed -nE 's/^repo = "(.*)"$/\1/p' docs/kit.toml 2>/dev/null | head -n 1)
+KIT_REPO=$(sed -nE 's/^repo = "(.*)"$/\1/p' docs/kit.toml 2>/dev/null | head -n 1 || true)
 if [ -n "$KIT_REPO" ] && [ "$KIT_REPO" != "$REPO" ] && [ "$REPO_GIVEN" = 0 ]; then
     die "this folder ($PWD) is the project $KIT_REPO by docs/kit.toml, but gh finds $REPO here; run it at the root of the project, or give --repo $REPO if that is the one"
 fi
