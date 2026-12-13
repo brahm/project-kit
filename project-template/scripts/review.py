@@ -872,15 +872,16 @@ def pr_api_call(command):
     requests or the ready_for_review of one. A command whose shell syntax
     cannot be read does not count: the gate never blocks by its own mistake.
     """
-    try:
-        lex = shlex.shlex(command, posix=True, punctuation_chars=';&|()')
+    try:                                    # a line break ends a command too, unless a backslash joins the lines
+        lex = shlex.shlex(command.replace('\\\n', ' '), posix=True, punctuation_chars=';&|()\n')
+        lex.whitespace = ' \t\r'
         lex.whitespace_split = True
         tokens = list(lex)
     except ValueError:
         return False
     segment = []
     for token in tokens + [';']:
-        if token and set(token) <= set(';&|()'):
+        if token and set(token) <= set(';&|()\n'):
             if pr_api_segment(segment):
                 return True
             segment = []
@@ -890,11 +891,14 @@ def pr_api_call(command):
 
 
 def pr_api_segment(words):
-    """`pr_api_call` for one simple command, given as its words."""
-    i = next((n for n, w in enumerate(words) if os.path.basename(w) == 'gh'), None)
-    if i is None or (i and words[i - 1] in ('echo', 'printf')):
-        return False
-    rest = words[i + 1:]
+    """`pr_api_call` for one simple command, given as its words: any `gh` in them that is not echoed
+    counts, since a comment can join two lines into one."""
+    return any(pr_api_words(words[i + 1:]) for i, w in enumerate(words)
+               if os.path.basename(w) == 'gh' and not (i and words[i - 1] in ('echo', 'printf')))
+
+
+def pr_api_words(rest):
+    """Whether the words after `gh` make a POST that opens a pull request or marks one ready."""
     while rest and (rest[0] in ('-R', '--repo') or rest[0].startswith('--repo=')):
         rest = rest[2:] if rest[0] in ('-R', '--repo') else rest[1:]
     if not rest or rest[0] != 'api':

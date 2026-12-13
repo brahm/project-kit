@@ -942,7 +942,9 @@ for call in 'gh api repos/ana/acme/pulls -f title=x -f head=b -f base=main' \
             'gh api --method=POST repos/ana/acme/pulls --input pr.json' \
             'gh -R ana/acme api -X POST repos/ana/acme/pulls/12/ccr/ready_for_review' \
             'cd /x && gh api repos/ana/acme/pulls -F title=x > out.json' \
-            'gh api repos/ana/acme/pulls -ftitle=x -fhead=b -fbase=main'; do
+            'gh api repos/ana/acme/pulls -ftitle=x -fhead=b -fbase=main' \
+            'gh pr list --head b\ngh api repos/ana/acme/pulls -f title=x' \
+            'echo opening # the pull request\ngh api repos/ana/acme/pulls -f title=x'; do   # \n: a line break in the JSON
     must_fail "a pull request through gh api ($call)" 'no code review recorded' gate "$call"
 done
 for call in 'gh api repos/ana/acme/pulls?state=open' 'gh api repos/ana/acme/pulls -X GET -f state=open' \
