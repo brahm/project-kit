@@ -40,6 +40,12 @@ taught.
 * Added: a phase can be `paused`: it keeps its rows and its estimate in
   the forecast. `dashboard.py --check` fails on a phase to do whose
   estimate is not a number of days, which left it out of the forecast.
+* Fixed: `install.sh existing` leaves out `dashboard.yml` when a
+  workflow of the project already deploys GitHub Pages, since each deploy
+  replaces the other's site.
+* Fixed: `setup-github.sh` does not require a job of `project.yml` whose
+  check GitHub names otherwise (a matrix, an expression, a called
+  workflow), and says to give its name with `--check`.
 * Added: `install.sh --branch NAME`; in the cloud and in Cowork, a
   session on a branch of its own keeps it.
 * Added: the installer tells a session that started before the kit that

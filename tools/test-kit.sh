@@ -1257,6 +1257,13 @@ has "$(cat "$FAKE_GH/ruleset.json")" '"context": "rust"'
 has "$(cat "$FAKE_GH/ruleset.json")" '"context": "Format, lint, tests and documentation"'
 demo/scripts/setup-github.sh --no-token --only-checks </dev/null >/dev/null
 [[ "$(cat "$FAKE_GH/ruleset.json")" != *'"rust"'* ]] || fail '--only-checks kept a check not given'
+# A job whose check GitHub names otherwise (a matrix) is not required, and the maker is told.
+cp demo/.github/workflows/project.yml "$WORK/project.yml"
+printf '  matrix:\n    name: test (${{ matrix.os }})\n    strategy:\n      matrix:\n        os: [ubuntu-24.04]\n    runs-on: ${{ matrix.os }}\n    steps:\n      - run: true\n' \
+    >>demo/.github/workflows/project.yml
+has "$(demo/scripts/setup-github.sh --no-token </dev/null 2>&1)" 'Not required: the job "test (${{ matrix.os }})"'
+[[ "$(cat "$FAKE_GH/ruleset.json")" != *'matrix.os'* ]] || fail 'a check GitHub never reports was required'
+cp "$WORK/project.yml" demo/.github/workflows/project.yml
 # A folder of another repository is refused before anything changes.
 sed -i 's|^repo = .*|repo = "ana/other"|' demo/docs/kit.toml
 must_fail 'setup-github.sh in the folder of another repository' 'is the project ana/other' \
@@ -1328,6 +1335,7 @@ echo 'Be brief.' >CLAUDE.md
 echo '{"permissions": {"allow": ["Bash(npm test)"]}}' >.claude/settings.json
 printf 'node_modules/\n.env\n' >.gitignore
 echo 'name: CI' >.github/workflows/checks.yml
+printf 'name: Site\njobs:\n  deploy:\n    steps:\n      - uses: actions/deploy-pages@v4\n' >.github/workflows/site.yml
 echo 'Hello {{OWNER}}, from our own templates.' >docs/README.md
 echo '# App' >README.md
 git add -A && git commit -qm 'The app'
@@ -1346,6 +1354,9 @@ has "$(cat .gitignore)" '.claude/settings.local.json'
 [ "$(cat README.md)" = '# App' ] && [ -f docs/kit.md ] && [ -x scripts/setup-github.sh ] || fail 'the files of the kit'
 has "$(cat docs/dashboard/config.toml)" 'repo = "ana/app"'
 has "$(cat "$WORK/existing.log")" 'Kept yours'
+# The project's own workflow deploys Pages: the dashboard's would replace its site.
+[ ! -e .github/workflows/dashboard.yml ] || fail 'a second workflow that deploys Pages'
+has "$(cat "$WORK/existing.log")" 'site.yml already deploys Pages'
 has "$(python3 scripts/status.py)" 'STATE: NOT STARTED'
 has "$(tail -n 1 "$FAKE_GH/ruleset.log")" 'POST repos/ana/app/rulesets'
 has "$(cat "$FAKE_GH/ruleset.json")" 'Backlog, dashboard, pages, records and licences'   # found in kit-checks.yml

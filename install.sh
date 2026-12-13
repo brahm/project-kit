@@ -598,10 +598,17 @@ def walk(s_dir):
             yield s
 
 
+# A workflow of the project that already deploys GitHub Pages: a second one would replace its site.
+pages = [w.name for w in sorted((dst / '.github' / 'workflows').glob('*.y*ml'))
+         if 'actions/deploy-pages' in w.read_text(encoding='utf-8', errors='replace')]
+left = []
 for s in walk(src):
     rel = s.relative_to(src)
     d = dst / rel
     name = rel.as_posix()
+    if name == '.github/workflows/dashboard.yml' and pages and not os.path.lexists(d):
+        left.append(f'{name} ({pages[0]} already deploys Pages: build the dashboard there, docs/dashboard/README.md)')
+        continue
     if not os.path.lexists(d):
         copy(s, d)
         added.append(name)
@@ -633,7 +640,7 @@ for s in walk(src):
     else:
         kept.append(name)
 
-report = [('Added', added), ('Merged', merged), ('Added under another name', renamed),
+report = [('Added', added), ('Merged', merged), ('Added under another name', renamed), ('Left out', left),
           ('Kept yours (the kit has its own version: the agent merges them when it adopts the kit)', kept)]
 for title, items in report:
     if items:
