@@ -54,8 +54,8 @@
 # done. new, existing and auto first take the newest kit into
 # ~/.agent-kit, so that a project starts from it; after that, updating a
 # project is up to you. A project of Project Kit Co-op, the kit for a team
-# made from this one, is left as it is. Needs bash, Python 3.11 or later, git (but with
-# --no-git), and for GitHub the CLI gh.
+# made from this one, is left as it is. Needs bash, Python 3.11 or later,
+# git (but with --no-git), and for GitHub the CLI gh.
 #
 # In one line, on Linux, macOS or Windows (in WSL), with no copy of the kit:
 #
