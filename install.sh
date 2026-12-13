@@ -51,8 +51,10 @@
 #                         Cowork, the branch you are on when it is not main)
 #
 # Every command can be run again: what is done is kept, what is missing is
-# done. A project of Project Kit Co-op, the kit for a team made from this
-# one, is left as it is. Needs bash, Python 3.11 or later, git (but with
+# done. new, existing and auto first take the newest kit into
+# ~/.agent-kit, so that a project starts from it; after that, updating a
+# project is up to you. A project of Project Kit Co-op, the kit for a team
+# made from this one, is left as it is. Needs bash, Python 3.11 or later, git (but with
 # --no-git), and for GitHub the CLI gh.
 #
 # In one line, on Linux, macOS or Windows (in WSL), with no copy of the kit:
@@ -146,7 +148,7 @@ KIT=$here
 TEMPLATE=$KIT/project-template
 KIT_VERSION=$(sed -nE 's/^\| Kit version \| ([^ ]+) \|$/\1/p' "$TEMPLATE/docs/kit.md")
 
-usage() { sed -n '2,65p' "$KIT/install.sh"; }
+usage() { sed -n '2,67p' "$KIT/install.sh"; }
 COMMAND=auto
 case "${1:-}" in
     new|existing|update|github|user|auto|detect|-h|--help|help) COMMAND=$1; shift ;;
@@ -154,6 +156,23 @@ esac
 case "$COMMAND" in
     -h|--help|help) usage; exit 0 ;;
     user) exec "$KIT/user-level/install-user.sh" "$@" ;;
+esac
+
+# A project starts from the newest kit: before new, existing or auto, the kit
+# in AGENT_KIT_HOME is pulled, and this script runs again from the new copy.
+# A clone of your own and AGENT_KIT_NO_PULL=1 (the tests) stay as they are;
+# update pulls by itself.
+case "$COMMAND" in
+    new|existing|auto)
+        if [ -z "${AGENT_KIT_NO_PULL:-}" ] && [ "$KIT" -ef "${AGENT_KIT_HOME:-$HOME/.agent-kit}" ] \
+            && head=$(git -C "$KIT" rev-parse -q --verify HEAD 2>/dev/null); then
+            if git -C "$KIT" pull -q --ff-only 2>/dev/null; then
+                [ "$(git -C "$KIT" rev-parse HEAD)" = "$head" ] \
+                    || AGENT_KIT_NO_PULL=1 exec bash "$KIT/install.sh" "$COMMAND" "$@"
+            else
+                say "Could not update $KIT with git pull; using the kit $KIT_VERSION as it is."
+            fi
+        fi ;;
 esac
 
 TARGET= PUBLIC=0 GITHUB=1 RULES=1 USER_STEP=ask GH_OWNER= NO_GIT=0 CROSS=ask MODEL= BRANCH=
@@ -717,8 +736,9 @@ cmd_update() {
             say 'git diff, takes back what was the project'"'"'s, and opens the pull request (update-from-template).'
             session_note "$dir"
         else
-            say "It has the kit $have; the newest is $KIT_VERSION."
-            say 'Open your coding agent there and say "update the kit" (or "atualize o kit"): it reads'
+            say "It has the kit $have; the newest is $KIT_VERSION. Taking it is up to you: the project"
+            say 'works as it is, and grows from here as you shape it.'
+            say 'To take it, open your coding agent there and say "update the kit" (or "atualize o kit"): it reads'
             say 'what changed in HISTORY.md and brings it in without losing what was fitted to the project'
             say '(the update-from-template skill).'
         fi

@@ -209,6 +209,26 @@
   </div>
 </section>
 
+<!-- A starting point -->
+<section class="section section--tight" id="starting-point">
+  <div class="wrap">
+    <h2 class="reveal">A starting point, yours from the first day</h2>
+    <p class="reveal">The kit is where a project starts. Once it has started a new project, or gone into one under way, the project grows from there as you shape it.</p>
+    <div class="two">
+      <div class="card reveal">
+        <p class="eyebrow">A project made with the kit</p>
+        <h3>Updating is optional</h3>
+        <p>Change the rules, add features and skills, or take out the parts you do not want. The project needs no newer kit to keep working: ask the agent for a code review or a security audit, and it looks for bugs and security problems in the whole project, the kit's own files included. You can still update when a later version brings something you want.</p>
+      </div>
+      <div class="card card--dark reveal">
+        <p class="eyebrow eyebrow--light">A new project</p>
+        <h3>Always the newest kit</h3>
+        <p>Start each new project from the newest version. <code>agent-kit new</code>, <code>agent-kit existing</code> and <code>agent-kit</code> fetch it into <code>~/.agent-kit</code> before they install.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- New in 2.0 -->
 <section class="section section--tight" id="new">
   <div class="wrap">
@@ -230,7 +250,7 @@
         </tbody>
       </table>
     </div>
-    <p class="banner reveal">A project of 1.x: commit what is open, run <code>agent-kit update</code> in its folder, and tell the agent "review the update of the kit". The migration runs on a branch <code>agent-kit-2.0</code>, merges the new kit with what the project fitted and marks each conflict instead of overwriting it; it commits nothing. <a href="{{repo_url}}#what-changed-from-1x-to-20">Each difference, and the steps</a>.</p>
+    <p class="banner reveal">A project of 1.x that wants 2.0 (it is optional): commit what is open, run <code>agent-kit update</code> in its folder, and tell the agent "review the update of the kit". The migration runs on a branch <code>agent-kit-2.0</code>, merges the new kit with what the project fitted and marks each conflict instead of overwriting it; it commits nothing. <a href="{{repo_url}}#what-changed-from-1x-to-20">Each difference, and the steps</a>.</p>
   </div>
 </section>
 
@@ -273,9 +293,9 @@
     <p class="reveal">It keeps the kit in <code>~/.agent-kit</code>, creates the <code>agent-kit</code> command and installs where you ran it: it finds whether the folder is empty, a project under way or one that has the kit, whether it has git and on which host, and whether <code>gh</code> is signed in. It says what it will do and asks only what it cannot find out. From then on, four commands cover everything:</p>
     <ul class="commands">
       <li class="card reveal" style="--i:0"><code class="cmd">$ agent-kit</code><p>Finds the case of the folder, says the plan and does it once you agree; <code>agent-kit detect</code> only says it</p></li>
-      <li class="card reveal" style="--i:1"><code class="cmd">$ agent-kit new my-app</code><p>A new project: a private repository on GitHub, a protected main branch, the automatic review turned on</p></li>
+      <li class="card reveal" style="--i:1"><code class="cmd">$ agent-kit new my-app</code><p>A new project from the newest kit: a private repository on GitHub, a protected main branch, the automatic review turned on</p></li>
       <li class="card reveal" style="--i:2"><code class="cmd">$ agent-kit existing</code><p>The kit in a project under way, on an <code>agent-kit</code> branch, without overwriting any file</p></li>
-      <li class="card reveal" style="--i:3"><code class="cmd">$ agent-kit update</code><p>Fetches the newest kit and compares it with the project's version; then you just say "update the kit". A project of 1.x goes to 2.0 on a branch</p></li>
+      <li class="card reveal" style="--i:3"><code class="cmd">$ agent-kit update</code><p>Fetches the newest kit and compares it with the project's version; if you want the changes, say "update the kit". A project of 1.x goes to 2.0 on a branch</p></li>
     </ul>
     <p class="small reveal">With <code>--no-git</code>, only the files go in: for a folder kept without git and for a Claude Project with no repository. A remote on GitLab or Gitea gets everything but the GitHub part.</p>
     <p class="banner banner--dark reveal">Each case step by step, with the commands to copy and each screen illustrated, GitHub, other models and local AI included: <a href="manual/" style="color:var(--mint)">open the manual</a>.</p>
@@ -471,7 +491,7 @@
       <div>
         <ol class="steps steps--cards">
           <li class="card reveal"><span class="dot dot--blue">1</span><div><h3>The agent reviews first</h3><p><code>open-code-review</code> lists every file and its rules, and the agent reviews them one by one. A hook lets the pull request through only after that.</p></div></li>
-          <li class="card reveal"><span class="dot dot--green">2</span><div><h3>Another model reviews in the CI</h3><p>A model that did not write the change reviews it again and comments on the pull request, with an update on every push. Its rules come from the default branch, and every action of the CI is pinned by its SHA, and each update of the kit brings the new ones.</p></div></li>
+          <li class="card reveal"><span class="dot dot--green">2</span><div><h3>Another model reviews in the CI</h3><p>A model that did not write the change reviews it again and comments on the pull request, with an update on every push. Its rules come from the default branch, and every action of the CI is pinned by its SHA; an update of the kit, when you take one, brings the new ones.</p></div></li>
           <li class="card reveal"><span class="dot dot--cross">+</span><div><h3>Optionally, the other provider too</h3><p>With a Claude plan and a ChatGPT plan, the cross review has Codex review what Claude wrote, or the other way round, before the pull request. It runs on your computer, with both signed in (<a href="{{repo_url}}/blob/main/INSTALL.md#preparing-for-the-cross-review">how to prepare it</a>).</p></div></li>
         </ol>
         <ul class="severity reveal" aria-label="Severity of the findings">
@@ -612,7 +632,7 @@ docs/backlog/deferred.tsv  B-012</span></pre>
       <li class="reveal" style="--i:1"><span class="start__n">2</span><h3>Create the project</h3><code>agent-kit new my-project</code></li>
       <li class="reveal" style="--i:2"><span class="start__n">3</span><h3>Talk</h3><code>cd my-project &amp;&amp; claude</code></li>
     </ol>
-    <p class="start__say reveal">Then tell the agent, in your own words, what you want to build. It asks what it needs, does the rest, and reports what it assumed.</p>
+    <p class="start__say reveal">Then tell the agent, in your own words, what you want to build. It asks what it needs, does the rest, and reports what it assumed. From then on the project is yours to shape, and updating the kit is up to you.</p>
     <p class="start__req reveal">Requirements: bash, git, Python 3.11+, gh and Claude Code (Pro or Max); uv is optional, and Codex (ChatGPT) for the cross review · <a href="manual/">Manual</a> · Install manual: <a href="{{repo_url}}/blob/main/INSTALL.md">INSTALL.md</a> · <a href="{{repo_url}}">github.com/brahm/project-kit</a></p>
   </div>
 </section>

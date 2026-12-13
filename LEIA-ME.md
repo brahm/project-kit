@@ -64,7 +64,9 @@ não consegue descobrir:
   automática e protege a `main`.
 - Projeto em andamento: coloca o kit nele, num branch `agent-kit`,
   sem sobrescrever nada.
-- Projeto que já tem o kit: atualiza.
+- Projeto que já tem o kit: traz o kit mais novo e compara com a
+  versão do projeto. Atualizar o projeto é escolha sua
+  ([Um ponto de partida](#um-ponto-de-partida)).
 
 Um remoto no GitLab, no Gitea ou em outro host recebe tudo menos a parte
 do GitHub (a revisão automática e as regras da `main`). Da próxima vez,
@@ -120,6 +122,24 @@ os comandos para copiar e uma ilustração de cada tela, e o
 | `tools/`, `AGENTS.md`, `HISTORY.md` | Para trabalhar no próprio kit: as regras, o script que refaz os .zip, o teste que cria um projeto a partir do modelo e as versões do kit | Quem altera o kit |
 | `site/` | A página do kit, [brahm.github.io/project-kit](https://brahm.github.io/project-kit/), em português do Brasil e em inglês, com tema claro e escuro | O GitHub Pages do kit |
 
+## Um ponto de partida
+
+O kit é onde um projeto começa. Depois que ele começou um projeto novo,
+ou entrou num projeto em andamento, o projeto é seu e cresce a partir
+dali. Mude as regras, acrescente funcionalidades e skills, ou tire as
+partes que você não quer. O projeto continua funcionando com o que
+ficou, e não precisa de um kit mais novo para continuar saudável: peça
+ao agente uma revisão de código, uma auditoria de segurança
+(`security-audit`) ou a causa de um bug (`diagnose-bug`), e ele procura
+bugs e problemas de segurança no projeto inteiro, incluindo os arquivos
+do próprio kit.
+
+Você ainda pode atualizar um projeto que queira o que uma versão mais
+nova trouxe ([Instalação](#instalação)), mas nada pede que você faça
+isso. Um projeto novo é diferente: comece-o com o kit mais novo. O
+`agent-kit new`, o `agent-kit existing` e o `agent-kit` trazem a versão
+mais nova para `~/.agent-kit` antes de instalar.
+
 ## O que mudou do 1.x para o 2.0
 
 A versão 2.0.0 saiu em 12/12/2026. O trabalho dela partiu da 1.28.2, a
@@ -144,6 +164,10 @@ só colocou o Ollama ao lado do LM Studio e do llama.cpp nas páginas, e o
 | A avaliação | Seis tarefas, no Claude Code, no Codex, no OpenCode e no Pi | Sete tarefas, com uma de escrita, nos dois perfis, com todos os hooks desligados quando se pede, e também no Antigravity |
 
 ### Levar um projeto do 1.x para o 2.0
+
+Como toda atualização, esta é opcional: um projeto 1.x continua
+funcionando como está ([Um ponto de partida](#um-ponto-de-partida)).
+Para levá-lo:
 
 1. Faça commit do que o projeto tem em aberto: a migração recusa uma
    árvore de trabalho com mudanças.
@@ -246,8 +270,8 @@ uma skill curta no momento certo, e uma regra só quando nada mais serve.
   fica "a confirmar", não vira achado. O registro em `docs/security/`
   guarda id, classe e gravidade, nunca como explorar a falha, e o painel
   mostra tudo isso. Cada action dos workflows é fixada pelo SHA do
-  commit, já que quem publica uma tag pode movê-la, e cada atualização
-  do kit traz os SHAs novos dos workflows dele.
+  commit, já que quem publica uma tag pode movê-la, e uma atualização
+  do kit, quando você faz uma, traz os SHAs novos dos workflows dele.
 - Ajuda onde quem não programa costuma travar. Uma ideia vaga vira
   plano em rodadas de perguntas simples sobre o produto, cada uma com a
   resposta que o agente recomenda, então um "sim" basta. Antes de
@@ -473,7 +497,7 @@ perguntar" ou "nenhum".
 | `report-to-maker` | Qualquer relatório ou descrição de PR |
 | `fix-prose` | Antes de um texto que o agente escreveu entrar num commit ou ser enviado, e quando o `check-prose.py` reprova ou avisa: exemplos de como reescrever cada problema, sem mudar o que o texto diz |
 | `update-brain` | O agente aprendeu algo que a próxima sessão vai precisar: a nota do assunto no Second Brain |
-| `update-from-template` | O modelo mudou, ou uma lição merece ir para ele |
+| `update-from-template` | O maker pede um kit mais novo, ou uma lição merece ir para o modelo |
 
 Uma decisão, um trabalho deixado para depois e uma lição são gravados por
 um comando, não por uma skill: `scripts/kit.py decide`, `defer` e `lesson`
@@ -496,9 +520,9 @@ resumo:
 | --- | --- |
 | `install.sh [PASTA]` | Descobre o agente, se roda no seu computador ou na nuvem, a pasta, o git, o host do remoto e o login no GitHub, diz o plano e faz depois que você concordar; pergunta só o que não consegue descobrir. É o que o `agent-kit` faz sem nenhum comando |
 | `install.sh detect [PASTA]` | Só diz o que encontrou e o comando que rodaria |
-| `install.sh new NOME` | Um projeto novo na pasta `NOME`: o modelo preenchido com os seus padrões, um repositório privado no GitHub (`--public`, `--no-github`), o primeiro commit enviado, a revisão automática ligada |
+| `install.sh new NOME` | Um projeto novo na pasta `NOME`, com o kit mais novo: o modelo preenchido com os seus padrões, um repositório privado no GitHub (`--public`, `--no-github`), o primeiro commit enviado, a revisão automática ligada |
 | `install.sh existing [PASTA]` | O kit num projeto em andamento, num branch `agent-kit`, sem sobrescrever nenhum arquivo: o seu `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `.gitignore`, `.gitattributes` e `CODEOWNERS` recebem a parte do kit; um workflow de mesmo nome chega como `kit-NOME.yml`; depois o agente adota o kit (`start-project`) |
-| `install.sh update [PASTA]` | O kit mais novo (`git pull`), as regras e skills dele para todos os seus projetos, e a versão do kit do projeto `PASTA` comparada com a mais nova. Um projeto 1.x vai para o 2.0 num branch `agent-kit-2.0` ([acima](#levar-um-projeto-do-1x-para-o-20)) |
+| `install.sh update [PASTA]` | O kit mais novo (`git pull`), as regras e skills dele para todos os seus projetos, e a versão do kit do projeto `PASTA` comparada com a mais nova; levar o projeto até ela é opcional. Um projeto 1.x vai para o 2.0 num branch `agent-kit-2.0` ([acima](#levar-um-projeto-do-1x-para-o-20)) |
 | `install.sh github [PASTA]` | Só a parte do GitHub, `scripts/setup-github.sh`: o segredo `CLAUDE_CODE_OAUTH_TOKEN` e os rulesets da `main` |
 | `install.sh user` | Só as regras e skills para todos os seus projetos, `user-level/install-user.sh` |
 
@@ -639,7 +663,9 @@ O que você vai olhar, além dos relatórios:
   o índice de notas em `docs/brain/README.md`. As notas são Markdown
   puro, então também abrem como cofre no Obsidian ou em qualquer editor.
 
-Para manter um projeto em dia com o kit, rode `install.sh update` nele e
+Atualizar um projeto é opcional
+([Um ponto de partida](#um-ponto-de-partida)). Se você quiser trazer o
+que uma versão mais nova do kit mudou, rode `install.sh update` nele e
 depois diga ao agente "atualize o kit". Ele junta os arquivos do kit com
 o `scripts/kit.py update`, que guarda o que o projeto ajustou neles, e
 mantém o que é do projeto: o bloco `project`

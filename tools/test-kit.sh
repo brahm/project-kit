@@ -1570,6 +1570,15 @@ has "$("$AGENT_KIT_BIN/agent-kit" --help)" 'install.sh new NAME'
 # Again, with nothing to do and no terminal: the kit is updated and it says what to type.
 has "$(sh <"$KIT/install.sh" 2>&1)" 'Run: agent-kit, in the project'
 must_fail 'Windows without WSL' 'run this in WSL' env AGENT_KIT_UNAME=MINGW64_NT-10.0 sh -s <"$KIT/install.sh"
+# A later project starts from the newest kit: agent-kit new pulls ~/.agent-kit first.
+git clone -q "$KIT" "$WORK/upstream" && git -C "$WORK/upstream" checkout -q -B main
+rm -rf "$AGENT_KIT_HOME" && git clone -q "$WORK/upstream" "$AGENT_KIT_HOME"
+git -C "$WORK/upstream" commit -q --allow-empty -m 'A newer kit'
+"$AGENT_KIT_BIN/agent-kit" new later --no-github --no-user --summary 'a tool from the newest kit' \
+    </dev/null >"$WORK/later.log" 2>&1 || { cat "$WORK/later.log"; fail 'agent-kit new with a newer kit upstream'; }
+[ "$(git -C "$AGENT_KIT_HOME" rev-parse HEAD)" = "$(git -C "$WORK/upstream" rev-parse HEAD)" ] \
+    || fail 'agent-kit new did not take the newest kit first'
+[ -f later/AGENTS.md ] || fail 'the project made after the kit was pulled'
 unset AGENT_KIT_URL AGENT_KIT_HOME AGENT_KIT_BIN
 echo 'ok'
 

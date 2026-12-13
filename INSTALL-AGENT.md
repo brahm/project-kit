@@ -193,6 +193,11 @@ run them yet.
 
 ## Updating
 
+An update is optional for the maker: the project keeps working on the kit
+it has, and grows from there as they shape it. The prompt, pasted in a
+project with the kit, asks for one, so run it; do not tell the maker that
+a project must keep up with the kit.
+
 When the kit is already there, `"$KIT/install.sh" auto .` runs the
 update. If the project's kit version is an older 2.x, follow its
 `update-from-template` skill with `$KIT` as the template: it merges the

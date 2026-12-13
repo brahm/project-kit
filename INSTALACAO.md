@@ -4,8 +4,8 @@
 
 O Project Kit é o ponto de partida para projetos feitos com agentes de
 código. Este manual é para o maker que instala o kit. Ele cobre três
-casos: um projeto novo, um projeto que já está em andamento, e manter o
-kit e os seus projetos atualizados. O jeito mais simples é um prompt para
+casos: um projeto novo, um projeto que já está em andamento, e a
+atualização, que é opcional. O jeito mais simples é um prompt para
 o seu agente de código. Por baixo, um script só faz tudo, o
 `install.sh`, no seu próprio computador. Tudo roda no seu plano Claude
 Pro ou Max, sem chave de API. Para rodar nos modelos de outro fornecedor
@@ -22,6 +22,16 @@ no que o projeto já sabe. O
 fazem parte do que o instalador prepara. Num agente ou app que não roda
 nenhum, o resto depende de o agente seguir as regras. Num repositório no
 GitHub, o CI continua conferindo cada pull request.
+
+O kit é um ponto de partida. Depois que um projeto começou com ele, ou o
+incorporou, o projeto cresce a partir dali: mude as regras, acrescente
+funcionalidades ou tire o que você não quer. Ele não precisa de um kit
+mais novo para continuar funcionando. Quando você pede uma revisão de
+código ou uma auditoria de segurança, o agente procura bugs e problemas
+de segurança no projeto inteiro, incluindo os arquivos do próprio kit.
+Atualizar continua possível ("Atualizar", abaixo), e a escolha é sua.
+Comece cada projeto novo com o kit mais novo: o `install.sh new`, o
+`existing` e o `auto` trazem a versão mais nova antes.
 
 ## O que é preciso
 
@@ -83,7 +93,8 @@ arquivos do Projeto), o git e o remoto, e o seu login no GitHub. Ele
 pergunta uma vez só o que não consegue descobrir, roda o
 `install.sh auto` com todos os valores e, na mesma conversa, começa o
 projeto a partir do seu briefing ou adota o kit no seu código. Para
-atualizar, cole o mesmo prompt num projeto que já tem o kit: ele roda o
+atualizar, o que é opcional, cole o mesmo prompt num projeto que já tem
+o kit: ele roda o
 `install.sh update` e a skill `update-from-template`. Um projeto do
 Project Kit Co-op, o kit para um time feito a partir deste, fica como
 está: ele se atualiza com o `coop-kit update`.
@@ -201,7 +212,10 @@ curl -fsSL https://raw.githubusercontent.com/brahm/project-kit/main/install.sh |
 Daqui em diante, `install.sh` quer dizer o comando `agent-kit`, ou o
 `install.sh` de uma cópia do kit (`git clone
 https://github.com/brahm/project-kit agent-kit`), se você preferir
-uma.
+uma. O `agent-kit new`, o `agent-kit existing` e o `agent-kit` sozinho
+trazem antes o kit mais novo para `~/.agent-kit`, para que cada projeto
+comece com ele. Uma cópia sua fica como está: rode `git pull` nela antes
+de um projeto novo.
 
 ## O que o instalador descobre
 
@@ -422,6 +436,10 @@ próprio; com um, `install.sh user --tools opencode` acrescenta as regras
 lá também.
 
 ## Atualizar
+
+Atualizar é opcional. Um projeto feito com o kit continua funcionando
+como está, e cresce a partir de onde começou. Atualize quando uma versão
+mais nova do kit trouxe algo que ele quer.
 
 ```sh
 install.sh update                       # num projeto, ou: install.sh update caminho/do/projeto

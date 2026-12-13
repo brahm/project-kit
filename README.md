@@ -130,6 +130,23 @@ review and the checks of the CI still hold at each pull request.
 | `tools/` | The build and the tests of the kit itself, which try every guard | Whoever changes the kit |
 | `site/` | The kit's landing page, [brahm.github.io/project-kit](https://brahm.github.io/project-kit/), in Brazilian Portuguese and English, with a light and a dark theme | The kit's GitHub Pages |
 
+## A starting point
+
+The kit is where a project starts. Once it has started a new project,
+or gone into one under way, the project is yours and grows from there.
+Change its rules, add features and skills, or take out the parts you do
+not want. The project keeps working with what is left, and it does not
+need a newer kit to stay sound: ask the agent for a code review, a
+security audit (`security-audit`) or the cause of a bug
+(`diagnose-bug`), and it looks for bugs and security problems in the
+whole project, the kit's own files included.
+
+You can still update a project that wants what a later version brought
+([Install](#install)), but nothing asks you to. A new project is
+different: start it from the newest kit. `agent-kit new`,
+`agent-kit existing` and `agent-kit` fetch it into `~/.agent-kit` before
+they install.
+
 ## What changed from 1.x to 2.0
 
 Version 2.0.0 came out on 2026-12-12. Its work started from 1.28.2,
@@ -154,6 +171,9 @@ and 2.0 has it. [HISTORY.md](HISTORY.md) gives each change of the
 | The evaluation | Six tasks, in Claude Code, Codex, OpenCode and Pi | Seven tasks, with a writing task, in both profiles, with every hook off on request, and in Antigravity too |
 
 ### Taking a project from 1.x to 2.0
+
+Like any update, this one is optional: a project of 1.x keeps working as
+it is ([A starting point](#a-starting-point)). To take it:
 
 1. Commit what the project has open: the migration refuses a working
    tree with changes.
@@ -211,9 +231,9 @@ what it cannot find out. After that, these commands cover everything:
 | Command | What it does |
 | --- | --- |
 | `agent-kit` | Finds the case here, says the plan, and does it once you agree (`agent-kit detect` only says it) |
-| `agent-kit new my-app` | A new project: a private GitHub repository, `main` protected, the automatic review turned on |
+| `agent-kit new my-app` | A new project from the newest kit: a private GitHub repository, `main` protected, the automatic review turned on |
 | `agent-kit existing` | The kit in a project under way, on a branch `agent-kit`, without overwriting any file |
-| `agent-kit update` | The newest kit, and the project's kit version compared with it; then tell the agent "update the kit". A project of 1.x goes to 2.0 on a branch `agent-kit-2.0` ([below](#taking-a-project-from-1x-to-20)) |
+| `agent-kit update` | The newest kit, and the project's kit version compared with it; then, if you want the changes, tell the agent "update the kit". A project of 1.x goes to 2.0 on a branch `agent-kit-2.0` ([below](#taking-a-project-from-1x-to-20)) |
 | `--model NAME` | With `new` or `existing`: the model that will do most of the work (`opus`, `sonnet`, a model of OpenRouter, a local one). It picks the profile and names the agent for that case; `--profile guided` or `frontier` sets the profile directly |
 | `--no-git` | With `new` or `existing`: the files only, for a folder kept without git or a Claude Project with no repository |
 | `--cross-review on` | With `new`, `existing` or `update`: before each pull request, the other provider's CLI (Codex or Claude Code) also reviews the change; asked on a computer that has both |
@@ -433,7 +453,7 @@ the next id, check the row and print what follows from it.
 | `fix-prose` | Before any prose the agent wrote is committed or sent, and when `check-prose.py` fails or warns: examples of how to rewrite each problem, without changing what the text says |
 | `close-task-set` | End of a pull request, phase or thread: review, records, checks and report |
 | `close-phase` | End of a phase: backlog to zero, checks, forecast, assumed decisions, lessons |
-| `update-from-template` | The template changed, or a lesson is worth taking to it |
+| `update-from-template` | The maker asks for a newer kit, or a lesson is worth taking to the template |
 
 </details>
 
@@ -526,7 +546,7 @@ from the dashboard.
 
 Every action of the workflows is pinned by its commit SHA, since a tag
 can be moved by whoever publishes it, and `scripts/security.py check` fails on one
-that is not. Each update of the kit brings the new SHAs of its workflows.
+that is not. An update of the kit, when you take one, brings the new SHAs of its workflows.
 
 ### What keeps a change with red checks out of main
 
@@ -767,7 +787,8 @@ profile `project-template/docs/guided.md`.
 Tell the agent, in your own words, what you want to build. It asks what
 it needs, does the rest, and reports what it assumed. In a folder you
 already have, run `agent-kit` alone: it finds the case and says the plan
-before it changes anything.
+before it changes anything. From then on the project is yours to shape,
+and updating the kit is up to you ([A starting point](#a-starting-point)).
 
 ## Changing the kit
 

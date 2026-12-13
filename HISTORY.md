@@ -5,6 +5,27 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.10 (2026-12-13)
+
+The kit is a starting point, and updating a project is the maker's
+choice.
+
+* Changed: `README.md`, `LEIA-ME.md`, the install manuals,
+  `INSTALL-AGENT.md`, the landing page and the manual say that once the
+  kit has started a project, or gone into one under way, the project
+  grows from there as the maker shapes it. It needs no newer kit to keep
+  working, a review or an audit finds bugs and security problems in the
+  kit's files as in the rest, and an update stays possible. A new
+  project starts from the newest kit.
+* Changed: `install.sh new`, `existing` and `auto` pull the kit in
+  `~/.agent-kit` first and run again from the new copy, so that a
+  project made months after the install still starts from the newest
+  kit. A clone of your own is left as it is.
+* Changed: the template no longer treats a newer kit as a step to take.
+  `update-from-template` runs when the maker asks for a newer kit;
+  `close-phase` names a newer version in one line and takes the
+  lessons; the moment of `docs/guided.md` and `docs/kit.md` say the same.
+
 ## Changes in 2.0.9 (2026-12-13)
 
 What a project updated to 2.0.8 found.
