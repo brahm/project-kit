@@ -5,6 +5,23 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.7 (2026-12-13)
+
+* Changed: every action of the workflows of the template and of the kit
+  is pinned by its commit SHA, with its version in a comment, and
+  `scripts/security.py check` fails on an action named by a tag or a
+  branch, which its owner can move. `.github/dependabot.yml` proposes the
+  new SHAs once a month. `actions/checkout` goes to 6.1.0, which also
+  clones a repository of SHA-256 objects. A project made before 2.0.7
+  pins the actions of its own `project.yml`.
+* Changed: the automatic review installs nothing from npm: the `ocr` CLI
+  left the CI, and git chooses the files there. Its Python runs with
+  `-I`, so no module of the pull request is imported; it starts from an
+  empty `.review`; the model reads the rules (AGENTS.md, review.md, the
+  review skills) as the base branch has them; and a pull request whose
+  base is not the default branch fails, since its review would not count
+  for main.
+
 ## Changes in 2.0.6 (2026-12-13)
 
 What the three projects taken to 2.0 still asked for.

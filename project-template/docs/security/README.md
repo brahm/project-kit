@@ -48,6 +48,15 @@ finding stays "needs validation".
 | confirmed `info` | A line in the report | Nothing |
 | needs validation | A backlog row, and the maker is asked for the missing fact | The next audit checks it again |
 
+## The actions of the workflows
+
+Each action in `.github/workflows` is named by its commit SHA, with its
+version in a comment: `uses: actions/checkout@<40 hex digits> # v6.1.0`.
+A tag or a branch can be moved by the action's owner to code nobody
+reviewed, and that code runs with the tokens of the job.
+`scripts/security.py check` fails on any other form. `.github/dependabot.yml`
+proposes a new SHA once a month; its pull request is reviewed like any other.
+
 ## The report of a standard audit
 
 A `standard` or `deep` audit also gets a report as one HTML page:

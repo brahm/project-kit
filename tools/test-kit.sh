@@ -333,7 +333,7 @@ sed -i 's/^local_review_lines = .*/local_review_lines = 50/' docs/review.toml
 rm .github/workflows/dashboard.yml .github/workflows/project.yml
 echo '# fitted here' >>REUSE.toml
 # An action pinned by the SHA of its commit, in a workflow the kit changes too.
-sed -i 's|uses: actions/checkout@v[0-9]*|uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0|' .github/workflows/checks.yml
+sed -i 's|uses: actions/checkout@[^ ]* # v[0-9.]*|uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0|' .github/workflows/checks.yml
 if out=$(python3 scripts/update-kit.py "$WORK/kit2/project-template" 2>&1); then fail 'an update with a conflict exited 0'; fi
 has "$out" 'In conflict'
 has "$(sed -n '/^In conflict/,/^[A-Z]/p' <<<"$out")" 'docs/review.md'
@@ -635,6 +635,19 @@ review.GUARD = pathlib.Path('$WORK/guard.json'); print(review.squash_line())")" 
 # The CI and check-all.sh judge the licences with the same version of reuse; a rule of the project wins over the steps.
 has "$(cat .github/workflows/checks.yml)" 'reuse=='
 has "$(cat docs/guided.md)" 'wins over a step here'
+# Every action of a workflow is pinned by its commit SHA: a tag can be moved by its owner.
+cp .github/workflows/project.yml "$WORK/project.yml"
+printf '      - uses: actions/setup-node@v4\n' >>.github/workflows/project.yml
+must_fail 'an action named by a tag' 'actions/setup-node@v4 is named by a tag' python3 scripts/security.py check
+cp "$WORK/project.yml" .github/workflows/project.yml
+! grep -hE '^\s*(- )?uses: ' "$KIT"/.github/workflows/*.yml | grep -vE '@[0-9a-f]{40}( |$)' || fail 'an action of the kit not pinned by its SHA'
+# The automatic review installs nothing, imports nothing of the pull request, reads the rules of the base.
+review=$(cat .github/workflows/review.yml)
+has "$review" 'The base is the default branch'
+has "$review" 'python3 -I "$RUNNER_TEMP/review.py" prepare'
+has "$review" 'rm -rf .review'
+has "$review" 'git show "origin/$BASE:$f" >".review/base/$f"'
+[[ "$review" != *'npm install'* ]] || fail 'the automatic review installs a package'
 echo 'ok'
 
 step 'Two pull requests open at once: their registers join, and the sums stay right'

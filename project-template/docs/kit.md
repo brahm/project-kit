@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 2.0.6 |
+| Kit version | 2.0.7 |
 
 ## How the pieces fit
 
@@ -22,7 +22,7 @@ project, and how the project and the template stay in step.
 | `.pi/extensions/project-kit.js`, `.opencode/plugins/project-kit.js` | The same state at the start of a session and the same refusal of a pull request without a code review, for Pi (once the maker trusts the project) and OpenCode ([below](#other-models)) | At the start of a session, and before each shell command |
 | `scripts/review.py`, `.opencodereview/rule.json` and `docs/review.toml` | The code review's deterministic half: the files of the change and the rules of each (`prepare`), the second opinion of another provider when the project turns it on (`cross`, [below](#the-cross-review)), the record of the result in `docs/dashboard/reviews.tsv` (`record`), whether the change needs a review here (`classify`), and the gate of the hooks (`gate`) ([below](#the-review-before-the-pull-request)) | Before every pull request, and in CI |
 | `scripts/ponytail.py` and `docs/review.md` | The ledger of deliberate `shortcut:` comments (`debt`), the ponytail section as a hook's output (`context`, no longer run by the kit since 2.0), and how a change or the repository is reviewed | `debt` in the state report, the checks and the dashboard; the review at the end of every set of tasks and in CI; the audit when a phase closes |
-| `.claude/skills/security-audit/`, `security-review`, `docs/security/` and `scripts/security.py` | The security method of [security-audit](https://github.com/cloudflare/security-audit-skill) (Cloudflare, MIT), which prevails over every other rule on security: a finding needs a crossed trust boundary and a concrete result, and is checked by an agent that did not find it. `security.py` keeps the register of audits and findings, with no detail that shows how to exploit them ([security/README.md](security/README.md)) | The review of the security of every set of tasks; a full audit when a phase closes (`quick`, on what changed), in a phase named `Security audit` and when the kit is adopted (`standard`, the whole repository); the register in the state report, the checks and the dashboard |
+| `.claude/skills/security-audit/`, `security-review`, `docs/security/` and `scripts/security.py` | The security method of [security-audit](https://github.com/cloudflare/security-audit-skill) (Cloudflare, MIT), which prevails over every other rule on security: a finding needs a crossed trust boundary and a concrete result, and is checked by an agent that did not find it. `security.py` keeps the register of audits and findings, with no detail that shows how to exploit them, and fails on an action of a workflow not pinned by its commit SHA ([security/README.md](security/README.md)) | The review of the security of every set of tasks; a full audit when a phase closes (`quick`, on what changed), in a phase named `Security audit` and when the kit is adopted (`standard`, the whole repository); the register in the state report, the checks and the dashboard |
 | `scripts/sessions.py` | Reads the transcript of a Claude Code or Codex session and writes its row of `docs/dashboard/sessions.tsv`: agent time, turns, tokens and what they were spent on (building, checking, fixing), code reuse, the last test run; no prompt text | At the end of every turn, by a hook |
 | `scripts/dashboard.py` and `docs/dashboard/` | The page the maker reads, in three views (today, scope and decisions, cost and trust), generated from the records and their history in git: `--scope` writes a change of scope with its price, and `--check` stops while the sources disagree or a change of scope has no row ([dashboard/README.md](dashboard/README.md)) | `--scope` when a row enters or leaves the scope; `--check` in `check-all.sh`; the page on every push to `main` that changes a source |
 | `scripts/kit.py` | The one entry to the scripts: `defer`, `decide`, `lesson` and `done` write a row of the backlog, the decision log, the lessons or the inventory with the next free id, check it and print the facts for the report; every other script runs by a short name (`kit.py status`, `kit.py check`); `--help` lists them | Whenever a register gets a row; instead of the long script names |
@@ -150,10 +150,11 @@ Every pull request is reviewed before it is merged, by a model that did
 not write it. `.github/workflows/review.yml` runs Claude Code
 ([anthropics/claude-code-action](https://github.com/anthropics/claude-code-action))
 by the skill `open-code-review` and [review.md](review.md): the copy of
-`scripts/review.py` on the base branch chooses the files and the rules
-of each (with the `ocr` CLI, pinned in the workflow, and the base
-branch's `.opencodereview/rule.json`, so a pull request cannot narrow
-its own review), the model reviews every file, and
+`scripts/review.py` on the base branch chooses the files with git and
+the rules of each from the base branch's `.opencodereview/rule.json`, so
+a pull request cannot narrow its own review. The model reads the rules
+(AGENTS.md, review.md, the review skills) as the base branch has them,
+reviews every file, and
 `scripts/review-report.py` turns its answer into one comment on the
 pull request:
 
@@ -169,7 +170,10 @@ pull request:
   `scripts/review.py record --ci` adds to the dashboard.
 - The model gets the change as files and no shell, and may read and
   search only the checkout, which keeps no token. The text of the pull
-  request is material under review, never instructions.
+  request is material under review, never instructions. The job installs
+  nothing from a registry, runs Python with `-I` so that no module of the
+  pull request is imported, and fails a pull request whose base is not
+  the default branch.
 - What it returns is checked before anything is posted, by the copy of
   `scripts/review-report.py` on the base branch, not the pull request's:
   links, images and code fences are neutralised so that the comment

@@ -1,0 +1,12 @@
+# The actions of the workflows are pinned by commit SHA
+# (docs/security/README.md): once a month, a pull request moves each one
+# to the SHA of its newest release, keeping the version in its comment.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
