@@ -278,7 +278,14 @@ echo '# an old line' >>scripts/kit.py
 echo 'old' >scripts/old-tool.py
 mkdir -p .claude/skills/report-to-owner && echo old >.claude/skills/report-to-owner/SKILL.md
 sed -i 's/^maker = /owner = /; s/^maker_language = /owner_language = /' docs/kit.toml   # the keys before 2.0
-out=$(python3 scripts/update-kit.py "$KIT/project-template")
+# A copy of the kit without its git history: the files of the kit are copied over the project's.
+mkdir -p "$WORK/flat" && cp -R "$KIT/project-template" "$WORK/flat/"
+# A workflow of the project publishes the site with Pages: the kit's dashboard.yml stays out.
+rm .github/workflows/dashboard.yml && printf 'jobs:\n  site:\n    steps:\n      - uses: actions/deploy-pages@v4\n' >.github/workflows/site.yml
+out=$(python3 scripts/update-kit.py "$WORK/flat/project-template")
+has "$out" 'files are copied over the project'
+has "$(sed -n '/^Left out/,/^[A-Z]/p' <<<"$out")" '.github/workflows/dashboard.yml'
+[ ! -e .github/workflows/dashboard.yml ] || fail 'dashboard.yml was added beside a workflow that deploys Pages'
 has "$out" '.claude/skills/report-to-owner/SKILL.md'   # a retired skill, listed
 has "$out" 'scripts/kit.py'
 has "$out" 'scripts/old-tool.py'                  # listed, not deleted
@@ -289,9 +296,53 @@ has "$(cat .github/CODEOWNERS)" '/src/billing/ @ana'
 has "$(cat .github/CODEOWNERS)" '/.github/ @ana'
 [ -f .claude/skills/run-app/SKILL.md ] && [ -f scripts/old-tool.py ] || fail 'the update removed a file of the project'
 ! grep -q 'an old line' scripts/kit.py || fail 'the update left a kit file as it was'
-python3 scripts/update-kit.py "$KIT/project-template" >"$WORK/update2.txt"
+python3 scripts/update-kit.py "$WORK/flat/project-template" >"$WORK/update2.txt"
 ! grep -qE '^(Changed|Added)' "$WORK/update2.txt" || fail 'a second update changed files'
-rm -rf ./* ./.[!.]* && cp -R "$WORK/before-update/." . && rm -rf "$WORK/before-update"
+rm -rf ./* ./.[!.]* && cp -R "$WORK/before-update/." . && rm -rf "$WORK/before-update" "$WORK/flat"
+# A copy of the kit with its history merges in three ways: the template of the project's version
+# (9.9.0 here) is the base, the newer one (9.9.1) brings the kit's changes.
+cp -R . "$WORK/before-update"
+mkdir -p "$WORK/kit2" && cp -R "$KIT/project-template" "$WORK/kit2/"
+(
+    cd "$WORK/kit2" && git init -q && git config user.email kit@example.com && git config user.name Kit
+    sed -i 's/^| Kit version | .* |$/| Kit version | 9.9.0 |/' project-template/docs/kit.md
+    mv project-template/REUSE.toml REUSE.toml.later       # a file the old kit did not give
+    git add -A && git commit -qm 9.9.0
+    mv REUSE.toml.later project-template/REUSE.toml
+    sed -i 's/^| Kit version | .* |$/| Kit version | 9.9.1 |/' project-template/docs/kit.md
+    sed -i '3a # a change of the kit' project-template/scripts/kit.py
+    sed -i '1s/$/ (as the kit says)/' project-template/docs/review.md
+    echo 'a_new_key = 1' >>project-template/docs/review.toml
+    echo '# a change of the kit' >>project-template/.github/workflows/dashboard.yml
+    echo '# a change of the kit' >>project-template/.github/workflows/checks.yml
+    git add -A && git commit -qm 9.9.1
+) || fail 'the copy of the kit with two versions'
+sed -i 's/^| Kit version | .* |$/| Kit version | 9.9.0 |/' docs/kit.md
+echo '# fitted here' >>scripts/kit.py
+sed -i '1s/$/ (as the project says)/' docs/review.md
+sed -i 's/^local_review_lines = .*/local_review_lines = 50/' docs/review.toml
+rm .github/workflows/dashboard.yml .github/workflows/project.yml
+echo '# fitted here' >>REUSE.toml
+# An action pinned by the SHA of its commit, in a workflow the kit changes too.
+sed -i 's|uses: actions/checkout@v[0-9]*|uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0|' .github/workflows/checks.yml
+if out=$(python3 scripts/update-kit.py "$WORK/kit2/project-template" 2>&1); then fail 'an update with a conflict exited 0'; fi
+has "$out" 'In conflict'
+has "$(sed -n '/^In conflict/,/^[A-Z]/p' <<<"$out")" 'docs/review.md'
+has "$(sed -n '/^Merged/,/^[A-Z]/p' <<<"$out")" 'scripts/kit.py'
+has "$(sed -n '/^Left out/,/^[A-Z]/p' <<<"$out")" '.github/workflows/dashboard.yml'
+has "$(sed -n '/^Left out/,/^[A-Z]/p' <<<"$out")" '.github/workflows/project.yml'
+[ ! -e .github/workflows/project.yml ] || fail 'a file the kit gives once came back after the project deleted it'
+has "$(cat .github/workflows/checks.yml)" 'actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0'
+has "$(cat .github/workflows/checks.yml)" '# a change of the kit'
+has "$(cat scripts/kit.py)" '# a change of the kit'
+has "$(cat scripts/kit.py)" '# fitted here'
+has "$(cat docs/review.toml)" 'a_new_key = 1'
+has "$(cat docs/review.toml)" 'local_review_lines = 50'
+has "$(cat REUSE.toml)" '# fitted here'      # not in the old kit: no base to merge with, so it stays
+has "$(cat docs/kit.md)" '| Kit version | 9.9.1 |'
+[ ! -e .github/workflows/dashboard.yml ] || fail 'a file of the kit that the project deleted came back'
+must_fail 'a conflict of an update left unresolved' 'is not resolved' python3 scripts/check-docs.py
+rm -rf ./* ./.[!.]* && cp -R "$WORK/before-update/." . && rm -rf "$WORK/before-update" "$WORK/kit2"
 mv docs/kit.toml "$WORK/kit.toml"
 must_fail 'an update without the values of the project' 'docs/kit.toml cannot be read' python3 scripts/update-kit.py "$KIT/project-template"
 mv "$WORK/kit.toml" docs/kit.toml
@@ -1188,7 +1239,10 @@ p.write_text(t.replace('## Language', '## Our rules\n\nRun make lint before a co
 p.write_text(p.read_text().replace('header or is covered by \`REUSE.toml\`.\n', \
 'header or is covered by \`REUSE.toml\`.\n    The CSV files keep their bytes.\n', 1))"
     # The maker's name in the SPDX headers, in place of the contributors.
-    grep -rl --exclude-dir=.git 'Acme contributors' . | xargs sed -i 's/[0-9]* Acme contributors/2025 Ana Lima/'
+    # REUSE.toml keeps the contributors, with the year of the headers: the kit changed the lines next to
+    # them, and the merge would mark a conflict there (the update's own test has one).
+    grep -rl --exclude-dir=.git --exclude=REUSE.toml 'Acme contributors' . | xargs sed -i 's/[0-9]* Acme contributors/2025 Ana Lima/'
+    sed -i 's/[0-9]* Acme contributors/2025 Acme contributors/' REUSE.toml
     # A decision written in the form the template 1.x prescribed.
     printf '\n### Rust (2026-01-02)\n\n**Decision.** Rust.\n\n**Why.** Speed.\n' >>docs/project-log.md
     # A timeline translated and written oldest first, and days of the dashboard git cannot rebuild.
@@ -1222,6 +1276,9 @@ p.write_text(p.read_text().replace('## Timeline\n\n### YYYY-MM-DD: planning\n', 
     [[ "$block" != *'ponytail end'* ]] || fail 'a marker of the kit went to the project block'
     has "$(cat "$WORK/migrate.log")" 'rewrite a rule of the kit'
     has "$(cat docs/kit.toml)" 'year = "2025"'          # from the SPDX headers
+    # The files of the kit that the project fitted keep what it fitted, and take the kit's change.
+    has "$(cat REUSE.toml)" '.claude/skills/interview-maker/**'
+    has "$(head -n 3 scripts/kit.py)" '2025 Ana Lima'
     has "$(cat docs/project-log.md)" $'\nDecision. Rust.'
     has "$(cat docs/project-log.md)" $'\nWhy. Speed.'
     has "$(cat docs/kit.md)" "| Kit version | $(sed -nE 's/^\| Kit version \| ([^ ]+) \|$/\1/p' "$KIT/project-template/docs/kit.md") |"

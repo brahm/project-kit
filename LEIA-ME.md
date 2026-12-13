@@ -130,7 +130,7 @@ só colocou o Ollama ao lado do LM Studio e do llama.cpp nas páginas, e o
 
 | | 1.28 | 2.0 |
 | --- | --- | --- |
-| Os arquivos do kit e os do projeto | Uma atualização mesclava o modelo no projeto página por página, e as regras do próprio projeto ficavam em qualquer lugar do `AGENTS.md` | O `docs/kit.toml` guarda os valores com que o modelo foi preenchido. O `scripts/kit.py update` copia os arquivos do kit e mantém os do projeto: o bloco `project` do `AGENTS.md`, o `scripts/project-checks.sh` e o `.github/workflows/project.yml`, os docs, os registros e as skills que ele acrescentou |
+| Os arquivos do kit e os do projeto | Uma atualização mesclava o modelo no projeto página por página, e as regras do próprio projeto ficavam em qualquer lugar do `AGENTS.md` | O `docs/kit.toml` guarda os valores com que o modelo foi preenchido. O `scripts/kit.py update` junta os arquivos do kit em três vias, para que o que o projeto ajustou neles fique, e mantém os do projeto: o bloco `project` do `AGENTS.md`, o `scripts/project-checks.sh` e o `.github/workflows/project.yml`, os docs, os registros e as skills que ele acrescentou |
 | A estrutura em volta do modelo | Um jeito só para todo modelo | Dois perfis: o `guided` segue os passos do `docs/guided.md` em cada tarefa, o `frontier` fica só com as regras. O instalador escolhe um pelo modelo, a partir do `docs/profiles.tsv` |
 | As regras | 24 regras no `AGENTS.md` | 14 regras, cada uma com o que a comprova, em cerca de 40% das palavras. A tabela de momentos, a escada completa de como o código é escrito e o trabalho enxuto foram para o `docs/guided.md` |
 | O estado no início da sessão | A fase, o que vem a seguir, as pendências e o que espera pelo maker | Também as decisões do maker em vigor, onde ficam as garantias da `main`, as verificações rápidas que estão vermelhas e as notas do Second Brain que uma mudança posterior pode ter deixado falsas |
@@ -150,12 +150,14 @@ só colocou o Ollama ao lado do LM Studio e do llama.cpp nas páginas, e o
 2. Na pasta do projeto, rode `agent-kit update`. Ele atualiza o kit e
    roda o `tools/migrate-1x.py` num branch novo, `agent-kit-2.0`. O
    script escreve o `docs/kit.toml` e move as linhas próprias do projeto
-   no `AGENTS.md` para o bloco dele. Copia o kit novo, apaga os arquivos
-   do kit antigo que o projeto nunca mudou e traz o texto novo para as
-   páginas que tinham o antigo. Depois marca onde termina o histórico
+   no `AGENTS.md` para o bloco dele. Junta o kit novo aos arquivos do kit
+   em três vias, com o modelo 1.x como base, para que o que o projeto
+   ajustou neles fique, e marca cada conflito. Apaga os arquivos do kit
+   antigo que o projeto nunca mudou e traz o texto novo para as páginas
+   que tinham o antigo. Depois marca onde termina o histórico
    escrito à mão e roda as verificações. Ele não faz commit.
 3. Abra o agente ali e diga "revise a atualização do kit". Ele lê a
-   mudança com `git diff`, devolve o que era do projeto e abre o pull
+   resolve os conflitos, lê a mudança com `git diff` e abre o pull
    request (`update-from-template`).
 
 Um projeto levado ao 2.0 começa no perfil `guided`. Com um modelo que
@@ -163,9 +165,9 @@ planeja bem, como o Opus, troque a linha `profile` do `docs/kit.toml`
 para `frontier`. Se você instalou as skills do kit na sua pasta pessoal,
 o `agent-kit update` as substitui; apague lá as pastas das skills antigas
 (`defer-work`, `record-decision`, `capture-lesson`, `humanizer`,
-`interview-owner`, `report-to-owner`). Do 2.0 em diante, atualizar é
-copiar: diga "atualize o kit", e o agente roda o `scripts/kit.py update`
-com o modelo novo.
+`interview-owner`, `report-to-owner`). Do 2.0 em diante, diga "atualize
+o kit", e o agente roda o `scripts/kit.py update` com o modelo novo, que o
+junta ao projeto em três vias e guarda o que o projeto ajustou.
 
 ## Como ele funciona
 
@@ -619,8 +621,9 @@ O que você vai olhar, além dos relatórios:
   puro, então também abrem como cofre no Obsidian ou em qualquer editor.
 
 Para manter um projeto em dia com o kit, rode `install.sh update` nele e
-depois diga ao agente "atualize o kit". Ele copia os arquivos do kit com
-o `scripts/kit.py update` e mantém o que é do projeto: o bloco `project`
+depois diga ao agente "atualize o kit". Ele junta os arquivos do kit com
+o `scripts/kit.py update`, que guarda o que o projeto ajustou neles, e
+mantém o que é do projeto: o bloco `project`
 do `AGENTS.md`, as verificações em `scripts/project-checks.sh`, os docs
 e os registros ([INSTALACAO.md](INSTALACAO.md#atualizar)). Um projeto
 1.x passa antes pela migração
