@@ -338,6 +338,7 @@ Ele nunca sobrescreve um arquivo seu:
 | `.claude/settings.json` | Junta as permissões e os hooks do kit aos seus |
 | `.gitignore`, `.gitattributes`, `.github/CODEOWNERS` | Acrescenta as linhas que faltam |
 | Um workflow com o nome de um do kit (`checks.yml`) | Acrescenta o do kit como `kit-checks.yml` |
+| Um workflow que publica no GitHub Pages | Deixa de fora o `dashboard.yml` do kit, que substituiria o seu site; o painel é gerado no seu |
 | Qualquer outro arquivo (`README.md`, `docs/README.md`...) | Mantém o seu e o lista |
 
 Uma pasta sem git recebe só os arquivos com `--no-git`; sem essa opção,

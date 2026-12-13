@@ -329,6 +329,7 @@ It never overwrites a file of yours:
 | `.claude/settings.json` | Adds the kit's permissions and hooks to yours |
 | `.gitignore`, `.gitattributes`, `.github/CODEOWNERS` | Adds the lines it lacks |
 | A workflow with the kit's name (`checks.yml`) | Adds the kit's as `kit-checks.yml` |
+| A workflow that deploys GitHub Pages | Leaves out the kit's `dashboard.yml`, which would replace your site; the dashboard is built in yours |
 | Any other file (`README.md`, `docs/README.md`, ...) | Keeps yours, and lists it |
 
 A folder without git gets the files only with `--no-git`; otherwise

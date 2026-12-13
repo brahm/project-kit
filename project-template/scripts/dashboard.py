@@ -834,6 +834,14 @@ def load_items(tracks, root=ROOT, missing_ok=False):
     return rows
 
 
+def to_days(text):
+    """An estimate in days, whole or not (2, 2.5, 2,5); None when it is not a number."""
+    if not re.fullmatch(r'\d+(?:[.,]\d+)?', text):
+        return None
+    days = float(text.replace(',', '.'))
+    return int(days) if days.is_integer() else days
+
+
 def load_phases(items, root=ROOT, quiet=False):
     """The phases of the roadmap table, joined with their status and rows.
 
@@ -862,7 +870,7 @@ def load_phases(items, root=ROOT, quiet=False):
         days = estimate.strip()
         phases.append({
             'id': pid, 'name': name, 'delivers': delivers,
-            'days': int(days) if days.isdigit() else None, 'estimate': days,
+            'days': to_days(days), 'estimate': days,
             'status': st['status'], 'started': st.get('started', '-'), 'ended': st.get('ended', '-'),
             'track': (st.get('track') or '-').strip() or '-', 'counts': counts, 'total': total,
         })

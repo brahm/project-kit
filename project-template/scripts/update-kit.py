@@ -136,7 +136,10 @@ def base_template(template, version, project, agents, into):
         return None
     (into / 'old').mkdir()
     subprocess.run(['tar', '-x', '-C', str(into / 'old')], input=tar.stdout, check=True)
-    render(into / 'old' / 'project-template', project, agents, into / 'base')
+    try:
+        render(into / 'old' / 'project-template', project, agents, into / 'base')
+    except SystemExit:          # a template too old to be filled by these values: no base
+        return None
     return into / 'base'
 
 
