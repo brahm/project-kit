@@ -366,17 +366,19 @@ What it sets on the repository:
   terminal to `gh secret set` through a pipe: never to a file, never on a
   command line. A secret that exists is kept unless you pass
   `--replace-token`.
-- The ruleset `agent-kit: main` on the default branch: changes arrive by
-  pull request; the checks `Review`, those of `checks.yml` and those of
-  `project.yml` must pass, with each one `--check NAME` adds, such as the
-  job of a CI the project had before the kit (`--check rust`). A check
-  the ruleset already requires stays when the script runs again;
+- Two rulesets on the default branch. `agent-kit: main checks` requires
+  the checks `Review`, those of `checks.yml` and those of `project.yml`,
+  with each one `--check NAME` adds, such as the job of a CI the project
+  had before the kit (`--check rust`); nobody can bypass it, so a red
+  check stops the merge even for you or an agent with your token.
+  `agent-kit: main` asks for a pull request. A check the rulesets
+  already require stays when the script runs again;
   `--only-checks` keeps only `Review` and those given;
   a change to `.github/` or to the review's script waits for the maker,
   as `Code Owner`. No approval count is asked for, because a personal
   account cannot approve its own pull request; when a change waits for
-  you as `Code Owner`, you merge it with the bypass, which works only
-  through a pull request, never by a direct push.
+  you as `Code Owner`, you merge it with the bypass of `agent-kit: main`,
+  which works only through a pull request, never by a direct push.
 - A squash merge takes the title and the description of the pull request
   as its commit message. `HISTORY.md` and the project log are built from
   those messages (`scripts/records.py`).

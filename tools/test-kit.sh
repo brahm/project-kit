@@ -627,6 +627,11 @@ git checkout -q HISTORY.md docs/project-log.md && cp "$WORK/kit.toml" docs/kit.t
 mkdir -p src && printf 'pub fn count() -> usize { 0 }\n\n#[cfg(test)]\nmod tests {\n    // F-002\n}\n' >src/count.rs
 cp docs/inventory/main.tsv "$WORK/main-kit.tsv"
 has "$(python3 scripts/kit.py done F-002)" "$(printf 'F-002\tevidence: src/count.rs')"
+# A `mod tests;` points to another file: the code after it is not a test, and that file is.
+printf '#[cfg(test)]\nmod tests;\n\npub fn count() -> usize { 0 } // F-002\n' >src/count.rs
+has "$(python3 scripts/kit.py done F-002)" 'F-002	evidence: none'
+printf '#[test]\nfn counts() {} // F-002\n' >src/tests.rs
+has "$(python3 scripts/kit.py done F-002)" "$(printf 'F-002\tevidence: src/tests.rs')"
 cp "$WORK/main-kit.tsv" docs/inventory/main.tsv && rm -r src
 # A shallow clone loses days of the dashboard, and it says so.
 git clone -q --depth 1 "file://$PWD" "$WORK/shallow"
@@ -1449,14 +1454,26 @@ case "$1 $2" in
     'repo create') git init -q --bare "$FAKE_GH/remote/$3.git" ;;
     'secret list') cat "$FAKE_GH/secrets" 2>/dev/null || true ;;
     'secret set') cat >"$FAKE_GH/token"; printf '%s\t2026-11-24\n' "$3" >>"$FAKE_GH/secrets" ;;
-    'api repos/'*/rulesets/7) cat "$FAKE_GH/ruleset.json" ;;
-    'api repos/'*) [ -f "$FAKE_GH/ruleset.json" ] && echo 7 || true ;;
+    'api repos/'*/rulesets/[0-9]*) cat "$FAKE_GH/rulesets/${2##*/}.json" ;;
+    'api repos/'*/rulesets\?*)          # the id of the ruleset the --jq names
+        python3 -c 'import json, pathlib, re, sys
+name = re.search(r"\.name == \"([^\"]+)\"", sys.argv[2]).group(1)
+for f in sorted(pathlib.Path(sys.argv[1]).glob("*.json")):
+    if json.loads(f.read_text())["name"] == name: print(f.stem)' "$FAKE_GH/rulesets" "$4" 2>/dev/null || true ;;
+    'api repos/'*) ;;
     'api -X')
         if [ "$3" = PATCH ]; then echo "$*" >"$FAKE_GH/repo-settings"; exit; fi
         if [ -n "${FAKE_GH_FREE:-}" ]; then
             echo 'gh: Upgrade to GitHub Pro or make this repository public to enable this feature. (HTTP 403)' >&2; exit 1
         fi
-        cat >"$FAKE_GH/ruleset.json"; echo "$3 $4" >>"$FAKE_GH/ruleset.log" ;;
+        mkdir -p "$FAKE_GH/rulesets"
+        if [ "$3" = PUT ]; then id=${4##*/}; else id=$(( $(ls "$FAKE_GH/rulesets" | wc -l) + 7 )); fi
+        cat >"$FAKE_GH/rulesets/$id.json"; echo "$3 $4" >>"$FAKE_GH/ruleset.log"
+        # The two rulesets by their role: ruleset.json requires the checks, review-ruleset.json the rest.
+        case "$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["name"])' "$FAKE_GH/rulesets/$id.json")" in
+            'agent-kit: main checks') cp "$FAKE_GH/rulesets/$id.json" "$FAKE_GH/ruleset.json" ;;
+            *) cp "$FAKE_GH/rulesets/$id.json" "$FAKE_GH/review-ruleset.json" ;;
+        esac ;;
     *) echo "fake gh: unexpected: $*" >&2; exit 1 ;;
 esac
 SH
@@ -1476,17 +1493,21 @@ has "$(cat demo/.github/CODEOWNERS)" '/.github/ @ana'
 has "$(cat demo/AGENTS.md)" "Ana is the"   # the maker, from the defaults of the user
 [ "$(cat "$FAKE_GH/token")" = sk-ant-oat01-test-token ] || fail 'the token was not saved as the secret'
 ! grep -q 'sk-ant' "$FAKE_GH/calls.log" || fail 'the token was passed on a command line'
-python3 - "$FAKE_GH/ruleset.json" <<'PY'
+python3 - "$FAKE_GH/ruleset.json" "$FAKE_GH/review-ruleset.json" <<'PY'
 import json, sys
-r = json.load(open(sys.argv[1]))
-rules = {x['type']: x.get('parameters') for x in r['rules']}
-checks = [c['context'] for c in rules['required_status_checks']['required_status_checks']]
+c, r = (json.load(open(f)) for f in sys.argv[1:3])
+rules = {x['type']: x.get('parameters') for x in c['rules']}
+checks = [x['context'] for x in rules['required_status_checks']['required_status_checks']]
 assert checks == ['Review', 'Backlog, dashboard, pages, records and licences',
                   'Format, lint, tests and documentation'], checks   # project.yml's job too
-assert rules['pull_request']['require_code_owner_review'] is True
-assert rules['pull_request']['required_approving_review_count'] == 0, 'a personal account cannot approve its own'
+assert c['bypass_actors'] == [], 'nobody bypasses the checks, an agent with the token of an admin included'
+assert 'deletion' in rules and 'non_fast_forward' in rules
+review = {x['type']: x.get('parameters') for x in r['rules']}
+assert 'required_status_checks' not in review, 'a check in the ruleset an admin bypasses'
+assert review['pull_request']['require_code_owner_review'] is True
+assert review['pull_request']['required_approving_review_count'] == 0, 'a personal account cannot approve its own'
 assert r['bypass_actors'] == [{'actor_id': 5, 'actor_type': 'RepositoryRole', 'bypass_mode': 'pull_request'}]
-assert r['conditions']['ref_name']['include'] == ['~DEFAULT_BRANCH']
+assert r['conditions']['ref_name']['include'] == c['conditions']['ref_name']['include'] == ['~DEFAULT_BRANCH']
 PY
 has "$(cat "$FAKE_GH/ruleset.log")" 'POST repos/ana/demo/rulesets'
 has "$(cat "$FAKE_GH/repo-settings")" 'squash_merge_commit_message=PR_BODY'   # the history is built from it
@@ -1494,7 +1515,18 @@ has "$(cat "$FAKE_GH/repo-settings")" 'squash_merge_commit_message=PR_BODY'   # 
 "$KIT/install.sh" new demo --no-user </dev/null >"$WORK/again.log" 2>&1 || { cat "$WORK/again.log"; fail 'install.sh new, again'; }
 has "$(cat "$WORK/again.log")" 'already set, kept'
 has "$(cat demo/docs/review.toml)" 'ci_review = true'                 # the pull requests have the automatic review
-has "$(tail -n 1 "$FAKE_GH/ruleset.log")" 'PUT repos/ana/demo/rulesets/7'
+has "$(tail -n 2 "$FAKE_GH/ruleset.log")" 'PUT repos/ana/demo/rulesets/7'
+has "$(tail -n 2 "$FAKE_GH/ruleset.log")" 'PUT repos/ana/demo/rulesets/8'
+# A ruleset from before 2.0.9 held the checks with the bypass: they move to the ruleset without one.
+python3 - "$FAKE_GH/rulesets/8.json" <<'PY'
+import json, sys
+r = json.load(open(sys.argv[1]))
+r['rules'].append({'type': 'required_status_checks', 'parameters': {'required_status_checks': [{'context': 'legacy-ci'}]}})
+json.dump(r, open(sys.argv[1], 'w'))
+PY
+demo/scripts/setup-github.sh --no-token </dev/null >/dev/null
+has "$(cat "$FAKE_GH/ruleset.json")" '"context": "legacy-ci"'
+[[ "$(cat "$FAKE_GH/review-ruleset.json")" != *'required_status_checks'* ]] || fail 'the checks stayed in the ruleset an admin bypasses'
 # --check adds to the checks, and a check the ruleset already requires stays on the next run.
 demo/scripts/setup-github.sh --no-token --check rust </dev/null >/dev/null
 demo/scripts/setup-github.sh --no-token </dev/null >/dev/null
@@ -1515,7 +1547,7 @@ must_fail 'setup-github.sh in the folder of another repository' 'is the project 
     demo/scripts/setup-github.sh --no-token </dev/null
 sed -i 's|^repo = .*|repo = "ana/demo"|' demo/docs/kit.toml
 # Without rulesets (GitHub Free, private) or with a token that is not one, it says so and goes on.
-rm "$FAKE_GH/ruleset.json"
+rm -r "$FAKE_GH/rulesets" "$FAKE_GH/ruleset.json" "$FAKE_GH/review-ruleset.json"
 out=$(FAKE_GH_FREE=1 CLAUDE_CODE_OAUTH_TOKEN=not-a-token demo/scripts/setup-github.sh --replace-token </dev/null)
 has "$out" 'GitHub Free has no rules for private repositories'
 has "$out" 'Secret CLAUDE_CODE_OAUTH_TOKEN: not saved.'

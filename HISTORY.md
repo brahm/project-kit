@@ -5,6 +5,24 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.9 (2026-12-13)
+
+What a project updated to 2.0.8 found.
+
+* Fixed: `scripts/setup-github.sh` puts the required checks in a ruleset
+  of their own, `agent-kit: main checks`, which nobody bypasses. Before,
+  they shared `agent-kit: main` with the bypass that lets the maker merge
+  a change that waits for the Code Owner, and a bypass covers every rule
+  of its ruleset: an admin, or an agent with the maker's token, could
+  merge a pull request whose checks were red. `agent-kit: main` keeps the
+  pull request and the Code Owner. Run the script again: it moves the
+  checks that the old ruleset required into the new one.
+* Fixed: `scripts/check-evidence.py` counted as a test the whole Rust
+  file after `#[cfg(test)]`, so with `mod tests;`, which points to another
+  file, the code below it served as evidence. Only a `#[cfg(test)] mod
+  name { ... }` written in the file counts now, up to its closing brace,
+  and a file named `tests.rs` counts as a test.
+
 ## Changes in 2.0.8 (2026-12-13)
 
 What a review of the changes from 2.0.3 to 2.0.7 found.

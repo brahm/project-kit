@@ -274,7 +274,8 @@ uma skill curta no momento certo, e uma regra só quando nada mais serve.
   mesmo tempo não têm registro para mesclar.
 - O que segura uma mudança vermelha fora da `main` depende de onde o
   projeto mora. No GitHub com verificações obrigatórias (repositório
-  público ou GitHub Pro), o ruleset segura. Num repositório privado no
+  público ou GitHub Pro), o ruleset segura, e ninguém o contorna, nem
+  com o token do maker. Num repositório privado no
   GitHub Free, nada no servidor segura: a trava do agente recusa o pull
   request e o relatório de estado abre com o que está vermelho. Sem
   remoto no GitHub, o hook `pre-push` roda as verificações e recusa o
@@ -498,7 +499,7 @@ resumo:
 | `install.sh new NOME` | Um projeto novo na pasta `NOME`: o modelo preenchido com os seus padrões, um repositório privado no GitHub (`--public`, `--no-github`), o primeiro commit enviado, a revisão automática ligada |
 | `install.sh existing [PASTA]` | O kit num projeto em andamento, num branch `agent-kit`, sem sobrescrever nenhum arquivo: o seu `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `.gitignore`, `.gitattributes` e `CODEOWNERS` recebem a parte do kit; um workflow de mesmo nome chega como `kit-NOME.yml`; depois o agente adota o kit (`start-project`) |
 | `install.sh update [PASTA]` | O kit mais novo (`git pull`), as regras e skills dele para todos os seus projetos, e a versão do kit do projeto `PASTA` comparada com a mais nova. Um projeto 1.x vai para o 2.0 num branch `agent-kit-2.0` ([acima](#levar-um-projeto-do-1x-para-o-20)) |
-| `install.sh github [PASTA]` | Só a parte do GitHub, `scripts/setup-github.sh`: o segredo `CLAUDE_CODE_OAUTH_TOKEN` e o ruleset da `main` |
+| `install.sh github [PASTA]` | Só a parte do GitHub, `scripts/setup-github.sh`: o segredo `CLAUDE_CODE_OAUTH_TOKEN` e os rulesets da `main` |
 | `install.sh user` | Só as regras e skills para todos os seus projetos, `user-level/install-user.sh` |
 
 Com `--no-git`, o `new` e o `existing` instalam só os arquivos, sem

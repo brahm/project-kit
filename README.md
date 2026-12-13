@@ -536,7 +536,7 @@ report says it when no server stops the change.
 
 | Where the project lives | What stops the error |
 | --- | --- |
-| GitHub with required checks (a public repository, or GitHub Pro) | The ruleset of `setup-github.sh`: the review, the checks, the evidence and the prose must pass |
+| GitHub with required checks (a public repository, or GitHub Pro) | The rulesets of `setup-github.sh`: the review, the checks, the evidence and the prose must pass, and nobody bypasses them, the maker's own token included |
 | A private repository on GitHub Free | Nothing on the server: the gate of the agent refuses the pull request, the `pre-push` hook warns, and the state report opens with the fast checks that are red |
 | Git with no remote on GitHub | The `pre-push` hook runs `check-all.sh` and refuses the push while it fails |
 | No git | Nothing: the state report shows the checks the agent runs |
