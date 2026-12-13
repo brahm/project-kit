@@ -17,11 +17,23 @@ step() {
 
 # The result is left for the state report and the review gate, with the
 # fingerprint of the change (scripts/review.py checked).
+# A step that scripts/project-checks.sh leaves out on purpose says so with
+# `skip REASON`: the run is then partial, which lets a pull request through
+# only when the change has no code.
 current='-'
+skipped=''
+skip() {
+    skipped="${skipped:+$skipped; }$1"
+    printf '\n(skipped: %s)\n' "$1"
+}
 record() {
-    local code=$?
-    python3 scripts/review.py checked "$([ "$code" = 0 ] && echo pass || echo fail)" --step "$current" \
-        >/dev/null 2>&1 || true
+    local code=$? result=pass step=$current
+    if [ "$code" != 0 ]; then
+        result=fail
+    elif [ -n "$skipped" ]; then
+        result=partial step=$skipped
+    fi
+    python3 scripts/review.py checked "$result" --step "$step" >/dev/null 2>&1 || true
 }
 trap record EXIT
 

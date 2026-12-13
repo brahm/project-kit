@@ -10,6 +10,11 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 type step >/dev/null 2>&1 || step() { printf '\n==> %s\n' "$1"; }
+type skip >/dev/null 2>&1 || skip() { printf '\n(skipped: %s)\n' "$1"; }
+
+# A step left out on purpose, such as the tests when a change touches no
+# code, says `skip 'the tests (NO_TESTS=1)'`: check-all.sh then records a
+# partial run, which the review gate accepts only for a change of no code.
 
 # For example:
 # step 'Formatting';    cargo fmt --all --check

@@ -16,14 +16,16 @@ its AGENTS.md. This script:
    the `project` block, whole, then copies the kit in
    (scripts/update-kit.py);
 4. deletes the files of the old kit that the new one no longer has and
-   the project never changed but in their SPDX header, with the dashboard's old records
-   (history.tsv, changes.tsv, snapshot.tsv);
+   the project never changed but in their SPDX header, and the dashboard's
+   old records (history.tsv, changes.tsv, snapshot.tsv) that hold no day of
+   the project; the others stay for the maker to decide;
 5. brings the new text of the template into the project's pages where
    the project kept the old (a three-way merge, page by page), and adds
    the `records` markers to HISTORY.md and the project log, after the last
-   commit, so that the history written by hand stays, and writes plain the
-   labels in bold that the old template prescribed (**Why.**), which the
-   prose check of 2.0 fails;
+   commit, so that the history written by hand stays (in the log, in the
+   section of its dated entries, at the end when they run oldest first),
+   and writes plain the labels in bold that the old template prescribed
+   (**Why.**), which the prose check of 2.0 fails;
 6. writes the list of legacy items (scripts/check-evidence.py, first run);
 7. runs the check below.
 
@@ -283,10 +285,33 @@ def kit_toml(values, tools, copy, profile='guided'):
     return '\n'.join(lines) + '\n'
 
 
+DATED = re.compile(r'^### (\d{4}-\d{2}-\d{2})\b', re.M)
+UNRELEASED = re.compile(r'^## Changes since .*\(unreleased\)\n+', re.M)
+
+
+def timeline_at(text):
+    """Where the records markers go in a project log: in the section of its dated entries, whatever its
+    heading says (a log may be translated), at the top when they run newest first and at the end when
+    oldest first; after `## Timeline` when nothing is dated yet. None when there is no such place."""
+    sections = list(re.finditer(r'^## .*\n+', text, re.M))
+    best, dates = None, []
+    for i, s in enumerate(sections):
+        end = sections[i + 1].start() if i + 1 < len(sections) else len(text)
+        found = DATED.findall(text, s.end(), end)
+        if len(found) > len(dates):
+            best, dates = (s.end(), end), found
+    if best:
+        return best[1] if dates[0] < dates[-1] else best[0]
+    m = re.search(r'^## Timeline\n+', text, re.M)
+    return m.end() if m else None
+
+
 def markers(project, after):
-    """The records markers of 2.0 in HISTORY.md and the project log, after the last commit."""
+    """The records markers of 2.0 in HISTORY.md and the project log, after the last commit. Returns the
+    pages where no place for them was found, which then get them at their end."""
     begin = f'<!-- records: begin{", after " + after if after else ""} -->\n<!-- records: end -->\n\n'
-    for rel, where in (('HISTORY.md', re.compile(r'^## ', re.M)), ('docs/project-log.md', re.compile(r'^## Timeline\n+', re.M))):
+    lost = []
+    for rel in ('HISTORY.md', 'docs/project-log.md'):
         path = project / rel
         if not path.is_file():
             continue
@@ -296,9 +321,37 @@ def markers(project, after):
                 path.write_text(text.replace('<!-- records: begin -->', f'<!-- records: begin, after {after} -->'),
                                 encoding='utf-8')
             continue
-        m = where.search(text)
-        at = (m.end() if rel != 'HISTORY.md' else m.start()) if m else len(text)
-        path.write_text(text[:at] + begin + text[at:], encoding='utf-8')
+        if rel == 'HISTORY.md':
+            # The lines written by hand since the last release join those the markers will hold under
+            # the one heading records.py writes, instead of a second "unreleased" section.
+            m = re.search(r'^## ', text, re.M)
+            at = m.start() if m else None
+            if m and UNRELEASED.match(text, m.start()):
+                text = text[:m.start()] + text[UNRELEASED.match(text, m.start()).end():]
+        else:
+            at = timeline_at(text)
+        if at is None:
+            lost.append(rel)
+            at = len(text)
+        head = text[:at]
+        gap = '' if not head or head.endswith('\n\n') else '\n' if head.endswith('\n') else '\n\n'
+        path.write_text(head + gap + begin + text[at:], encoding='utf-8')
+    return lost
+
+
+def history_intro(project, old, new):
+    """The new opening text of HISTORY.md, when the project's is still the old template's."""
+    path = project / 'HISTORY.md'
+    if not (path.is_file() and (old / 'HISTORY.md').is_file() and (new / 'HISTORY.md').is_file()):
+        return False
+    cut = lambda text, rx: text[:m.start()] if (m := re.search(rx, text, re.M)) else None
+    mine, was = path.read_text(encoding='utf-8'), (old / 'HISTORY.md').read_text(encoding='utf-8')
+    intro, old_intro = cut(mine, r'^## |^<!-- records'), cut(was, r'^## |^<!-- records')
+    new_intro = cut((new / 'HISTORY.md').read_text(encoding='utf-8'), r'^<!-- records|^## ')
+    if intro is None or new_intro is None or intro != old_intro or intro == new_intro:
+        return False
+    path.write_text(new_intro + mine[len(intro):], encoding='utf-8')
+    return True
 
 
 def check(project):
@@ -315,8 +368,7 @@ def check(project):
         problems.append('AGENTS.md has no project block')
     if kit_version(project) != kit_version(TEMPLATE):
         problems.append(f'docs/kit.md says the kit {kit_version(project)}, not {kit_version(TEMPLATE)}')
-    problems += [f'{rel} is a record of the kit 1.x' for rel in OLD_RECORDS + ['scripts/check-records.py']
-                 if (project / rel).exists()]
+    problems += ['scripts/check-records.py is a script of the kit 1.x'] if (project / 'scripts' / 'check-records.py').exists() else []
     problems += [f'{rel} has no records markers' for rel in ('HISTORY.md', 'docs/project-log.md')
                  if (project / rel).is_file() and '<!-- records: begin' not in (project / rel).read_text(encoding='utf-8')]
     if not (project / 'docs' / 'inventory' / 'legacy.txt').is_file():
@@ -413,10 +465,14 @@ def main(argv):
                 and (project / rel).is_file()
                 and same_but_holder((project / rel).read_text(encoding='utf-8', errors='replace'), text)]
         prescribed = labels(old, uk.is_kit)
+        old_records = [r for r in OLD_RECORDS if (old / r).is_file() and (project / r).is_file()
+                       and same_but_holder((project / r).read_text(encoding='utf-8', errors='replace'),
+                                           (old / r).read_text(encoding='utf-8'))]
         # The pages that are the project's: the new template's text comes in where the project kept the old.
-        merged, kept = [], []
+        merged, kept = (['HISTORY.md'] if history_intro(project, old, new) else []), []
         for rel, _ in text_files(old):
-            if uk.is_kit(rel) or not rel.endswith('.md') or not (new / rel).is_file() or not (project / rel).is_file():
+            if uk.is_kit(rel) or not rel.endswith('.md') or not (new / rel).is_file() or not (project / rel).is_file() \
+                    or rel in merged:
                 continue
             out = subprocess.run(['git', 'merge-file', '-p', '-q', str(project / rel), str(old / rel), str(new / rel)],
                                  capture_output=True, text=True)
@@ -431,8 +487,11 @@ def main(argv):
     if done.returncode:
         sys.exit(f'migrate-1x.py: scripts/update-kit.py failed:\n{done.stdout}{done.stderr}')
     say(done.stdout.splitlines()[0] if done.stdout else 'The kit was copied in.')
+    # The dashboard's records of 1.x go only when they hold nothing but the template's lines: the days
+    # they hold may be older than the history git can rebuild, and deleting them is the maker's call.
+    records_kept = [r for r in OLD_RECORDS if (project / r).exists() and r not in old_records]
     removed = []
-    for rel in sorted(set(gone + [r for r in OLD_RECORDS if (project / r).exists()])):
+    for rel in sorted(set(gone + [r for r in OLD_RECORDS if r in old_records and (project / r).exists()])):
         (project / rel).unlink()
         removed.append(rel)
         parent = (project / rel).parent
@@ -448,8 +507,14 @@ def main(argv):
             gemini.parent.rmdir()
     if removed:
         say('Removed, as the kit no longer has them:\n  ' + '\n  '.join(removed))
+    if records_kept:
+        say('Kept, since they hold days of the dashboard that git may not rebuild; the dashboard of this kit '
+            'reads its history from git, so delete them (git rm) when the maker decides:\n  ' + '\n  '.join(records_kept))
     head = git('rev-parse', '--short', 'HEAD', cwd=project).stdout.strip() if in_git else ''
-    markers(project, head)
+    lost = markers(project, head)
+    if lost:
+        say('No timeline with dated entries found, so the records markers went to the end of: '
+            + ', '.join(lost) + '; move them where the records should be written.')
     plain = unbold(project, prescribed, uk.is_kit)
     if plain:
         say('Labels in bold that the template 1.x prescribed, now plain, as the prose check of this kit asks:\n  '

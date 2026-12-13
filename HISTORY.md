@@ -5,6 +5,43 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.3 (2026-12-13)
+
+What taking a project of 1.23.3 to 2.0.1 taught, with its own website,
+CI and review gate.
+
+* Fixed: the fingerprint of a change hashes the path and the git id of
+  each changed file, not the text of the diff. The CI's git detected
+  renames and wrote hunk headers another way than the session's, so the
+  CI did not find the local review a session had recorded.
+* Fixed: the review gate also refuses a pull request opened, or marked
+  ready, through `gh api` (a POST to `repos/OWNER/REPO/pulls` or to its
+  `ready_for_review`), as cloud sessions do; a read of them goes through.
+* Added: a step that `scripts/project-checks.sh` leaves out on purpose
+  says `skip REASON`. `check-all.sh` then records a partial run, which
+  the gate takes only for a change of no code, instead of a pass.
+* Fixed: `checks.yml` runs the security register and the Second Brain,
+  as `check-all.sh` does; a test keeps every check of `check-all.sh` in
+  the CI.
+* Added: `check-docs.py` fails on a path of `REUSE.toml` that matches no
+  file, such as the folder of a skill since renamed. `reuse lint` passes
+  in that case, with the files under the project's default licence.
+* Fixed: the migration from 1.x keeps the dashboard's `history.tsv`,
+  `changes.tsv` and `snapshot.tsv` when they hold days of the project,
+  which git may not rebuild, and says so; deleting them is the maker's
+  call. It removes them only when they hold nothing but the template's
+  lines.
+* Fixed: the migration puts the records markers of the project log in
+  the section of its dated entries, whatever its heading says, and at
+  its end when the entries run oldest first. In `HISTORY.md` the lines
+  written since the last release join the section `records.py` writes,
+  instead of a second "unreleased" section, and the opening text of 2.0
+  replaces the one of 1.x when the project kept it.
+* Changed: a word of the glossary's "Never write" column with a note in
+  brackets, `owner (as the role)`, warns instead of failing, since the
+  word has other meanings ("the company's owner"). The template's
+  glossary writes owner and dono that way.
+
 ## Changes in 2.0.2 (2026-12-13)
 
 What installing 1.23.3 in a project under way and taking it to 2.0.1

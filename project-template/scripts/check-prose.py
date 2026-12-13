@@ -274,7 +274,8 @@ def sentences(text):
 
 def forbidden():
     """The words the glossary forbids, from the last column of its table when that column is "Never write"
-    (or "Nunca escrever"): {word: the term to write instead}."""
+    (or "Nunca escrever"): {word: (the term to write instead, level)}. A word with a note in brackets,
+    `owner (as the role)`, has other meanings the check cannot tell apart: it warns instead of failing."""
     try:
         lines = (ROOT / GLOSSARY).read_text(encoding='utf-8').splitlines()
     except OSError:
@@ -288,9 +289,10 @@ def forbidden():
             column = next((i for i, c in enumerate(cells) if re.fullmatch(r'(?i)never write|nunca escrever', c)), None)
         elif column < len(cells) and not re.fullmatch(r'[\s:-]*', cells[column]):
             for word in cells[column].split(','):
+                word, note = re.match(r'([^(]*)(\(.*)?', word.strip()).groups()
                 word = word.strip(' `"*').lower()
                 if word and word != '-':
-                    out[word] = cells[0].strip('`*')
+                    out[word] = (cells[0].strip('`*'), 'warn' if note else 'FAIL')
     return out
 
 
@@ -314,9 +316,9 @@ def check_text(name, text, problems, notes, words_out=None, measured=None):
                 problems.append((esc[1], 'FAIL', 'exception-without-reason', 'prose: ok', 'form'))
             escapes.add(esc[1])
             continue
-        for word, instead in (words_out or {}).items():
+        for word, (instead, level) in (words_out or {}).items():
             for m in re.finditer(rf'(?i)\b{re.escape(word)}s?\b', body):
-                problems.append((line, 'FAIL', 'forbidden-word', f'{m.group(0)} (the glossary says {instead})', 'words'))
+                problems.append((line, level, 'forbidden-word', f'{m.group(0)} (the glossary says {instead})', 'words'))
         langs = [lang] if lang or len(words) >= 20 else ['en', 'pt']
         for rx, word in (r for key in langs for r in SIMPLER.get(key, [])):
             for m in rx.finditer(body):

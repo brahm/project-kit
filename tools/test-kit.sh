@@ -198,6 +198,15 @@ for hook in 'antigravity .agents/hooks.json injectSteps' 'copilot .github/hooks/
         assert 'start-project' in json.dumps(d) and '$3' in d, d" || fail "the session-start hook of $1"
 done
 has "$(cat .github/CODEOWNERS)" '/.claude/skills/security-audit/ @ana'
+# The CI runs every check of scripts/check-all.sh, the security register and the Second Brain included.
+for check in $(grep -oE 'python3 scripts/[a-z-]+\.py( check)?' scripts/check-all.sh | grep -v review.py | tr ' ' '~' | sort -u); do
+    grep -qF "${check//\~/ }" .github/workflows/checks.yml || fail "checks.yml does not run ${check//\~/ }"
+done
+# A path of REUSE.toml that no file matches, such as the folder of a skill since renamed, fails.
+cp REUSE.toml "$WORK/REUSE.toml"
+printf '\n[[annotations]]\npath = ".claude/skills/interview-owner/**"\nSPDX-FileCopyrightText = "x"\nSPDX-License-Identifier = "MIT"\n' >>REUSE.toml
+must_fail 'a path of REUSE.toml that matches no file' 'interview-owner/** matches no file' python3 scripts/check-docs.py
+cp "$WORK/REUSE.toml" REUSE.toml
 has "$(python3 scripts/status.py)" 'the project has no goals, inventory or roadmap yet'
 scripts/check-all.sh >"$WORK/check.log" 2>&1 || { cat "$WORK/check.log"; fail 'check-all.sh on a new project'; }
 tail -n 1 "$WORK/check.log"
@@ -403,6 +412,11 @@ python3 scripts/check-backlog.py >/dev/null
 # fail; a page past the first limit of a measure only warns; an exception with a reason passes.
 must_fail 'a stock word of AI text' 'FAIL stock-word: delves' \
     python3 scripts/check-prose.py --stdin pr <<<'This change delves into the parser.'
+# A word of the glossary with a note in brackets has other meanings too: it only warns.
+has "$(python3 scripts/check-prose.py --stdin pr <<<'The company changed owner in 2016.')" 'warn forbidden-word: owner'
+has "$(python3 scripts/check-prose.py --stdin pr <<<'The company changed owner in 2016.')" '0 failures'
+cp docs/brain/glossary.md "$WORK/glossary.md"
+sed -i 's/owner (as the role), dono (as the role)/owner, dono/' docs/brain/glossary.md
 must_fail 'a word the glossary forbids' 'FAIL forbidden-word: owner (the glossary says Maker)' \
     python3 scripts/check-prose.py --stdin pr <<<'The owner approves it.'
 must_fail 'bold used as a label' 'FAIL bold-label' python3 scripts/check-prose.py --stdin pr <<<'- **Speed:** it is fast.'
@@ -423,6 +437,7 @@ must_fail 'a block after the first one, under an HTML exception that comes first
     python3 scripts/check-prose.py --stdin page.html <<<'<!-- prose: ok: quotes it --><p>The owner.</p><p>The owner again.</p>'
 must_fail 'a block after the one an HTML exception covers' 'forbidden-word' python3 scripts/check-prose.py --stdin page.html \
     <<<'<p>First.</p><!-- prose: ok: quotes it --><p>The owner.</p><p>The owner again.</p>'
+cp "$WORK/glossary.md" docs/brain/glossary.md
 long='The script that the hook runs when a new session of the coding agent starts reads every register of the project and then prints the state of it.'
 python3 - "$long" >docs/prose-sample.md <<'PY'
 import sys
@@ -867,6 +882,18 @@ mv "$WORK/review.py.bak" scripts/review.py
 echo '{"tool_input": {"command": "gh pr create"}}' | CLAUDE_PROJECT_DIR=$PWD sh -c "$hook" 2>/dev/null \
     && fail 'the hook of Claude Code let an unreviewed pull request through'
 must_fail 'a pull request without a review' 'no code review recorded' gate 'gh pr create --fill'
+# The same through the REST API, as cloud sessions open pull requests; a read of them goes through.
+for call in 'gh api repos/ana/acme/pulls -f title=x -f head=b -f base=main' \
+            'gh api --method=POST repos/ana/acme/pulls --input pr.json' \
+            'gh -R ana/acme api -X POST repos/ana/acme/pulls/12/ccr/ready_for_review' \
+            'cd /x && gh api repos/ana/acme/pulls -F title=x > out.json'; do
+    must_fail "a pull request through gh api ($call)" 'no code review recorded' gate "$call"
+done
+for call in 'gh api repos/ana/acme/pulls?state=open' 'gh api repos/ana/acme/pulls -X GET -f state=open' \
+            'gh api repos/ana/acme/pulls/12/comments -f body=x' 'gh api -X PUT repos/ana/acme/pulls/12/merge' \
+            'echo gh api repos/ana/acme/pulls -f title=x'; do
+    gate "$call" || fail "the gate blocked a call that opens no pull request ($call)"
+done
 # Pi's extension and OpenCode's plugin give the state and refuse the same pull request.
 if command -v node >/dev/null; then
     PROJECT=$PWD node --input-type=module >/dev/null <<'JS' || fail 'the extension of Pi or the plugin of OpenCode'
@@ -982,6 +1009,18 @@ git add -A && git commit -qm 'Record the review'                   # the record 
 must_fail 'a pull request whose checks have not passed' 'check-all.sh has not passed' gate 'gh pr create'
 python3 scripts/review.py checked pass
 gate 'git push && gh pr create --fill' || fail 'the gate blocked a reviewed change'
+# The fingerprint is the same whatever git makes of renames: the CI's git finds the review a session recorded.
+git mv src_review.py src_moved.py && echo 'z = 2' >>src_moved.py && git commit -qam 'A file moved'
+fp() { GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=diff.renames GIT_CONFIG_VALUE_0="$1" \
+    python3 -c 'import sys; sys.path.insert(0, "scripts"); import review; print(review.fingerprint("main"))'; }
+[ "$(fp false)" = "$(fp copies)" ] && [ "$(fp copies)" = "$(fp true)" ] \
+    || fail 'the fingerprint of the change depends on how git detects renames'
+git reset -q --hard HEAD~1
+# A run of check-all.sh that left out a step is partial: enough for a change of no code, not for code.
+python3 scripts/review.py checked partial --step 'the tests (NO_TESTS=1)'
+must_fail 'a change of code whose checks left out a step' 'left out steps on a change of code' gate 'gh pr create'
+has "$(python3 scripts/status.py)" 'but left out: the tests (NO_TESTS=1)'
+python3 scripts/review.py checked pass
 echo 'y = 1' >>src_review.py && git commit -qam 'A fix after the review'
 must_fail 'a change made after its review' 'no code review recorded' gate 'gh pr create'
 has "$(python3 scripts/status.py)" 'was on an earlier state of the change'
@@ -1008,6 +1047,16 @@ for f in scripts/new-step.sh requirements.txt db/migrations/0002_add.py big.py; 
         python3 scripts/review.py classify --head HEAD --require
     git reset -q --hard HEAD~1
 done
+# A change of no code may leave out a step: check-all.sh records the run as partial, and that is enough.
+git checkout -qb no-code main && echo 'More words for visitors.' >>README.md && git commit -qam 'Words for visitors'
+cp scripts/project-checks.sh "$WORK/project-checks.sh"
+printf "skip 'the tests (a change of words)'\n" >>scripts/project-checks.sh
+scripts/check-all.sh >"$WORK/partial.log" 2>&1 || { tail -n 20 "$WORK/partial.log"; fail 'check-all.sh with a step left out'; }
+has "$(cat .review/checks.json)" '"result": "partial"'
+cp "$WORK/project-checks.sh" scripts/project-checks.sh
+python3 scripts/review.py checked partial --step 'the tests (a change of words)'
+gate 'gh pr create' || fail 'the gate refused a change of no code whose checks left out the tests'
+git checkout -q review-test && git branch -qD no-code
 # A file of the kit as its update copied it needs no review here; one the project changed does.
 echo '# a change of the kit' >>scripts/status.py && python3 scripts/update-kit.py --manifest
 git commit -qam 'The kit, updated' && python3 scripts/review.py checked pass
@@ -1126,6 +1175,11 @@ p.write_text(p.read_text().replace('header or is covered by \`REUSE.toml\`.\n', 
     grep -rl --exclude-dir=.git 'Acme contributors' . | xargs sed -i 's/[0-9]* Acme contributors/2025 Ana Lima/'
     # A decision written in the form the template 1.x prescribed.
     printf '\n### Rust (2026-01-02)\n\n**Decision.** Rust.\n\n**Why.** Speed.\n' >>docs/project-log.md
+    # A timeline translated and written oldest first, and days of the dashboard git cannot rebuild.
+    python3 -c "import pathlib; p = pathlib.Path('docs/project-log.md'); \
+p.write_text(p.read_text().replace('## Timeline\n\n### YYYY-MM-DD: planning\n', \
+'## Linha do tempo\n\n### 2026-01-01: planning\n\n- Planned.\n\n### 2026-02-01: release\n', 1))"
+    printf '2026-01-15\t7\t1\t0\t0\t1\t5\t0\t2026-03-01\n' >>docs/dashboard/history.tsv
     git add -A && git commit -qm 'The project of 1.x'
     # install.sh update passes on the values it is given, and a cloud session keeps its own branch.
     cp -R . "$WORK/one-cloud"
@@ -1156,7 +1210,20 @@ p.write_text(p.read_text().replace('header or is covered by \`REUSE.toml\`.\n', 
     has "$(cat docs/project-log.md)" $'\nWhy. Speed.'
     has "$(cat docs/kit.md)" "| Kit version | $(sed -nE 's/^\| Kit version \| ([^ ]+) \|$/\1/p' "$KIT/project-template/docs/kit.md") |"
     has "$(cat HISTORY.md)" "<!-- records: begin, after $(git rev-parse --short HEAD) -->"
-    [ ! -e docs/dashboard/history.tsv ] && [ ! -e scripts/check-records.py ] && [ ! -e .gemini ] \
+    # One section of changes since the last release: the one records.py writes, the lines by hand below it.
+    [[ "$(cat HISTORY.md)" != *'(unreleased)'* ]] || fail 'HISTORY.md kept a second section of unreleased changes'
+    has "$(cat HISTORY.md)" 'Each line is the title of a pull request'           # the opening text of 2.0
+    # The markers close the timeline that runs oldest first, under its translated heading.
+    python3 - <<'PYT' || fail 'the records markers are not at the end of the timeline'
+import re
+text = open('docs/project-log.md', encoding='utf-8').read()
+section = re.search(r'^## Linha do tempo\n(.*?)^## ', text, re.M | re.S).group(1)
+assert section.index('### 2026-02-01') < section.index('<!-- records: begin'), section
+PYT
+    # A record of the dashboard that holds days stays for the maker to decide; an empty one goes.
+    [ -f docs/dashboard/history.tsv ] && [ ! -e docs/dashboard/changes.tsv ] || fail 'the records of the dashboard'
+    has "$(cat "$WORK/migrate.log")" 'Kept, since they hold days of the dashboard'
+    [ ! -e scripts/check-records.py ] && [ ! -e .gemini ] \
         && [ ! -e .claude/skills/humanizer ] && [ -f .agents/hooks.json ] && [ -f docs/inventory/legacy.txt ] \
         || fail 'the migration left a file of 1.x, or missed one of 2.0'
     python3 "$KIT/tools/migrate-1x.py" . --check >/dev/null || fail 'the check of a migrated project'
@@ -1382,7 +1449,7 @@ cd "$WORK/cloud/files"
 [ ! -L .agents/skills ] && [ ! -e scripts/__pycache__ ] || fail 'links or caches in the files of a Project'
 has "$(cat "$WORK/cloud.log")" 'Add this line to the Project instructions'
 has "$(python3 scripts/status.py)" 'STATE: NOT STARTED'
-scripts/check-all.sh >/dev/null 2>&1 || fail 'the checks of a project without git'
+scripts/check-all.sh >"$WORK/nogit.log" 2>&1 || { tail -n 30 "$WORK/nogit.log"; fail "the checks of a project without git"; }
 # On a computer (whatever runs these tests): an empty folder becomes a new
 # project; with no gh, no GitHub part.
 computer() { env -u CLAUDE_CODE_REMOTE -u CLAUDE_CODE_IS_COWORK AGENT_KIT_PROJECT_FILES="$WORK/none" "$@"; }
