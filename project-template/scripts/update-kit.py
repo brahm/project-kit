@@ -239,7 +239,7 @@ def main():
         old = args.base.resolve() if args.base else base_template(template, version_of(ROOT), project, agents,
                                                                    pathlib.Path(tmp))
         if old is None:
-            print('No template of the kit ' + str(version_of(ROOT)) + ' in the history of this copy: the kit\'s '
+            print('No template of the kit ' + (version_of(ROOT) or '?') + ' in the history of this copy: the kit\'s '
                   'files are copied over the project\'s (clone the kit with --filter=blob:none to merge them).')
         for path in sorted(new.rglob('*')):
             rel = path.relative_to(new).as_posix()
