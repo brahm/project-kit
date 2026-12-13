@@ -2843,6 +2843,10 @@ def main():
     in_scope = sum(totals[k] for k in STATES)
     if args.record:
         print('dashboard.py: --record is no longer needed: the history comes from git.', file=sys.stderr)
+    if git_out('rev-parse', '--is-shallow-repository').strip() == b'true':
+        print('warning: this clone of git is shallow, so the history of the dashboard misses the days before '
+              'it: clone with the whole history (fetch-depth: 0 in a workflow, git fetch --unshallow here).',
+              file=sys.stderr)
     ledger = load_scope(in_scope, today, lambda: start_scope(cfg['tracks']))
     if args.scope is not None:
         row = add_scope(args, ledger, in_scope, totals['done'], today)

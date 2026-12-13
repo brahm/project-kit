@@ -809,10 +809,29 @@ def github_guards(repo, branch):
             or bool(unless_absent(where.format('branches') + '/protection/required_status_checks', {}))
     except (OSError, ValueError, AttributeError, subprocess.SubprocessError):
         guarded = None              # asked again in an hour, not at every start
+    try:                            # what a squash merge writes on main, which records.py reads
+        settings = ask(f'repos/{repo}')
+        squash = f'{settings.get("squash_merge_commit_title")} {settings.get("squash_merge_commit_message")}'
+    except (OSError, ValueError, AttributeError, subprocess.SubprocessError):
+        squash = None
     GUARD.parent.mkdir(exist_ok=True)
-    GUARD.write_text(json.dumps({'repo': repo, 'branch': branch, 'guarded': guarded, 'at': int(time.time())}) + '\n',
-                     encoding='utf-8')
+    GUARD.write_text(json.dumps({'repo': repo, 'branch': branch, 'guarded': guarded, 'squash': squash,
+                                 'at': int(time.time())}) + '\n', encoding='utf-8')
     return guarded
+
+
+def squash_line():
+    """A line for the state report when a squash merge on GitHub does not take the title and the
+    description of the pull request, as scripts/setup-github.sh sets it; '' otherwise or unknown."""
+    try:
+        squash = json.loads(GUARD.read_text(encoding='utf-8')).get('squash')
+    except (OSError, ValueError, AttributeError):
+        return ''
+    if not squash or squash == 'PR_TITLE PR_BODY' or squash.startswith('None'):
+        return ''
+    return ('Merge: a squash merge on GitHub does not take the title and the description of the pull request '
+            f'here ({squash}), so the records of main lose them. Run scripts/setup-github.sh, or set it in the '
+            'settings of the repository ("Default to pull request title and description").')
 
 
 def guard():

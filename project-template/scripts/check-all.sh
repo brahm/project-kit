@@ -64,6 +64,12 @@ python3 scripts/check-evidence.py
 
 if command -v reuse >/dev/null; then
     step 'REUSE compliance'
+    want=$(grep -oE 'reuse==[0-9.]+' .github/workflows/checks.yml 2>/dev/null | head -n 1 | cut -d= -f3 || true)
+    have=$(reuse --version 2>/dev/null | head -n 1 | grep -oE '[0-9][0-9.]*$' || true)
+    if [ -n "$want" ] && [ "$want" != "$have" ]; then
+        printf '(reuse %s here and %s in the CI, which may judge otherwise: pipx install reuse==%s)\n' \
+            "${have:-?}" "$want" "$want"
+    fi
     reuse lint
 else
     printf '\n(reuse is not installed: skipping the licence check; the CI runs it)\n'

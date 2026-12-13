@@ -582,6 +582,61 @@ must_fail 'marking done an item out of scope' 'is not in scope' python3 scripts/
 cp "$WORK/main-kit.tsv" docs/inventory/main.tsv
 cp "$WORK/deferred.tsv" docs/backlog/deferred.tsv; cp "$WORK/decisions.md" docs/decisions.md; cp "$WORK/lessons.md" docs/lessons.md
 
+step 'What the migrated projects taught: translated pages, other languages, the CI'
+# A decision log whose headings were translated: the markers find its tables; without them, a message.
+cp docs/decisions.md "$WORK/decisions.md"
+sed -i 's/^## Current$/## Vigentes/; s/^## Replaced$/## Substituídas/' docs/decisions.md
+has "$(python3 scripts/kit.py decide 'Counts are kept in memory')" "$(printf 'D-004\tCurrent')"
+has "$(python3 scripts/kit.py decide 'Counts go to SQLite' --replaces D-004)" 'replaces D-004'
+has "$(sed -n '/^## Substituídas/,$p' docs/decisions.md)" 'Counts are kept in memory | Replaced by D-005 |'
+sed -i '/^<!-- decisions: current -->$/d' docs/decisions.md
+must_fail 'a translated decision log without its markers' 'nor after <!-- decisions: current -->' \
+    python3 scripts/kit.py decide 'x'
+cp "$WORK/decisions.md" docs/decisions.md
+# An anchor that names no heading of its page fails; one that does passes.
+cp docs/lessons.md "$WORK/lessons.md"
+printf '\nSee [the log](decisions.md#current) and [this page](#the-register).\n' >>docs/lessons.md
+python3 scripts/check-docs.py >/dev/null || fail 'check-docs.py on anchors that exist'
+printf '\nSee [the comments](../AGENTS.md#comments).\n' >>docs/lessons.md
+must_fail 'a link to an anchor that names no heading' 'names no heading of AGENTS.md' python3 scripts/check-docs.py
+cp "$WORK/lessons.md" docs/lessons.md
+# "de ponta a ponta" (end to end) is not a sales word; "de ponta" alone is.
+printf 'Os testes vão de ponta a ponta.\n' >"$WORK/ponta.md"
+python3 scripts/check-prose.py "$WORK/ponta.md" >/dev/null || fail 'check-prose.py on "de ponta a ponta"'
+printf 'Uma tecnologia de ponta.\n' >"$WORK/ponta.md"
+must_fail 'a sales word in Portuguese' 'sales-word' python3 scripts/check-prose.py "$WORK/ponta.md"
+# A change is held to the signs of the lines it touches; the rest of the page is its history.
+printf '\n**Decision.** A label of an older page.\n' >>docs/lessons.md && git commit -qam 'An older page'
+printf '\nA line of this change.\n' >>docs/lessons.md
+python3 scripts/check-prose.py --base HEAD >/dev/null || fail 'check-prose.py held a change to a line it did not touch'
+has "$(python3 scripts/check-prose.py --base HEAD)" 'signs on lines this change does not touch were left out'
+sed -i 's/^\*\*Decision\.\*\* A label of an older page\.$/**Why.** A label this change writes./' docs/lessons.md
+must_fail 'a bold label on a line the change touches' 'bold-label' python3 scripts/check-prose.py --base HEAD
+git checkout -q docs/lessons.md && git reset -q --hard HEAD~1
+# The headings records.py writes are in the language of the repository.
+cp docs/kit.toml "$WORK/kit.toml"
+sed -i 's/^repo_language = .*/repo_language = "Brazilian Portuguese"/' docs/kit.toml
+python3 scripts/records.py --ref HEAD >/dev/null
+has "$(cat HISTORY.md)" '## Mudanças desde a última versão'
+git checkout -q HISTORY.md docs/project-log.md && cp "$WORK/kit.toml" docs/kit.toml
+# The unit tests of Rust, in the module they test, are evidence.
+mkdir -p src && printf 'pub fn count() -> usize { 0 }\n\n#[cfg(test)]\nmod tests {\n    // F-002\n}\n' >src/count.rs
+cp docs/inventory/main.tsv "$WORK/main-kit.tsv"
+has "$(python3 scripts/kit.py done F-002)" "$(printf 'F-002\tevidence: src/count.rs')"
+cp "$WORK/main-kit.tsv" docs/inventory/main.tsv && rm -r src
+# A shallow clone loses days of the dashboard, and it says so.
+git clone -q --depth 1 "file://$PWD" "$WORK/shallow"
+has "$(cd "$WORK/shallow" && python3 scripts/dashboard.py --no-prs --out "$WORK/shallow.html" 2>&1)" 'this clone of git is shallow'
+rm -rf "$WORK/shallow" "$WORK/shallow.html"
+# A squash merge that does not take the title and the description of the pull request is reported.
+mkdir -p .review && printf '{"squash": "COMMIT_OR_PR_TITLE COMMIT_MESSAGES"}\n' >"$WORK/guard.json"
+has "$(python3 -c "import pathlib, sys; sys.path.insert(0, 'scripts'); import review; \
+review.GUARD = pathlib.Path('$WORK/guard.json'); print(review.squash_line())")" 'Merge: a squash merge on GitHub'
+# The CI and check-all.sh judge the licences with the same version of reuse; a rule of the project wins over the steps.
+has "$(cat .github/workflows/checks.yml)" 'reuse=='
+has "$(cat docs/guided.md)" 'wins over a step here'
+echo 'ok'
+
 step 'Two pull requests open at once: their registers join, and the sums stay right'
 git clone -q . "$WORK/parallel"
 (
@@ -1264,7 +1319,7 @@ i = t.index('| [backlog]'); p.write_text(t[:i] + '| [research](research/README.m
     printf '\n### Rust (2026-01-02)\n\n**Decision.** Rust.\n\n**Why.** Speed.\n' >>docs/project-log.md
     # A timeline translated and written oldest first, and days of the dashboard git cannot rebuild.
     python3 -c "import pathlib; p = pathlib.Path('docs/project-log.md'); \
-p.write_text(p.read_text().replace('## Timeline\n\n### YYYY-MM-DD: planning\n', \
+p.write_text(p.read_text().replace('](#timeline)', '](#linha-do-tempo)').replace('## Timeline\n\n### YYYY-MM-DD: planning\n', \
 '## Linha do tempo\n\n### 2026-01-01: planning\n\n- Planned.\n\n### 2026-02-01: release\n', 1))"
     printf '2026-01-15\t7\t1\t0\t0\t1\t5\t0\t2026-03-01\n' >>docs/dashboard/history.tsv
     git add -A && git commit -qm 'The project of 1.x'
@@ -1299,6 +1354,7 @@ p.write_text(p.read_text().replace('## Timeline\n\n### YYYY-MM-DD: planning\n', 
     has "$block" 'The ponytail level of this project is **lite**'
     [[ "$block" != *'lazy senior developer'* ]] || fail 'the paragraph of ponytail went to the project block'
     has "$(cat "$WORK/migrate.log")" 'rewrite a rule of the kit'
+    has "$(cat "$WORK/migrate.log")" 'run oldest first'          # the order is the maker's call
     has "$(cat docs/kit.toml)" 'year = "2025"'          # from the SPDX headers
     # The files of the kit that the project fitted keep what it fitted, and take the kit's change.
     has "$(cat REUSE.toml)" '.claude/skills/interview-maker/**'

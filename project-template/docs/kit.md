@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit>, folder `project-template` |
-| Kit version | 2.0.5 |
+| Kit version | 2.0.6 |
 
 ## How the pieces fit
 
@@ -33,8 +33,8 @@ project, and how the project and the template stay in step.
 | `docs/kit.toml` and `docs/guided.md` | The profile of the project ([below](#profiles)): `guided` adds the steps of `guided.md` at every task, which `status.py` repeats when a session starts; `frontier` leaves the rules alone | Read by `status.py` and by the agent, by rule 4 |
 | `scripts/update-kit.py` and `docs/kit.toml` | Brings a newer version of the kit: fills the template of the project's version and the new one with the values init-project.sh kept in `kit.toml`, and merges the kit's change into each file in three ways, so that what the project fitted stays ([below](#the-files-that-come-from-the-kit)). It lists in `docs/kit-files.tsv` the files that are byte for byte the kit's, which the code review then leaves out (`review.py classify`) | By `update-from-template` |
 | `scripts/check-all.sh` | Every check: the language's (`project-checks.sh`), the backlog, the dashboard sources, the docs, the prose, the evidence, the licences; it leaves its result with the fingerprint of the change for the state report and the review gate | Once before a set of tasks ends, and in CI |
-| `scripts/check-docs.py` | Links between pages resolve, ids cited exist, the decision log is well formed, no placeholder is left, every path of `REUSE.toml` matches a file | In `check-all.sh` |
-| `scripts/check-prose.py` | The prose of the Markdown a change touches, or of a pull request or commit message (`--stdin`), against [writing-style.md](writing-style.md): the signs of AI text and the words the glossary forbids fail; plain language and rhythm are measured with two limits, a warning and a failure. Its lists come from Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), Strunk's *The Elements of Style* (1918) and the principles of ASD-STE100; the skill `fix-prose` shows the fixes | In `check-all.sh` and in CI |
+| `scripts/check-docs.py` | Links between pages resolve, and their anchors name a heading; ids cited exist, the decision log is well formed, no placeholder is left, every path of `REUSE.toml` matches a file | In `check-all.sh` |
+| `scripts/check-prose.py` | The prose of the Markdown a change touches (the signs on the lines it touches, the measures on the whole page), or of a pull request or commit message (`--stdin`), against [writing-style.md](writing-style.md): the signs of AI text and the words the glossary forbids fail; plain language and rhythm are measured with two limits, a warning and a failure. Its lists come from Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), Strunk's *The Elements of Style* (1918) and the principles of ASD-STE100; the skill `fix-prose` shows the fixes | In `check-all.sh` and in CI |
 | `scripts/check-evidence.py` | Every item done points to its evidence: a test that cites its id, or a parity document or capture named after it; every criterion of its specification is cited by a test. Items done before the check are listed once in `docs/inventory/legacy.txt`. It warns while `check-all.sh` runs no test of the project's language (a failure from 2.0) | In `check-all.sh` and in CI |
 | `scripts/records.py` | Builds `HISTORY.md` and the timeline of the project log from the commits of main: the title and the description of each pull request merged with squash, grouped by the tags of the releases | By `close-task-set`, after merging main |
 | `scripts/setup-github.sh` | Turns the automatic review on for the GitHub repository: the secret of the maker's Claude plan and the rules of `main` ([below](#the-automatic-review)) | Once, by the maker on their computer; again when the token expires |

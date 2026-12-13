@@ -36,6 +36,7 @@ the notes and the logs. Plan the list of what the task needs. Specify
 what is not defined. Build one item at a time. Validate each against the
 reference. Review every file of the change. Close with the records, then
 report. A step that does not apply is named in your answer as skipped.
+A rule the maker set for this project wins over a step.
 
 Rules:
 

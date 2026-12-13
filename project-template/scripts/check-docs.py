@@ -11,7 +11,7 @@ the template is left in a page. Nobody notices until an agent or a visitor
 follows the link. This script fails on:
 
   1. a link from one Markdown page to a file of the repository that does
-     not exist;
+     not exist, or to an anchor that names no heading of a Markdown page;
   2. a decision (D-nnn), a backlog row (B-nnn), a lesson (L-nnn) or an
      inventory row cited in the records that its register does not have,
      or an id of the inventory or of the lessons used twice;
@@ -37,6 +37,7 @@ import re
 import subprocess
 import sys
 import tomllib
+import urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKIP_DIRS = {'.git', 'graphify-out', 'node_modules', 'target', 'dist', 'build', '_site', 'vendor', '.venv', 'venv',
@@ -102,22 +103,48 @@ def read(path):
         return None
 
 
+def anchors(text):
+    """The anchors of a Markdown page as GitHub makes them: one per heading, its text in lower case
+    without punctuation and with hyphens for spaces, a number after a repeated one; and each `id` or
+    `name` of an HTML tag."""
+    text = re.sub(r'^(```|~~~).*?^\1[^\n]*$', '', text, flags=re.S | re.M)
+    found, seen = set(re.findall(r'<[a-z]+ [^>]*?\b(?:id|name)="([^"]+)"', text)), {}
+    for heading in re.findall(r'^#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$', text, re.M):
+        heading = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', heading)       # a link keeps its text
+        slug = re.sub(r'[^\w\- ]', '', re.sub(r'<[^>]+>', '', heading).lower()).replace(' ', '-')
+        found.add(f'{slug}-{seen[slug]}' if slug in seen else slug)
+        seen[slug] = seen.get(slug, 0) + 1
+    return found
+
+
 def check_links(problems):
-    """A link to a file of the repository must lead to a file that exists."""
+    """A link to a file of the repository must lead to a file that exists, and its anchor, on a
+    Markdown page, to a heading of that page."""
+    pages = {}
     for page in files({'.md'}):
         text = read(page)
         if text is None:
             problems.append(f'{rel(page)}: not UTF-8, so its links cannot be checked')
             continue
-        text = without_code(text)
-        for n, line in enumerate(text.splitlines(), start=1):
+        pages[page] = text
+    found = {}                                  # the anchors of each page linked with one
+    for page, text in pages.items():
+        for n, line in enumerate(without_code(text).splitlines(), start=1):
             for target in LINK.findall(line):
-                if re.match(r'[a-z][a-z0-9+.-]*:|#|<', target, re.I):
-                    continue                    # a web address, a mail address or an anchor
-                file = target.split('#')[0].split('?')[0]
+                if re.match(r'[a-z][a-z0-9+.-]*:|<', target, re.I):
+                    continue                    # a web address or a mail address
+                file, _, anchor = target.partition('#')
+                file = file.split('?')[0]
                 base = ROOT if file.startswith('/') else page.parent
-                if not (base / file.lstrip('/')).exists():
+                dest = (base / file.lstrip('/')).resolve() if file else page
+                if not dest.exists():
                     problems.append(f'{rel(page)}:{n}: the link to {target} leads nowhere')
+                elif anchor and dest.suffix == '.md' and not re.fullmatch(r'L\d+(-L\d+)?', anchor):
+                    if dest not in found:
+                        found[dest] = anchors(pages[dest] if dest in pages else read(dest) or '')
+                    if urllib.parse.unquote(anchor).lower() not in found[dest]:
+                        problems.append(f'{rel(page)}:{n}: the link to {target} names no heading of '
+                                        f'{rel(dest) if dest.is_relative_to(ROOT) else dest}')
 
 
 def table_ids(path, prefix):

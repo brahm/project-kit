@@ -16,6 +16,7 @@ it. Rules 1 to 3 of [AGENTS.md](../AGENTS.md) draws the line.
 
 ## Current
 
+<!-- decisions: current -->
 | Id | Date | Decision | Status |
 | --- | --- | --- | --- |
 | D-003 | YYYY-MM-DD | Example: what has no meaning on this platform is marked N/A ... | Current |
@@ -24,5 +25,6 @@ it. Rules 1 to 3 of [AGENTS.md](../AGENTS.md) draws the line.
 
 ## Replaced
 
+<!-- decisions: replaced -->
 | Id | Date | Decision | Status |
 | --- | --- | --- | --- |

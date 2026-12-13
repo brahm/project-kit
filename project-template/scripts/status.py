@@ -246,10 +246,10 @@ def digest():
     try:
         import review
         guard = review.GUARD_LINES.get(review.guard())
+        squash = review.squash_line()
     except Exception:       # never lose the rest of the state for it
-        guard = None
-    if guard:
-        out.append(guard)
+        guard = squash = None
+    out += [line for line in (guard, squash) if line]
     notes = [p for p in (ROOT / 'docs' / 'brain').glob('*.md') if p.name != 'README.md']
     out.append(f'Second Brain: {len(notes)} note{"" if len(notes) == 1 else "s"} in docs/brain. Before a task: '
                '`python3 scripts/brain.py find WORDS`.')

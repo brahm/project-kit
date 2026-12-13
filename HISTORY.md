@@ -5,6 +5,38 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.6 (2026-12-13)
+
+What the three projects taken to 2.0 still asked for.
+
+* Changed: `check-prose.py` holds a change to the signs of the lines it
+  touches (a bold label, a forbidden word); the measures still read the
+  whole page. An older page that a change touches no longer fails for
+  what it held before; `--all` still reads every line.
+* Changed: `records.py` writes its headings in the language of the
+  repository (`repo_language` of `docs/kit.toml`): English, or
+  Portuguese. It still writes newest first, and the migration from 1.x
+  says when the entries written by hand run oldest first.
+* Added: `kit.py decide` finds the tables of a decision log whose
+  headings were translated by the markers `<!-- decisions: current -->`
+  and `<!-- decisions: replaced -->`, which the template now has. A
+  project made before 2.0.6 with translated headings adds them on the
+  line above each table.
+* Added: `check-docs.py` fails on a link whose anchor names no heading
+  of its page. A project that renamed a heading fixes the links to it.
+* Added: `dashboard.py` warns when the clone of git is shallow, since
+  the history of the dashboard then misses days.
+* Added: the state report says when a squash merge on GitHub does not
+  take the title and the description of the pull request, which
+  `records.py` writes on main.
+* Fixed: `check-evidence.py` reads the `#[cfg(test)]` module of a Rust
+  file as a test.
+* Fixed: the CI judges the licences with a fixed version of `reuse`, and
+  `check-all.sh` says when the local one is another.
+* Fixed: "de ponta a ponta" is no longer taken for a sales word.
+* Changed: a rule of the project block of `AGENTS.md` wins over a step
+  of `docs/guided.md`.
+
 ## Changes in 2.0.5 (2026-12-13)
 
 * Fixed: every job of the template's workflows has `timeout-minutes`: 15
