@@ -271,7 +271,8 @@ def main():
             if rel == PAGES_WORKFLOW and not mine.exists() and pages_elsewhere():
                 declined.append(rel)        # two workflows that deploy Pages replace each other's site
                 continue
-            if old and mine.is_file() and (old / rel).is_file() and not filecmp.cmp(old / rel, mine, shallow=False):
+            if old and mine.is_file() and (old / rel).is_file() and not filecmp.cmp(old / rel, mine, shallow=False) \
+                    and not filecmp.cmp(path, mine, shallow=False):    # already the new text: nothing to merge
                 if filecmp.cmp(old / rel, path, shallow=False):
                     continue                # the kit did not change it: the project's text stays
                 out = merge(mine, old / rel, path)

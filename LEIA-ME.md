@@ -246,9 +246,8 @@ uma skill curta no momento certo, e uma regra só quando nada mais serve.
   fica "a confirmar", não vira achado. O registro em `docs/security/`
   guarda id, classe e gravidade, nunca como explorar a falha, e o painel
   mostra tudo isso. Cada action dos workflows é fixada pelo SHA do
-  commit, já que quem publica uma tag pode movê-la, e o Dependabot propõe
-  os SHAs novos uma vez por mês, num pull request revisado como os
-  outros.
+  commit, já que quem publica uma tag pode movê-la, e cada atualização
+  do kit traz os SHAs novos dos workflows dele.
 - Ajuda onde quem não programa costuma travar. Uma ideia vaga vira
   plano em rodadas de perguntas simples sobre o produto, cada uma com a
   resposta que o agente recomenda, então um "sim" basta. Antes de

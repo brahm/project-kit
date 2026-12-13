@@ -50,12 +50,16 @@ finding stays "needs validation".
 
 ## The actions of the workflows
 
-Each action in `.github/workflows` is named by its commit SHA, with its
+Each action in `.github/workflows` and `.github/actions` is named by its commit SHA, with its
 version in a comment: `uses: actions/checkout@<40 hex digits> # v6.1.0`.
-A tag or a branch can be moved by the action's owner to code nobody
+A tag or a branch can be moved by whoever publishes the action to code nobody
 reviewed, and that code runs with the tokens of the job.
-`scripts/security.py check` fails on any other form. `.github/dependabot.yml`
-proposes a new SHA once a month; its pull request is reviewed like any other.
+`scripts/security.py check` fails on any other form. Each update of the
+kit brings the new SHAs of its workflows; the actions of `project.yml`
+are the project's to move. A bot that moves them in the kit's workflows
+(Dependabot, Renovate) would conflict with the next update of the kit,
+and its pull request fails the check of the local review, which no bot
+can record.
 
 ## The report of a standard audit
 

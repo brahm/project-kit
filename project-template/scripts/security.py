@@ -32,8 +32,8 @@ address `--report` keeps in audits.tsv for the dashboard to link.
 
 `check` fails on a malformed row, on an open finding that needs a
 backlog row (confirmed low or worse, or needs validation) and has none
-that exists, and on an action of .github/workflows not pinned by its
-commit SHA. With --phase it also fails while that phase had no audit, and while a
+that exists, and on an action of .github/workflows (or of a composite
+action of .github/actions) not pinned by its commit SHA. With --phase it also fails while that phase had no audit, and while a
 phase named `Security audit` in docs/roadmap.md had no standard audit of
 the whole repository.
 The rules are in docs/security/README.md.
@@ -422,8 +422,9 @@ def check_actions():
     """Every action a workflow runs is named by a commit: a tag or a branch can be moved by its owner to
     code nobody reviewed, which then runs with the tokens of the job."""
     problems = []
-    for path in sorted((ROOT / '.github' / 'workflows').glob('*.y*ml')):
-        text = path.read_text(encoding='utf-8')
+    github = ROOT / '.github'
+    for path in sorted([*github.glob('workflows/*.y*ml'), *github.glob('actions/**/action.y*ml')]):
+        text = path.read_text(encoding='utf-8', errors='replace')
         for m in USES.finditer(text):
             action = m.group(1)
             if action.startswith(('./', 'docker://')) or re.search(r'@[0-9a-f]{40}([0-9a-f]{24})?$', action):

@@ -324,6 +324,7 @@ mkdir -p "$WORK/kit2" && cp -R "$KIT/project-template" "$WORK/kit2/"
     echo 'a_new_key = 1' >>project-template/docs/review.toml
     echo '# a change of the kit' >>project-template/.github/workflows/dashboard.yml
     echo '# a change of the kit' >>project-template/.github/workflows/checks.yml
+    echo '# newer' >>project-template/docs/guided.md
     git add -A && git commit -qm 9.9.1
 ) || fail 'the copy of the kit with two versions'
 sed -i 's/^| Kit version | .* |$/| Kit version | 9.9.0 |/' docs/kit.md
@@ -332,12 +333,15 @@ sed -i '1s/$/ (as the project says)/' docs/review.md
 sed -i 's/^local_review_lines = .*/local_review_lines = 50/' docs/review.toml
 rm .github/workflows/dashboard.yml .github/workflows/project.yml
 echo '# fitted here' >>REUSE.toml
+echo '# newer' >>docs/guided.md      # the project already took the kit's change by hand
 # An action pinned by the SHA of its commit, in a workflow the kit changes too.
 sed -i 's|uses: actions/checkout@[^ ]* # v[0-9.]*|uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0|' .github/workflows/checks.yml
 if out=$(python3 scripts/update-kit.py "$WORK/kit2/project-template" 2>&1); then fail 'an update with a conflict exited 0'; fi
 has "$out" 'In conflict'
 has "$(sed -n '/^In conflict/,/^[A-Z]/p' <<<"$out")" 'docs/review.md'
 has "$(sed -n '/^Merged/,/^[A-Z]/p' <<<"$out")" 'scripts/kit.py'
+! grep -q 'docs/guided.md' <<<"$out" || fail 'a file already at the text of the new kit was listed as merged'
+grep -q '^docs/guided.md	' docs/kit-files.tsv || fail 'a file already at the text of the new kit is missing from kit-files.tsv'
 has "$(sed -n '/^Left out/,/^[A-Z]/p' <<<"$out")" '.github/workflows/dashboard.yml'
 has "$(sed -n '/^Left out/,/^[A-Z]/p' <<<"$out")" '.github/workflows/project.yml'
 [ ! -e .github/workflows/project.yml ] || fail 'a file the kit gives once came back after the project deleted it'
@@ -640,6 +644,10 @@ cp .github/workflows/project.yml "$WORK/project.yml"
 printf '      - uses: actions/setup-node@v4\n' >>.github/workflows/project.yml
 must_fail 'an action named by a tag' 'actions/setup-node@v4 is named by a tag' python3 scripts/security.py check
 cp "$WORK/project.yml" .github/workflows/project.yml
+mkdir -p .github/actions/setup && printf 'runs:\n  using: composite\n  steps:\n    - uses: actions/cache@v4\n' \
+    >.github/actions/setup/action.yml
+must_fail 'an action named by a tag in a composite action' 'actions/cache@v4 is named by a tag' python3 scripts/security.py check
+rm -r .github/actions
 ! grep -hE '^\s*(- )?uses: ' "$KIT"/.github/workflows/*.yml | grep -vE '@[0-9a-f]{40}( |$)' || fail 'an action of the kit not pinned by its SHA'
 # The automatic review installs nothing, imports nothing of the pull request, reads the rules of the base.
 review=$(cat .github/workflows/review.yml)

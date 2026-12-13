@@ -526,8 +526,7 @@ from the dashboard.
 
 Every action of the workflows is pinned by its commit SHA, since a tag
 can be moved by whoever publishes it, and `scripts/security.py check` fails on one
-that is not. Dependabot proposes the new SHAs once a month, in one pull
-request reviewed like any other.
+that is not. Each update of the kit brings the new SHAs of its workflows.
 
 ### What keeps a change with red checks out of main
 

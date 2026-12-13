@@ -5,6 +5,22 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.8 (2026-12-13)
+
+What a review of the changes from 2.0.3 to 2.0.7 found.
+
+* Removed: `.github/dependabot.yml`, which 2.0.7 added. Its monthly pull
+  request moves the actions of the kit's workflows, a sensitive path, and
+  fails the check of the local review, which a bot cannot record; the
+  next update of the kit then conflicts on the same lines. Each update of
+  the kit brings the new SHAs instead. A project that took 2.0.7 deletes
+  that file.
+* Fixed: `scripts/update-kit.py` listed as merged, and kept out of
+  `docs/kit-files.tsv`, a file the project had already brought to the
+  text of the new kit; it now counts as the kit's, as given.
+* Changed: `scripts/security.py check` also reads the composite actions
+  of `.github/actions`, whose actions run with the same tokens.
+
 ## Changes in 2.0.7 (2026-12-13)
 
 * Changed: `README.md`, `LEIA-ME.md`, the manuals and the landing page
