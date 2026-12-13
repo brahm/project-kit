@@ -316,6 +316,10 @@ def main():
     if not args.dry_run and 'docs/brain/README.md' in changed + added + merged + conflicts:
         subprocess.run([sys.executable, 'scripts/brain.py', 'index'], cwd=ROOT,
                        capture_output=True)
+        brain = 'docs/brain/README.md'
+        if brain in conflicts and '<<<<<<< project' not in (ROOT / brain).read_text(encoding='utf-8'):
+            conflicts.remove(brain)     # the conflict was in the index of notes, which brain.py writes again
+            merged.append(brain)
     verb = 'would change' if args.dry_run else 'changed'
     print(f'The kit {version_of(template) or "?"}: {len(changed)} files {verb}, '
           f'{len(added)} {"would be " if args.dry_run else ""}added.')

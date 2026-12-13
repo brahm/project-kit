@@ -385,6 +385,10 @@ def check(project):
                  if (project / rel).is_file() and '<!-- records: begin' not in (project / rel).read_text(encoding='utf-8')]
     if not (project / 'docs' / 'inventory' / 'legacy.txt').is_file():
         problems.append('docs/inventory/legacy.txt is missing (run python3 scripts/check-evidence.py once)')
+    marked = subprocess.run(['git', 'grep', '--untracked', '-l', '-E', '^(<<<<<<< project|>>>>>>> new kit)$'],
+                            cwd=project, capture_output=True, text=True).stdout.split()
+    problems += [f'{rel} holds a conflict of the update: keep what is right of both sides and remove the markers'
+                 for rel in marked]
     if problems:
         say('The project is not yet one of the kit ' + str(kit_version(TEMPLATE)) + ':\n  ' + '\n  '.join(problems))
         return 1

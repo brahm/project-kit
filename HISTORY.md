@@ -36,6 +36,10 @@ What the three projects taken to 2.0 still asked for.
 * Fixed: "de ponta a ponta" is no longer taken for a sales word.
 * Changed: a rule of the project block of `AGENTS.md` wins over a step
   of `docs/guided.md`.
+* Fixed: `migrate-1x.py --check` names each file that still holds a
+  conflict of the update, instead of running `check-all.sh` into a
+  syntax error. `update-kit.py` no longer lists the brain's index as in
+  conflict once `brain.py index` has written it again.
 
 ## Changes in 2.0.5 (2026-12-13)
 

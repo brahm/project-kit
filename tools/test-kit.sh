@@ -1380,6 +1380,10 @@ PYT
         && [ ! -e .claude/skills/humanizer ] && [ -f .agents/hooks.json ] && [ -f docs/inventory/legacy.txt ] \
         || fail 'the migration left a file of 1.x, or missed one of 2.0'
     python3 "$KIT/tools/migrate-1x.py" . --check >/dev/null || fail 'the check of a migrated project'
+    cp scripts/project-checks.sh "$WORK/project-checks-1x.sh"
+    printf '<<<<<<< project\nx\n=======\ny\n>>>>>>> new kit\n' >>scripts/project-checks.sh
+    must_fail 'a migration with a conflict left' 'holds a conflict of the update' python3 "$KIT/tools/migrate-1x.py" . --check
+    cp "$WORK/project-checks-1x.sh" scripts/project-checks.sh
     must_fail 'a second migration' 'not a project of the kit 1.x' python3 "$KIT/tools/migrate-1x.py" .
 )
 rm -rf "$WORK/one"
