@@ -313,13 +313,24 @@ def blob(path, head=None):
     return hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
 
 
-def kit_files(head=None):
-    """The files of the kit and their git ids, as the last update of the kit copied them."""
-    if head:
-        done = subprocess.run(['git', 'show', f'{head}:{KIT_FILES}'], cwd=ROOT, capture_output=True, text=True)
-        text = done.stdout if done.returncode == 0 else ''
-    else:
-        text = (ROOT / KIT_FILES).read_text(encoding='utf-8') if (ROOT / KIT_FILES).is_file() else ''
+def shown(path, ref=None):
+    """A file at a commit, or in the working tree; '' when it is not there."""
+    if ref:
+        done = subprocess.run(['git', 'show', f'{ref}:{path}'], cwd=ROOT, capture_output=True, text=True)
+        return done.stdout if done.returncode == 0 else ''
+    return (ROOT / path).read_text(encoding='utf-8') if (ROOT / path).is_file() else ''
+
+
+def kit_files(merge, head=None):
+    """The files of the kit and their git ids, as the last update of the kit copied them.
+
+    The list is the base's, unless the change is itself an update of the kit
+    (the version line of docs/kit.md changes): a change cannot vouch for its
+    own files by rewriting the list alone."""
+    version = re.compile(r'^\| Kit version \| .*$', re.M)
+    before, after = version.search(shown('docs/kit.md', merge)), version.search(shown('docs/kit.md', head))
+    update = bool(after) and (not before or before.group(0) != after.group(0))
+    text = shown(KIT_FILES, head) if update else shown(KIT_FILES, merge)
     return dict(line.split('\t', 1) for line in text.splitlines() if '\t' in line and not line.startswith('#'))
 
 
@@ -330,7 +341,8 @@ def classify(base, head=None, ci_review=None):
 
     A file of the kit that is still byte for byte what its update copied
     (docs/kit-files.tsv) was reviewed where the kit is made: it counts
-    neither in the lines nor as a sensitive path."""
+    neither in the lines nor as a sensitive path. The list is the base's
+    unless the change updates the kit (kit_files)."""
     merge = git('merge-base', base, head or 'HEAD').strip()
     rows = git('diff', '--numstat', '--no-renames', '-z', merge, *([head] if head else []),
                '--', '.', *NOT_REVIEWED).split('\0')
@@ -342,7 +354,7 @@ def classify(base, head=None, ci_review=None):
     sensitive = [g for g in conf.get('sensitive_paths', []) if isinstance(g, str)] \
         if isinstance(conf.get('sensitive_paths'), list) else []
     lines, code, reasons, from_kit = 0, [], [], []
-    kit = kit_files(head)
+    kit = kit_files(merge, head)
     for row in rows:
         added, _, deleted_path = row.partition('\t')
         deleted, _, path = deleted_path.partition('\t')

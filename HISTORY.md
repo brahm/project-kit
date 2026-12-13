@@ -31,7 +31,8 @@ taught.
 * Added: `docs/kit-files.tsv` lists the files of the kit as the update
   copied them. `review.py classify` leaves out a file that is still the
   kit's, so that an update of the kit asks a local review only of what
-  the project changed.
+  the project changed. The list is the base branch's unless the change
+  updates the kit's version, so a change cannot vouch for its own files.
 * Changed: `setup-github.sh` names the folder and the repository, asks
   before it changes anything (`--yes`), and stops when the repository is
   not the one of `docs/kit.toml`. `--check` adds to the checks instead of

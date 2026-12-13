@@ -1008,8 +1008,15 @@ for f in scripts/new-step.sh requirements.txt db/migrations/0002_add.py big.py; 
         python3 scripts/review.py classify --head HEAD --require
     git reset -q --hard HEAD~1
 done
+# A change cannot vouch for its own files by rewriting the list of the kit's files alone.
+echo '# a change of the project' >>scripts/status.py && python3 scripts/update-kit.py --manifest
+git commit -qam 'A list rewritten by hand' && python3 scripts/review.py checked pass
+must_fail 'a file of the kit vouched for by its own change' 'is a sensitive path (scripts/**)' \
+    python3 scripts/review.py gate --pr
+git reset -q --hard HEAD~1
 # A file of the kit as its update copied it needs no review here; one the project changed does.
-echo '# a change of the kit' >>scripts/status.py && python3 scripts/update-kit.py --manifest
+echo '# a change of the kit' >>scripts/status.py && sed -i 's/^| Kit version | .* |$/| Kit version | 9.9.9 |/' docs/kit.md
+python3 scripts/update-kit.py --manifest
 git commit -qam 'The kit, updated' && python3 scripts/review.py checked pass
 has "$(python3 scripts/review.py classify)" "files are the kit's, as its update copied them"
 has "$(python3 scripts/review.py gate --pr)" 'lets a pull request through'     # by hand, as in a session without hooks
