@@ -21,6 +21,7 @@ jobs:
   rules:
     name: Backlog, dashboard, pages, records and licences   # a required check: keep the name
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
         with:

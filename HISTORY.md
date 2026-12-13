@@ -5,6 +5,21 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.5 (2026-12-13)
+
+* Fixed: every job of the template's workflows has `timeout-minutes`: 15
+  in `checks.yml`, 10 in `dashboard.yml` and 30 in `project.yml`. Without
+  it GitHub lets a stuck job run for six hours, on the maker's minutes of
+  Actions. A test of the kit fails on a job without one. `project.yml` is
+  the project's and an update leaves it as it is: in a project made
+  before 2.0.5, add `timeout-minutes: 30` under `runs-on` of its job.
+* Fixed: the migration from 1.x keeps a level of ponytail other than
+  full as a line of the project block of `AGENTS.md`. It used to copy
+  the kit's paragraph there, which `docs/guided.md` contradicts.
+* Changed: the inventory's page names no track: each file named under
+  `[tracks]` of the dashboard's configuration is one, so a project that
+  renames its track does not change a page of the kit.
+
 ## Changes in 2.0.4 (2026-12-13)
 
 What taking a project of 1.23.3 to 2.0.1 taught, with its own website,

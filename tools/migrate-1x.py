@@ -186,6 +186,12 @@ def own_lines(old, mine):
     kit = [inner(p) for p in paragraphs(NOT_STARTED.sub('', old))]
     known = {flat(p) for p in kit}
     hunks, rewritten = [], []
+    # The level of ponytail the maker chose stays as a rule of its own: 2.0 writes full in docs/guided.md.
+    level = PONYTAIL_LEVEL.search(mine)
+    if level and level.group(2) != 'full' and PONYTAIL_LEVEL.search(old):
+        mine = PONYTAIL_LEVEL.sub(r'\1full\3', mine)
+        hunks.append(f'The ponytail level of this project is **{level.group(2)}**, not the full of '
+                     '[docs/guided.md](docs/guided.md): a decision of the maker.')
     for p in paragraphs(NOT_STARTED.sub('', mine)):
         p = inner(p)
         lines = p.splitlines()
@@ -200,6 +206,7 @@ def own_lines(old, mine):
     return hunks, rewritten
 
 
+PONYTAIL_LEVEL = re.compile(r'(\(ponytail, level \*\*)(\w+)(\*\*\))')
 # A label in bold at the start of a paragraph or an item, as the template 1.x wrote them (**Decision.**).
 LABEL = re.compile(r'^([ \t]*(?:[-*+] |\d+\. )?)\*\*([^*\n]{1,60}?[.:])\*\*', re.M)
 SPDX_HOLDER = re.compile(r'^.*SPDX-FileCopyrightText:.*$', re.M)

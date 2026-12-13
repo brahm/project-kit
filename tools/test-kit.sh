@@ -202,6 +202,15 @@ has "$(cat .github/CODEOWNERS)" '/.claude/skills/security-audit/ @ana'
 for check in $(grep -oE 'python3 scripts/[a-z-]+\.py( check)?' scripts/check-all.sh | grep -v review.py | tr ' ' '~' | sort -u); do
     grep -qF "${check//\~/ }" .github/workflows/checks.yml || fail "checks.yml does not run ${check//\~/ }"
 done
+# Every job of the CI stops in time: GitHub's default lets a stuck one run for six hours.
+python3 - <<'PY' || fail 'a job of the CI without timeout-minutes'
+import pathlib, re, sys
+for f in sorted(pathlib.Path('.github/workflows').glob('*.yml')):
+    jobs = f.read_text().split('\njobs:\n', 1)[1]
+    for m in re.finditer(r'^  ([\w-]+):[ \t]*\n((?:    .*\n|[ \t]*\n)*)', jobs + '\n', re.M):
+        if not re.search(r'^    (timeout-minutes|uses):', m.group(2), re.M):
+            sys.exit(f'{f}: the job {m.group(1)} has no timeout-minutes')
+PY
 # A path of REUSE.toml that no file matches, such as the folder of a skill since renamed, fails.
 cp REUSE.toml "$WORK/REUSE.toml"
 printf '\n[[annotations]]\npath = ".claude/skills/interview-owner/**"\nSPDX-FileCopyrightText = "x"\nSPDX-License-Identifier = "MIT"\n' >>REUSE.toml
@@ -1240,6 +1249,12 @@ p.write_text(t.replace('## Language', '## Our rules\n\nRun make lint before a co
     python3 -c "import pathlib; p = pathlib.Path('AGENTS.md'); \
 p.write_text(p.read_text().replace('header or is covered by \`REUSE.toml\`.\n', \
 'header or is covered by \`REUSE.toml\`.\n    The CSV files keep their bytes.\n', 1))"
+    # A page of the project named in the index of the docs, a page of the kit.
+    mkdir -p docs/research && printf '# Research\n\nWhat was found before building.\n' >docs/research/README.md
+    python3 -c "import pathlib; p = pathlib.Path('docs/README.md'); t = p.read_text(); \
+i = t.index('| [backlog]'); p.write_text(t[:i] + '| [research](research/README.md) | What was found before building |\n' + t[i:])"
+    # The maker chose the level lite of ponytail.
+    sed -i 's/(ponytail, level \*\*full\*\*)/(ponytail, level **lite**)/' AGENTS.md
     # The maker's name in the SPDX headers, in place of the contributors.
     # REUSE.toml keeps the contributors, with the year of the headers: the kit changed the lines next to
     # them, and the merge would mark a conflict there (the update's own test has one).
@@ -1276,6 +1291,13 @@ p.write_text(p.read_text().replace('## Timeline\n\n### YYYY-MM-DD: planning\n', 
     has "$block" '15. Third-party material. Do not copy'
     has "$block" 'The CSV files keep their bytes.'
     [[ "$block" != *'ponytail end'* ]] || fail 'a marker of the kit went to the project block'
+    # The row the project added to a page of the kit stays, and the kit's new text comes in.
+    has "$(cat docs/README.md)" '| [research](research/README.md) | What was found before building |'
+    has "$(cat docs/README.md)" '[guided.md](guided.md)'
+    [[ "$(cat docs/inventory/README.md)" != *main.tsv* ]] || fail 'the inventory names one track as the only one'
+    # The level of ponytail stays as a rule of the project, not as the kit's paragraph rewritten.
+    has "$block" 'The ponytail level of this project is **lite**'
+    [[ "$block" != *'lazy senior developer'* ]] || fail 'the paragraph of ponytail went to the project block'
     has "$(cat "$WORK/migrate.log")" 'rewrite a rule of the kit'
     has "$(cat docs/kit.toml)" 'year = "2025"'          # from the SPDX headers
     # The files of the kit that the project fitted keep what it fitted, and take the kit's change.
