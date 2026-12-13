@@ -195,8 +195,10 @@ run them yet.
 
 When the kit is already there, `"$KIT/install.sh" auto .` runs the
 update. If the project's kit version is an older 2.x, follow its
-`update-from-template` skill with `$KIT` as the template: it copies the
-kit's files with `scripts/kit.py update` and keeps the project's.
+`update-from-template` skill with `$KIT` as the template: it merges the
+kit's files in three ways with `scripts/kit.py update`, so that what the
+project fitted in them stays. `$KIT` needs its git history: a clone of the
+kit, not a shallow one or a downloaded archive.
 
 A project of 1.x is taken to 2.0 by `install.sh` itself, on a branch
 `agent-kit-2.0` (or the session's own, as above), through
@@ -209,9 +211,10 @@ others of step 4), with `--profile` for the model you named, and run it
 again. Then review the change as `update-from-template` says. Read
 `git diff` and what the script printed. A page it left as it was, since
 both the project and the template changed it, may need the new text by
-hand. A file of the kit that the project had changed now holds the new
-text: move the project's part into its own files (the `project` block of
-`AGENTS.md`, `scripts/project-checks.sh`, a skill of its own). A rule
+hand. A file of the kit that both the project and the new kit changed on
+the same lines holds a conflict, which the script lists: keep what is
+right of both sides and remove the markers; `scripts/check-docs.py` fails
+until none is left. A rule
 of the kit that the project had changed went whole into the `project`
 block, and the script names it: keep there only the project's lines. The
 project starts on `guided` unless you passed `--profile`.

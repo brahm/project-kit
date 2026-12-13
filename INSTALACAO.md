@@ -468,20 +468,21 @@ que o 2.0 tirou ou renomeou: `defer-work`, `record-decision`,
 
 Do 2.0 em diante, o projeto em si é atualizado pelo agente dele: diga
 "atualize o kit". Ele lê o `HISTORY.md` do kit a partir da versão do
-projeto, copia os arquivos do kit com o `scripts/kit.py update`
-(`scripts/update-kit.py`), que mantém o que é do projeto, roda as
-verificações e abre um pull request (a skill `update-from-template`). O
-que é do projeto:
+projeto, junta os arquivos do kit com o `scripts/kit.py update`
+(`scripts/update-kit.py`), roda as verificações e abre um pull request (a
+skill `update-from-template`). A junção tem três vias: o modelo da versão
+do projeto, o projeto e o modelo novo. O que o projeto ajustou num arquivo
+do kit fica e recebe a mudança do kit; onde os dois mudaram as mesmas
+linhas, o agente resolve o conflito que ela marca; um arquivo do kit que o
+projeto apagou continua apagado. O que é inteiro do projeto:
 
 - as regras próprias, no bloco do `AGENTS.md` entre os marcadores
   `project`;
 - as verificações, em `scripts/project-checks.sh` e
   `.github/workflows/project.yml`;
-- as linhas que ele acrescentou ao `.github/CODEOWNERS`, e as skills que
-  acrescentou;
+- as skills que acrescentou;
 - os arquivos que o kit entrega uma vez só (`CONTRIBUTING.md`,
-  `REUSE.toml`, `docs/engineering.md`, `docs/review.toml`), a
-  documentação, os registros e o código.
+  `docs/engineering.md`), a documentação, os registros e o código.
 
 A atualização preenche o modelo com os valores do `docs/kit.toml`, então
 não pergunta nada.

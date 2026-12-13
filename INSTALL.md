@@ -459,18 +459,21 @@ skills that 2.0 removed or renamed: `defer-work`, `record-decision`,
 
 From 2.0 on, the project itself is updated by its agent: say "update the
 kit". It reads the kit's `HISTORY.md` from the project's version on,
-copies the kit's files with `scripts/kit.py update` (`scripts/update-kit.py`),
-which keeps what belongs to the project, runs the checks and opens a pull
-request (the `update-from-template` skill). What belongs to the project:
+merges the kit's files with `scripts/kit.py update` (`scripts/update-kit.py`),
+runs the checks and opens a pull request (the `update-from-template`
+skill). The merge has three ways: the template of the project's version,
+the project and the new template. What the project fitted in a file of
+the kit stays and takes the kit's change; where both changed the same
+lines, the agent resolves the conflict it marks; a file of the kit the
+project deleted stays deleted. What belongs to the project whole:
 
 - its own rules, in the block of `AGENTS.md` between the `project`
   markers;
 - its checks, in `scripts/project-checks.sh` and
   `.github/workflows/project.yml`;
-- the lines it added to `.github/CODEOWNERS`, and the skills it added;
-- the files the kit gives once (`CONTRIBUTING.md`, `REUSE.toml`,
-  `docs/engineering.md`, `docs/review.toml`), its docs, its records and
-  its code.
+- the skills it added;
+- the files the kit gives once (`CONTRIBUTING.md`,
+  `docs/engineering.md`), its docs, its records and its code.
 
 The update fills the template with the values of `docs/kit.toml`, so it
 asks nothing.

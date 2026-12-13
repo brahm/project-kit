@@ -5,6 +5,35 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 2.0.3 (2026-12-13)
+
+What three projects lost when they were taken to 2.0.1: the update
+copied the kit over the files they had fitted.
+
+* Changed: `scripts/update-kit.py` merges in three ways. The base is the
+  template of the project's kit version, taken from the git history of
+  the copy of the kit and filled with the values of `docs/kit.toml`. A
+  file the project fitted keeps what it fitted and takes the kit's
+  change; where both changed the same lines, the conflict is marked and
+  listed, and the script exits 1. A copy of the kit with no history is
+  copied over, as before, with a notice.
+* Fixed: a file of the kit that the project deleted, such as
+  `dashboard.yml` or a `project.yml` beside a CI of its own, does not come
+  back. `dashboard.yml` is not added beside a workflow of the project
+  that already deploys GitHub Pages.
+* Changed: `REUSE.toml` and `docs/review.toml` are merged like the
+  kit's files after they are given once, so they get the kit's new paths
+  and keys.
+* Fixed: `.github/CODEOWNERS` takes the kit's comment as it is now, and
+  no longer keeps the old one as a line of the project.
+* Added: `scripts/check-docs.py` fails on a conflict of an update left
+  unresolved.
+* Changed: `tools/migrate-1x.py` merges the kit with the template 1.x as
+  the base, filled as the project's files are.
+* Changed: `update-from-template` clones the kit with
+  `--filter=blob:none`, which brings its history, instead of a shallow
+  clone.
+
 ## Changes in 2.0.2 (2026-12-13)
 
 What installing 1.23.3 in a project under way and taking it to 2.0.1

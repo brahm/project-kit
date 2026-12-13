@@ -140,7 +140,7 @@ and 2.0 has it. [HISTORY.md](HISTORY.md) gives each change of the
 
 | | 1.28 | 2.0 |
 | --- | --- | --- |
-| The kit's files and the project's | An update merged the template into the project page by page, and the project's own rules sat anywhere in `AGENTS.md` | `docs/kit.toml` keeps the values the template was filled with. `scripts/kit.py update` copies the kit's files and keeps the project's: the `project` block of `AGENTS.md`, `scripts/project-checks.sh` and `.github/workflows/project.yml`, the docs, the records and the skills it added |
+| The kit's files and the project's | An update merged the template into the project page by page, and the project's own rules sat anywhere in `AGENTS.md` | `docs/kit.toml` keeps the values the template was filled with. `scripts/kit.py update` merges the kit's files in three ways, so that what the project fitted in them stays, and keeps the project's own: the `project` block of `AGENTS.md`, `scripts/project-checks.sh` and `.github/workflows/project.yml`, the docs, the records and the skills it added |
 | Structure around the model | One way for every model | Two profiles: `guided` follows the steps of `docs/guided.md` at every task, `frontier` has the rules alone. The installer picks one by the model, from `docs/profiles.tsv` |
 | The rules | 24 rules in `AGENTS.md` | 14 rules, each with what proves it, in about 40% of the words. The moments table, the full ladder of how code is written and working lean moved to `docs/guided.md` |
 | The state at the start of a session | The phase, what comes next, the backlog and what waits for the maker | Also the maker's decisions in force, where the guarantees of `main` live, the fast checks that are red, and the notes of the Second Brain that a later change may have made false |
@@ -160,13 +160,14 @@ and 2.0 has it. [HISTORY.md](HISTORY.md) gives each change of the
 2. In the project's folder, run `agent-kit update`. It updates the kit
    and runs `tools/migrate-1x.py` on a new branch, `agent-kit-2.0`. The
    script writes `docs/kit.toml` and moves the project's own lines of
-   `AGENTS.md` into its block. It copies the new kit, removes the old
-   kit's files that the project never changed, and brings the new text
-   into the pages that kept the old. Then it marks where the history
+   `AGENTS.md` into its block. It merges the new kit into the kit's files
+   in three ways, with the template of 1.x as the base, so that what the
+   project fitted in them stays, and marks each conflict. It removes the
+   old kit's files that the project never changed, and brings the new
+   text into the pages that kept the old. Then it marks where the history
    written by hand ends and runs the checks. It commits nothing.
 3. Open the agent there and say "review the update of the kit". It
-   reads the change with `git diff`, takes back what was the project's,
-   and opens the pull request (`update-from-template`).
+   resolves the conflicts, reads the change with `git diff`, and opens the pull request (`update-from-template`).
 
 A project taken to 2.0 starts on the `guided` profile. With a model
 that plans well, such as Opus, change the line `profile` of
@@ -174,8 +175,9 @@ that plans well, such as Opus, change the line `profile` of
 your home folder, `agent-kit update` replaces them; delete the folders
 of the old skills there yourself (`defer-work`, `record-decision`,
 `capture-lesson`, `humanizer`, `interview-owner`, `report-to-owner`).
-From 2.0 on, an update is a copy: say "update the kit", and the agent
-runs `scripts/kit.py update` with the new template.
+From 2.0 on, say "update the kit", and the agent runs
+`scripts/kit.py update` with the new template, which merges it into the
+project in three ways and keeps what the project fitted.
 
 ## Install
 

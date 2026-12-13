@@ -13,8 +13,9 @@ its AGENTS.md. This script:
    gives one the files do not hold; the year falls back on the SPDX
    headers and the first commit);
 3. puts the paragraphs of AGENTS.md that the old template did not have in
-   the `project` block, whole, then copies the kit in
-   (scripts/update-kit.py);
+   the `project` block, whole, then merges the kit in with the old
+   template as the base (scripts/update-kit.py --base): what the project
+   fitted in a file of the kit stays, and a conflict is marked and listed;
 4. deletes the files of the old kit that the new one no longer has and
    the project never changed but in their SPDX header, with the dashboard's old records
    (history.tsv, changes.tsv, snapshot.tsv);
@@ -368,7 +369,8 @@ def main(argv):
     say(f'The project has the kit {version}; this kit is {kit_version(TEMPLATE)}.')
     with tempfile.TemporaryDirectory() as tmp:
         old = old_template(version, pathlib.Path(tmp))
-        values = infer(old, project) | given
+        held = infer(old, project)            # the values as the project's files hold them
+        values = held | given
         if not values.get('year') and year_of(project):
             values['year'] = year_of(project)
             say(f'The year {values["year"]}: from the SPDX headers or the first commit.')
@@ -385,7 +387,9 @@ def main(argv):
             give = ' '.join(next(o for o, k in OPTIONS.items() if k == key) + ' VALUE' for key in missing)
             sys.exit('migrate-1x.py: these values are not in the files of the project: ' + ', '.join(missing)
                      + f'. Give them: {give} (to install.sh update or to this script).')
-        fill(old, values)
+        # The old template is filled as the project's files are, so that the merge sees only what the
+        # project changed; the new one gets the values of this kit (an address of the dashboard, say).
+        fill(old, values | held)
         tools = [name for name, marker in AGENTS if (project / marker).exists()]
         tools = 'all' if len(tools) == len(AGENTS) else ','.join(tools) or 'claude'
         copy = any((project / d).is_dir() and not (project / d).is_symlink() for d in ('.agents/skills', '.pi/skills'))
@@ -403,10 +407,7 @@ def main(argv):
             say('AGENTS.md: these passages of the project block rewrite a rule of the kit, which went whole with '
                 'them; keep only what is the project\'s:\n  ' + '\n  '.join(rewritten))
 
-        # What the project fitted in the kit's files, before the update copies the new ones over them.
         uk = update_kit()
-        fitted = [rel for rel, text in text_files(old) if uk.is_kit(rel) and rel != 'AGENTS.md'
-                  and (project / rel).is_file() and (project / rel).read_text(encoding='utf-8', errors='replace') != text]
         new = pathlib.Path(tmp) / 'new'
         uk.render(TEMPLATE, values, {'tools': tools, 'copy_skills': copy}, new)
         gone = [rel for rel, text in text_files(old) if uk.is_kit(rel) and not (new / rel).exists()
@@ -426,11 +427,11 @@ def main(argv):
             elif out.returncode != 0:
                 kept.append(rel)
 
-    done = subprocess.run([sys.executable, str(TEMPLATE / 'scripts' / 'update-kit.py'), str(TEMPLATE),
-                           '--project', str(project)], capture_output=True, text=True)
-    if done.returncode:
+        done = subprocess.run([sys.executable, str(TEMPLATE / 'scripts' / 'update-kit.py'), str(TEMPLATE),
+                               '--project', str(project), '--base', str(old)], capture_output=True, text=True)
+    if done.returncode > 1:
         sys.exit(f'migrate-1x.py: scripts/update-kit.py failed:\n{done.stdout}{done.stderr}')
-    say(done.stdout.splitlines()[0] if done.stdout else 'The kit was copied in.')
+    say(done.stdout.rstrip() if done.stdout else 'The kit was merged in.')
     removed = []
     for rel in sorted(set(gone + [r for r in OLD_RECORDS if (project / r).exists()])):
         (project / rel).unlink()
@@ -462,9 +463,6 @@ def main(argv):
     if kept:
         say('Pages of the project left as they were, since both the project and the template changed the '
             'same lines; compare them with the template by hand:\n  ' + '\n  '.join(kept))
-    if fitted:
-        say('The project had changed these files of the kit, which now hold the new text; take back '
-            'with `git diff` what is the project\'s (into its own files or the project block):\n  ' + '\n  '.join(fitted))
     status = check(project)
     say('Next: review the change with `git diff`, then commit it on a branch and open a pull request.')
     return status

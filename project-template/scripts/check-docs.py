@@ -18,7 +18,9 @@ follows the link. This script fails on:
   3. a decision log that is not well formed: an id used twice, a status
      that is not one of the three, a "Replaced by" that names no decision;
   4. a placeholder of the template (a name in capitals between two pairs
-     of braces) left after the project was initialised.
+     of braces) left after the project was initialised;
+  5. a conflict that an update of the kit marked (scripts/update-kit.py)
+     and nobody resolved.
 
 The records checked for ids are the pages an agent writes as it works:
 goals, roadmap, architecture, verification, the project log, the
@@ -40,6 +42,7 @@ ID_RECORDS = ['HISTORY.md', 'docs/goals.md', 'docs/roadmap.md', 'docs/architectu
 DECISION_STATUS = re.compile(r'Current|Current \(assumed, not contested\)|Replaced by (D-\d{3,})')
 LINK = re.compile(r'\[[^\]\n]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)')
 PLACEHOLDER = re.compile(r'(?<!\$)\{\{[A-Z_]+\}\}')
+CONFLICT = re.compile(r'^(?:<<<<<<< project|>>>>>>> new kit)$', re.M)     # the labels of scripts/update-kit.py
 
 
 def files(suffixes):
@@ -204,6 +207,15 @@ def check_placeholders(problems):
                                 f'{PLACEHOLDER.search(line).group(0)}')
 
 
+def check_conflicts(problems):
+    """A conflict marked by an update of the kit is resolved before the change is merged."""
+    for page in files({'', '.md', '.tsv', '.toml', '.py', '.sh', '.yml', '.yaml', '.json', '.js', '.cjs', '.txt'}):
+        text = read(page)
+        for found in CONFLICT.finditer(text or ''):
+            problems.append(f'{rel(page)}:{text.count(chr(10), 0, found.start()) + 1}: a conflict of the update '
+                            'of the kit is not resolved: keep what is right of both sides and remove the markers')
+
+
 def main(argv):
     if argv:
         sys.exit(__doc__)
@@ -212,6 +224,7 @@ def main(argv):
     check_decisions(problems)
     check_ids(problems)
     check_placeholders(problems)
+    check_conflicts(problems)
     for p in problems:
         print(p, file=sys.stderr)
     if problems:
