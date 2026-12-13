@@ -93,6 +93,43 @@ def render(template, project, agents, into):
         sys.exit(f'update-kit.py: the template could not be filled:\n{done.stdout}{done.stderr}')
 
 
+def base_template(template, version, project, agents, into):
+    """The template of the project's kit version, filled like the new one: the base of the three-way
+    merge. None when the copy of the kit has no git history to take it from."""
+    if not version:
+        return None
+    kit = template.parent
+    found = subprocess.run(['git', '-C', str(kit), 'log', '--reverse', '--format=%H',
+                            f'-S| Kit version | {version} |', '--', 'project-template/docs/kit.md'],
+                           capture_output=True, text=True)
+    commit = found.stdout.split()[0] if found.returncode == 0 and found.stdout.split() else None
+    tar = subprocess.run(['git', '-C', str(kit), 'archive', commit, 'project-template'],
+                         capture_output=True) if commit else None
+    if not tar or tar.returncode:
+        return None
+    (into / 'old').mkdir()
+    subprocess.run(['tar', '-x', '-C', str(into / 'old')], input=tar.stdout, check=True)
+    render(into / 'old' / 'project-template', project, agents, into / 'base')
+    return into / 'base'
+
+
+def merge(mine, base, new):
+    """The project's file with the kit's change from base to new: (text, conflicts), or None for a
+    file git cannot merge (binary)."""
+    done = subprocess.run(['git', 'merge-file', '-p', '-L', 'project', '-L', 'old kit', '-L', 'new kit',
+                           str(mine), str(base), str(new)], capture_output=True)
+    if done.returncode < 0 or done.returncode > 127 or b'\0' in done.stdout:
+        return None
+    return done.stdout, done.returncode
+
+
+def version_of(folder):
+    kit_md = folder / 'docs' / 'kit.md'
+    found = re.search(r'^\| Kit version \| (\S+) \|$', kit_md.read_text(encoding='utf-8'), re.M) \
+        if kit_md.exists() else None
+    return found.group(1) if found else None
+
+
 def is_kit(rel):
     return rel not in NEVER and any(rel == k or rel + '/' == k or (k.endswith('/') and rel.startswith(k))
                                     for k in KIT)
@@ -116,6 +153,8 @@ def main():
     ap.add_argument('template', type=pathlib.Path)
     ap.add_argument('--project', type=pathlib.Path, help='the project to update (default: the one of this script)')
     ap.add_argument('--dry-run', action='store_true', help='say what would change, and change nothing')
+    ap.add_argument('--base', type=pathlib.Path, help='the template of the project\'s kit, already filled '
+                    '(default: taken from the git history of the kit\'s copy)')
     args = ap.parse_args()
     global ROOT
     if args.project:
@@ -124,10 +163,15 @@ def main():
     if not (template / 'init-project.sh').is_file() or not (template / 'AGENTS.md').is_file():
         sys.exit(f'update-kit.py: {args.template} is not the folder project-template of the kit')
     project, agents = values()
-    changed, added, gone = [], [], []
+    changed, added, gone, merged, conflicts, declined = [], [], [], [], [], []
     with tempfile.TemporaryDirectory() as tmp:
         new = pathlib.Path(tmp) / 'template'
         render(template, project, agents, new)
+        old = args.base.resolve() if args.base else base_template(template, version_of(ROOT), project, agents,
+                                                                   pathlib.Path(tmp))
+        if old is None:
+            print('No template of the kit ' + str(version_of(ROOT)) + ' in the history of this copy: the kit\'s '
+                  'files are copied over the project\'s (clone the kit with --filter=blob:none to merge them).')
         for path in sorted(new.rglob('*')):
             rel = path.relative_to(new).as_posix()
             if path.is_dir() and not path.is_symlink() or not is_kit(rel) and rel not in ONCE:
@@ -151,7 +195,20 @@ def main():
                     if not args.dry_run:
                         mine.write_text(text, encoding='utf-8')
                 continue
-            if rel in MERGED and mine.is_file():
+            if old and not mine.exists() and (old / rel).is_file():
+                declined.append(rel)        # the project deleted a file of the kit: it stays deleted
+                continue
+            if old and mine.is_file() and (old / rel).is_file() and not filecmp.cmp(old / rel, mine, shallow=False):
+                if filecmp.cmp(old / rel, path, shallow=False):
+                    continue                # the kit did not change it: the project's text stays
+                out = merge(mine, old / rel, path)
+                if out is not None:
+                    text, conflicted = out
+                    (conflicts if conflicted else merged).append(rel)
+                    if not args.dry_run:
+                        mine.write_bytes(text)
+                    continue
+            if rel in MERGED and mine.is_file() and not old:   # with a base, the merge above does it
                 kit_lines = path.read_text(encoding='utf-8').splitlines()
                 own = [line for line in mine.read_text(encoding='utf-8').splitlines() if line not in kit_lines]
                 text = '\n'.join(kit_lines + own) + '\n'
@@ -182,20 +239,22 @@ def main():
     if not args.dry_run and any(r == 'docs/brain/README.md' for r in changed + added):
         subprocess.run([sys.executable, 'scripts/brain.py', 'index'], cwd=ROOT,
                        capture_output=True)
-    kit_md = template / 'docs' / 'kit.md'
-    version = re.search(r'^\| Kit version \| (\S+) \|$', kit_md.read_text(encoding='utf-8'), re.M) \
-        if kit_md.exists() else None
     verb = 'would change' if args.dry_run else 'changed'
-    print(f'The kit {version.group(1) if version else "?"}: {len(changed)} files {verb}, '
+    print(f'The kit {version_of(template) or "?"}: {len(changed)} files {verb}, '
           f'{len(added)} {"would be " if args.dry_run else ""}added.')
     for label, names in (('Changed', changed), ('Added', added),
+                         ('Merged: the kit\'s change joined to what the project fitted', merged),
+                         ('In conflict: the kit and the project changed the same lines; resolve the '
+                          'markers <<<<<<< ======= >>>>>>>', conflicts),
+                         ('Deleted by the project and left deleted (the template still has them)', declined),
                          ('In this project, not in the template (yours, or removed from the kit: '
                           'see its HISTORY.md)', gone)):
         if names:
             print(f'{label}:\n  ' + '\n  '.join(names))
-    if not args.dry_run and (changed or added):
+    if not args.dry_run and (changed or added or merged or conflicts):
         print('Next: review it with `git diff`, then run scripts/check-all.sh.')
+    return 1 if conflicts else 0
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

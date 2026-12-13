@@ -301,11 +301,11 @@ def main(argv):
             elif out.returncode != 0:
                 kept.append(rel)
 
-    done = subprocess.run([sys.executable, str(TEMPLATE / 'scripts' / 'update-kit.py'), str(TEMPLATE),
-                           '--project', str(project)], capture_output=True, text=True)
-    if done.returncode:
+        done = subprocess.run([sys.executable, str(TEMPLATE / 'scripts' / 'update-kit.py'), str(TEMPLATE),
+                               '--project', str(project), '--base', str(old)], capture_output=True, text=True)
+    if done.returncode > 1:
         sys.exit(f'migrate-1x.py: scripts/update-kit.py failed:\n{done.stdout}{done.stderr}')
-    say(done.stdout.splitlines()[0] if done.stdout else 'The kit was copied in.')
+    say(done.stdout if done.stdout else 'The kit was copied in.')
     removed = []
     for rel in sorted(set(gone + [r for r in OLD_RECORDS if (project / r).exists()])):
         (project / rel).unlink()
