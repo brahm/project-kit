@@ -264,6 +264,8 @@ fi
 
 python3 scripts/check-backlog.py
 python3 scripts/dashboard.py --check
+# The kit's files as it gave them: a change that leaves them so needs no review here.
+python3 scripts/update-kit.py --manifest
 if command -v reuse >/dev/null; then
     reuse download --all >/dev/null 2>&1 && echo "Licence text of $LICENSE put in LICENSES/" \
         || echo "reuse could not download the licence text; run: reuse download --all"

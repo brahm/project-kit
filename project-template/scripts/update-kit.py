@@ -4,6 +4,7 @@
 """Brings a newer version of the kit into this project by copying files.
 
 Usage: python3 scripts/update-kit.py TEMPLATE [--project DIR] [--dry-run]
+       python3 scripts/update-kit.py --manifest      (init-project.sh)
 
 TEMPLATE is the folder `project-template` of a copy of the kit. The
 script fills it with this project's values (docs/kit.toml), the way
@@ -18,6 +19,12 @@ the kit's files over this project's. What is the project's is kept:
 - every other file: docs, records, the Second Brain, the code, and the
   skills the project added.
 
+It writes docs/kit-files.tsv: each file of the kit that is now byte for
+byte the template's, with its git id, so that the code review of the
+change counts only what the project changed (scripts/review.py
+classify). --manifest writes it from the files as they are, which
+init-project.sh does when the project begins.
+
 It prints what it changed, and the kit's files that this project has and
 the template no longer does, which are left for you to judge with the
 template's HISTORY.md. Review the change with `git diff` and run
@@ -25,6 +32,7 @@ scripts/check-all.sh (the update-from-template skill does both).
 """
 import argparse
 import filecmp
+import hashlib
 import os
 import pathlib
 import re
@@ -98,6 +106,33 @@ def is_kit(rel):
                                     for k in KIT)
 
 
+def blob(path):
+    data = path.read_bytes()
+    return hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
+
+
+def write_manifest(names):
+    """docs/kit-files.tsv: the files of the kit, as the kit gave them, and their git ids."""
+    rows = [f'{rel}\t{blob(ROOT / rel)}' for rel in sorted(set(names))
+            if (ROOT / rel).is_file() and not (ROOT / rel).is_symlink()]
+    (ROOT / 'docs').mkdir(exist_ok=True)
+    (ROOT / 'docs' / 'kit-files.tsv').write_text(
+        '# The files of the kit as its last update copied them, with their git ids: a change\n'
+        '# that leaves one as it is needs no review here (scripts/review.py classify).\n'
+        '# Written by scripts/update-kit.py; never by hand.\n' + ''.join(r + '\n' for r in rows), encoding='utf-8')
+
+
+def kit_now():
+    """The files of the kit in this project, by the list KIT."""
+    found = [k for k in KIT if not k.endswith('/') and (ROOT / k).is_file()]
+    for k in KIT:
+        if k.endswith('/') and (ROOT / k).is_dir() and not (ROOT / k).is_symlink():
+            found += [f.relative_to(ROOT).as_posix() for f in (ROOT / k).rglob('*') if f.is_file()
+                      and '__pycache__' not in f.parts]
+    return [rel for rel in found if is_kit(rel) and not any(p.is_symlink() for p in (ROOT / rel).parents
+                                                             if ROOT in p.parents)]
+
+
 def agents_text(new, old):
     """The template's AGENTS.md with this project's own block, and without the
     "not started" section once the project has started."""
@@ -113,18 +148,24 @@ def agents_text(new, old):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('template', type=pathlib.Path)
+    ap.add_argument('template', type=pathlib.Path, nargs='?')
+    ap.add_argument('--manifest', action='store_true', help='only write docs/kit-files.tsv from the files as they are')
     ap.add_argument('--project', type=pathlib.Path, help='the project to update (default: the one of this script)')
     ap.add_argument('--dry-run', action='store_true', help='say what would change, and change nothing')
     args = ap.parse_args()
     global ROOT
     if args.project:
         ROOT = args.project.resolve()
+    if args.manifest:
+        write_manifest(kit_now())
+        return
+    if not args.template:
+        ap.error('the folder project-template of the kit is needed')
     template = args.template.resolve()
     if not (template / 'init-project.sh').is_file() or not (template / 'AGENTS.md').is_file():
         sys.exit(f'update-kit.py: {args.template} is not the folder project-template of the kit')
     project, agents = values()
-    changed, added, gone = [], [], []
+    changed, added, gone, verbatim = [], [], [], []
     with tempfile.TemporaryDirectory() as tmp:
         new = pathlib.Path(tmp) / 'template'
         render(template, project, agents, new)
@@ -160,6 +201,8 @@ def main():
                     if not args.dry_run:
                         mine.write_text(text, encoding='utf-8')
                 continue
+            if is_kit(rel):
+                verbatim.append(rel)
             if mine.is_file() and filecmp.cmp(path, mine, shallow=False):
                 continue
             (changed if mine.exists() else added).append(rel)
@@ -179,6 +222,8 @@ def main():
                     and pathlib.Path(rel).parts[2] not in RETIRED:
                 continue        # a skill the project added
             gone.append(rel)
+    if not args.dry_run:
+        write_manifest(verbatim)
     if not args.dry_run and any(r == 'docs/brain/README.md' for r in changed + added):
         subprocess.run([sys.executable, 'scripts/brain.py', 'index'], cwd=ROOT,
                        capture_output=True)

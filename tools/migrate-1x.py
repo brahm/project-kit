@@ -188,6 +188,8 @@ def own_lines(old, mine):
         lines = p.splitlines()
         if not p.strip() or flat(p) in known:
             continue
+        # The labels in bold of the old rules are written plain, as the prose check of this kit asks.
+        p = LABEL.sub(lambda m: m.group(1) + m.group(2) if f'**{m.group(2)}**' in old else m.group(0), p)
         hunks.append(p)
         if any(difflib.SequenceMatcher(None, flat(k), flat(p), autojunk=False).ratio() >= 0.6
                for k in kit if len(k) > 40):

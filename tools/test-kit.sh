@@ -1008,6 +1008,16 @@ for f in scripts/new-step.sh requirements.txt db/migrations/0002_add.py big.py; 
         python3 scripts/review.py classify --head HEAD --require
     git reset -q --hard HEAD~1
 done
+# A file of the kit as its update copied it needs no review here; one the project changed does.
+echo '# a change of the kit' >>scripts/status.py && python3 scripts/update-kit.py --manifest
+git commit -qam 'The kit, updated' && python3 scripts/review.py checked pass
+has "$(python3 scripts/review.py classify)" "files are the kit's, as its update copied them"
+has "$(python3 scripts/review.py gate --pr)" 'lets a pull request through'     # by hand, as in a session without hooks
+echo '# the project changed it' >>scripts/status.py && git commit -qam 'A change of the project to a file of the kit'
+python3 scripts/review.py checked pass
+must_fail 'a file of the kit the project changed, with no local review' 'is a sensitive path (scripts/**)' \
+    python3 scripts/review.py gate --pr
+git reset -q --hard HEAD~2
 python3 scripts/dashboard.py --no-prs --out "$WORK/site/review.html" >/dev/null
 python3 - "$WORK/site/review.html" <<'PYR'
 import re, sys
@@ -1071,6 +1081,15 @@ step 'A source that disagrees is reported, and the session still starts'
 sed -i 's/^P2\tnot-started/P9\tnot-started/' docs/dashboard/phases.tsv
 has "$(python3 scripts/status.py)" 'STATE: THE SOURCES DISAGREE'
 git checkout -q docs/dashboard/phases.tsv
+# An estimate in words leaves its phase out of the forecast, which would fall to today.
+sed -i 's/^| \*\*P2\*\* \(.*\) | [0-9]* |$/| **P2** \1 | to be seen |/' docs/roadmap.md
+must_fail 'a phase to do with no number of days' 'P2 ("to be seen") is not a number of days' python3 scripts/dashboard.py --check
+git checkout -q docs/roadmap.md
+# A phase set aside is paused: it keeps its estimate, and the state says so.
+sed -i 's/^P2\tnot-started/P2\tpaused/' docs/dashboard/phases.tsv
+python3 scripts/dashboard.py --check >/dev/null || fail 'a paused phase'
+has "$(python3 scripts/status.py)" 'Paused: P2'
+git checkout -q docs/dashboard/phases.tsv
 
 step 'Another choice of agents, with copies instead of links'
 cp -R "$KIT/project-template" "$WORK/solo"
@@ -1099,14 +1118,42 @@ mkdir -p "$WORK/one" && git -C "$KIT" archive "$old" project-template | tar -x -
     python3 -c "import re, pathlib; p = pathlib.Path('AGENTS.md'); t = p.read_text(); \
 t = re.sub(r'<!-- kit:not-started begin -->.*?<!-- kit:not-started end -->\n*', '', t, flags=re.S); \
 p.write_text(t.replace('## Language', '## Our rules\n\nRun make lint before a commit.\n\n## Language'))"
+    # A line added inside a rule of the kit, and a heading of the kit's markers left as it was.
+    python3 -c "import pathlib; p = pathlib.Path('AGENTS.md'); \
+p.write_text(p.read_text().replace('header or is covered by \`REUSE.toml\`.\n', \
+'header or is covered by \`REUSE.toml\`.\n    The CSV files keep their bytes.\n', 1))"
+    # The maker's name in the SPDX headers, in place of the contributors.
+    grep -rl --exclude-dir=.git 'Acme contributors' . | xargs sed -i 's/[0-9]* Acme contributors/2025 Ana Lima/'
+    # A decision written in the form the template 1.x prescribed.
+    printf '\n### Rust (2026-01-02)\n\n**Decision.** Rust.\n\n**Why.** Speed.\n' >>docs/project-log.md
     git add -A && git commit -qm 'The project of 1.x'
+    # install.sh update passes on the values it is given, and a cloud session keeps its own branch.
+    cp -R . "$WORK/one-cloud"
+    (
+        cd "$WORK/one-cloud" && git switch -q -c claude/session
+        CLAUDE_CODE_REMOTE=true AGENT_KIT_NO_PULL=1 "$KIT/install.sh" update . --summary 'a summary given here' \
+            --profile frontier </dev/null >"$WORK/update-1x.log" 2>&1 || { tail -n 30 "$WORK/update-1x.log"; fail 'install.sh update of 1.x'; }
+        [ "$(git branch --show-current)" = claude/session ] || fail 'install.sh update left the branch of the session'
+        has "$(cat docs/kit.toml)" 'summary = "a summary given here"'
+        has "$(cat docs/kit.toml)" 'profile = "frontier"'
+    ) || exit 1
+    rm -rf "$WORK/one-cloud"
     echo dirty >>README.md
     must_fail 'a migration over uncommitted work' 'uncommitted changes' python3 "$KIT/tools/migrate-1x.py" .
     git checkout -q README.md
     python3 "$KIT/tools/migrate-1x.py" . >"$WORK/migrate.log" 2>&1 || { tail -n 30 "$WORK/migrate.log"; fail 'the migration'; }
     has "$(cat docs/kit.toml)" 'maker = "Ana"'
     has "$(cat docs/kit.toml)" 'summary = "a tool, that counts lines"'
-    has "$(sed -n '/<!-- project begin/,/<!-- project end/p' AGENTS.md)" 'Run make lint before a commit.'
+    block=$(sed -n '/<!-- project begin/,/<!-- project end/p' AGENTS.md)
+    has "$block" 'Run make lint before a commit.'
+    # The rule goes whole with the line added inside it, and no marker of the kit goes along.
+    has "$block" '15. Third-party material. Do not copy'
+    has "$block" 'The CSV files keep their bytes.'
+    [[ "$block" != *'ponytail end'* ]] || fail 'a marker of the kit went to the project block'
+    has "$(cat "$WORK/migrate.log")" 'rewrite a rule of the kit'
+    has "$(cat docs/kit.toml)" 'year = "2025"'          # from the SPDX headers
+    has "$(cat docs/project-log.md)" $'\nDecision. Rust.'
+    has "$(cat docs/project-log.md)" $'\nWhy. Speed.'
     has "$(cat docs/kit.md)" "| Kit version | $(sed -nE 's/^\| Kit version \| ([^ ]+) \|$/\1/p' "$KIT/project-template/docs/kit.md") |"
     has "$(cat HISTORY.md)" "<!-- records: begin, after $(git rev-parse --short HEAD) -->"
     [ ! -e docs/dashboard/history.tsv ] && [ ! -e scripts/check-records.py ] && [ ! -e .gemini ] \
@@ -1157,6 +1204,7 @@ case "$1 $2" in
     'repo create') git init -q --bare "$FAKE_GH/remote/$3.git" ;;
     'secret list') cat "$FAKE_GH/secrets" 2>/dev/null || true ;;
     'secret set') cat >"$FAKE_GH/token"; printf '%s\t2026-11-24\n' "$3" >>"$FAKE_GH/secrets" ;;
+    'api repos/'*/rulesets/7) cat "$FAKE_GH/ruleset.json" ;;
     'api repos/'*) [ -f "$FAKE_GH/ruleset.json" ] && echo 7 || true ;;
     'api -X')
         if [ "$3" = PATCH ]; then echo "$*" >"$FAKE_GH/repo-settings"; exit; fi
@@ -1188,7 +1236,8 @@ import json, sys
 r = json.load(open(sys.argv[1]))
 rules = {x['type']: x.get('parameters') for x in r['rules']}
 checks = [c['context'] for c in rules['required_status_checks']['required_status_checks']]
-assert checks == ['Review', 'Backlog, dashboard, pages, records and licences'], checks
+assert checks == ['Review', 'Backlog, dashboard, pages, records and licences',
+                  'Format, lint, tests and documentation'], checks   # project.yml's job too
 assert rules['pull_request']['require_code_owner_review'] is True
 assert rules['pull_request']['required_approving_review_count'] == 0, 'a personal account cannot approve its own'
 assert r['bypass_actors'] == [{'actor_id': 5, 'actor_type': 'RepositoryRole', 'bypass_mode': 'pull_request'}]
@@ -1201,6 +1250,18 @@ has "$(cat "$FAKE_GH/repo-settings")" 'squash_merge_commit_message=PR_BODY'   # 
 has "$(cat "$WORK/again.log")" 'already set, kept'
 has "$(cat demo/docs/review.toml)" 'ci_review = true'                 # the pull requests have the automatic review
 has "$(tail -n 1 "$FAKE_GH/ruleset.log")" 'PUT repos/ana/demo/rulesets/7'
+# --check adds to the checks, and a check the ruleset already requires stays on the next run.
+demo/scripts/setup-github.sh --no-token --check rust </dev/null >/dev/null
+demo/scripts/setup-github.sh --no-token </dev/null >/dev/null
+has "$(cat "$FAKE_GH/ruleset.json")" '"context": "rust"'
+has "$(cat "$FAKE_GH/ruleset.json")" '"context": "Format, lint, tests and documentation"'
+demo/scripts/setup-github.sh --no-token --only-checks </dev/null >/dev/null
+[[ "$(cat "$FAKE_GH/ruleset.json")" != *'"rust"'* ]] || fail '--only-checks kept a check not given'
+# A folder of another repository is refused before anything changes.
+sed -i 's|^repo = .*|repo = "ana/other"|' demo/docs/kit.toml
+must_fail 'setup-github.sh in the folder of another repository' 'is the project ana/other' \
+    demo/scripts/setup-github.sh --no-token </dev/null
+sed -i 's|^repo = .*|repo = "ana/demo"|' demo/docs/kit.toml
 # Without rulesets (GitHub Free, private) or with a token that is not one, it says so and goes on.
 rm "$FAKE_GH/ruleset.json"
 out=$(FAKE_GH_FREE=1 CLAUDE_CODE_OAUTH_TOKEN=not-a-token demo/scripts/setup-github.sh --replace-token </dev/null)
