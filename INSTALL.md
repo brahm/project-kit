@@ -36,6 +36,8 @@ and on a repository on GitHub the CI still checks each pull request.
 - Optional: the `ocr` CLI (`npm install -g @alibaba-group/open-code-review`,
   with Node.js), which chooses the files and the rules of each code
   review exactly; without it the review uses git. It needs no API key.
+  It runs on your computer only: the review in the CI installs nothing,
+  and git chooses its files.
 - Optional: [`reuse`](https://reuse.software) for the licence check
   (`pipx install reuse`).
 - Optional: [`uv`](https://docs.astral.sh/uv/), with which the project's
@@ -428,7 +430,8 @@ same.
    of `--branch`; in the cloud or in Cowork, the session's own). It
    writes `docs/kit.toml` with the values the template was filled with,
    moves the project's own paragraphs of `AGENTS.md` into its block,
-   copies the new kit, brings the new text of the template into the
+   merges the new kit into the kit's files in three ways, with the
+   template of 1.x as the base, and marks each conflict, brings the new text of the template into the
    project's pages, writes plain the labels in bold that the template
    1.x prescribed, marks where the history written by hand ends, and
    runs the checks. It commits nothing: the agent reviews the change and
@@ -446,8 +449,10 @@ For a project of 1.x, in order:
    pages that took the new text of the template, the pages it left as
    they were, and the files of the kit that the project had changed.
 3. Open your agent there and say "review the update of the kit". It
-   reads the change with `git diff`, takes back what was the project's
-   into the project's own files, and opens the pull request.
+   resolves the conflicts, reads the change with `git diff`, takes back
+   what was the project's into the project's own files, and opens the
+   pull request. The checks fail while a conflict is left, and
+   `migrate-1x.py --check` names each file that still holds one.
 
 The project starts on the `guided` profile unless `--profile` says
 otherwise; change the line of `docs/kit.toml` for `frontier`

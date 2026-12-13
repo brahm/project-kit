@@ -39,7 +39,8 @@ GitHub, o CI continua conferindo cada pull request.
 - Opcional: a CLI `ocr` (`npm install -g @alibaba-group/open-code-review`,
   com Node.js), que escolhe com exatidão os arquivos e as regras de cada
   revisão de código; sem ela, a revisão usa o git. Não precisa de chave
-  de API.
+  de API. Ela roda só no seu computador: a revisão no CI não instala
+  nada, e o git escolhe os arquivos dela.
 - Opcional: o [`reuse`](https://reuse.software), para a verificação de
   licenças (`pipx install reuse`).
 - Opcional: o [`uv`](https://docs.astral.sh/uv/), com o qual as sessões
@@ -436,8 +437,9 @@ mesmo.
    (`tools/migrate-1x.py`), num branch novo, `agent-kit-2.0` (ou o de
    `--branch`; na nuvem ou no Cowork, o da própria sessão). Ele grava o
    `docs/kit.toml` com os valores com que o modelo foi preenchido, leva os
-   parágrafos próprios do `AGENTS.md` para o bloco do projeto, copia o kit
-   novo, traz o texto novo do modelo para as páginas do projeto, tira o
+   parágrafos próprios do `AGENTS.md` para o bloco do projeto, junta o kit
+   novo aos arquivos do kit em três vias, com o modelo 1.x como base, e
+   marca cada conflito, traz o texto novo do modelo para as páginas do projeto, tira o
    negrito dos rótulos que o modelo 1.x mandava usar e marca onde termina
    o histórico escrito à mão. No fim, roda as verificações.
    Ele não faz commit: o agente revisa a mudança e abre o pull request.
@@ -454,9 +456,11 @@ Para um projeto 1.x, na ordem:
    também escolhe o perfil. Ele diz o que apagou, as páginas
    que receberam o texto novo do modelo, as que deixou como estavam e os
    arquivos do kit que o projeto tinha mudado.
-3. Abra o agente ali e diga "revise a atualização do kit". Ele lê a
-   mudança com `git diff`, devolve o que era do projeto para os arquivos
-   do próprio projeto e abre o pull request.
+3. Abra o agente ali e diga "revise a atualização do kit". Ele resolve
+   os conflitos, lê a mudança com `git diff`, devolve o que era do
+   projeto para os arquivos do próprio projeto e abre o pull request. As
+   verificações falham enquanto sobrar um conflito, e o
+   `migrate-1x.py --check` nomeia cada arquivo que ainda tem um.
 
 O projeto começa no perfil `guided`, a não ser que o `--profile` diga
 outro; troque a linha do `docs/kit.toml` para `frontier` se quiser

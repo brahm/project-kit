@@ -230,7 +230,7 @@
         </tbody>
       </table>
     </div>
-    <p class="banner reveal">Um projeto 1.x: faça commit do que está em aberto, rode <code>agent-kit update</code> na pasta dele e diga ao agente "revise a atualização do kit". A migração roda num branch <code>agent-kit-2.0</code> e não faz commit. <a href="{{repo_url}}/blob/main/LEIA-ME.md#o-que-mudou-do-1x-para-o-20">Cada diferença, e os passos</a>.</p>
+    <p class="banner reveal">Um projeto 1.x: faça commit do que está em aberto, rode <code>agent-kit update</code> na pasta dele e diga ao agente "revise a atualização do kit". A migração roda num branch <code>agent-kit-2.0</code>, junta o kit novo ao que o projeto ajustou e marca cada conflito em vez de sobrescrever; ela não faz commit. <a href="{{repo_url}}/blob/main/LEIA-ME.md#o-que-mudou-do-1x-para-o-20">Cada diferença, e os passos</a>.</p>
   </div>
 </section>
 
@@ -471,7 +471,7 @@
       <div>
         <ol class="steps steps--cards">
           <li class="card reveal"><span class="dot dot--blue">1</span><div><h3>O agente revisa antes</h3><p>A <code>open-code-review</code> lista cada arquivo e as regras dele, e o agente revisa um por um. Um hook só libera o PR depois disso.</p></div></li>
-          <li class="card reveal"><span class="dot dot--green">2</span><div><h3>Outro modelo revisa no CI</h3><p>Um modelo que não escreveu a mudança revisa de novo e comenta no PR, com uma atualização a cada push.</p></div></li>
+          <li class="card reveal"><span class="dot dot--green">2</span><div><h3>Outro modelo revisa no CI</h3><p>Um modelo que não escreveu a mudança revisa de novo e comenta no PR, com uma atualização a cada push. As regras vêm da branch padrão, e cada action do CI é fixada pelo SHA, com o Dependabot propondo os novos uma vez por mês.</p></div></li>
           <li class="card reveal"><span class="dot dot--cross">+</span><div><h3>Opcional: o outro fornecedor também</h3><p>Com um plano do Claude e um do ChatGPT, a revisão cruzada faz o Codex revisar o que o Claude escreveu, ou o contrário, antes do PR. Roda no seu computador, com os dois logados (<a href="{{repo_url}}/blob/main/INSTALACAO.md#preparar-a-revisão-cruzada">como preparar</a>).</p></div></li>
         </ol>
         <ul class="severity reveal" aria-label="Gravidade dos achados">

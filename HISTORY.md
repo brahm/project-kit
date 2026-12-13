@@ -7,6 +7,13 @@ skill).
 
 ## Changes in 2.0.7 (2026-12-13)
 
+* Changed: `README.md`, `LEIA-ME.md`, the manuals and the landing page
+  say what 2.0.6 and 2.0.7 changed for the maker: a migration marks each
+  conflict, the checks fail while one is left and `migrate-1x.py --check`
+  names it, the old tables of the dashboard stay, a project on 2.0 pins
+  the actions of its own `project.yml`, the review in the CI reads its
+  rules from the default branch, and the prose check holds a change to
+  the lines it touched.
 * Changed: every action of the workflows of the template and of the kit
   is pinned by its commit SHA, with its version in a comment, and
   `scripts/security.py check` fails on an action named by a tag or a

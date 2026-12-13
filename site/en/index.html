@@ -230,7 +230,7 @@
         </tbody>
       </table>
     </div>
-    <p class="banner reveal">A project of 1.x: commit what is open, run <code>agent-kit update</code> in its folder, and tell the agent "review the update of the kit". The migration runs on a branch <code>agent-kit-2.0</code> and commits nothing. <a href="{{repo_url}}#what-changed-from-1x-to-20">Each difference, and the steps</a>.</p>
+    <p class="banner reveal">A project of 1.x: commit what is open, run <code>agent-kit update</code> in its folder, and tell the agent "review the update of the kit". The migration runs on a branch <code>agent-kit-2.0</code>, merges the new kit with what the project fitted and marks each conflict instead of overwriting it; it commits nothing. <a href="{{repo_url}}#what-changed-from-1x-to-20">Each difference, and the steps</a>.</p>
   </div>
 </section>
 
@@ -471,7 +471,7 @@
       <div>
         <ol class="steps steps--cards">
           <li class="card reveal"><span class="dot dot--blue">1</span><div><h3>The agent reviews first</h3><p><code>open-code-review</code> lists every file and its rules, and the agent reviews them one by one. A hook lets the pull request through only after that.</p></div></li>
-          <li class="card reveal"><span class="dot dot--green">2</span><div><h3>Another model reviews in the CI</h3><p>A model that did not write the change reviews it again and comments on the pull request, with an update on every push.</p></div></li>
+          <li class="card reveal"><span class="dot dot--green">2</span><div><h3>Another model reviews in the CI</h3><p>A model that did not write the change reviews it again and comments on the pull request, with an update on every push. Its rules come from the default branch, and every action of the CI is pinned by its SHA, with Dependabot proposing the new ones once a month.</p></div></li>
           <li class="card reveal"><span class="dot dot--cross">+</span><div><h3>Optionally, the other provider too</h3><p>With a Claude plan and a ChatGPT plan, the cross review has Codex review what Claude wrote, or the other way round, before the pull request. It runs on your computer, with both signed in (<a href="{{repo_url}}/blob/main/INSTALL.md#preparing-for-the-cross-review">how to prepare it</a>).</p></div></li>
         </ol>
         <ul class="severity reveal" aria-label="Severity of the findings">

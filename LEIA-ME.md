@@ -156,9 +156,14 @@ só colocou o Ollama ao lado do LM Studio e do llama.cpp nas páginas, e o
    antigo que o projeto nunca mudou e traz o texto novo para as páginas
    que tinham o antigo. Depois marca onde termina o histórico
    escrito à mão e roda as verificações. Ele não faz commit.
-3. Abra o agente ali e diga "revise a atualização do kit". Ele lê a
+3. Abra o agente ali e diga "revise a atualização do kit". Ele
    resolve os conflitos, lê a mudança com `git diff` e abre o pull
-   request (`update-from-template`).
+   request (`update-from-template`). As verificações falham enquanto
+   sobrar um conflito, e o `python3 tools/migrate-1x.py --check` nomeia
+   cada arquivo que ainda tem um.
+
+Os antigos `history.tsv`, `changes.tsv` e `snapshot.tsv` do painel ficam
+quando guardam dias do projeto; apague-os quando não quiser mais.
 
 Um projeto levado ao 2.0 começa no perfil `guided`. Com um modelo que
 planeja bem, como o Opus, troque a linha `profile` do `docs/kit.toml`
@@ -168,6 +173,13 @@ o `agent-kit update` as substitui; apague lá as pastas das skills antigas
 `interview-owner`, `report-to-owner`). Do 2.0 em diante, diga "atualize
 o kit", e o agente roda o `scripts/kit.py update` com o modelo novo, que o
 junta ao projeto em três vias e guarda o que o projeto ajustou.
+
+Um projeto já no 2.0 que atualiza para o 2.0.7 ou depois fixa as actions
+do próprio `.github/workflows/project.yml` pelo SHA do commit: o
+`scripts/security.py check` nomeia cada uma. Se o projeto traduziu os
+títulos do `docs/decisions.md`, ele põe os marcadores
+`<!-- decisions: current -->` e `<!-- decisions: replaced -->` na linha
+acima de cada tabela.
 
 ## Como ele funciona
 
@@ -214,7 +226,9 @@ uma skill curta no momento certo, e uma regra só quando nada mais serve.
   ela pede, e um hook recusa o `gh pr create` até lá. Com a revisão no CI
   ligada, uma mudança pequena que não toca caminho sensível, dependência
   nem migração vai direto para ela. Depois, um modelo que não escreveu a
-  mudança revisa de novo no pull request. Cada apontamento é crítico, alto, médio
+  mudança revisa de novo no pull request, com as regras como estão na
+  branch padrão, então um pull request não reescreve as regras da
+  própria revisão. Cada apontamento é crítico, alto, médio
   ou baixo; um crítico ou alto faz a verificação falhar, e o merge não
   acontece por engano. As duas revisões rodam no seu plano Claude Pro ou
   Max, sem chave de API, e o instalador liga tudo sozinho. Se você também
@@ -231,7 +245,10 @@ uma skill curta no momento certo, e uma regra só quando nada mais serve.
   encontrou tenta derrubá-lo, e uma suspeita que o código não resolve
   fica "a confirmar", não vira achado. O registro em `docs/security/`
   guarda id, classe e gravidade, nunca como explorar a falha, e o painel
-  mostra tudo isso.
+  mostra tudo isso. Cada action dos workflows é fixada pelo SHA do
+  commit, já que quem publica uma tag pode movê-la, e o Dependabot propõe
+  os SHAs novos uma vez por mês, num pull request revisado como os
+  outros.
 - Ajuda onde quem não programa costuma travar. Uma ideia vaga vira
   plano em rodadas de perguntas simples sobre o produto, cada uma com a
   resposta que o agente recomenda, então um "sim" basta. Antes de
@@ -284,7 +301,9 @@ uma skill curta no momento certo, e uma regra só quando nada mais serve.
   README, HISTORY, descrição de PR, mensagem de commit, relatório) passa
   pelo `scripts/check-prose.py`. Ele reprova os sinais de texto de IA e as
   palavras que o glossário proíbe, e mede voz passiva, frases longas e
-  ritmo. A skill `fix-prose` mostra como corrigir cada caso.
+  ritmo. Numa mudança, ele cobra do agente as linhas que ele tocou, e uma
+  página antiga não falha pelo que já tinha. A skill `fix-prose` mostra
+  como corrigir cada caso.
 
 ## Harness e grounding
 

@@ -168,6 +168,13 @@ and 2.0 has it. [HISTORY.md](HISTORY.md) gives each change of the
    written by hand ends and runs the checks. It commits nothing.
 3. Open the agent there and say "review the update of the kit". It
    resolves the conflicts, reads the change with `git diff`, and opens the pull request (`update-from-template`).
+   The checks fail while a conflict is left, and
+   `python3 tools/migrate-1x.py --check` names each file that still
+   holds one.
+
+The old `history.tsv`, `changes.tsv` and `snapshot.tsv` of the dashboard
+stay when they hold days of the project; delete them once you no longer
+want them.
 
 A project taken to 2.0 starts on the `guided` profile. With a model
 that plans well, such as Opus, change the line `profile` of
@@ -178,6 +185,13 @@ of the old skills there yourself (`defer-work`, `record-decision`,
 From 2.0 on, say "update the kit", and the agent runs
 `scripts/kit.py update` with the new template, which merges it into the
 project in three ways and keeps what the project fitted.
+
+A project already on 2.0 that updates to 2.0.7 or later pins the actions
+of its own `.github/workflows/project.yml` by their commit SHA:
+`scripts/security.py check` names each one. If the project translated
+the headings of `docs/decisions.md`, it puts the markers
+`<!-- decisions: current -->` and `<!-- decisions: replaced -->` on the
+line above each table.
 
 ## Install
 
@@ -470,7 +484,9 @@ itself inside the kit's process.
    reviewed first.
 2. Another model reviews in the CI. A model that did not write the
    change reviews it again and comments on the pull request, updating the
-   comment on every push.
+   comment on every push. It reads its rules as the default branch has
+   them, so a pull request cannot rewrite the rules of its own review,
+   and it installs nothing.
 
 Findings are rated critical, high, medium or low. Critical and high
 block the merge; medium and low are fixed when worth it.
@@ -508,6 +524,11 @@ What counts as a finding:
 A full report goes to a private HTML file outside the repository, linked
 from the dashboard.
 
+Every action of the workflows is pinned by its commit SHA, since a tag
+can be moved by whoever publishes it, and `scripts/security.py check` fails on one
+that is not. Dependabot proposes the new SHAs once a month, in one pull
+request reviewed like any other.
+
 ### What keeps a change with red checks out of main
 
 It depends on where the project lives, not on the agent.
@@ -529,7 +550,9 @@ of a pull request, a commit message, a report. The script fails on the
 signs of AI text, such as stock words, inflated claims, "not X but Y" and
 a dash as a connector, and on the words the glossary forbids. It
 measures passive voice, adverbs, long sentences and flat rhythm, each
-with a warning limit and a failure limit. The skill `fix-prose` shows
+with a warning limit and a failure limit. On a change, it holds the
+agent to the lines it touched, so an older page does not fail for what it
+held before (`--all` reads every line). The skill `fix-prose` shows
 how to rewrite each problem, and the CI runs the same check.
 
 ### The dashboard, in three views
