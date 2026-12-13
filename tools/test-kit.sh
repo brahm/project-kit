@@ -1057,11 +1057,20 @@ cp "$WORK/project-checks.sh" scripts/project-checks.sh
 python3 scripts/review.py checked partial --step 'the tests (a change of words)'
 gate 'gh pr create' || fail 'the gate refused a change of no code whose checks left out the tests'
 git checkout -q review-test && git branch -qD no-code
-# A file of the kit as its update copied it needs no review here; one the project changed does.
-echo '# a change of the kit' >>scripts/status.py && python3 scripts/update-kit.py --manifest
+# A change cannot vouch for its own files by rewriting the list of the kit's files alone.
+echo '# a change of the project' >>scripts/status.py && python3 scripts/update-kit.py --manifest
+git commit -qam 'A list rewritten by hand' && python3 scripts/review.py checked pass
+must_fail 'a file of the kit vouched for by its own change' 'is a sensitive path (scripts/**)' \
+    python3 scripts/review.py gate --pr
+git reset -q --hard HEAD~1
+# A file of the kit as its update copied it needs no review here, when the automatic review reads it;
+# one the project changed does.
+echo '# a change of the kit' >>scripts/status.py && sed -i 's/^| Kit version | .* |$/| Kit version | 9.9.9 |/' docs/kit.md
+python3 scripts/update-kit.py --manifest
 git commit -qam 'The kit, updated' && python3 scripts/review.py checked pass
 has "$(python3 scripts/review.py classify)" "files are the kit's, as its update copied them"
 has "$(python3 scripts/review.py gate --pr)" 'lets a pull request through'     # by hand, as in a session without hooks
+has "$(python3 scripts/review.py classify --ci-review no)" 'is a sensitive path (scripts/**)'
 echo '# the project changed it' >>scripts/status.py && git commit -qam 'A change of the project to a file of the kit'
 python3 scripts/review.py checked pass
 must_fail 'a file of the kit the project changed, with no local review' 'is a sensitive path (scripts/**)' \
@@ -1133,6 +1142,8 @@ git checkout -q docs/dashboard/phases.tsv
 # An estimate in words leaves its phase out of the forecast, which would fall to today.
 sed -i 's/^| \*\*P2\*\* \(.*\) | [0-9]* |$/| **P2** \1 | to be seen |/' docs/roadmap.md
 must_fail 'a phase to do with no number of days' 'P2 ("to be seen") is not a number of days' python3 scripts/dashboard.py --check
+sed -i 's/| to be seen |$/| 2,5 |/' docs/roadmap.md
+python3 scripts/dashboard.py --check >/dev/null || fail 'an estimate of two and a half days'
 git checkout -q docs/roadmap.md
 # A phase set aside is paused: it keeps its estimate, and the state says so.
 sed -i 's/^P2\tnot-started/P2\tpaused/' docs/dashboard/phases.tsv
@@ -1324,6 +1335,13 @@ has "$(cat "$FAKE_GH/ruleset.json")" '"context": "rust"'
 has "$(cat "$FAKE_GH/ruleset.json")" '"context": "Format, lint, tests and documentation"'
 demo/scripts/setup-github.sh --no-token --only-checks </dev/null >/dev/null
 [[ "$(cat "$FAKE_GH/ruleset.json")" != *'"rust"'* ]] || fail '--only-checks kept a check not given'
+# A job whose check GitHub names otherwise (a matrix) is not required, and the maker is told.
+cp demo/.github/workflows/project.yml "$WORK/project.yml"
+printf '  matrix:\n    name: test (${{ matrix.os }})\n    strategy:\n      matrix:\n        os: [ubuntu-24.04]\n    runs-on: ${{ matrix.os }}\n    steps:\n      - run: true\n' \
+    >>demo/.github/workflows/project.yml
+has "$(demo/scripts/setup-github.sh --no-token </dev/null 2>&1)" 'Not required: the job "test (${{ matrix.os }})"'
+[[ "$(cat "$FAKE_GH/ruleset.json")" != *'matrix.os'* ]] || fail 'a check GitHub never reports was required'
+cp "$WORK/project.yml" demo/.github/workflows/project.yml
 # A folder of another repository is refused before anything changes.
 sed -i 's|^repo = .*|repo = "ana/other"|' demo/docs/kit.toml
 must_fail 'setup-github.sh in the folder of another repository' 'is the project ana/other' \
@@ -1395,6 +1413,7 @@ echo 'Be brief.' >CLAUDE.md
 echo '{"permissions": {"allow": ["Bash(npm test)"]}}' >.claude/settings.json
 printf 'node_modules/\n.env\n' >.gitignore
 echo 'name: CI' >.github/workflows/checks.yml
+printf 'name: Site\njobs:\n  deploy:\n    steps:\n      - uses: actions/deploy-pages@v4\n' >.github/workflows/site.yml
 echo 'Hello {{OWNER}}, from our own templates.' >docs/README.md
 echo '# App' >README.md
 git add -A && git commit -qm 'The app'
@@ -1413,6 +1432,9 @@ has "$(cat .gitignore)" '.claude/settings.local.json'
 [ "$(cat README.md)" = '# App' ] && [ -f docs/kit.md ] && [ -x scripts/setup-github.sh ] || fail 'the files of the kit'
 has "$(cat docs/dashboard/config.toml)" 'repo = "ana/app"'
 has "$(cat "$WORK/existing.log")" 'Kept yours'
+# The project's own workflow deploys Pages: the dashboard's would replace its site.
+[ ! -e .github/workflows/dashboard.yml ] || fail 'a second workflow that deploys Pages'
+has "$(cat "$WORK/existing.log")" 'site.yml already deploys Pages'
 has "$(python3 scripts/status.py)" 'STATE: NOT STARTED'
 has "$(tail -n 1 "$FAKE_GH/ruleset.log")" 'POST repos/ana/app/rulesets'
 has "$(cat "$FAKE_GH/ruleset.json")" 'Backlog, dashboard, pages, records and licences'   # found in kit-checks.yml

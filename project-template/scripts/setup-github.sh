@@ -176,7 +176,14 @@ text = open(sys.argv[1], encoding='utf-8').read()
 jobs = text.split('\njobs:\n', 1)[1] if '\njobs:\n' in text else ''
 for m in re.finditer(r'^  ([\w-]+):[ \t]*\n((?:    .*\n|[ \t]*\n)*)', jobs + '\n', re.M):
     name = re.search(r'^    name:[ \t]*(.+?)[ \t]*(?:#.*)?$', m.group(2), re.M)
-    print((name.group(1).strip('\'"') if name else m.group(1)))
+    name = name.group(1).strip('\'"') if name else m.group(1)
+    # GitHub names the check of a matrix or of a called workflow otherwise: requiring
+    # this name would hold every pull request. The maker names it with --check.
+    if '${{' in name or re.search(r'^    (strategy|uses):', m.group(2), re.M):
+        print(f'Not required: the job "{name}" of project.yml (a matrix, an expression or a called '
+              'workflow); give the name GitHub shows for its check with --check.', file=sys.stderr)
+        continue
+    print(name)
 PY
 )$'\n'
         fi
