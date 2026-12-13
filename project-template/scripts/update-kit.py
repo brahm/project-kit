@@ -246,7 +246,8 @@ def main():
             if path.is_dir() and not path.is_symlink() or not is_kit(rel) and rel not in ONCE | JOINED:
                 continue
             mine = ROOT / rel
-            if (rel in ONCE or rel in JOINED and not old) and (mine.exists() or mine.is_symlink()):
+            if (rel in ONCE or rel in JOINED and not (old and (old / rel).is_file())) \
+                    and (mine.exists() or mine.is_symlink()):     # without a base to merge with, the project's stays
                 continue
             if path.is_symlink():
                 if not mine.exists() and not mine.is_symlink():

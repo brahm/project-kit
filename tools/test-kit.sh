@@ -293,7 +293,9 @@ mkdir -p "$WORK/kit2" && cp -R "$KIT/project-template" "$WORK/kit2/"
 (
     cd "$WORK/kit2" && git init -q && git config user.email kit@example.com && git config user.name Kit
     sed -i 's/^| Kit version | .* |$/| Kit version | 9.9.0 |/' project-template/docs/kit.md
+    mv project-template/REUSE.toml REUSE.toml.later       # a file the old kit did not give
     git add -A && git commit -qm 9.9.0
+    mv REUSE.toml.later project-template/REUSE.toml
     sed -i 's/^| Kit version | .* |$/| Kit version | 9.9.1 |/' project-template/docs/kit.md
     sed -i '3a # a change of the kit' project-template/scripts/kit.py
     sed -i '1s/$/ (as the kit says)/' project-template/docs/review.md
@@ -307,6 +309,7 @@ echo '# fitted here' >>scripts/kit.py
 sed -i '1s/$/ (as the project says)/' docs/review.md
 sed -i 's/^local_review_lines = .*/local_review_lines = 50/' docs/review.toml
 rm .github/workflows/dashboard.yml .github/workflows/project.yml
+echo '# fitted here' >>REUSE.toml
 # An action pinned by the SHA of its commit, in a workflow the kit changes too.
 sed -i 's|uses: actions/checkout@v[0-9]*|uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0|' .github/workflows/checks.yml
 if out=$(python3 scripts/update-kit.py "$WORK/kit2/project-template" 2>&1); then fail 'an update with a conflict exited 0'; fi
@@ -322,6 +325,7 @@ has "$(cat scripts/kit.py)" '# a change of the kit'
 has "$(cat scripts/kit.py)" '# fitted here'
 has "$(cat docs/review.toml)" 'a_new_key = 1'
 has "$(cat docs/review.toml)" 'local_review_lines = 50'
+has "$(cat REUSE.toml)" '# fitted here'      # not in the old kit: no base to merge with, so it stays
 has "$(cat docs/kit.md)" '| Kit version | 9.9.1 |'
 [ ! -e .github/workflows/dashboard.yml ] || fail 'a file of the kit that the project deleted came back'
 must_fail 'a conflict of an update left unresolved' 'is not resolved' python3 scripts/check-docs.py

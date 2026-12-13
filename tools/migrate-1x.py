@@ -429,7 +429,7 @@ def main(argv):
 
         done = subprocess.run([sys.executable, str(TEMPLATE / 'scripts' / 'update-kit.py'), str(TEMPLATE),
                                '--project', str(project), '--base', str(old)], capture_output=True, text=True)
-    if done.returncode > 1:
+    if done.returncode and not (done.returncode == 1 and 'In conflict:' in done.stdout):   # 1 with conflicts: marked
         sys.exit(f'migrate-1x.py: scripts/update-kit.py failed:\n{done.stdout}{done.stderr}')
     say(done.stdout.rstrip() if done.stdout else 'The kit was merged in.')
     removed = []
