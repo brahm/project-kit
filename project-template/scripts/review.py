@@ -911,6 +911,8 @@ def pr_api_segment(words):
             method = word.split('=', 1)[1]
         elif word.startswith('-X') and len(word) > 2:
             method = word[2:]
+        elif word[:2] in ('-f', '-F') and len(word) > 2:    # a field with its value joined: -ftitle=x
+            fields = True
         elif word.startswith('-') and len(word) > 1:
             fields = fields or ('=' in word and word.split('=', 1)[0] in GH_API_FIELD_FLAGS)
         elif endpoint is None:

@@ -890,7 +890,8 @@ must_fail 'a pull request without a review' 'no code review recorded' gate 'gh p
 for call in 'gh api repos/ana/acme/pulls -f title=x -f head=b -f base=main' \
             'gh api --method=POST repos/ana/acme/pulls --input pr.json' \
             'gh -R ana/acme api -X POST repos/ana/acme/pulls/12/ccr/ready_for_review' \
-            'cd /x && gh api repos/ana/acme/pulls -F title=x > out.json'; do
+            'cd /x && gh api repos/ana/acme/pulls -F title=x > out.json' \
+            'gh api repos/ana/acme/pulls -ftitle=x -fhead=b -fbase=main'; do
     must_fail "a pull request through gh api ($call)" 'no code review recorded' gate "$call"
 done
 for call in 'gh api repos/ana/acme/pulls?state=open' 'gh api repos/ana/acme/pulls -X GET -f state=open' \
